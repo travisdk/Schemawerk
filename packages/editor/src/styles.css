@@ -1,0 +1,466 @@
+/* Diagrammix – roligt, papiragtigt udtryk. Temaet følger systemet. */
+:root {
+  color-scheme: light dark;
+  --dmx-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --dmx-bg: #fbfaf7;
+  --dmx-surface: #ffffff;
+  --dmx-surface-2: #f3f1ec;
+  --dmx-ink: #22252b;
+  --dmx-muted: #6b707a;
+  --dmx-line: #e3e0d8;
+  --dmx-accent: #1f6d68;
+  --dmx-accent-soft: rgba(31, 109, 104, 0.14);
+  --dmx-focus: #2c7fb8;
+  --dmx-danger: #b3403a;
+  --dmx-shadow: 0 1px 2px rgba(30, 28, 24, 0.06), 0 6px 20px rgba(30, 28, 24, 0.07);
+  --dmx-root-fill: #22252b;
+  --dmx-root-ink: #fbfaf7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --dmx-bg: #16181c;
+    --dmx-surface: #1e2126;
+    --dmx-surface-2: #262a30;
+    --dmx-ink: #e7e5e0;
+    --dmx-muted: #9a9ea7;
+    --dmx-line: #30343b;
+    --dmx-accent: #7cc5bd;
+    --dmx-accent-soft: rgba(124, 197, 189, 0.16);
+    --dmx-focus: #78b6e6;
+    --dmx-danger: #ec8a83;
+    --dmx-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+    --dmx-root-fill: #e7e5e0;
+    --dmx-root-ink: #16181c;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --dmx-bg: #16181c;
+  --dmx-surface: #1e2126;
+  --dmx-surface-2: #262a30;
+  --dmx-ink: #e7e5e0;
+  --dmx-muted: #9a9ea7;
+  --dmx-line: #30343b;
+  --dmx-accent: #7cc5bd;
+  --dmx-accent-soft: rgba(124, 197, 189, 0.16);
+  --dmx-focus: #78b6e6;
+  --dmx-danger: #ec8a83;
+  --dmx-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --dmx-root-fill: #e7e5e0;
+  --dmx-root-ink: #16181c;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--dmx-bg);
+  color: var(--dmx-ink);
+  font-family: var(--dmx-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.dmx-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--dmx-bg);
+  color: var(--dmx-ink);
+  font-family: var(--dmx-font);
+  font-size: 13px;
+}
+
+/* Værktøjslinje */
+.dmx-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--dmx-line);
+  background: var(--dmx-surface);
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 20;
+}
+
+.dmx-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  margin-right: 8px;
+  font-size: 14px;
+}
+
+.dmx-logo circle {
+  fill: var(--dmx-accent);
+}
+
+.dmx-logo path {
+  fill: none;
+  stroke: var(--dmx-accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.dmx-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-left: 1px solid var(--dmx-line);
+}
+
+.dmx-button {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.dmx-button:hover:not(:disabled) {
+  background: var(--dmx-surface-2);
+}
+
+.dmx-button:focus-visible,
+.dmx-swatch:focus-visible,
+.dmx-menu-item:focus-visible {
+  outline: 2px solid var(--dmx-focus);
+  outline-offset: 1px;
+}
+
+.dmx-button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.dmx-button.dmx-small {
+  padding: 3px 7px;
+  font-size: 12px;
+}
+
+.dmx-button.dmx-primary {
+  background: var(--dmx-accent);
+  color: var(--dmx-bg);
+  font-weight: 600;
+}
+
+.dmx-button.dmx-primary:hover:not(:disabled) {
+  background: var(--dmx-accent);
+  filter: brightness(1.08);
+}
+
+.dmx-caret {
+  width: 0;
+  height: 0;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  border-top: 4px solid currentColor;
+  opacity: 0.6;
+}
+
+.dmx-swatches {
+  gap: 4px;
+}
+
+.dmx-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--dmx-surface);
+  background: currentColor;
+  box-shadow: 0 0 0 1px var(--dmx-line);
+  cursor: pointer;
+  padding: 0;
+}
+
+.dmx-swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+.dmx-swatch:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dmx-title {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dmx-muted);
+  max-width: 30ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dmx-dirty {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dmx-accent);
+  flex: none;
+}
+
+/* Menuer */
+.dmx-menu {
+  position: relative;
+}
+
+.dmx-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  min-width: 200px;
+  background: var(--dmx-surface);
+  border: 1px solid var(--dmx-line);
+  border-radius: 10px;
+  box-shadow: var(--dmx-shadow);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+}
+
+.dmx-menu-start {
+  left: 0;
+}
+
+.dmx-menu-end {
+  right: 0;
+}
+
+.dmx-menu-item {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+
+.dmx-menu-item:hover {
+  background: var(--dmx-surface-2);
+}
+
+.dmx-menu-hint {
+  color: var(--dmx-muted);
+}
+
+/* Lærred */
+.dmx-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.dmx-canvas {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+
+.dmx-canvas .react-flow {
+  --xy-background-color: var(--dmx-bg);
+  background: var(--dmx-bg);
+}
+
+.dmx-canvas .react-flow__node {
+  cursor: default;
+}
+
+.dmx-canvas .react-flow__node.draggable {
+  cursor: grab;
+}
+
+.dmx-canvas .react-flow__node.dragging {
+  cursor: grabbing;
+  opacity: 0.85;
+}
+
+.dmx-node-shell {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.dmx-handle {
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: none;
+}
+
+.dmx-edge {
+  fill: none;
+  stroke: var(--dmx-muted);
+  stroke-width: 1.6;
+}
+
+.dmx-fallback-node {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--dmx-line);
+  border-radius: 8px;
+  background: var(--dmx-surface);
+  padding: 6px;
+}
+
+.dmx-text-input {
+  box-sizing: border-box;
+  border: none;
+  outline: 2px solid var(--dmx-focus);
+  border-radius: 6px;
+  background: var(--dmx-surface);
+  color: var(--dmx-ink);
+  padding: 2px 6px;
+  margin: 0;
+  box-shadow: var(--dmx-shadow);
+}
+
+.dmx-view-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: var(--dmx-surface);
+  border: 1px solid var(--dmx-line);
+  border-radius: 10px;
+  box-shadow: var(--dmx-shadow);
+  z-index: 10;
+}
+
+.dmx-view-controls .dmx-button {
+  min-width: 30px;
+  justify-content: center;
+}
+
+.dmx-hints {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  margin: 0;
+  color: var(--dmx-muted);
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 5;
+  max-width: calc(100% - 260px);
+}
+
+.dmx-notices {
+  position: absolute;
+  left: 50%;
+  bottom: 56px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  z-index: 30;
+}
+
+.dmx-notice {
+  background: var(--dmx-ink);
+  color: var(--dmx-bg);
+  padding: 8px 14px;
+  border-radius: 9px;
+  box-shadow: var(--dmx-shadow);
+  max-width: 60ch;
+  cursor: pointer;
+}
+
+.dmx-notice-error {
+  background: var(--dmx-danger);
+  color: #fff;
+}
+
+/* Dialog */
+.dmx-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 20, 18, 0.32);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+}
+
+.dmx-dialog {
+  width: min(560px, calc(100vw - 32px));
+  background: var(--dmx-surface);
+  color: var(--dmx-ink);
+  border: 1px solid var(--dmx-line);
+  border-radius: 14px;
+  box-shadow: var(--dmx-shadow);
+  padding: 20px;
+  font-family: var(--dmx-font);
+  font-size: 13px;
+}
+
+.dmx-dialog h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.dmx-dialog-text {
+  margin: 0 0 12px;
+  color: var(--dmx-muted);
+}
+
+.dmx-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 220px;
+  resize: vertical;
+  font: 13px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  background: var(--dmx-bg);
+  color: var(--dmx-ink);
+  border: 1px solid var(--dmx-line);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.dmx-textarea:focus {
+  outline: 2px solid var(--dmx-focus);
+}
+
+.dmx-dialog-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  align-items: center;
+}
+
+.dmx-spacer {
+  flex: 1;
+}

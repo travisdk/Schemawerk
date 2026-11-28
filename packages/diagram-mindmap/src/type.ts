@@ -113,9 +113,10 @@ const actions: readonly DiagramAction[] = [
  * kender ikke til React; nodekomponenterne gives med udefra, så samme kode
  * kan bruges i tests uden DOM og i editoren med React-komponenter.
  */
-export function createMindMapType<TNodeComponent>(
+export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
   nodeComponents: Readonly<Record<string, TNodeComponent>>,
-): DiagramType<TNodeComponent> {
+  edgeComponents?: Readonly<Record<string, TEdgeComponent>>,
+): DiagramType<TNodeComponent, TEdgeComponent> {
   return {
     id: MINDMAP_TYPE_ID,
     displayName: 'Mind map',
@@ -132,6 +133,7 @@ export function createMindMapType<TNodeComponent>(
     layout: layoutMindMap,
     validate: validateMindMap,
     nodeComponents,
+    ...(edgeComponents ? { edgeComponents } : {}),
     keyboard,
     actions,
     editText: (ctx, nodeId, text) => setTopicText(ctx.doc, nodeId, text),

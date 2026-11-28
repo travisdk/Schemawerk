@@ -1,0 +1,222 @@
+import {
+  FILE_EXTENSION,
+  parseDocument,
+  serializeDocument,
+  type DiagramDocument,
+  type ThemeName,
+} from '@diagrammix/core';
+import type { FileFilter, PlatformServices } from './platform';
+import { isDirty, type EditorStore } from './store';
+
+export const DOCUMENT_FILTERS: readonly FileFilter[] = [
+  { name: 'Diagrammix-dokument', extensions: [FILE_EXTENSION] },
+];
+
+export type ExportKind = 'svg' | 'png' | `text:${string}`;
+
+export function currentTheme(): ThemeName {
+  if (typeof document !== 'undefined') {
+    const forced = document.documentElement.dataset.theme;
+    if (forced === 'light' || forced === 'dark') return forced;
+  }
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+  return 'light';
+}
+
+function slug(text: string): string {
+  const cleaned = text
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '')
+    .replace(/\s+/g, ' ')
+    .slice(0, 80);
+  return cleaned || 'diagram';
+}
+
+export function baseFileName(fileName: string | null, doc: DiagramDocument): string {
+  if (fileName) return fileName.replace(/\.[^.]+$/, '') || 'diagram';
+  return slug(doc.metadata.title);
+}
+
+/** Viser navnet i titellinjen: filnavn hvis gemt, ellers dokumentets titel. */
+export function displayName(fileName: string | null, doc: DiagramDocument): string {
+  return fileName ?? doc.metadata.title;
+}
+
+async function confirmDiscard(store: EditorStore, platform: PlatformServices): Promise<boolean> {
+  const state = store.getState();
+  if (state.editing) state.cancelEdit();
+  if (!isDirty(store.getState())) return true;
+  return platform.confirm('Dokumentet har ændringer der ikke er gemt. Vil du kassere dem?');
+}
+
+export async function newDocument(
+  store: EditorStore,
+  platform: PlatformServices,
+  typeId?: string,
+): Promise<boolean> {
+  if (!(await confirmDiscard(store, platform))) return false;
+  const state = store.getState();
+  const type = (typeId ? state.registry.get(typeId) : undefined) ?? state.registry.defaultType;
+  state.loadDocument(type.createEmptyDocument());
+  return true;
+}
+
+export function loadFromText(store: EditorStore, text: string, name: string | null, ref: unknown): boolean {
+  const state = store.getState();
+  const result = parseDocument(text, { registry: state.registry });
+  if (!result.ok) {
+    const first = result.errors[0];
+    const where = first?.path ? ` (${first.path})` : '';
+    state.notify('error', `Filen kunne ikke åbnes: ${first?.message ?? 'ukendt fejl'}${where}`);
+    return false;
+  }
+  state.loadDocument(result.document, { name, ref });
+  if (result.migratedFrom !== undefined) {
+    state.notify('info', `Filen er opgraderet fra format-version ${result.migratedFrom}.`);
+  }
+  return true;
+}
+
+export async function openDocument(store: EditorStore, platform: PlatformServices): Promise<boolean> {
+  if (!(await confirmDiscard(store, platform))) return false;
+  try {
+    const file = await platform.openTextFile(DOCUMENT_FILTERS);
+    if (!file) return false;
+    return loadFromText(store, file.text, file.name, file.ref);
+  } catch (error) {
+    store.getState().notify('error', `Filen kunne ikke åbnes: ${(error as Error).message}`);
+    return false;
+  }
+}
+
+export async function saveDocument(
+  store: EditorStore,
+  platform: PlatformServices,
+  saveAs: boolean,
+): Promise<boolean> {
+  const state = store.getState();
+  if (state.editing) state.cancelEdit();
+  const { doc, fileName, fileRef } = store.getState();
+  const stamped: DiagramDocument = {
+    ...doc,
+    metadata: { ...doc.metadata, modifiedAt: new Date().toISOString() },
+  };
+  try {
+    const saved = await platform.saveTextFile({
+      text: serializeDocument(stamped),
+      suggestedName: `${baseFileName(fileName, doc)}.${FILE_EXTENSION}`,
+      filters: DOCUMENT_FILTERS,
+      ref: saveAs ? null : fileRef,
+    });
+    if (!saved) return false;
+    // Dokumentet kan være ændret mens dialogen var åben; behold i så fald ændringerne.
+    const latest = store.getState().doc;
+    const next = latest === doc ? stamped : latest;
+    store.getState().markSaved(next, saved.name, saved.ref);
+    if (latest !== doc) store.setState({ savedDoc: stamped });
+    store.getState().notify('info', `Gemt som ${saved.name}`);
+    return true;
+  } catch (error) {
+    store.getState().notify('error', `Kunne ikke gemme: ${(error as Error).message}`);
+    return false;
+  }
+}
+
+/** Rasteriserer en SVG-streng til PNG-bytes via et canvas. */
+export async function svgToPng(svg: string, scale = 2): Promise<Uint8Array> {
+  const size = /<svg[^>]*\swidth="(\d+(?:\.\d+)?)"[^>]*\sheight="(\d+(?:\.\d+)?)"/.exec(svg);
+  const width = Number(size?.[1] ?? 800);
+  const height = Number(size?.[2] ?? 600);
+  const image = new Image();
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error('SVG kunne ikke rasteriseres'));
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(width * scale);
+  canvas.height = Math.ceil(height * scale);
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas er ikke tilgængeligt');
+  context.scale(scale, scale);
+  context.drawImage(image, 0, 0, width, height);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('PNG kunne ikke dannes');
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+export function renderSvg(store: EditorStore): string | null {
+  const { type, doc, layout } = store.getState();
+  return type.renderSvg ? type.renderSvg(doc, layout, { theme: currentTheme() }) : null;
+}
+
+export async function exportDocument(
+  store: EditorStore,
+  platform: PlatformServices,
+  kind: ExportKind,
+): Promise<boolean> {
+  const state = store.getState();
+  const base = baseFileName(state.fileName, state.doc);
+  try {
+    if (kind === 'svg' || kind === 'png') {
+      const svg = renderSvg(store);
+      if (!svg) {
+        state.notify('error', 'Denne diagramtype kan ikke eksporteres som billede.');
+        return false;
+      }
+      const ok =
+        kind === 'svg'
+          ? await platform.exportFile({
+              data: svg,
+              suggestedName: `${base}.svg`,
+              mimeType: 'image/svg+xml',
+              filters: [{ name: 'SVG-billede', extensions: ['svg'] }],
+            })
+          : await platform.exportFile({
+              data: await svgToPng(svg),
+              suggestedName: `${base}.png`,
+              mimeType: 'image/png',
+              filters: [{ name: 'PNG-billede', extensions: ['png'] }],
+            });
+      if (ok) state.notify('info', `Eksporteret som ${kind.toUpperCase()}`);
+      return ok;
+    }
+    const id = kind.slice('text:'.length);
+    const exporter = state.type.textExports?.find((e) => e.id === id);
+    if (!exporter) return false;
+    const ok = await platform.exportFile({
+      data: exporter.export(state.doc),
+      suggestedName: `${base}.${exporter.extension}`,
+      mimeType: exporter.mimeType,
+      filters: [{ name: exporter.label, extensions: [exporter.extension] }],
+    });
+    if (ok) state.notify('info', `Eksporteret som ${exporter.label}`);
+    return ok;
+  } catch (error) {
+    state.notify('error', `Eksport mislykkedes: ${(error as Error).message}`);
+    return false;
+  }
+}
+
+/** Opretter et nyt dokument fra tekst via en af diagramtypernes importører. */
+export async function importText(
+  store: EditorStore,
+  platform: PlatformServices,
+  text: string,
+  importerId: string,
+): Promise<boolean> {
+  if (!(await confirmDiscard(store, platform))) return false;
+  const state = store.getState();
+  for (const type of state.registry.types) {
+    const importer = type.textImports?.find((i) => i.id === importerId);
+    if (!importer) continue;
+    try {
+      state.loadDocument(importer.import(text), { name: null, ref: null, dirty: true });
+      return true;
+    } catch (error) {
+      state.notify('error', `Import mislykkedes: ${(error as Error).message}`);
+      return false;
+    }
+  }
+  return false;
+}

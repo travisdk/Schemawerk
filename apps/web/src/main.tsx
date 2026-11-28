@@ -1,0 +1,49 @@
+import { StrictMode, useCallback } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createRegistry } from '@diagrammix/core';
+import { mindMapDiagramType } from '@diagrammix/diagram-mindmap/react';
+import { DiagrammixEditor, type EditorApi, type EditorStatus } from '@diagrammix/editor';
+import { createAutosaver, loadAutosave } from './autosave';
+import { createWebPlatform } from './web-platform';
+
+declare global {
+  interface Window {
+    /** Editorens API; bruges af end-to-end-tests og til fejlsøgning i konsollen. */
+    diagrammix?: EditorApi;
+  }
+}
+
+const registry = createRegistry([mindMapDiagramType]);
+const platform = createWebPlatform();
+const restored = loadAutosave(registry);
+const autosaver = createAutosaver();
+window.addEventListener('pagehide', () => autosaver.flush());
+
+function App() {
+  const onStatusChange = useCallback((status: EditorStatus) => {
+    document.title = `${status.dirty ? '• ' : ''}${status.title} – Diagrammix`;
+    autosaver.schedule(status.doc, status.fileName, status.dirty);
+  }, []);
+  const onReady = useCallback((api: EditorApi) => {
+    window.diagrammix = api;
+  }, []);
+  return (
+    <DiagrammixEditor
+      registry={registry}
+      platform={platform}
+      {...(restored
+        ? { initialDocument: restored.doc, initialFileName: restored.fileName, initialDirty: restored.dirty }
+        : {})}
+      onStatusChange={onStatusChange}
+      onReady={onReady}
+    />
+  );
+}
+
+const container = document.getElementById('root');
+if (!container) throw new Error('Mangler #root');
+createRoot(container).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

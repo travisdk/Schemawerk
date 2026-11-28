@@ -1,0 +1,49 @@
+export interface FileFilter {
+  readonly name: string;
+  readonly extensions: readonly string[];
+}
+
+/** Uigennemsigtig reference til en fil (en FileSystemFileHandle på web, en sti på desktop). */
+export type FileRef = unknown;
+
+export interface OpenedFile {
+  readonly name: string;
+  readonly text: string;
+  readonly ref: FileRef | null;
+}
+
+export interface SaveRequest {
+  readonly text: string;
+  readonly suggestedName: string;
+  readonly filters: readonly FileFilter[];
+  /** Er der en reference, gemmes direkte uden dialog (almindelig "Gem"). */
+  readonly ref: FileRef | null;
+}
+
+export interface SavedFile {
+  readonly name: string;
+  readonly ref: FileRef | null;
+}
+
+export interface ExportRequest {
+  readonly data: string | Uint8Array;
+  readonly suggestedName: string;
+  readonly mimeType: string;
+  readonly filters: readonly FileFilter[];
+}
+
+/**
+ * Alt editoren har brug for fra værtsplatformen. Web og desktop leverer hver
+ * deres implementering; editoren kender kun dette interface.
+ */
+export interface PlatformServices {
+  readonly kind: 'web' | 'desktop' | 'test';
+  /** Viser en åbn-dialog og læser filen som tekst. null hvis brugeren fortryder. */
+  openTextFile(filters: readonly FileFilter[]): Promise<OpenedFile | null>;
+  /** Gemmer tekst; viser en gem-dialog hvis der ikke er en reference. null hvis fortrudt. */
+  saveTextFile(request: SaveRequest): Promise<SavedFile | null>;
+  /** Gemmer en eksporteret fil (altid via dialog eller download). false hvis fortrudt. */
+  exportFile(request: ExportRequest): Promise<boolean>;
+  /** Spørger brugeren om bekræftelse. */
+  confirm(message: string): Promise<boolean>;
+}

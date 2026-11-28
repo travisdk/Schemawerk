@@ -125,10 +125,10 @@ export interface DiagramAction {
  * diagramtyper gennem dette interface, så nye typer kan tilføjes uden at
  * ændre kernen eller editoren.
  *
- * TNodeComponent er platformens komponenttype (React i editoren); kernen
- * kender ikke til React.
+ * TNodeComponent og TEdgeComponent er platformens komponenttyper (React i
+ * editoren); kernen kender ikke til React.
  */
-export interface DiagramType<TNodeComponent = unknown> {
+export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown> {
   readonly id: string;
   readonly displayName: string;
   createEmptyDocument(options?: { id?: string; title?: string; now?: string }): DiagramDocument;
@@ -137,6 +137,8 @@ export interface DiagramType<TNodeComponent = unknown> {
   validate(doc: DiagramDocument): ValidationIssue[];
   /** Komponent pr. nodetype (node.type). */
   readonly nodeComponents: Readonly<Record<string, TNodeComponent>>;
+  /** Valgfri komponent pr. kanttype (edge.type); ellers tegner editoren en standardkurve. */
+  readonly edgeComponents?: Readonly<Record<string, TEdgeComponent>>;
   readonly keyboard: readonly KeyBinding[];
   /** Laver kommandoen der sætter en nodes tekst (eller null hvis intet ændres). */
   editText(ctx: EditorContext, nodeId: string, text: string): Command | null;
@@ -167,7 +169,7 @@ export function matchesKey(binding: KeyBinding, input: KeyInput): boolean {
 }
 
 export function handleKey(
-  type: DiagramType<unknown>,
+  type: DiagramType<unknown, unknown>,
   ctx: EditorContext,
   input: KeyInput,
 ): EditorEffect | null {

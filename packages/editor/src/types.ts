@@ -1,0 +1,39 @@
+import type { ComponentType } from 'react';
+import type {
+  DiagramDocument,
+  DiagramNode,
+  DiagramType,
+  DiagramTypeRegistry,
+  EdgeLayout,
+  NodeLayout,
+} from '@diagrammix/core';
+
+/** Det en diagramtypes nodekomponent får fra editoren. */
+export interface DiagramNodeProps {
+  readonly node: DiagramNode;
+  readonly layout: NodeLayout;
+  readonly selected: boolean;
+  /** Sat mens noden redigeres; initialText erstatter teksten (fx når man begynder at skrive). */
+  readonly editing: { readonly initialText?: string } | null;
+  /** Noden er mål for en igangværende træk-og-slip. */
+  readonly dropTarget: boolean;
+  onCommitText(text: string): void;
+  onCancelEdit(): void;
+  /** Tab trykket under redigering: gem teksten og lad diagramtypen håndtere Tab. */
+  onTabFromEdit(text: string): void;
+}
+
+export interface DiagramEdgeProps {
+  readonly edge: EdgeLayout;
+  readonly doc: DiagramDocument;
+}
+
+export type EditorDiagramType = DiagramType<
+  ComponentType<DiagramNodeProps>,
+  ComponentType<DiagramEdgeProps>
+>;
+
+export type EditorRegistry = DiagramTypeRegistry<
+  ComponentType<DiagramNodeProps>,
+  ComponentType<DiagramEdgeProps>
+>;

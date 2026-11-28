@@ -1,0 +1,126 @@
+.mm-node {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  color: var(--dmx-ink);
+  transition: box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.mm-text {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  white-space: pre;
+  overflow: visible;
+}
+
+.mm-line {
+  white-space: pre;
+}
+
+.mm-placeholder {
+  color: var(--dmx-muted);
+}
+
+/* Centrum: en mørk pille (lys i mørkt tema). */
+.mm-root {
+  background: var(--dmx-root-fill);
+  color: var(--dmx-root-ink);
+  border-radius: 999px;
+  box-shadow: var(--dmx-shadow);
+}
+
+.mm-root .mm-placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+
+/* Hovedgrene: tonet flade med kant i grenens farve. */
+.mm-branch {
+  border-radius: 10px;
+  border: 1.5px solid var(--branch);
+  background: color-mix(in srgb, var(--branch) 13%, var(--dmx-bg));
+}
+
+/* Dybere emner: tekst på en understregning, som kanten fortsætter i. */
+.mm-leaf {
+  border-radius: 6px 6px 0 0;
+}
+
+.mm-leaf::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--branch);
+}
+
+.mm-selected.mm-root,
+.mm-selected.mm-branch {
+  box-shadow: 0 0 0 3px var(--dmx-bg), 0 0 0 5px var(--dmx-focus);
+}
+
+.mm-selected.mm-leaf {
+  background: color-mix(in srgb, var(--dmx-focus) 16%, transparent);
+  box-shadow: 0 0 0 1.5px var(--dmx-focus);
+}
+
+.mm-drop {
+  box-shadow: 0 0 0 3px var(--dmx-bg), 0 0 0 5px var(--branch), 0 0 0 9px color-mix(in srgb, var(--branch) 25%, transparent) !important;
+}
+
+.mm-drop.mm-root {
+  box-shadow: 0 0 0 3px var(--dmx-bg), 0 0 0 5px var(--dmx-accent), 0 0 0 9px var(--dmx-accent-soft) !important;
+}
+
+.mm-badge {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--branch);
+  color: var(--dmx-bg);
+  font: 700 10px/20px var(--dmx-font);
+  text-align: center;
+}
+
+.mm-side-right .mm-badge,
+.mm-side-center .mm-badge {
+  right: 2px;
+}
+
+.mm-side-left .mm-badge {
+  left: 2px;
+}
+
+.mm-editor {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+}
+
+.mm-editor-center {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.mm-editor-start {
+  left: 0;
+}
+
+.mm-editor-end {
+  right: 0;
+}
+
+.mm-edge {
+  fill: none;
+  stroke-linecap: round;
+}
