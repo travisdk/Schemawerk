@@ -3,6 +3,7 @@ import {
   createId,
   insertEdge,
   insertNode,
+  type DiagramEdge,
   removeEdge,
   removeNode,
   setNodeData,
@@ -155,4 +156,32 @@ export function findFreeSpot(
     if (!occupied.some((r) => rectsOverlap(r, rect, 12))) return candidate;
   }
   return { x: snap(preferred.x), y: snap(preferred.y) };
+}
+
+/** Flytter en node til et andet indeks i dokumentets rækkefølge (fx deltagernes orden). */
+export function reorderNode(
+  doc: DiagramDocument,
+  id: string,
+  index: number,
+  label = 'Flyt',
+): Command | null {
+  const from = doc.nodes.findIndex((n) => n.id === id);
+  const node = doc.nodes[from];
+  const to = Math.max(0, Math.min(index, doc.nodes.length - 1));
+  if (!node || from === to) return null;
+  return composite(label, [removeNode(id, label), insertNode(node, to, label)]);
+}
+
+/** Flytter en kant til et andet indeks i rækkefølgen (fx en beskeds plads i tiden). */
+export function reorderEdge(
+  doc: DiagramDocument,
+  id: string,
+  index: number,
+  label = 'Flyt',
+): Command | null {
+  const from = doc.edges.findIndex((e) => e.id === id);
+  const edge: DiagramEdge | undefined = doc.edges[from];
+  const to = Math.max(0, Math.min(index, doc.edges.length - 1));
+  if (!edge || from === to) return null;
+  return composite(label, [removeEdge(id, label), insertEdge(edge, to, label)]);
 }

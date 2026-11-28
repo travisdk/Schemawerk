@@ -1,0 +1,110 @@
+.act-action,
+.act-control,
+.act-lane {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  color: var(--dmx-ink);
+}
+
+.act-action {
+  border: 1.4px solid var(--uml-line);
+  background: var(--uml-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: pre;
+}
+
+.act-action.act-selected {
+  box-shadow:
+    0 0 0 3px var(--dmx-bg),
+    0 0 0 5px var(--dmx-focus);
+}
+
+.act-shape {
+  display: block;
+  overflow: visible;
+}
+
+.act-fill {
+  fill: var(--uml-line);
+}
+
+.act-ring {
+  fill: var(--uml-surface);
+  stroke: var(--uml-line);
+  stroke-width: 1.4px;
+}
+
+.act-cross {
+  stroke: var(--uml-line);
+  stroke-width: 1.4px;
+}
+
+.act-control.act-selected {
+  outline: 2px solid var(--dmx-focus);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.act-lane {
+  border: 1.2px solid var(--uml-line);
+  background: color-mix(in srgb, var(--uml-surface) 45%, transparent);
+}
+
+.act-lane-selected {
+  border-color: var(--dmx-focus);
+  box-shadow: 0 0 0 1.5px var(--dmx-focus);
+}
+
+.act-lane-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--uml-line);
+  cursor: grab;
+}
+
+.act-lane-title:hover {
+  background: color-mix(in srgb, var(--uml-header) 70%, transparent);
+}
+
+.act-lane-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+}
+
+.act-lane-edge-left {
+  left: -4px;
+}
+
+.act-lane-edge-right {
+  right: -4px;
+}
+
+.act-lane-empty {
+  position: absolute;
+  inset: 32px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dmx-muted);
+  font: 12px var(--dmx-font);
+}
+
+.act-editor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  pointer-events: auto;
+}
+
+.act-lane .act-editor {
+  top: 16px;
+}

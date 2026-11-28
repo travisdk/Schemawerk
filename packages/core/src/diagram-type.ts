@@ -138,6 +138,8 @@ export interface DiagramAction {
   readonly id: string;
   readonly label: string;
   readonly shortcut?: string;
+  /** Handlinger med samme gruppe vises samlet i en menu med gruppens navn. */
+  readonly group?: string;
   isEnabled(ctx: EditorContext): boolean;
   run(ctx: EditorContext): EditorEffect | null;
 }

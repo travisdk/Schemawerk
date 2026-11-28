@@ -12,7 +12,9 @@
   "dependencies": {
     "@diagrammix/core": "workspace:*",
     "@diagrammix/diagram-mindmap": "workspace:*",
+    "@diagrammix/diagram-uml-activity": "workspace:*",
     "@diagrammix/diagram-uml-class": "workspace:*",
+    "@diagrammix/diagram-uml-sequence": "workspace:*",
     "@diagrammix/diagram-uml-state": "workspace:*",
     "@diagrammix/diagram-uml-usecase": "workspace:*",
     "@diagrammix/editor": "workspace:*",

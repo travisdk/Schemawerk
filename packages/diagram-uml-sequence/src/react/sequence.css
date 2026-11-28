@@ -1,0 +1,106 @@
+.seq-participant {
+  position: absolute;
+  inset: 0;
+  color: var(--dmx-ink);
+}
+
+.seq-header {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  cursor: grab;
+}
+
+.seq-box {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: pre;
+  border: 1.4px solid var(--uml-line);
+  border-radius: 4px;
+  background: var(--uml-header);
+}
+
+.seq-figure {
+  display: block;
+  overflow: visible;
+}
+
+.seq-figure circle {
+  fill: var(--uml-surface);
+  stroke: var(--uml-line);
+  stroke-width: 1.6px;
+}
+
+.seq-figure path {
+  fill: none;
+  stroke: var(--uml-line);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+}
+
+.seq-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  white-space: pre;
+}
+
+.seq-lifeline {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 6px);
+  width: 12px;
+}
+
+.seq-lifeline::before {
+  content: '';
+  position: absolute;
+  left: 5.4px;
+  top: 0;
+  bottom: 0;
+  border-left: 1.2px dashed var(--dmx-muted);
+}
+
+.seq-selected .seq-box {
+  box-shadow:
+    0 0 0 3px var(--dmx-bg),
+    0 0 0 5px var(--dmx-focus);
+}
+
+.seq-selected .seq-lifeline::before {
+  border-left-color: var(--dmx-focus);
+  border-left-style: solid;
+}
+
+.seq-selected[data-kind='actor'] .seq-header {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--dmx-focus) 12%, transparent);
+  box-shadow: 0 0 0 1.5px var(--dmx-focus);
+}
+
+.seq-editor {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: auto;
+}
+
+/* Sideprikkerne sidder ud for hovedet, ikke midt på den lange livslinje. */
+.dmx-node-shell[data-node-type='uml.participant'] .react-flow__handle.dmx-connector-left,
+.dmx-node-shell[data-node-type='uml.participant'] .react-flow__handle.dmx-connector-right {
+  top: 20px;
+}
+
+.dmx-node-shell[data-node-type='uml.seq-actor'] .react-flow__handle.dmx-connector-left,
+.dmx-node-shell[data-node-type='uml.seq-actor'] .react-flow__handle.dmx-connector-right {
+  top: 30px;
+}

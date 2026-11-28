@@ -2,7 +2,8 @@ import { estimateTextWidth, type Point, type Rect } from '@diagrammix/core';
 import { add, center, direction, distance, normal, round2 } from './geometry';
 
 /** Hvordan en relations ende tegnes. */
-export type EndStyle = 'none' | 'arrow' | 'triangle' | 'diamond' | 'filled-diamond';
+export type EndStyle =
+  'none' | 'arrow' | 'filled-arrow' | 'triangle' | 'diamond' | 'filled-diamond';
 
 /** Hvilke tekster en relation kan bære. */
 export type LabelMode = 'none' | 'name' | 'all';
@@ -72,6 +73,19 @@ export function endShape(
           fill: 'none',
         },
         lineEnd: tip,
+      };
+    }
+    case 'filled-arrow': {
+      const base = add(tip, dir, -ARROW.length);
+      return {
+        shape: {
+          path: pathOf(
+            [tip, add(base, n, ARROW.half * 0.85), add(base, n, -ARROW.half * 0.85)],
+            true,
+          ),
+          fill: 'stroke',
+        },
+        lineEnd: base,
       };
     }
     case 'triangle': {

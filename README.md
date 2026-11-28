@@ -1,9 +1,9 @@
 # Diagrammix
 
 Diagrammix er et diagramværktøj, der kører både som webapp og som desktop-app ud fra den samme
-kodebase. Diagramtyperne er **mind map**, **UML-klassediagram**, **UML-use case-diagram** og
-**UML-tilstandsdiagram**. Arkitekturen er lavet, så nye diagramtyper (aktivitets- og
-sekvensdiagrammer er de næste) kan tilføjes uden at ændre kernen eller editoren.
+kodebase. Diagramtyperne er **mind map** og UML-diagrammerne **klasse**, **use case**,
+**tilstand**, **aktivitet** og **sekvens**. Arkitekturen er lavet, så nye diagramtyper kan
+tilføjes uden at ændre kernen eller editoren.
 
 ## Funktioner i mind map
 
@@ -89,6 +89,33 @@ sekvensdiagrammer er de næste) kan tilføjes uden at ændre kernen eller editor
   PlantUML; import fra PlantUML (`[*]`, `state`, `<<choice>>`, aktiviteter, retningspile som
   `-down->`).
 
+## Funktioner i UML-aktivitetsdiagram
+
+- **Handlinger** (afrundede), **beslutning/sammenfletning** (rombe), **fork/join** (bjælke),
+  **start**, **slut** og **flowslut** (cirkel med kryds) under «Kontrolelement». `Insert` laver
+  en handling under den valgte og forbinder dem, så forløbet kan bygges med tastaturet.
+- **Kontrolflow** trækkes mellem elementerne og kan have en vagt, fx `[på lager]`. Reglerne
+  håndhæves (intet ind i start, intet ud af slut/flowslut).
+- **Svømmebaner** («Ny bane») står side om side med fælles top og bund og omslutter deres
+  elementer. Træk et element ind i en bane for at flytte det dertil; træk i banens titel for at
+  flytte hele banen.
+- «Arrangér» lægger forløbet ovenfra og ned med en kolonne pr. bane.
+- Tekstformatet er **Mermaid** (flowchart med udvidede former og subgraphs som baner), som kan
+  udtrykke vilkårlige forløb og vises direkte på bl.a. GitHub. Import forstår også de klassiske
+  former (`(( ))`, `{ }`, `((( )))`) og kæder som `a --> b -->|ja| c`.
+
+## Funktioner i UML-sekvensdiagram
+
+- **Deltagere** og **aktører** står på række med livslinjer; layoutet er helt automatisk, og
+  afstanden tilpasses beskedernes tekster.
+- **Beskeder** trækkes fra en prik på én deltager til en anden livslinje (eller samme, for en
+  besked til sig selv), og teksten kan skrives med det samme (`Escape` fortryder). Typer:
+  synkron (udfyldt pil), asynkron (åben pil) og svar (stiplet).
+- Rækkefølge: træk en deltager sidelæns, eller brug `Alt+←/→`. Beskeder flyttes i tid med
+  `Alt+↑/↓` (eller «Tidligere»/«Senere»). Piletaster uden `Alt` går mellem deltagere og beskeder.
+- Eksport til SVG, PNG og PlantUML; import fra PlantUML (`participant`, `actor`, `database` m.fl.,
+  `->`, `->>`, `-->`, omvendte pile og implicitte deltagere).
+
 ## Struktur
 
 ```
@@ -109,6 +136,10 @@ packages/
                     medlemmerne), relationsregler, arrangering, PlantUML og SVG.
   diagram-uml-state/ Tilstandsdiagrammet: tilstande med aktiviteter, start/slut/valg,
                     transitioner inkl. løkker, PlantUML og SVG.
+  diagram-uml-activity/ Aktivitetsdiagrammet: handlinger, kontrolelementer, svømmebaner,
+                    arrangering, Mermaid og SVG.
+  diagram-uml-sequence/ Sekvensdiagrammet: deltagere, automatisk layout med livslinjer,
+                    beskeder i tidsorden, PlantUML og SVG.
   editor/           React-editoren: lærred (React Flow), værktøjslinje, tastatur, Zustand-store
                     og PlatformServices-interfacet. Kender hverken web eller Tauri.
 apps/
@@ -190,12 +221,15 @@ fordi `tauri-plugin-dialog` 2.8.4 endnu bygger mod gtk 0.18, mens Tauri 2.13 er 
 En diagramtype er en pakke der implementerer `DiagramType` fra `@diagrammix/core`. Hverken kernen
 eller editoren skal ændres.
 
-Til de kommende UML-typer (aktivitet, sekvens) er det meste allerede i `@diagrammix/uml-common`:
+Nye UML-agtige typer kan genbruge det meste fra `@diagrammix/uml-common`:
 `freeformKeyboard()` (med egen flyt/slet), `moveNodeTo`, `connectNodes` (evt. med løkker og
 dubletter), `deleteElement`, `routeEdges` (kanter klippet til rektangel, ellipse eller rombe,
 parallelle kanter side om side, løkker, faste tekster), `arrangeLayered` (med cyklusbrydning) og
-`RelationEdge`. Et nodelayout kan desuden have `zIndex`, `passThrough` (rammer man kan klikke
-igennem) og `connectable: false`. En ny type definerer hovedsageligt sine nodeformer,
+`RelationEdge`, samt `reorderNode`/`reorderEdge` til typer hvor rækkefølgen betyder noget.
+Et nodelayout kan desuden have `zIndex`, `passThrough` (rammer man kan klikke igennem) og
+`connectable: false`, og en handling kan have en `group`, så den vises i en menu.
+`diagram-uml-sequence` viser at en type også kan have et helt automatisk layout og bruge
+`moveNode` til at ændre rækkefølge i stedet for position. En ny type definerer hovedsageligt sine nodeformer,
 relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste skabelon.
 
 1. **Opret pakken** `packages/diagram-<navn>` med samme opsætning som `diagram-mindmap`
@@ -239,7 +273,9 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
   relationsender, fri placering og auto-arrangering (uml-common); klassetekst, kommandoer,
   layout, tastatur, validering, PlantUML frem og tilbage og SVG (klassediagram); omrids-klipning,
   parallelle kanter og løkker (uml-common); systemgrænser og medlemskab, relationsregler og
-  arrangering (use case); tilstandstekst, transitionsregler og løkker (tilstand); store og
+  arrangering (use case); tilstandstekst, transitionsregler og løkker (tilstand); baner,
+  flowregler, arrangering og Mermaid frem og tilbage (aktivitet); automatisk layout,
+  rækkefølge af deltagere og beskeder og PlantUML (sekvens); store og
   filhandlinger mod en falsk platform og en minimal testdiagramtype (editor).
 - **End-to-end (Playwright)** mod produktionsbuildet af webappen i Chromium og WebKit:
   oprettelse med Tab/Enter, piletaster, redigering, sletning, fold, undo/redo, træk-og-slip,
@@ -251,7 +287,9 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
   ved dobbeltklik i systemet, associationer og «include», medlemskab ved træk ind og ud,
   flytning af hele systemet og PlantUML. For tilstande: forløb med `Insert`, redigering af
   tilstande og transitioner, løkker, start/slut/valg, afvisning af ugyldige transitioner,
-  PlantUML og SVG.
+  PlantUML og SVG. For aktivitet: forløb med tastatur og kontrolelementer, vagter, baner og
+  Mermaid. For sekvens: deltagere, beskeder med tekst, svar, fortryd af ny besked, rækkefølge
+  med træk og `Alt+↑` samt PlantUML.
 
 ## Licenser
 

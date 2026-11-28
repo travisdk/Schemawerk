@@ -41,9 +41,15 @@ importers:
       '@diagrammix/diagram-mindmap':
         specifier: workspace:*
         version: link:../../packages/diagram-mindmap
+      '@diagrammix/diagram-uml-activity':
+        specifier: workspace:*
+        version: link:../../packages/diagram-uml-activity
       '@diagrammix/diagram-uml-class':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-class
+      '@diagrammix/diagram-uml-sequence':
+        specifier: workspace:*
+        version: link:../../packages/diagram-uml-sequence
       '@diagrammix/diagram-uml-state':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-state
@@ -96,9 +102,15 @@ importers:
       '@diagrammix/diagram-mindmap':
         specifier: workspace:*
         version: link:../../packages/diagram-mindmap
+      '@diagrammix/diagram-uml-activity':
+        specifier: workspace:*
+        version: link:../../packages/diagram-uml-activity
       '@diagrammix/diagram-uml-class':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-class
+      '@diagrammix/diagram-uml-sequence':
+        specifier: workspace:*
+        version: link:../../packages/diagram-uml-sequence
       '@diagrammix/diagram-uml-state':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-state
@@ -174,7 +186,63 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)
 
+  packages/diagram-uml-activity:
+    dependencies:
+      '@diagrammix/core':
+        specifier: workspace:*
+        version: link:../core
+      '@diagrammix/uml-common':
+        specifier: workspace:*
+        version: link:../uml-common
+    devDependencies:
+      '@diagrammix/editor':
+        specifier: workspace:*
+        version: link:../editor
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@xyflow/react':
+        specifier: 12.12.1
+        version: 12.12.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@24.10.13)
+
   packages/diagram-uml-class:
+    dependencies:
+      '@diagrammix/core':
+        specifier: workspace:*
+        version: link:../core
+      '@diagrammix/uml-common':
+        specifier: workspace:*
+        version: link:../uml-common
+    devDependencies:
+      '@diagrammix/editor':
+        specifier: workspace:*
+        version: link:../editor
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@xyflow/react':
+        specifier: 12.12.1
+        version: 12.12.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@24.10.13)
+
+  packages/diagram-uml-sequence:
     dependencies:
       '@diagrammix/core':
         specifier: workspace:*

@@ -8,6 +8,7 @@ import {
   matchesKey,
   type DiagramDocument,
   type ColorChoice,
+  type DiagramAction,
   type KeyInput,
   type TextImport,
 } from '@diagrammix/core';
@@ -334,19 +335,41 @@ function EditorShell({
           />
         </div>
         <div className="dmx-group">
-          {(type.actions ?? []).map((action) => (
-            <ToolButton
-              key={action.id}
-              label={action.label}
-              title={action.shortcut ? `${action.label} (${action.shortcut})` : action.label}
-              disabled={!action.isEnabled(ctx)}
-              onClick={() => {
-                const state = store.getState();
-                state.dispatch(action.run(state.context()));
-                if (!store.getState().editing) refocus();
-              }}
-            />
-          ))}
+          {groupActions(type.actions ?? []).map((entry) =>
+            'group' in entry ? (
+              <Menu
+                key={entry.group}
+                label={entry.group}
+                items={entry.actions.map((action) => ({
+                  id: action.id,
+                  label: action.label,
+                  ...(action.shortcut ? { hint: action.shortcut } : {}),
+                  disabled: !action.isEnabled(ctx),
+                  onSelect: () => {
+                    const state = store.getState();
+                    state.dispatch(action.run(state.context()));
+                    if (!store.getState().editing) refocus();
+                  },
+                }))}
+              />
+            ) : (
+              <ToolButton
+                key={entry.action.id}
+                label={entry.action.label}
+                title={
+                  entry.action.shortcut
+                    ? `${entry.action.label} (${entry.action.shortcut})`
+                    : entry.action.label
+                }
+                disabled={!entry.action.isEnabled(ctx)}
+                onClick={() => {
+                  const state = store.getState();
+                  state.dispatch(entry.action.run(state.context()));
+                  if (!store.getState().editing) refocus();
+                }}
+              />
+            ),
+          )}
         </div>
         {type.connectionKinds && type.connectionKinds.length > 0 && (
           <div className="dmx-group">
@@ -519,6 +542,23 @@ function EditorShell({
       )}
     </div>
   );
+}
+
+/** Samler handlinger med samme gruppe (i den rækkefølge gruppen først optræder). */
+function groupActions(
+  actions: readonly DiagramAction[],
+): ({ action: DiagramAction } | { group: string; actions: DiagramAction[] })[] {
+  const result: ({ action: DiagramAction } | { group: string; actions: DiagramAction[] })[] = [];
+  for (const action of actions) {
+    if (!action.group) {
+      result.push({ action });
+      continue;
+    }
+    const existing = result.find((e) => 'group' in e && e.group === action.group);
+    if (existing && 'group' in existing) existing.actions.push(action);
+    else result.push({ group: action.group, actions: [action] });
+  }
+  return result;
 }
 
 function colorValue(choices: readonly ColorChoice[], id: string | null): string {

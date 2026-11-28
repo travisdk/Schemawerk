@@ -568,6 +568,7 @@ textarea.dmx-text-input {
   pointer-events: none !important;
 }
 
-.react-flow__node.dmx-pass-through .dmx-hit {
+.react-flow__node.dmx-pass-through .dmx-hit,
+.react-flow__node.dmx-pass-through .react-flow__handle.dmx-connector {
   pointer-events: auto;
 }

@@ -6,7 +6,9 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { ask } from '@tauri-apps/plugin-dialog';
 import { createRegistry } from '@diagrammix/core';
 import { mindMapDiagramType } from '@diagrammix/diagram-mindmap/react';
+import { umlActivityDiagramType } from '@diagrammix/diagram-uml-activity/react';
 import { umlClassDiagramType } from '@diagrammix/diagram-uml-class/react';
+import { umlSequenceDiagramType } from '@diagrammix/diagram-uml-sequence/react';
 import { umlStateDiagramType } from '@diagrammix/diagram-uml-state/react';
 import { umlUseCaseDiagramType } from '@diagrammix/diagram-uml-usecase/react';
 import { DiagrammixEditor, type EditorApi, type EditorStatus } from '@diagrammix/editor';
@@ -17,6 +19,8 @@ const registry = createRegistry([
   umlClassDiagramType,
   umlUseCaseDiagramType,
   umlStateDiagramType,
+  umlActivityDiagramType,
+  umlSequenceDiagramType,
 ]);
 const platform = createTauriPlatform();
 
@@ -39,6 +43,12 @@ function runMenuCommand(api: EditorApi, id: string): void {
       break;
     case 'new-uml-state':
       void api.newDocument('uml-state');
+      break;
+    case 'new-uml-activity':
+      void api.newDocument('uml-activity');
+      break;
+    case 'new-uml-sequence':
+      void api.newDocument('uml-sequence');
       break;
     case 'open':
       void api.open();
@@ -72,6 +82,12 @@ function runMenuCommand(api: EditorApi, id: string): void {
       break;
     case 'import-plantuml-state':
       api.openImport('plantuml-state');
+      break;
+    case 'import-mermaid-activity':
+      api.openImport('mermaid-activity');
+      break;
+    case 'import-plantuml-sequence':
+      api.openImport('plantuml-sequence');
       break;
     case 'undo':
       api.undo();

@@ -109,3 +109,35 @@ describe('parallelle relationer og løkker', () => {
     ).not.toBeNull();
   });
 });
+
+describe('rækkefølge og udfyldt pil', () => {
+  it('reorderNode og reorderEdge flytter og kan fortrydes', async () => {
+    const { reorderEdge, reorderNode } = await import('./freeform');
+    const doc = {
+      id: 'd',
+      diagramType: 't',
+      schemaVersion: 1,
+      styles: {},
+      metadata: { title: '', createdAt: '', modifiedAt: '' },
+      nodes: ['a', 'b', 'c'].map((id) => ({ id, type: 'x', text: id, data: {} })),
+      edges: ['e1', 'e2'].map((id) => ({ id, type: 'x', source: 'a', target: 'b', data: {} })),
+    };
+    const moved = reorderNode(doc, 'a', 2);
+    const result = moved?.apply(doc);
+    expect(result?.doc.nodes.map((n) => n.id)).toEqual(['b', 'c', 'a']);
+    expect(result && result.inverse.apply(result.doc).doc).toEqual(doc);
+    expect(reorderNode(doc, 'a', 0)).toBeNull();
+    expect(
+      reorderEdge(doc, 'e2', 0)
+        ?.apply(doc)
+        .doc.edges.map((e) => e.id),
+    ).toEqual(['e2', 'e1']);
+  });
+
+  it('filled-arrow er udfyldt og afkorter linjen', async () => {
+    const { endShape } = await import('./relations');
+    const r = endShape('filled-arrow', { x: 100, y: 0 }, { x: 1, y: 0 });
+    expect(r.shape.fill).toBe('stroke');
+    expect(r.lineEnd.x).toBeLessThan(100);
+  });
+});

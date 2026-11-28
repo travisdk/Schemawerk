@@ -26,7 +26,7 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let export = SubmenuBuilder::new(app, "Eksportér")
         .item(&item(app, "export-svg", "SVG-billede…", None)?)
         .item(&item(app, "export-png", "PNG-billede…", None)?)
-        .item(&item(app, "export-text", "Tekst (Markdown / PlantUML)…", None)?)
+        .item(&item(app, "export-text", "Tekst (Markdown / PlantUML / Mermaid)…", None)?)
         .build()?;
 
     let file = SubmenuBuilder::new(app, "Fil")
@@ -35,6 +35,8 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .item(&item(app, "new-uml-class", "Nyt UML-klassediagram", None)?)
         .item(&item(app, "new-uml-usecase", "Nyt UML-use case-diagram", None)?)
         .item(&item(app, "new-uml-state", "Nyt UML-tilstandsdiagram", None)?)
+        .item(&item(app, "new-uml-activity", "Nyt UML-aktivitetsdiagram", None)?)
+        .item(&item(app, "new-uml-sequence", "Nyt UML-sekvensdiagram", None)?)
         .item(&item(app, "open", "Åbn…", Some("CmdOrCtrl+O"))?)
         .separator()
         .item(&item(app, "save", "Gem", Some("CmdOrCtrl+S"))?)
@@ -45,6 +47,8 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .item(&item(app, "import-plantuml", "Importér PlantUML (klasse)…", None)?)
         .item(&item(app, "import-plantuml-usecase", "Importér PlantUML (use case)…", None)?)
         .item(&item(app, "import-plantuml-state", "Importér PlantUML (tilstand)…", None)?)
+        .item(&item(app, "import-mermaid-activity", "Importér Mermaid (aktivitet)…", None)?)
+        .item(&item(app, "import-plantuml-sequence", "Importér PlantUML (sekvens)…", None)?)
         .separator()
         .item(&PredefinedMenuItem::quit(app, Some("Afslut"))?)
         .build()?;

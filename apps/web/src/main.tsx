@@ -2,7 +2,9 @@ import { StrictMode, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createRegistry } from '@diagrammix/core';
 import { mindMapDiagramType } from '@diagrammix/diagram-mindmap/react';
+import { umlActivityDiagramType } from '@diagrammix/diagram-uml-activity/react';
 import { umlClassDiagramType } from '@diagrammix/diagram-uml-class/react';
+import { umlSequenceDiagramType } from '@diagrammix/diagram-uml-sequence/react';
 import { umlStateDiagramType } from '@diagrammix/diagram-uml-state/react';
 import { umlUseCaseDiagramType } from '@diagrammix/diagram-uml-usecase/react';
 import { DiagrammixEditor, type EditorApi, type EditorStatus } from '@diagrammix/editor';
@@ -21,6 +23,8 @@ const registry = createRegistry([
   umlClassDiagramType,
   umlUseCaseDiagramType,
   umlStateDiagramType,
+  umlActivityDiagramType,
+  umlSequenceDiagramType,
 ]);
 const platform = createWebPlatform();
 const restored = loadAutosave(registry);
