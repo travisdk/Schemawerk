@@ -104,3 +104,99 @@
 .dmx-node-shell[data-node-type='uml.seq-actor'] .react-flow__handle.dmx-connector-right {
   top: 30px;
 }
+
+/* Aktiveringsbjælke oven på livslinjen. */
+.seq-bar {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.2px solid var(--uml-line);
+  background: var(--uml-surface);
+}
+
+.seq-selected .seq-bar {
+  border-color: var(--dmx-focus);
+}
+
+/* Rammer (kombinerede fragmenter) og deres else-grene. */
+.seq-frame {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  color: var(--dmx-ink);
+}
+
+.seq-fragment {
+  border: 1.2px solid var(--uml-line);
+}
+
+.seq-else {
+  border-top: 1.2px dashed var(--uml-line);
+}
+
+.seq-tab {
+  position: absolute;
+  left: -1.2px;
+  top: -1.2px;
+  display: block;
+  overflow: visible;
+  cursor: pointer;
+}
+
+.seq-tab path {
+  fill: var(--uml-header);
+  stroke: var(--uml-line);
+  stroke-width: 1.2px;
+}
+
+.seq-tab text {
+  fill: var(--dmx-ink);
+  dominant-baseline: central;
+}
+
+.seq-guard {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  white-space: pre;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.seq-guard-empty {
+  min-width: 24px;
+}
+
+.seq-else .seq-guard-empty {
+  color: var(--dmx-muted);
+}
+
+.seq-guard:hover {
+  background: color-mix(in srgb, var(--uml-header) 70%, transparent);
+}
+
+.seq-frame-selected.seq-fragment {
+  border-color: var(--dmx-focus);
+  box-shadow: 0 0 0 1px var(--dmx-focus);
+}
+
+.seq-frame-selected.seq-else {
+  border-top: 2px dashed var(--dmx-focus);
+}
+
+.seq-frame-selected .seq-tab path {
+  stroke: var(--dmx-focus);
+  stroke-width: 2px;
+}
+
+.seq-frame-selected .seq-guard {
+  color: var(--dmx-focus);
+}
+
+.seq-frame-editor {
+  position: absolute;
+  top: -2px;
+  z-index: 5;
+  pointer-events: auto;
+}

@@ -111,10 +111,20 @@ tilføjes uden at ændre kernen eller editoren.
 - **Beskeder** trækkes fra en prik på én deltager til en anden livslinje (eller samme, for en
   besked til sig selv), og teksten kan skrives med det samme (`Escape` fortryder). Typer:
   synkron (udfyldt pil), asynkron (åben pil) og svar (stiplet).
+- **Aktiveringsbjælker** udledes automatisk: en synkron besked aktiverer modtageren, og et svar
+  fra den afslutter aktiveringen; et synkront kald til sig selv giver en indlejret bjælke.
+  Pilene starter og ender på bjælkernes kanter.
+- **Kombinerede fragmenter** (`alt`, `opt`, `loop`, `par`, `break`, `critical`): vælg en
+  besked og brug menuen «Ramme». Er beskeden et kald, kommer hele kaldet til og med svaret
+  med. Rammer kan ligge i hinanden; «Ny else-gren» deler en `alt`/`par` ved den valgte
+  besked. Klik på fanen eller betingelsen for at vælge en ramme (`Enter` redigerer
+  betingelsen, «Ramme» skifter type, `Delete` pakker den ud). Tomme rammer fjernes af sig selv.
 - Rækkefølge: træk en deltager sidelæns, eller brug `Alt+←/→`. Beskeder flyttes i tid med
-  `Alt+↑/↓` (eller «Tidligere»/«Senere»). Piletaster uden `Alt` går mellem deltagere og beskeder.
-- Eksport til SVG, PNG og PlantUML; import fra PlantUML (`participant`, `actor`, `database` m.fl.,
-  `->`, `->>`, `-->`, omvendte pile og implicitte deltagere).
+  `Alt+↑/↓` (eller «Tidligere»/«Senere»); ved en rammekant krydses kanten ét skridt ad gangen
+  (ud af, ind i eller over i nabogrenen). Piletaster uden `Alt` går mellem deltagere og beskeder.
+- Eksport til SVG, PNG og PlantUML (med `activate`/`deactivate` og rammer); import fra PlantUML
+  (`participant`, `actor`, `database` m.fl., `->`, `->>`, `-->`, omvendte pile, implicitte
+  deltagere og `alt`/`else`/`opt`/`loop`/`par`/`break`/`critical`/`end`; `group` ignoreres).
 
 ## Struktur
 
@@ -139,7 +149,8 @@ packages/
   diagram-uml-activity/ Aktivitetsdiagrammet: handlinger, kontrolelementer, svømmebaner,
                     arrangering, Mermaid og SVG.
   diagram-uml-sequence/ Sekvensdiagrammet: deltagere, automatisk layout med livslinjer,
-                    beskeder i tidsorden, PlantUML og SVG.
+                    beskeder i tidsorden, aktiveringsbjælker, rammer (fragmenter),
+                    PlantUML og SVG.
   editor/           React-editoren: lærred (React Flow), værktøjslinje, tastatur, Zustand-store
                     og PlatformServices-interfacet. Kender hverken web eller Tauri.
 apps/
@@ -275,7 +286,8 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
   parallelle kanter og løkker (uml-common); systemgrænser og medlemskab, relationsregler og
   arrangering (use case); tilstandstekst, transitionsregler og løkker (tilstand); baner,
   flowregler, arrangering og Mermaid frem og tilbage (aktivitet); automatisk layout,
-  rækkefølge af deltagere og beskeder og PlantUML (sekvens); store og
+  rækkefølge af deltagere og beskeder, aktiveringer, rammer (indramning, else-grene,
+  flytning over rammekanter, oprydning) og PlantUML (sekvens); store og
   filhandlinger mod en falsk platform og en minimal testdiagramtype (editor).
 - **End-to-end (Playwright)** mod produktionsbuildet af webappen i Chromium og WebKit:
   oprettelse med Tab/Enter, piletaster, redigering, sletning, fold, undo/redo, træk-og-slip,
@@ -289,7 +301,8 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
   tilstande og transitioner, løkker, start/slut/valg, afvisning af ugyldige transitioner,
   PlantUML og SVG. For aktivitet: forløb med tastatur og kontrolelementer, vagter, baner og
   Mermaid. For sekvens: deltagere, beskeder med tekst, svar, fortryd af ny besked, rækkefølge
-  med træk og `Alt+↑` samt PlantUML.
+  med træk og `Alt+↑`, rammer (alt/else, indlejret loop, klik gennem rammer, udpakning og
+  fortryd), aktiveringsbjælker samt PlantUML.
 
 ## Licenser
 

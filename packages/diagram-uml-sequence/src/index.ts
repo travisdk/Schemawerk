@@ -1,4 +1,6 @@
 export * from './constants';
+export * from './structure';
+export * from './fragments';
 export * from './layout';
 export * from './commands';
 export * from './plantuml';

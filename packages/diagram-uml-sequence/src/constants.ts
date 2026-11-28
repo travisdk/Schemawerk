@@ -60,3 +60,25 @@ export const MESSAGES: Readonly<Record<string, MessageKind>> = {
 export const SEQUENCE_CONNECTION_KINDS: readonly ConnectionKind[] = Object.entries(MESSAGES).map(
   ([id, m]) => ({ id, label: m.label, hint: m.hint }),
 );
+
+/** Kombineret fragment (ramme om beskeder); noden er også rammens første gren. */
+export const FRAGMENT_NODE = 'uml.fragment';
+/** Ekstra gren i et alt-/par-fragment, adskilt af en stiplet linje. */
+export const ELSE_NODE = 'uml.else';
+
+export interface FragmentOperator {
+  readonly label: string;
+  /** Om fragmentet kan have flere grene (else). */
+  readonly branches: boolean;
+  /** Om man straks skal skrive en betingelse, når rammen oprettes. */
+  readonly guard: boolean;
+}
+
+export const FRAGMENT_OPERATORS: Readonly<Record<string, FragmentOperator>> = {
+  alt: { label: 'alt – alternativer', branches: true, guard: true },
+  opt: { label: 'opt – valgfrit', branches: false, guard: true },
+  loop: { label: 'loop – gentagelse', branches: false, guard: true },
+  par: { label: 'par – parallelt', branches: true, guard: false },
+  break: { label: 'break – afbryd', branches: false, guard: true },
+  critical: { label: 'critical – kritisk region', branches: false, guard: false },
+};

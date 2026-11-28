@@ -7,6 +7,9 @@ import {
 } from '@diagrammix/core';
 import {
   ASYNC_MESSAGE,
+  ELSE_NODE,
+  FRAGMENT_NODE,
+  FRAGMENT_OPERATORS,
   MESSAGES,
   PARTICIPANT_NODE,
   REPLY_MESSAGE,
@@ -14,27 +17,75 @@ import {
   SYNC_MESSAGE,
   UML_SEQUENCE_TYPE_ID,
 } from './constants';
-import { isParticipant } from './layout';
+import { cleanupFragments } from './fragments';
+import {
+  computeActivations,
+  containerChain,
+  isParticipant,
+  operatorOf,
+  sequenceStructure,
+} from './structure';
 
 const quote = (text: string) => `"${text.replace(/"/g, "'")}"`;
 
 export function toPlantUmlSequence(doc: DiagramDocument): string {
   const out = ['@startuml'];
   if (doc.metadata.title) out.push(`title ${doc.metadata.title}`);
+  const s = sequenceStructure(doc);
   const ref = new Map<string, string>();
   doc.nodes.filter(isParticipant).forEach((n, i) => {
     const id = `P${i + 1}`;
     ref.set(n.id, id);
     out.push(`${n.type === SEQ_ACTOR_NODE ? 'actor' : 'participant'} ${quote(n.text)} as ${id}`);
   });
-  for (const e of doc.edges) {
+  const activations = computeActivations(s.messages);
+  const guard = (id: string) => {
+    const text = s.nodeById.get(id)?.text ?? '';
+    return text ? ` ${text}` : '';
+  };
+  // Åbne grene fra yderst til inderst; rammer åbnes og lukkes når beskedernes grene skifter.
+  const open: string[] = [];
+  const indent = () => '  '.repeat(open.length);
+  const close = (keep: number) => {
+    while (open.length > keep) {
+      open.pop();
+      out.push(`${indent()}end`);
+    }
+  };
+  s.messages.forEach((e, row) => {
     const kind = MESSAGES[e.type];
-    const s = ref.get(e.source);
-    const t = ref.get(e.target);
-    if (!kind || !s || !t) continue;
+    const src = ref.get(e.source);
+    const tgt = ref.get(e.target);
+    if (!kind || !src || !tgt) return;
+    const chain = containerChain(s, s.containerOf.get(e.id) ?? null);
+    let same = 0;
+    while (same < open.length && open[same] === chain[same]) same++;
+    const switching =
+      same < open.length &&
+      same < chain.length &&
+      s.fragmentOf.get(open[same] ?? '') === s.fragmentOf.get(chain[same] ?? '');
+    close(switching ? same + 1 : same);
+    if (switching) {
+      const branch = chain[same] as string;
+      open[same] = branch;
+      out.push(`${'  '.repeat(same)}else${guard(branch)}`);
+      same++;
+    }
+    for (const container of chain.slice(open.length)) {
+      const owner = s.fragmentOf.get(container) as string;
+      out.push(`${indent()}${operatorOf(s.nodeById.get(owner))}${guard(owner)}`);
+      if (container !== owner) out.push(`${indent()}else${guard(container)}`);
+      open.push(container);
+    }
     const label = typeof e.data.label === 'string' && e.data.label ? ` : ${e.data.label}` : '';
-    out.push(`${s} ${kind.plantuml} ${t}${label}`);
-  }
+    out.push(`${indent()}${src} ${kind.plantuml} ${tgt}${label}`);
+    for (const a of activations) {
+      const who = ref.get(a.participant);
+      if (a.startRow === row) out.push(`${indent()}activate ${who}`);
+      if (a.endRow === row) out.push(`${indent()}deactivate ${who}`);
+    }
+  });
+  close(0);
   out.push('@enduml');
   return `${out.join('\n')}\n`;
 }
@@ -46,12 +97,28 @@ const MESSAGE = new RegExp(
   String.raw`^(${NAME})\s*(<<--|<<-|<--|<-|-->>|->>|-->|->)\s*(${NAME})\s*(?::\s*(.*))?$`,
 );
 
-/** Læser deltagere og beskeder fra PlantUML (også omvendte pile og implicitte deltagere). */
+const FRAGMENT_START = /^(alt|opt|loop|par|break|critical|group)\b\s*(.*)$/;
+const ELSE_LINE = /^else\b\s*(.*)$/;
+const END_LINE = /^end(?:\s+\w+)?$/;
+
+const guardText = (raw: string) => {
+  const t = raw.trim();
+  return t.startsWith('[') && t.endsWith(']') ? t.slice(1, -1).trim() : t;
+};
+
+/**
+ * Læser deltagere, beskeder og rammer (alt/else, opt, loop, par, break,
+ * critical) fra PlantUML, også omvendte pile og implicitte deltagere.
+ * activate/deactivate ignoreres, da aktiveringer udledes af beskederne.
+ */
 export function fromPlantUmlSequence(text: string): DiagramDocument {
   const nodes: DiagramNode[] = [];
   const edges: DiagramEdge[] = [];
   const byRef = new Map<string, string>();
   let title = '';
+  // Åbne rammer; group har ingen ramme her, men skal stadig lukkes af sin end.
+  const frames: { fragment: string | null; container: string | null }[] = [];
+  const current = () => frames.at(-1)?.container ?? null;
   const ensure = (raw: string, type = PARTICIPANT_NODE): string => {
     const name = raw.startsWith('"') ? raw.slice(1, -1) : raw;
     const known = byRef.get(raw) ?? byRef.get(name);
@@ -66,6 +133,41 @@ export function fromPlantUmlSequence(text: string): DiagramDocument {
     if (!line || line.startsWith("'") || line.startsWith('@')) continue;
     if (line.startsWith('title ')) {
       title = line.slice(6).trim();
+      continue;
+    }
+    const start = FRAGMENT_START.exec(line);
+    if (start && !MESSAGE.test(line)) {
+      const operator = start[1] ?? 'opt';
+      if (operator === 'group' || !FRAGMENT_OPERATORS[operator]) {
+        frames.push({ fragment: null, container: current() });
+        continue;
+      }
+      const id = createId('n');
+      const parent = current();
+      nodes.push({
+        id,
+        type: FRAGMENT_NODE,
+        text: guardText(start[2] ?? ''),
+        data: parent ? { operator, in: parent } : { operator },
+      });
+      frames.push({ fragment: id, container: id });
+      continue;
+    }
+    const otherwise = ELSE_LINE.exec(line);
+    const top = frames.at(-1);
+    if (otherwise && top?.fragment) {
+      const id = createId('n');
+      nodes.push({
+        id,
+        type: ELSE_NODE,
+        text: guardText(otherwise[1] ?? ''),
+        data: { fragment: top.fragment },
+      });
+      top.container = id;
+      continue;
+    }
+    if (END_LINE.test(line)) {
+      frames.pop();
       continue;
     }
     const decl = DECL.exec(line);
@@ -91,13 +193,22 @@ export function fromPlantUmlSequence(text: string): DiagramDocument {
         ? ASYNC_MESSAGE
         : SYNC_MESSAGE;
     const label = msg[4]?.trim() ?? '';
-    edges.push({ id: createId('e'), type: kind, source, target, data: label ? { label } : {} });
+    const container = current();
+    edges.push({
+      id: createId('e'),
+      type: kind,
+      source,
+      target,
+      data: { ...(label ? { label } : {}), ...(container ? { in: container } : {}) },
+    });
   }
-  return createDocument({
+  const doc = createDocument({
     id: createId('doc'),
     diagramType: UML_SEQUENCE_TYPE_ID,
     title: title || 'Sekvensdiagram',
     nodes,
     edges,
   });
+  // Tomme rammer og grene giver ingen mening i diagrammet.
+  return cleanupFragments(doc).reduce((d, command) => command.apply(d).doc, doc);
 }

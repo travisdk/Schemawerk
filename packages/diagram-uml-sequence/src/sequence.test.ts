@@ -95,7 +95,8 @@ describe('layout', () => {
     };
     const g = (id: string) => messageGeometry(layout.edges.get(id) as never);
     expect(g('m1').sourcePoint.x).toBeCloseTo(center('kunde'));
-    expect(g('m1').targetPoint.x).toBeCloseTo(center('shop') - 1);
+    // Kaldet aktiverer Shop, så pilen ender på aktiveringsbjælkens venstre kant.
+    expect(g('m1').targetPoint.x).toBeCloseTo(center('shop') - 5);
     const ys = ['m1', 'm2', 'm3', 'm4', 'm5'].map((id) => g(id).sourcePoint.y);
     expect([...ys].sort((a, b) => a - b)).toEqual(ys);
     expect(g('m1').targetShape.fill).toBe('stroke');
@@ -214,10 +215,14 @@ describe('PlantUML', () => {
         'participant "Shop" as P2',
         'participant "Lager" as P3',
         'P1 -> P2 : bestil(vare)',
+        'activate P2',
         'P2 ->> P3 : reserver',
         'P3 --> P2 : ok',
         'P2 -> P2 : log()',
+        'activate P2',
+        'deactivate P2',
         'P2 --> P1 : kvittering',
+        'deactivate P2',
         '@enduml',
         '',
       ].join('\n'),

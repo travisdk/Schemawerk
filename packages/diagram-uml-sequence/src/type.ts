@@ -8,7 +8,7 @@ import {
   type EditorEffect,
   type KeyBinding,
 } from '@diagrammix/core';
-import { deleteSelection, editSelection } from '@diagrammix/uml-common';
+import { editSelection } from '@diagrammix/uml-common';
 import {
   addMessage,
   addParticipant,
@@ -20,6 +20,17 @@ import {
   shiftParticipant,
 } from './commands';
 import {
+  addElse,
+  deleteSequenceElement,
+  insertionPoint,
+  setFragmentOperator,
+  setGuard,
+  wrapInFragment,
+} from './fragments';
+import {
+  ELSE_NODE,
+  FRAGMENT_NODE,
+  FRAGMENT_OPERATORS,
   MESSAGES,
   PARTICIPANT_NODE,
   SEQ_ACTOR_NODE,
@@ -27,7 +38,8 @@ import {
   SYNC_MESSAGE,
   UML_SEQUENCE_TYPE_ID,
 } from './constants';
-import { isParticipant, layoutSequenceDiagram } from './layout';
+import { isFrame, layoutSequenceDiagram } from './layout';
+import { isParticipant, sequenceStructure } from './structure';
 import { fromPlantUmlSequence, toPlantUmlSequence } from './plantuml';
 import { renderSequenceSvg } from './svg';
 import { validateSequenceDiagram } from './validate';
@@ -36,6 +48,60 @@ const selectedParticipant = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.nodes.find((n) => n.id === ctx.selection && isParticipant(n)) : undefined;
 const selectedMessage = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.edges.find((e) => e.id === ctx.selection && MESSAGES[e.type]) : undefined;
+const selectedFrame = (ctx: EditorContext) =>
+  ctx.selection ? ctx.doc.nodes.find((n) => n.id === ctx.selection && isFrame(n)) : undefined;
+const selectedFragment = (ctx: EditorContext) =>
+  ctx.selection
+    ? ctx.doc.nodes.find((n) => n.id === ctx.selection && n.type === FRAGMENT_NODE)
+    : undefined;
+
+function deleteSelected(ctx: EditorContext): EditorEffect | null {
+  if (!ctx.selection) return null;
+  const command = deleteSequenceElement(ctx.doc, ctx.selection);
+  return command ? { command, select: null } : null;
+}
+
+/** Rammer den valgte besked ind, eller skifter typen på den valgte ramme. */
+function frameAction(operator: string): DiagramAction {
+  const info = FRAGMENT_OPERATORS[operator];
+  return {
+    id: `frame-${operator}`,
+    label: info?.label ?? operator,
+    group: 'Ramme',
+    isEnabled: (ctx) => {
+      const fragment = selectedFragment(ctx);
+      if (fragment) return setFragmentOperator(ctx.doc, fragment.id, operator) !== null;
+      return Boolean(selectedMessage(ctx));
+    },
+    run(ctx) {
+      const fragment = selectedFragment(ctx);
+      if (fragment) {
+        const command = setFragmentOperator(ctx.doc, fragment.id, operator);
+        return command ? { command } : null;
+      }
+      const message = selectedMessage(ctx);
+      const result = message ? wrapInFragment(ctx.doc, message.id, operator) : null;
+      if (!result) return null;
+      return {
+        command: result.command,
+        select: result.fragmentId,
+        ...(info?.guard ? { edit: { nodeId: result.fragmentId } } : {}),
+      };
+    },
+  };
+}
+
+function newElse(ctx: EditorContext): EditorEffect | null {
+  const message = selectedMessage(ctx);
+  const result = message ? addElse(ctx.doc, message.id) : null;
+  return result
+    ? {
+        command: result.command,
+        select: result.elseId,
+        edit: { nodeId: result.elseId, fresh: true },
+      }
+    : null;
+}
 
 /** Ny deltager lige efter den valgte (ellers sidst), klar til at få et navn. */
 function newParticipant(type: string) {
@@ -70,6 +136,16 @@ function step(axis: 'x' | 'y', delta: -1 | 1, move: boolean) {
       const next = list[list.findIndex((e) => e.id === message.id) + delta];
       return next ? { select: next.id } : null;
     }
+    const frame = selectedFrame(ctx);
+    if (axis === 'y' && frame && !move) {
+      // Fra en ramme eller gren: ned til dens første besked, op til beskeden før den.
+      const st = sequenceStructure(ctx.doc);
+      const rows =
+        frame.type === ELSE_NODE ? st.containerRows.get(frame.id) : st.fragmentRows.get(frame.id);
+      const row = delta === 1 ? rows?.[0] : (rows?.[0] ?? 0) - 1;
+      const next = row !== undefined ? st.messages[row] : undefined;
+      return next ? { select: next.id } : null;
+    }
     if (axis === 'y' && participant && delta === 1 && !move) {
       // Fra en deltager ned i tiden: dens første besked.
       const first = ctx.doc.edges.find(
@@ -86,8 +162,8 @@ function step(axis: 'x' | 'y', delta: -1 | 1, move: boolean) {
 }
 
 const keyboard: readonly KeyBinding[] = [
-  { key: 'Delete', description: 'Slet', run: deleteSelection },
-  { key: 'Backspace', description: 'Slet', run: deleteSelection },
+  { key: 'Delete', description: 'Slet', run: deleteSelected },
+  { key: 'Backspace', description: 'Slet', run: deleteSelected },
   { key: 'F2', description: 'Redigér', run: editSelection },
   { key: 'Enter', description: 'Redigér', run: editSelection },
   { key: 'Insert', description: 'Ny deltager', run: newParticipant(PARTICIPANT_NODE) },
@@ -124,28 +200,34 @@ const actions: readonly DiagramAction[] = [
     id: 'earlier',
     label: 'Tidligere',
     shortcut: 'Alt+↑',
-    isEnabled: (ctx) => {
-      const m = selectedMessage(ctx);
-      return Boolean(m && ctx.doc.edges[0]?.id !== m.id);
-    },
+    isEnabled: (ctx) => Boolean(step('y', -1, true)(ctx)),
     run: step('y', -1, true),
   },
   {
     id: 'later',
     label: 'Senere',
     shortcut: 'Alt+↓',
-    isEnabled: (ctx) => {
-      const m = selectedMessage(ctx);
-      return Boolean(m && ctx.doc.edges.at(-1)?.id !== m.id);
-    },
+    isEnabled: (ctx) => Boolean(selectedMessage(ctx) && step('y', 1, true)(ctx)),
     run: step('y', 1, true),
   },
   {
     id: 'delete',
     label: 'Slet',
     shortcut: 'Delete',
-    isEnabled: (ctx) => Boolean(selectedParticipant(ctx) ?? selectedMessage(ctx)),
-    run: deleteSelection,
+    isEnabled: (ctx) =>
+      Boolean(selectedParticipant(ctx) ?? selectedMessage(ctx) ?? selectedFrame(ctx)),
+    run: deleteSelected,
+  },
+  ...Object.keys(FRAGMENT_OPERATORS).map(frameAction),
+  {
+    id: 'add-else',
+    label: 'Ny else-gren (fra valgt besked)',
+    group: 'Ramme',
+    isEnabled: (ctx) => {
+      const m = selectedMessage(ctx);
+      return Boolean(m && addElse(ctx.doc, m.id));
+    },
+    run: newElse,
   },
 ];
 
@@ -181,16 +263,20 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
     hints: [
       'Træk fra en prik til en livslinje: ny besked (også til sig selv)',
       'Træk en deltager sidelæns: ny rækkefølge',
+      'Ramme-menuen: alt/opt/loop om den valgte besked',
+      'Alt+↑/↓: flyt besked, også ind og ud af rammer',
       'Enter/F2: redigér',
     ],
     editText(ctx, id, text) {
-      if (ctx.doc.nodes.some((n) => n.id === id)) return renameParticipant(ctx.doc, id, text);
+      const node = ctx.doc.nodes.find((n) => n.id === id);
+      if (node && isFrame(node)) return setGuard(ctx.doc, id, text);
+      if (node) return renameParticipant(ctx.doc, id, text);
       return setMessageLabel(ctx.doc, id, text);
     },
     canEditText: (doc, id) =>
       doc.nodes.some((n) => n.id === id) || doc.edges.some((e) => e.id === id),
     defaultSelection: (doc) => doc.nodes[0]?.id ?? null,
-    canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
+    canDrag: (doc, id) => doc.nodes.some((n) => n.id === id && isParticipant(n)),
     moveNode(ctx, id, position) {
       const rect = ctx.layout.nodes.get(id);
       const command = rect ? moveParticipantTo(ctx.doc, id, position.x + rect.width / 2) : null;
@@ -198,9 +284,10 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
     },
     connectionKinds: SEQUENCE_CONNECTION_KINDS,
     connect(ctx, sourceId, targetId, kind) {
-      // Nye beskeder lægges efter den valgte besked, ellers sidst; teksten kan skrives med det samme.
-      const after = selectedMessage(ctx)?.id ?? null;
-      const result = addMessage(ctx.doc, sourceId, targetId, kind, { after });
+      // Nye beskeder lægges efter den valgte besked (i dens ramme) eller sidst i den valgte
+      // ramme, ellers sidst; teksten kan skrives med det samme.
+      const { after, container } = insertionPoint(ctx.doc, ctx.selection);
+      const result = addMessage(ctx.doc, sourceId, targetId, kind, { after, container });
       if (!result) return null;
       return {
         command: result.command,

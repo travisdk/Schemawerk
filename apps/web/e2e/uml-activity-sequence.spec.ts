@@ -203,4 +203,100 @@ test.describe('sekvensdiagram', () => {
     expect(exported.text).toContain('P2 -> P2 : valider');
     expect(exported.text).toContain('P2 --> P1 : velkommen');
   });
+
+  test('rammer (alt/else, loop) og aktiveringsbjælker', async ({ page }) => {
+    await importOutline(
+      page,
+      [
+        '@startuml',
+        'actor Kunde',
+        'participant Shop',
+        'participant Lager',
+        'Kunde -> Shop : bestil',
+        'Shop -> Lager : reserver',
+        'Lager --> Shop : ok',
+        'Shop --> Kunde : kvittering',
+        'Shop -> Kunde : beklager',
+        '@enduml',
+      ].join('\n'),
+      'PlantUML (sekvens)',
+    );
+    await expect(node(page, 'Lager')).toBeAttached();
+    // Kaldene aktiverer Shop, Lager og (til sidst) Kunde.
+    await expect(page.locator('.seq-bar')).toHaveCount(3);
+
+    const clickMessage = async (label: string) => {
+      const doc = await docState(page);
+      const id = doc.edges.find((e) => e.data.label === label)?.id ?? '';
+      const hit = await stableBox(page.locator(`[data-relation-id="${id}"] .uml-hit`));
+      await page.mouse.click(hit.x + hit.width / 2, hit.y + hit.height / 2);
+      return id;
+    };
+    const frameMenu = async (item: string | RegExp) => {
+      await page.getByRole('button', { name: 'Ramme' }).click();
+      await page.getByRole('menuitem', { name: item }).click();
+    };
+    const guardEditor = page.getByRole('textbox', { name: 'Betingelse' });
+
+    // alt om "bestil": hele kaldet til og med svaret "kvittering" kommer med.
+    await clickMessage('bestil');
+    await frameMenu(/^alt/);
+    await expect(guardEditor).toBeFocused();
+    await page.keyboard.type('på lager');
+    await page.keyboard.press('Enter');
+    let doc = await docState(page);
+    const alt = doc.nodes.find((n) => n.type === 'uml.fragment');
+    expect(alt).toMatchObject({ text: 'på lager', data: { operator: 'alt' } });
+    expect(doc.edges.map((e) => e.data.in ?? null)).toEqual([
+      alt?.id,
+      alt?.id,
+      alt?.id,
+      alt?.id,
+      null,
+    ]);
+    await expect(page.locator('.seq-tab')).toHaveText('alt');
+
+    // Else-gren fra "kvittering" (klik gennem rammen på beskeden).
+    await clickMessage('kvittering');
+    await frameMenu(/^Ny else-gren/);
+    await expect(guardEditor).toBeFocused();
+    await page.keyboard.type('udsolgt');
+    await page.keyboard.press('Enter');
+    doc = await docState(page);
+    const branch = doc.nodes.find((n) => n.type === 'uml.else');
+    expect(branch).toMatchObject({ text: 'udsolgt', data: { fragment: alt?.id } });
+    await expect(page.locator('.seq-else .seq-guard')).toHaveText('[udsolgt]');
+
+    // loop om "reserver" (inde i alt), og Alt+↓ på "beklager" er uændret (sidst, udenfor).
+    await clickMessage('reserver');
+    await frameMenu(/^loop/);
+    await page.keyboard.type('for hver vare');
+    await page.keyboard.press('Enter');
+    doc = await docState(page);
+    const loop = doc.nodes.find((n) => n.data.operator === 'loop');
+    expect(loop?.data.in).toBe(alt?.id);
+    await expect(page.locator('.seq-fragment')).toHaveCount(2);
+    await page.screenshot({ path: 'test-results/sekvens-rammer.png' });
+
+    // "beklager" op med Alt+↑: ind i else-grenen.
+    const sorry = await clickMessage('beklager');
+    await page.keyboard.press('Alt+ArrowUp');
+    doc = await docState(page);
+    expect(doc.edges.find((e) => e.id === sorry)?.data.in).toBe(branch?.id);
+
+    // Klik på loopens fane vælger rammen; Delete pakker den ud, Ctrl+Z gendanner.
+    await page.locator(`[data-node-id="${loop?.id}"] .seq-tab`).click();
+    await page.keyboard.press('Delete');
+    doc = await docState(page);
+    expect(doc.nodes.some((n) => n.id === loop?.id)).toBe(false);
+    expect(doc.edges.find((e) => e.data.label === 'reserver')?.data.in).toBe(alt?.id);
+    await page.keyboard.press('Control+z');
+    expect((await docState(page)).nodes.some((n) => n.id === loop?.id)).toBe(true);
+
+    const exported = await exportText(page, /^PlantUML/);
+    expect(exported.text).toContain('alt på lager');
+    expect(exported.text).toContain('  loop for hver vare');
+    expect(exported.text).toContain('else udsolgt');
+    expect(exported.text).toContain('activate P3');
+  });
 });

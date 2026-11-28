@@ -55,6 +55,13 @@ export function ParticipantNode(props: DiagramNodeProps) {
         )}
       </div>
       <div className="seq-lifeline dmx-hit" style={{ top: d.headerHeight }} />
+      {d.bars.map((bar, i) => (
+        <div
+          key={i}
+          className="seq-bar"
+          style={{ left: cx + bar.x, top: bar.y, width: SEQ_STYLE.barWidth, height: bar.height }}
+        />
+      ))}
       {editing && (
         <div className="seq-editor">
           <NodeTextEditor

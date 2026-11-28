@@ -8,9 +8,11 @@ import {
   type Command,
   type DiagramDocument,
 } from '@diagrammix/core';
-import { reorderEdge, reorderNode } from '@diagrammix/uml-common';
+import { reorderNode } from '@diagrammix/uml-common';
 import { MESSAGES, PARTICIPANT_NODE } from './constants';
-import { isParticipant, layoutSequenceDiagram } from './layout';
+import { moveMessage } from './fragments';
+import { layoutSequenceDiagram } from './layout';
+import { isParticipant } from './structure';
 
 export function nextParticipantName(doc: DiagramDocument, base = 'Deltager'): string {
   const names = new Set(doc.nodes.map((n) => n.text));
@@ -39,7 +41,13 @@ export function addMessage(
   sourceId: string,
   targetId: string,
   kind: string,
-  options: { readonly id?: string; readonly label?: string; readonly after?: string | null } = {},
+  options: {
+    readonly id?: string;
+    readonly label?: string;
+    readonly after?: string | null;
+    /** Rammegren (fragment eller else) beskeden skal ligge i. */
+    readonly container?: string | null;
+  } = {},
 ): { command: Command; edgeId: string } | null {
   const ids = new Set(doc.nodes.filter(isParticipant).map((n) => n.id));
   if (!ids.has(sourceId) || !ids.has(targetId) || !MESSAGES[kind]) return null;
@@ -52,7 +60,10 @@ export function addMessage(
         type: kind,
         source: sourceId,
         target: targetId,
-        data: options.label ? { label: options.label } : {},
+        data: {
+          ...(options.label ? { label: options.label } : {}),
+          ...(options.container ? { in: options.container } : {}),
+        },
       },
       afterIndex >= 0 ? afterIndex + 1 : undefined,
       'Ny besked',
@@ -73,19 +84,35 @@ export function moveParticipantTo(
     const r = layout.nodes.get(n.id);
     return r ? r.x + r.width / 2 < centerX : false;
   }).length;
-  // Indekset gælder blandt deltagerne; dokumentet indeholder kun deltagere som noder.
-  return reorderNode(doc, id, index, 'Flyt deltager');
+  return reorderParticipant(doc, id, index);
+}
+
+/**
+ * Flytter en deltager til en plads blandt deltagerne. Dokumentet kan også
+ * indeholde rammer som noder, så pladsen oversættes til et dokumentindeks.
+ */
+export function reorderParticipant(
+  doc: DiagramDocument,
+  id: string,
+  index: number,
+): Command | null {
+  const participants = doc.nodes.filter(isParticipant);
+  const from = participants.findIndex((n) => n.id === id);
+  const to = Math.max(0, Math.min(index, participants.length - 1));
+  const target = participants[to];
+  if (from < 0 || from === to || !target) return null;
+  const docIndex = doc.nodes.findIndex((n) => n.id === target.id);
+  return reorderNode(doc, id, docIndex, 'Flyt deltager');
 }
 
 export function shiftParticipant(doc: DiagramDocument, id: string, delta: -1 | 1): Command | null {
-  const index = doc.nodes.findIndex((n) => n.id === id);
-  return index < 0 ? null : reorderNode(doc, id, index + delta, 'Flyt deltager');
+  const index = doc.nodes.filter(isParticipant).findIndex((n) => n.id === id);
+  return index < 0 ? null : reorderParticipant(doc, id, index + delta);
 }
 
-/** Flytter en besked en plads tidligere (-1) eller senere (+1). */
+/** Flytter en besked en plads tidligere (-1) eller senere (+1), også ind og ud af rammer. */
 export function shiftMessage(doc: DiagramDocument, id: string, delta: -1 | 1): Command | null {
-  const index = doc.edges.findIndex((e) => e.id === id);
-  return index < 0 ? null : reorderEdge(doc, id, index + delta, delta < 0 ? 'Tidligere' : 'Senere');
+  return moveMessage(doc, id, delta);
 }
 
 export function changeMessageKind(doc: DiagramDocument, id: string, kind: string): Command | null {

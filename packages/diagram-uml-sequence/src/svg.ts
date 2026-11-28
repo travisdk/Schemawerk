@@ -1,6 +1,6 @@
 import type { DiagramDocument, LayoutResult, SvgRenderOptions } from '@diagrammix/core';
 import { DASH, escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@diagrammix/uml-common';
-import { messageGeometry, participantData, SEQ_STYLE } from './layout';
+import { fragmentData, messageGeometry, participantData, SEQ_STYLE } from './layout';
 
 /** Stregfigur for en aktør med hovedets top i (cx, top). Bruges af SVG og React. */
 export function sequenceActorPath(cx: number, top: number): string {
@@ -14,6 +14,13 @@ export function sequenceActorPath(cx: number, top: number): string {
   ].join(' ');
 }
 
+/** Fanen med rammens operator: et rektangel med afskåret nederste højre hjørne. */
+export function fragmentTabPath(x: number, y: number, width: number): string {
+  const h = SEQ_STYLE.tabHeight;
+  const r = round2;
+  return `M ${r(x)} ${r(y)} H ${r(x + width)} V ${r(y + h - 7)} L ${r(x + width - 7)} ${r(y + h)} H ${r(x)} Z`;
+}
+
 export function renderSequenceSvg(
   _doc: DiagramDocument,
   layout: LayoutResult,
@@ -24,7 +31,9 @@ export function renderSequenceSvg(
   const { open, close } = svgOpen(layout.bounds, theme, options.padding ?? 48);
   const out = [open];
   const r = round2;
-  for (const node of layout.nodes.values()) {
+  const frames = [...layout.nodes.values()].filter((n) => 'operator' in n.data);
+  const participants = [...layout.nodes.values()].filter((n) => !('operator' in n.data));
+  for (const node of participants) {
     const d = participantData(node);
     const cx = node.x + node.width / 2;
     const headerBottom = node.y + d.headerHeight;
@@ -52,6 +61,34 @@ export function renderSequenceSvg(
         out.push(
           `<text x="${r(cx)}" y="${r(top + SEQ_STYLE.line * (i + 0.5))}" font-size="${SEQ_STYLE.participantFont.size}" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="${c.ink}">${escapeXml(l)}</text>`,
         ),
+      );
+    }
+    for (const bar of d.bars) {
+      out.push(
+        `<rect x="${r(cx + bar.x)}" y="${r(node.y + bar.y)}" width="${SEQ_STYLE.barWidth}" height="${r(bar.height)}" fill="${c.surface}" stroke="${c.line}" stroke-width="1.2"/>`,
+      );
+    }
+    out.push('</g>');
+  }
+  const guardSvg = (x: number, y: number, guard: string) =>
+    guard
+      ? `<text x="${r(x)}" y="${r(y)}" font-size="${SEQ_STYLE.guardFont.size}" dominant-baseline="central" fill="${c.ink}">${escapeXml(`[${guard}]`)}</text>`
+      : '';
+  for (const node of frames) {
+    const d = fragmentData(node);
+    const mid = node.y + SEQ_STYLE.tabHeight / 2;
+    out.push(`<g data-node="${escapeXml(node.id)}">`);
+    if (d.kind === 'fragment') {
+      out.push(
+        `<rect x="${r(node.x)}" y="${r(node.y)}" width="${r(node.width)}" height="${r(node.height)}" fill="none" stroke="${c.line}" stroke-width="1.2"/>`,
+        `<path d="${fragmentTabPath(node.x, node.y, d.tabWidth)}" fill="${c.header}" stroke="${c.line}" stroke-width="1.2"/>`,
+        `<text x="${r(node.x + 8)}" y="${r(mid)}" font-size="${SEQ_STYLE.frameFont.size}" font-weight="700" dominant-baseline="central" fill="${c.ink}">${escapeXml(d.operator)}</text>`,
+        guardSvg(node.x + d.tabWidth + 8, mid, d.guard),
+      );
+    } else {
+      out.push(
+        `<line x1="${r(node.x)}" y1="${r(node.y)}" x2="${r(node.x + node.width)}" y2="${r(node.y)}" stroke="${c.line}" stroke-width="1.2" stroke-dasharray="${DASH}"/>`,
+        guardSvg(node.x + 8, mid, d.guard),
       );
     }
     out.push('</g>');
