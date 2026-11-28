@@ -1,0 +1,18 @@
+{
+  "name": "@diagrammix/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ren TypeScript-kerne: dokumentmodel, kommandoer, undo/redo, serialisering og DiagramType-interfacet.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

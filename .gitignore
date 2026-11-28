@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.log
+.vite/
+test-results/
+playwright-report/
+blob-report/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/schemas/
+.DS_Store
+*.tsbuildinfo

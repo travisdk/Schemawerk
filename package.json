@@ -1,0 +1,35 @@
+{
+  "name": "diagrammix",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Diagrammix – diagramværktøj til web og desktop",
+  "packageManager": "pnpm@10.22.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @diagrammix/web dev",
+    "dev:desktop": "pnpm --filter @diagrammix/desktop tauri dev",
+    "build:web": "pnpm --filter @diagrammix/web build",
+    "build:desktop": "pnpm --filter @diagrammix/desktop tauri build --debug --no-bundle",
+    "typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:unit": "vitest run",
+    "test:e2e": "pnpm --filter @diagrammix/web test:e2e",
+    "test": "pnpm test:unit && pnpm test:e2e",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:unit && pnpm test:e2e && pnpm build:desktop"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "3.2.7"
+  }
+}

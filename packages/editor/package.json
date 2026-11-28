@@ -1,0 +1,32 @@
+{
+  "name": "@diagrammix/editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "React-editoren: lærred, værktøjslinje, tastatur og PlatformServices-interfacet.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@diagrammix/core": "workspace:*",
+    "@xyflow/react": "12.12.1",
+    "zustand": "5.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

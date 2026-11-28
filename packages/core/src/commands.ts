@@ -1,0 +1,221 @@
+import type {
+  DiagramDocument,
+  DiagramEdge,
+  DiagramNode,
+  DocumentMetadata,
+  ElementStyle,
+  JsonValue,
+} from './model';
+
+/**
+ * Command pattern: en kommando anvendes på et (uforanderligt) dokument og returnerer
+ * både det nye dokument og den kommando der fortryder ændringen. Den omvendte
+ * kommandos egen inverse er igen "gentag", så undo/redo bliver symmetrisk.
+ */
+export interface Command {
+  readonly label: string;
+  apply(doc: DiagramDocument): CommandResult;
+}
+
+export interface CommandResult {
+  readonly doc: DiagramDocument;
+  readonly inverse: Command;
+}
+
+export class CommandError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'CommandError';
+  }
+}
+
+function indexOfNode(doc: DiagramDocument, id: string): number {
+  const index = doc.nodes.findIndex((n) => n.id === id);
+  if (index < 0) throw new CommandError(`Node findes ikke: ${id}`);
+  return index;
+}
+
+function indexOfEdge(doc: DiagramDocument, id: string): number {
+  const index = doc.edges.findIndex((e) => e.id === id);
+  if (index < 0) throw new CommandError(`Kant findes ikke: ${id}`);
+  return index;
+}
+
+function insertAt<T>(list: readonly T[], item: T, index?: number): T[] {
+  const copy = list.slice();
+  const at = index === undefined ? copy.length : Math.max(0, Math.min(index, copy.length));
+  copy.splice(at, 0, item);
+  return copy;
+}
+
+function removeAt<T>(list: readonly T[], index: number): T[] {
+  const copy = list.slice();
+  copy.splice(index, 1);
+  return copy;
+}
+
+function replaceAt<T>(list: readonly T[], index: number, item: T): T[] {
+  const copy = list.slice();
+  copy[index] = item;
+  return copy;
+}
+
+export function insertNode(node: DiagramNode, index?: number, label = 'Indsæt node'): Command {
+  return {
+    label,
+    apply(doc) {
+      if (doc.nodes.some((n) => n.id === node.id)) {
+        throw new CommandError(`Node-id findes allerede: ${node.id}`);
+      }
+      return {
+        doc: { ...doc, nodes: insertAt(doc.nodes, node, index) },
+        inverse: removeNode(node.id, label),
+      };
+    },
+  };
+}
+
+export function removeNode(id: string, label = 'Slet node'): Command {
+  return {
+    label,
+    apply(doc) {
+      const index = indexOfNode(doc, id);
+      const node = doc.nodes[index] as DiagramNode;
+      return {
+        doc: { ...doc, nodes: removeAt(doc.nodes, index) },
+        inverse: insertNode(node, index, label),
+      };
+    },
+  };
+}
+
+export function insertEdge(edge: DiagramEdge, index?: number, label = 'Indsæt kant'): Command {
+  return {
+    label,
+    apply(doc) {
+      if (doc.edges.some((e) => e.id === edge.id)) {
+        throw new CommandError(`Kant-id findes allerede: ${edge.id}`);
+      }
+      indexOfNode(doc, edge.source);
+      indexOfNode(doc, edge.target);
+      return {
+        doc: { ...doc, edges: insertAt(doc.edges, edge, index) },
+        inverse: removeEdge(edge.id, label),
+      };
+    },
+  };
+}
+
+export function removeEdge(id: string, label = 'Slet kant'): Command {
+  return {
+    label,
+    apply(doc) {
+      const index = indexOfEdge(doc, id);
+      const edge = doc.edges[index] as DiagramEdge;
+      return {
+        doc: { ...doc, edges: removeAt(doc.edges, index) },
+        inverse: insertEdge(edge, index, label),
+      };
+    },
+  };
+}
+
+export function setNodeText(id: string, text: string, label = 'Redigér tekst'): Command {
+  return {
+    label,
+    apply(doc) {
+      const index = indexOfNode(doc, id);
+      const node = doc.nodes[index] as DiagramNode;
+      return {
+        doc: { ...doc, nodes: replaceAt(doc.nodes, index, { ...node, text }) },
+        inverse: setNodeText(id, node.text, label),
+      };
+    },
+  };
+}
+
+/** Sætter (eller fjerner, ved undefined) ét felt i nodens data. */
+export function setNodeData(
+  id: string,
+  key: string,
+  value: JsonValue | undefined,
+  label = 'Opdatér node',
+): Command {
+  return {
+    label,
+    apply(doc) {
+      const index = indexOfNode(doc, id);
+      const node = doc.nodes[index] as DiagramNode;
+      const previous = Object.prototype.hasOwnProperty.call(node.data, key)
+        ? node.data[key]
+        : undefined;
+      const data: Record<string, JsonValue> = { ...node.data };
+      if (value === undefined) delete data[key];
+      else data[key] = value;
+      return {
+        doc: { ...doc, nodes: replaceAt(doc.nodes, index, { ...node, data }) },
+        inverse: setNodeData(id, key, previous, label),
+      };
+    },
+  };
+}
+
+/** Sætter hele stilen for et element; undefined fjerner den. */
+export function setStyle(
+  elementId: string,
+  style: ElementStyle | undefined,
+  label = 'Skift stil',
+): Command {
+  return {
+    label,
+    apply(doc) {
+      const previous = doc.styles[elementId];
+      const styles: Record<string, ElementStyle> = { ...doc.styles };
+      if (style === undefined || Object.keys(style).length === 0) delete styles[elementId];
+      else styles[elementId] = style;
+      return {
+        doc: { ...doc, styles },
+        inverse: setStyle(elementId, previous, label),
+      };
+    },
+  };
+}
+
+export function setMetadata(
+  patch: Partial<DocumentMetadata>,
+  label = 'Opdatér dokument',
+): Command {
+  return {
+    label,
+    apply(doc) {
+      const previous: { -readonly [K in keyof DocumentMetadata]?: DocumentMetadata[K] } = {};
+      for (const key of Object.keys(patch) as (keyof DocumentMetadata)[]) {
+        previous[key] = doc.metadata[key];
+      }
+      return {
+        doc: { ...doc, metadata: { ...doc.metadata, ...patch } },
+        inverse: setMetadata(previous, label),
+      };
+    },
+  };
+}
+
+/**
+ * Samler flere kommandoer til ét trin i historikken. Den inverse anvender
+ * delkommandoernes inverse i omvendt rækkefølge, så indekser genskabes præcist.
+ */
+export function composite(label: string, commands: readonly Command[]): Command {
+  return {
+    label,
+    apply(doc) {
+      let current = doc;
+      const inverses: Command[] = [];
+      for (const command of commands) {
+        const result = command.apply(current);
+        current = result.doc;
+        inverses.unshift(result.inverse);
+      }
+      return { doc: current, inverse: composite(label, inverses) };
+    },
+  };
+}
