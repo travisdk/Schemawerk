@@ -34,6 +34,7 @@ import {
   UML_CLASS_TYPE_ID,
 } from './constants';
 import { layoutClassDiagram, measureClass } from './layout';
+import { fromMermaidClass, toMermaidClass } from './mermaid';
 import { fromPlantUml, toPlantUml } from './plantuml';
 import { renderClassDiagramSvg } from './svg';
 import { validateClassDiagram } from './validate';
@@ -190,6 +191,13 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
         mimeType: 'text/plain',
         export: toPlantUml,
       },
+      {
+        id: 'mermaid',
+        label: 'Mermaid',
+        extension: 'mmd',
+        mimeType: 'text/plain',
+        export: toMermaidClass,
+      },
     ],
     textImports: [
       {
@@ -199,6 +207,14 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
         placeholder:
           '@startuml\nclass Kunde {\n  + navn: String\n  --\n  + bestil(): Ordre\n}\nKunde "1" -- "0..*" Ordre : afgiver\n@enduml',
         import: fromPlantUml,
+      },
+      {
+        id: 'mermaid-class',
+        label: 'Mermaid (klasse)',
+        extensions: ['mmd', 'mermaid', 'md', 'txt'],
+        placeholder:
+          'classDiagram\n  class Kunde {\n    +navn: String\n    +bestil() Ordre\n  }\n  Kunde "1" -- "0..*" Ordre : afgiver',
+        import: fromMermaidClass,
       },
     ],
     renderSvg: renderClassDiagramSvg,

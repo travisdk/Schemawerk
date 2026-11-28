@@ -184,3 +184,29 @@ describe('lagdelt arrangering', () => {
     expect(positions.size).toBe(2);
   });
 });
+
+describe('Mermaid-hjælpere', () => {
+  it('skriver og læser titler i front matter, også med specialtegn', async () => {
+    const { mermaidHeader, readMermaid } = await import('./mermaid');
+    expect(mermaidHeader('classDiagram', '')).toEqual(['classDiagram']);
+    expect(mermaidHeader('classDiagram', 'Butik')).toEqual([
+      '---',
+      'title: Butik',
+      '---',
+      'classDiagram',
+    ]);
+    for (const title of ['Ordre; #1', 'Login: flow', '"citat"', '- liste', 'Butik']) {
+      const text = [...mermaidHeader('classDiagram', title), '  class A'].join('\n');
+      expect(readMermaid(text, /^classDiagram/)).toEqual({ title, lines: ['class A'] });
+    }
+    expect(
+      readMermaid('sequenceDiagram\n%% x\n  title: Hej\n  A->>B: x', /^sequenceDiagram/),
+    ).toEqual({ title: 'Hej', lines: ['A->>B: x'] });
+  });
+
+  it('escaper ; og # som entiteter og tilbage', async () => {
+    const { mermaidEscape, mermaidUnescape } = await import('./mermaid');
+    expect(mermaidEscape('a; b #1')).toBe('a#59; b #35;1');
+    expect(mermaidUnescape(mermaidEscape('a; b #1 #59;'))).toBe('a; b #1 #59;');
+  });
+});

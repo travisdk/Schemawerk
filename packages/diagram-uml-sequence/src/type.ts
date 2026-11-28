@@ -40,6 +40,7 @@ import {
 } from './constants';
 import { isFrame, layoutSequenceDiagram } from './layout';
 import { isParticipant, sequenceStructure } from './structure';
+import { fromMermaidSequence, toMermaidSequence } from './mermaid';
 import { fromPlantUmlSequence, toPlantUmlSequence } from './plantuml';
 import { renderSequenceSvg } from './svg';
 import { validateSequenceDiagram } from './validate';
@@ -319,6 +320,13 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
         mimeType: 'text/plain',
         export: toPlantUmlSequence,
       },
+      {
+        id: 'mermaid',
+        label: 'Mermaid',
+        extension: 'mmd',
+        mimeType: 'text/plain',
+        export: toMermaidSequence,
+      },
     ],
     textImports: [
       {
@@ -328,6 +336,14 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
         placeholder:
           '@startuml\nactor Kunde\nparticipant Webshop\nKunde -> Webshop : bestil(vare)\nWebshop --> Kunde : ordrebekræftelse\n@enduml',
         import: fromPlantUmlSequence,
+      },
+      {
+        id: 'mermaid-sequence',
+        label: 'Mermaid (sekvens)',
+        extensions: ['mmd', 'mermaid', 'md', 'txt'],
+        placeholder:
+          'sequenceDiagram\n  actor K as Kunde\n  participant W as Webshop\n  K->>W: bestil(vare)\n  activate W\n  W-->>K: ordrebekræftelse\n  deactivate W',
+        import: fromMermaidSequence,
       },
     ],
     renderSvg: renderSequenceSvg,

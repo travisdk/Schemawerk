@@ -25,6 +25,7 @@ import {
   wrapInFragment,
 } from './fragments';
 import { fragmentData, layoutSequenceDiagram, messageGeometry, participantData } from './layout';
+import { fromMermaidSequence, toMermaidSequence } from './mermaid';
 import { fromPlantUmlSequence, toPlantUmlSequence } from './plantuml';
 import { computeActivations, sequenceStructure } from './structure';
 import { renderSequenceSvg } from './svg';
@@ -433,6 +434,113 @@ describe('PlantUML og SVG med rammer', () => {
     expect(doc.edges.map((e) => e.data.in)).toEqual([undefined, opt, par, other]);
     const restored = fromPlantUmlSequence(toPlantUmlSequence(framed()));
     expect(toPlantUmlSequence(restored)).toBe(toPlantUmlSequence(framed()));
+  });
+
+  it('eksporterer som Mermaid med aktiveringer, rammer og escapede tegn', () => {
+    expect(toMermaidSequence(framed())).toBe(
+      [
+        '---',
+        'title: Unavngivet sekvensdiagram',
+        '---',
+        'sequenceDiagram',
+        '  actor P1 as Kunde',
+        '  participant P2 as Shop',
+        '  participant P3 as Lager',
+        '  alt på lager',
+        '    P1->>P2: bestil(vare)',
+        '    activate P2',
+        '    loop for hver vare',
+        '      P2->>P3: reserver',
+        '      activate P3',
+        '      P3-->>P2: ok',
+        '      deactivate P3',
+        '    end',
+        '  else udsolgt',
+        '    P2->>P2: log()',
+        '    activate P2',
+        '    deactivate P2',
+        '    P2-->>P1: kvittering',
+        '    deactivate P2',
+        '  end',
+        '',
+      ].join('\n'),
+    );
+    let doc = framed();
+    doc = apply(doc, setFragmentOperator(doc, 'A', 'par'));
+    doc = apply(doc, type.editText(ctx(doc, 'm1'), 'm1', 'a; b #1'));
+    const text = toMermaidSequence(doc);
+    expect(text).toContain('  par på lager');
+    expect(text).toContain('  and udsolgt');
+    expect(text).toContain('P1->>P2: a#59; b #35;1');
+    expect(fromMermaidSequence(text).edges[0]?.data.label).toBe('a; b #1');
+  });
+
+  it('importerer Mermaid: pile, aliaser, implicitte deltagere, rammer og ignorerede linjer', () => {
+    const doc = fromMermaidSequence(
+      [
+        'sequenceDiagram',
+        '  title Bestilling',
+        '  autonumber',
+        '  actor K as Kunde',
+        '  participant W as Web shop',
+        '  K->>+W: bestil',
+        '  Note right of W: tænker',
+        '  rect rgb(200, 220, 255)',
+        '    W-)Lager: reserver',
+        '    Lager--)W: kvittering',
+        '  end',
+        '  critical forbindelse',
+        '    W->Bank: træk',
+        '  option fejl',
+        '    W-xK: fejl',
+        '  end',
+        '  W-->>-K: ok',
+        '  W-->K: farvel',
+      ].join('\n'),
+    );
+    expect(validateSequenceDiagram(doc)).toEqual([]);
+    expect(doc.metadata.title).toBe('Bestilling');
+    expect(
+      doc.nodes
+        .filter((n) => n.type !== FRAGMENT_NODE && n.type !== ELSE_NODE)
+        .map((n) => [n.type, n.text]),
+    ).toEqual([
+      [SEQ_ACTOR_NODE, 'Kunde'],
+      [PARTICIPANT_NODE, 'Web shop'],
+      [PARTICIPANT_NODE, 'Lager'],
+      [PARTICIPANT_NODE, 'Bank'],
+    ]);
+    expect(doc.edges.map((e) => [e.type, e.data.label])).toEqual([
+      [SYNC_MESSAGE, 'bestil'],
+      ['uml.async-message', 'reserver'],
+      [REPLY_MESSAGE, 'kvittering'],
+      [SYNC_MESSAGE, 'træk'],
+      ['uml.async-message', 'fejl'],
+      [REPLY_MESSAGE, 'ok'],
+      [REPLY_MESSAGE, 'farvel'],
+    ]);
+    const critical = doc.nodes.find((n) => n.type === FRAGMENT_NODE);
+    const option = doc.nodes.find((n) => n.type === ELSE_NODE);
+    expect(critical).toMatchObject({ text: 'forbindelse', data: { operator: 'critical' } });
+    expect(option).toMatchObject({ text: 'fejl', data: { fragment: critical?.id } });
+    expect(doc.edges.map((e) => e.data.in ?? null)).toEqual([
+      null,
+      null,
+      null,
+      critical?.id,
+      option?.id,
+      null,
+      null,
+    ]);
+  });
+
+  it('Mermaid frem og tilbage bevarer diagrammet', () => {
+    const restored = fromMermaidSequence(toMermaidSequence(framed()));
+    expect(toMermaidSequence(restored)).toBe(toMermaidSequence(framed()));
+    expect(type.textImports?.map((i) => i.label)).toEqual([
+      'PlantUML (sekvens)',
+      'Mermaid (sekvens)',
+    ]);
   });
 
   it('tegner rammer, faner, betingelser, else-linjer og bjælker', () => {

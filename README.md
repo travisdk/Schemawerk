@@ -58,6 +58,10 @@ tilføjes uden at ændre kernen eller editoren.
 - Eksport til SVG, PNG og **PlantUML**; import fra PlantUML (class, abstract class, interface,
   enum, noter og de almindelige pile, også de omvendte). Importerede diagrammer arrangeres
   automatisk.
+- **Mermaid** (`classDiagram`) både som eksport og import: klasser med krop eller
+  `Klasse : medlem`-linjer, etiketter (`class C1["Ordre linje"]`) for navne der ikke er gyldige
+  Mermaid-id'er, annotationer (`<<interface>>`), generics, multipliciteter og
+  `note for Klasse "tekst"`.
 
 ## Funktioner i UML-use case-diagram
 
@@ -88,6 +92,8 @@ tilføjes uden at ændre kernen eller editoren.
 - «Arrangér» lægger forløbet ovenfra og ned (cykler brydes automatisk). Eksport til SVG, PNG og
   PlantUML; import fra PlantUML (`[*]`, `state`, `<<choice>>`, aktiviteter, retningspile som
   `-down->`).
+- **Mermaid** (`stateDiagram-v2`) både som eksport og import; noter og `direction` ignoreres ved
+  import.
 
 ## Funktioner i UML-aktivitetsdiagram
 
@@ -125,6 +131,10 @@ tilføjes uden at ændre kernen eller editoren.
 - Eksport til SVG, PNG og PlantUML (med `activate`/`deactivate` og rammer); import fra PlantUML
   (`participant`, `actor`, `database` m.fl., `->`, `->>`, `-->`, omvendte pile, implicitte
   deltagere og `alt`/`else`/`opt`/`loop`/`par`/`break`/`critical`/`end`; `group` ignoreres).
+- **Mermaid** (`sequenceDiagram`) både som eksport og import, med aktiveringer og rammer
+  (`par … and`, `critical … option`). Import forstår også `-)`, `--)`, `-x`, `->`, `-->`,
+  `+`/`-`-aktiveringer og implicitte deltagere; noter, `autonumber`, `rect` og `box` ignoreres.
+  `;` og `#` i tekster skrives som `#59;`/`#35;`.
 
 ## Struktur
 
@@ -141,16 +151,16 @@ packages/
                     lagdelt auto-arrangering, standardtaster og SVG-hjælpere.
                     src/react/ har den fælles relationskomponent med tekstformular.
   diagram-uml-class/ UML-klassediagrammet: klasser, noter, relationer, tekstformat for
-                    klasser, PlantUML-import/-eksport og SVG. src/react/ har komponenterne.
+                    klasser, PlantUML og Mermaid (import/eksport) og SVG. src/react/ har komponenterne.
   diagram-uml-usecase/ Use case-diagrammet: aktører, use cases, systemgrænser (afledt af
                     medlemmerne), relationsregler, arrangering, PlantUML og SVG.
   diagram-uml-state/ Tilstandsdiagrammet: tilstande med aktiviteter, start/slut/valg,
-                    transitioner inkl. løkker, PlantUML og SVG.
+                    transitioner inkl. løkker, PlantUML, Mermaid og SVG.
   diagram-uml-activity/ Aktivitetsdiagrammet: handlinger, kontrolelementer, svømmebaner,
                     arrangering, Mermaid og SVG.
   diagram-uml-sequence/ Sekvensdiagrammet: deltagere, automatisk layout med livslinjer,
                     beskeder i tidsorden, aktiveringsbjælker, rammer (fragmenter),
-                    PlantUML og SVG.
+                    PlantUML, Mermaid og SVG.
   editor/           React-editoren: lærred (React Flow), værktøjslinje, tastatur, Zustand-store
                     og PlatformServices-interfacet. Kender hverken web eller Tauri.
 apps/
@@ -282,12 +292,12 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
   layout uden overlap og med balanceret fordeling, fold, flytning af undertræer, navigation,
   Markdown frem og tilbage (også 100 tilfældige træer) og SVG (mind map); geometri,
   relationsender, fri placering og auto-arrangering (uml-common); klassetekst, kommandoer,
-  layout, tastatur, validering, PlantUML frem og tilbage og SVG (klassediagram); omrids-klipning,
+  layout, tastatur, validering, PlantUML og Mermaid frem og tilbage og SVG (klassediagram); omrids-klipning,
   parallelle kanter og løkker (uml-common); systemgrænser og medlemskab, relationsregler og
-  arrangering (use case); tilstandstekst, transitionsregler og løkker (tilstand); baner,
+  arrangering (use case); tilstandstekst, transitionsregler, løkker og Mermaid (tilstand); baner,
   flowregler, arrangering og Mermaid frem og tilbage (aktivitet); automatisk layout,
   rækkefølge af deltagere og beskeder, aktiveringer, rammer (indramning, else-grene,
-  flytning over rammekanter, oprydning) og PlantUML (sekvens); store og
+  flytning over rammekanter, oprydning), PlantUML og Mermaid (sekvens); Mermaid-titler og escaping (uml-common); store og
   filhandlinger mod en falsk platform og en minimal testdiagramtype (editor).
 - **End-to-end (Playwright)** mod produktionsbuildet af webappen i Chromium og WebKit:
   oprettelse med Tab/Enter, piletaster, redigering, sletning, fold, undo/redo, træk-og-slip,
@@ -302,7 +312,8 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
   PlantUML og SVG. For aktivitet: forløb med tastatur og kontrolelementer, vagter, baner og
   Mermaid. For sekvens: deltagere, beskeder med tekst, svar, fortryd af ny besked, rækkefølge
   med træk og `Alt+↑`, rammer (alt/else, indlejret loop, klik gennem rammer, udpakning og
-  fortryd), aktiveringsbjælker samt PlantUML.
+  fortryd), aktiveringsbjælker samt PlantUML. Mermaid-import og -eksport for klasse, tilstand
+  og sekvens.
 
 ## Licenser
 

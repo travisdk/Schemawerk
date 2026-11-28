@@ -5,3 +5,4 @@ export * from './freeform';
 export * from './arrange';
 export * from './svg';
 export * from './type-kit';
+export * from './mermaid';

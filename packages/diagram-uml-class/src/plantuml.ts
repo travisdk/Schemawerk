@@ -84,7 +84,7 @@ export function toPlantUml(doc: DiagramDocument): string {
 }
 
 /** Pile fra PlantUML. Omvendte pile byttes om, så kilde → mål svarer til vores retning. */
-const ARROWS: Record<string, { kind: string; reverse: boolean }> = {};
+export const ARROWS: Record<string, { kind: string; reverse: boolean }> = {};
 for (const [kind, r] of Object.entries(RELATIONS)) {
   ARROWS[r.plantuml] = { kind, reverse: false };
 }
@@ -96,7 +96,7 @@ Object.assign(ARROWS, {
   '<--': { kind: 'uml.directed-association', reverse: true },
   '<..': { kind: 'uml.dependency', reverse: true },
 });
-const ARROW_PATTERN = Object.keys(ARROWS)
+export const ARROW_PATTERN = Object.keys(ARROWS)
   .sort((a, b) => b.length - a.length)
   .map((a) => a.replace(/[|*.]/g, (c) => `\\${c}`))
   .join('|');
@@ -216,14 +216,7 @@ export function fromPlantUml(text: string): DiagramDocument {
         [source, target] = [target, source];
         [sourceLabel, targetLabel] = [targetLabel, sourceLabel];
       }
-      const noteInvolved = [source, target].some(
-        (id) => nodes.find((n) => n.id === id)?.type === NOTE_NODE,
-      );
-      const kind = noteInvolved
-        ? NOTE_LINK
-        : arrow.kind === NOTE_LINK
-          ? 'uml.dependency'
-          : arrow.kind;
+      const kind = importedRelation(nodes, arrow.kind, source, target);
       const label = rel[6]?.trim() ?? '';
       edges.push({
         id: createId('e'),
@@ -239,6 +232,28 @@ export function fromPlantUml(text: string): DiagramDocument {
     }
   }
 
+  return buildClassDocument(nodes, edges, title);
+}
+
+/** Relationstypen for en importeret pil; note-forbindelser vælges når en note er med. */
+export function importedRelation(
+  nodes: readonly DiagramNode[],
+  kind: string,
+  source: string,
+  target: string,
+): string {
+  const noteInvolved = [source, target].some(
+    (id) => nodes.find((n) => n.id === id)?.type === NOTE_NODE,
+  );
+  return noteInvolved ? NOTE_LINK : kind === NOTE_LINK ? 'uml.dependency' : kind;
+}
+
+/** Placerer importerede klasser og noter automatisk og laver dokumentet. */
+export function buildClassDocument(
+  nodes: readonly DiagramNode[],
+  edges: readonly DiagramEdge[],
+  title: string,
+): DiagramDocument {
   const positions = arrangeLayered(
     nodes.map((n) => ({ id: n.id, ...measureNode(n) })),
     edges.map((e) => ({

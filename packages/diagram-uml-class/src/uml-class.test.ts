@@ -23,6 +23,7 @@ import {
 } from './commands';
 import { CLASS_NODE, NOTE_LINK, NOTE_NODE } from './constants';
 import { layoutClassDiagram, relationData, umlNodeData } from './layout';
+import { fromMermaidClass, toMermaidClass } from './mermaid';
 import { fromPlantUml, toPlantUml } from './plantuml';
 import { renderClassDiagramSvg } from './svg';
 import { createUmlClassType } from './type';
@@ -455,6 +456,109 @@ describe('PlantUML', () => {
     };
     expect(strip(restored)).toEqual(strip(original));
     expect(toPlantUml(restored)).toBe(toPlantUml(original));
+  });
+});
+
+describe('Mermaid', () => {
+  it('eksporterer klasser, annotationer, relationer og noter', () => {
+    const doc = sample();
+    const withInterface = apply(
+      doc,
+      setClassText(doc, 'ordre', '«interface»\nOrdre\n--\n--\n+ total(): Decimal'),
+    );
+    expect(toMermaidClass(withInterface)).toBe(
+      [
+        '---',
+        'title: Unavngivet klassediagram',
+        '---',
+        'classDiagram',
+        '  class Kunde {',
+        '    + navn: String',
+        '    + bestil(): Ordre',
+        '  }',
+        '  class Ordre {',
+        '    <<interface>>',
+        '    + total(): Decimal',
+        '  }',
+        '  class VIPKunde',
+        '  Kunde "1" -- "0..*" Ordre : afgiver',
+        '  VIPKunde --|> Kunde',
+        '  note for Ordre "Ordrer arkiveres\\nefter 5 år"',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it("bruger etiketter for navne der ikke er gyldige Mermaid-id'er", () => {
+    let doc = sample();
+    doc = apply(doc, setClassText(doc, 'ordre', 'Ordrelinje på lager'));
+    doc = apply(doc, setClassText(doc, 'vip', 'Kunde'));
+    const text = toMermaidClass(doc);
+    expect(text).toContain('  class C1["Kunde"]');
+    expect(text).toContain('  C1 : + navn: String');
+    expect(text).toContain('  class C2["Ordrelinje på lager"]');
+    expect(text).toContain('  C1 "1" -- "0..*" C2 : afgiver');
+    const back = fromMermaidClass(text);
+    expect(back.nodes.filter((n) => n.type === 'uml.class').map((n) => n.text)).toEqual([
+      'Kunde',
+      'Ordrelinje på lager',
+      'Kunde',
+    ]);
+  });
+
+  it('importerer almindelig Mermaid: krop, medlemslinjer, annotationer, generics og omvendte pile', () => {
+    const doc = fromMermaidClass(
+      [
+        '---',
+        'title: Dyr',
+        '---',
+        'classDiagram',
+        '  direction LR',
+        '  %% en kommentar',
+        '  class Dyr~T~ {',
+        '    <<abstract>>',
+        '    +int alder',
+        '    +spis(mad) bool',
+        '  }',
+        '  Dyr <|-- And',
+        '  And : +svøm()',
+        '  <<Interface>> Svømmer',
+        '  And ..|> Svømmer',
+        '  Zoo "1" o-- "*" Dyr : har',
+        '  note for And "kan flyve\\nkan svømme"',
+        '  note "fri note"',
+      ].join('\n'),
+    );
+    expect(doc.metadata.title).toBe('Dyr');
+    expect(type.validate(doc)).toEqual([]);
+    const byName = (name: string) => doc.nodes.find((n) => n.text === name);
+    expect(byName('Dyr')?.data).toMatchObject({
+      stereotype: 'abstract',
+      attributes: ['+int alder'],
+      operations: ['+spis(mad) bool'],
+    });
+    expect(byName('And')?.data.operations).toEqual(['+svøm()']);
+    expect(byName('Svømmer')?.data.stereotype).toBe('interface');
+    const rel = (s: string, t: string) =>
+      doc.edges.find((e) => e.source === byName(s)?.id && e.target === byName(t)?.id);
+    expect(rel('And', 'Dyr')?.type).toBe('uml.generalization');
+    expect(rel('And', 'Svømmer')?.type).toBe('uml.realization');
+    expect(rel('Zoo', 'Dyr')).toMatchObject({
+      type: 'uml.aggregation',
+      data: { label: 'har', sourceLabel: '1', targetLabel: '*' },
+    });
+    const notes = doc.nodes.filter((n) => n.type === 'uml.note');
+    expect(notes.map((n) => n.text)).toEqual(['kan flyve\nkan svømme', 'fri note']);
+    expect(doc.edges.find((e) => e.source === notes[0]?.id)).toMatchObject({
+      type: 'uml.note-link',
+      target: byName('And')?.id,
+    });
+  });
+
+  it('frem og tilbage bevarer diagrammet', () => {
+    const restored = fromMermaidClass(toMermaidClass(sample()));
+    expect(toMermaidClass(restored)).toBe(toMermaidClass(sample()));
+    expect(type.textExports?.map((e) => e.label)).toEqual(['PlantUML', 'Mermaid']);
   });
 });
 

@@ -1,0 +1,85 @@
+import type { DiagramDocument, DiagramEdge, DiagramNode } from '@diagrammix/core';
+import {
+  computeActivations,
+  containerChain,
+  isParticipant,
+  operatorOf,
+  sequenceStructure,
+} from './structure';
+
+/** Det der adskiller PlantUML og Mermaid, når et sekvensdiagram skrives som tekst. */
+export interface SequenceDialect {
+  /** Indrykning af alle linjer (Mermaid indrykker under `sequenceDiagram`). */
+  readonly base: string;
+  participant(node: DiagramNode, ref: string): string;
+  message(edge: DiagramEdge, source: string, target: string): string | null;
+  /** Nøgleordet der starter en ekstra gren, fx `else` (Mermaid: `and` i par). */
+  branch(operator: string): string;
+  /** Tekst i betingelser. */
+  text(value: string): string;
+}
+
+/**
+ * Skriver deltagere, beskeder, aktiveringer og rammer i tidsorden. Rammer
+ * åbnes og lukkes når beskedernes grene skifter, og indrykkes efter dybde.
+ */
+export function sequenceLines(doc: DiagramDocument, dialect: SequenceDialect): string[] {
+  const out: string[] = [];
+  const s = sequenceStructure(doc);
+  const ref = new Map<string, string>();
+  doc.nodes.filter(isParticipant).forEach((n, i) => {
+    const id = `P${i + 1}`;
+    ref.set(n.id, id);
+    out.push(`${dialect.base}${dialect.participant(n, id)}`);
+  });
+  const activations = computeActivations(s.messages);
+  const guard = (id: string) => {
+    const text = s.nodeById.get(id)?.text ?? '';
+    return text ? ` ${dialect.text(text)}` : '';
+  };
+  const operator = (container: string) =>
+    operatorOf(s.nodeById.get(s.fragmentOf.get(container) ?? ''));
+  // Åbne grene fra yderst til inderst.
+  const open: string[] = [];
+  const at = (depth: number) => `${dialect.base}${'  '.repeat(depth)}`;
+  const close = (keep: number) => {
+    while (open.length > keep) {
+      open.pop();
+      out.push(`${at(open.length)}end`);
+    }
+  };
+  s.messages.forEach((e, row) => {
+    const src = ref.get(e.source);
+    const tgt = ref.get(e.target);
+    const line = src && tgt ? dialect.message(e, src, tgt) : null;
+    if (!line) return;
+    const chain = containerChain(s, s.containerOf.get(e.id) ?? null);
+    let same = 0;
+    while (same < open.length && open[same] === chain[same]) same++;
+    const switching =
+      same < open.length &&
+      same < chain.length &&
+      s.fragmentOf.get(open[same] ?? '') === s.fragmentOf.get(chain[same] ?? '');
+    close(switching ? same + 1 : same);
+    if (switching) {
+      const branch = chain[same] as string;
+      open[same] = branch;
+      out.push(`${at(same)}${dialect.branch(operator(branch))}${guard(branch)}`);
+    }
+    for (const container of chain.slice(open.length)) {
+      const owner = s.fragmentOf.get(container) as string;
+      out.push(`${at(open.length)}${operator(owner)}${guard(owner)}`);
+      if (container !== owner)
+        out.push(`${at(open.length)}${dialect.branch(operator(owner))}${guard(container)}`);
+      open.push(container);
+    }
+    out.push(`${at(open.length)}${line}`);
+    for (const a of activations) {
+      const who = ref.get(a.participant);
+      if (a.startRow === row) out.push(`${at(open.length)}activate ${who}`);
+      if (a.endRow === row) out.push(`${at(open.length)}deactivate ${who}`);
+    }
+  });
+  close(0);
+  return out;
+}

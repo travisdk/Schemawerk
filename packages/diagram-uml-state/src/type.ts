@@ -28,6 +28,7 @@ import {
   UML_STATE_TYPE_ID,
 } from './constants';
 import { layoutStateDiagram, measureStateNode } from './layout';
+import { fromMermaidState, toMermaidState } from './mermaid';
 import { fromPlantUmlState, toPlantUmlState } from './plantuml';
 import { renderStateSvg } from './svg';
 import { validateStateDiagram } from './validate';
@@ -165,6 +166,13 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
         mimeType: 'text/plain',
         export: toPlantUmlState,
       },
+      {
+        id: 'mermaid',
+        label: 'Mermaid',
+        extension: 'mmd',
+        mimeType: 'text/plain',
+        export: toMermaidState,
+      },
     ],
     textImports: [
       {
@@ -174,6 +182,14 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
         placeholder:
           '@startuml\n[*] --> Klar\nKlar --> Kører : start\nKører : do / arbejd\nKører --> Klar : stop\nKører --> [*] : færdig\n@enduml',
         import: fromPlantUmlState,
+      },
+      {
+        id: 'mermaid-state',
+        label: 'Mermaid (tilstand)',
+        extensions: ['mmd', 'mermaid', 'md', 'txt'],
+        placeholder:
+          'stateDiagram-v2\n  [*] --> Klar\n  Klar --> Koerer : start\n  Koerer : do / arbejd\n  Koerer --> Klar : stop\n  Koerer --> [*] : færdig',
+        import: fromMermaidState,
       },
     ],
     renderSvg: renderStateSvg,

@@ -21,6 +21,7 @@ import {
 } from './commands';
 import { CHOICE_NODE, FINAL_NODE, INITIAL_NODE, STATE_NODE, TRANSITION } from './constants';
 import { layoutStateDiagram, relationData, stateNodeData } from './layout';
+import { fromMermaidState, toMermaidState } from './mermaid';
 import { fromPlantUmlState, toPlantUmlState } from './plantuml';
 import { renderStateSvg } from './svg';
 import { createUmlStateType } from './type';
@@ -249,6 +250,62 @@ describe('PlantUML', () => {
   it('frem og tilbage bevarer diagrammet', () => {
     const restored = fromPlantUmlState(toPlantUmlState(sample()));
     expect(toPlantUmlState(restored)).toBe(toPlantUmlState(sample()));
+  });
+});
+
+describe('Mermaid', () => {
+  it('eksporterer som stateDiagram-v2', () => {
+    expect(toMermaidState(sample())).toBe(
+      [
+        '---',
+        'title: Unavngivet tilstandsdiagram',
+        '---',
+        'stateDiagram-v2',
+        '  state "Klar" as S1',
+        '  state "Kører" as S2',
+        '  S2 : entry / tænd motor',
+        '  S2 : do / kør',
+        '  state C1 <<choice>>',
+        '  [*] --> S1',
+        '  S1 --> S2 : start',
+        '  S2 --> S1 : stop [ingen fejl]',
+        '  S2 --> S2 : tik / tæl',
+        '  S2 --> C1 : færdig',
+        '  C1 --> [*]',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('importerer Mermaid med noter, retning og implicitte tilstande', () => {
+    const doc = fromMermaidState(
+      [
+        'stateDiagram-v2',
+        '  direction LR',
+        '  [*] --> Stille',
+        '  Stille --> Bevæger : skub',
+        '  note right of Stille : en note',
+        '  note left of Bevæger',
+        '    flere linjer',
+        '  end note',
+        '  Bevæger --> [*]',
+      ].join('\n'),
+    );
+    expect(type.validate(doc)).toEqual([]);
+    expect(doc.metadata.title).toBe('Tilstandsdiagram');
+    expect(doc.nodes.map((n) => [n.type, n.text])).toEqual([
+      ['uml.initial', ''],
+      ['uml.state', 'Stille'],
+      ['uml.state', 'Bevæger'],
+      ['uml.final', ''],
+    ]);
+    expect(doc.edges.map((e) => e.data.label ?? '')).toEqual(['', 'skub', '']);
+  });
+
+  it('frem og tilbage bevarer diagrammet', () => {
+    const restored = fromMermaidState(toMermaidState(sample()));
+    expect(restored.metadata.title).toBe('Unavngivet tilstandsdiagram');
+    expect(toMermaidState(restored)).toBe(toMermaidState(sample()));
   });
 });
 
