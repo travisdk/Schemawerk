@@ -92,11 +92,11 @@ function LabelForm({
           </label>
         )}
         <label>
-          <span>Navn</span>
+          <span>{geometry.labelCaption ?? 'Navn'}</span>
           <input
-            aria-label="Relationens navn"
+            aria-label={geometry.labelCaption ?? 'Relationens navn'}
             value={label}
-            size={12}
+            size={all ? 12 : 26}
             onChange={(e) => setLabel(e.target.value)}
           />
         </label>

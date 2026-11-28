@@ -194,7 +194,7 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
     textImports: [
       {
         id: 'plantuml',
-        label: 'PlantUML',
+        label: 'PlantUML (klasse)',
         extensions: ['puml', 'plantuml', 'txt'],
         placeholder:
           '@startuml\nclass Kunde {\n  + navn: String\n  --\n  + bestil(): Ordre\n}\nKunde "1" -- "0..*" Ordre : afgiver\n@enduml',

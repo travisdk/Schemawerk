@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Fjerner File System Access API, så appen bruger download/filvælger-fallback. */
 export async function useFallbackFileApi(page: Page) {
@@ -53,7 +53,8 @@ export async function newDocument(page: Page, typeLabel: string) {
 
 export async function importOutline(page: Page, markdown: string, format = 'Markdown-outline') {
   await page.getByRole('button', { name: 'Importér', exact: true }).click();
-  await page.getByRole('menuitem', { name: new RegExp(`^${format}`) }).click();
+  const escaped = format.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await page.getByRole('menuitem', { name: new RegExp(`^${escaped}`) }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').fill(markdown);
   await dialog.getByRole('button', { name: 'Importér', exact: true }).click();
@@ -68,3 +69,52 @@ export async function typeAndCommit(page: Page, text: string) {
 }
 
 export const SAMPLE = '# Projekt\n- A\n  - A1\n  - A2\n- B\n  - B1\n- C\n- D\n';
+
+interface DocView {
+  nodes: { id: string; type: string; text: string; data: Record<string, unknown> }[];
+  edges: {
+    id: string;
+    type: string;
+    source: string;
+    target: string;
+    data: Record<string, unknown>;
+  }[];
+}
+
+export function docState(page: Page): Promise<DocView> {
+  return page.evaluate(() => {
+    const state = window.diagrammix?.store.getState();
+    if (!state) throw new Error('Editor-API mangler');
+    return JSON.parse(JSON.stringify({ nodes: state.doc.nodes, edges: state.doc.edges })) as never;
+  });
+}
+
+export const idOf = async (page: Page, text: string) =>
+  (await docState(page)).nodes.find((n) => n.text === text)?.id ?? '';
+
+/** Trækker en forbindelse fra en prik på kilden hen på målet. */
+export async function connect(page: Page, from: string, to: string, side = 'right') {
+  const source = node(page, from);
+  await source.hover();
+  const handle = source.locator(`.dmx-connector-${side}`);
+  const a = await handle.boundingBox();
+  const b = await node(page, to).boundingBox();
+  if (!a || !b) throw new Error('mangler positioner');
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 30, a.y + 10, { steps: 4 });
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
+  await page.mouse.up();
+}
+
+/** Venter til et elements position er stabil (fx efter at lærredet har panoreret animeret). */
+export async function stableBox(locator: Locator) {
+  let previous = await locator.boundingBox();
+  for (let i = 0; i < 40; i++) {
+    await locator.page().waitForTimeout(50);
+    const current = await locator.boundingBox();
+    if (current && previous && current.x === previous.x && current.y === previous.y) return current;
+    previous = current;
+  }
+  throw new Error('Elementets position blev ikke stabil');
+}

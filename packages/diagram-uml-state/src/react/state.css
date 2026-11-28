@@ -1,0 +1,63 @@
+.st-state,
+.st-pseudo {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  color: var(--dmx-ink);
+}
+
+.st-state {
+  border: 1.4px solid var(--uml-line);
+  background: var(--uml-surface);
+}
+
+.st-name {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: pre;
+}
+
+.st-activities {
+  border-top: 1px solid var(--uml-line);
+  white-space: pre;
+}
+
+.st-state.st-selected {
+  box-shadow:
+    0 0 0 3px var(--dmx-bg),
+    0 0 0 5px var(--dmx-focus);
+}
+
+.st-pseudo-shape {
+  display: block;
+  overflow: visible;
+}
+
+.st-fill {
+  fill: var(--uml-line);
+}
+
+.st-ring {
+  fill: var(--uml-surface);
+  stroke: var(--uml-line);
+  stroke-width: 1.4px;
+}
+
+.st-pseudo.st-selected .st-pseudo-shape {
+  filter: drop-shadow(0 0 0 var(--dmx-focus));
+  outline: 2px solid var(--dmx-focus);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+.st-editor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

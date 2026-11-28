@@ -20,6 +20,15 @@ export interface NodeLayout extends Rect {
   readonly id: string;
   /** Diagramtype-specifik præsentationsdata til nodekomponenten og eksport. */
   readonly data: Readonly<Record<string, unknown>>;
+  /** Stablingsorden; lavere tegnes bagved (fx en systemgrænse bag sine use cases). */
+  readonly zIndex?: number;
+  /**
+   * Klik og træk går igennem noden, undtagen på elementer komponenten selv
+   * gør klikbare (fx en rammes titel). Bruges til rammer der omslutter andet.
+   */
+  readonly passThrough?: boolean;
+  /** Om der kan trækkes forbindelser til og fra noden (standard: ja, hvis typen kan forbinde). */
+  readonly connectable?: boolean;
 }
 
 export interface EdgeLayout {

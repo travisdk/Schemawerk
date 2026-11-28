@@ -87,20 +87,21 @@ export interface NewEdge {
 }
 
 /**
- * Forbinder to noder. Afviser løkker til samme node og dubletter
- * (samme type, samme retning).
+ * Forbinder to noder. Afviser som standard dubletter (samme type, samme
+ * retning) og løkker til samme node; begge kan tillades med options.
  */
 export function connectNodes(
   doc: DiagramDocument,
   edge: NewEdge,
+  options: { readonly allowSelf?: boolean; readonly allowDuplicate?: boolean } = {},
 ): { command: Command; edgeId: string } | null {
-  if (edge.source === edge.target) return null;
+  if (edge.source === edge.target && !options.allowSelf) return null;
   const ids = new Set(doc.nodes.map((n) => n.id));
   if (!ids.has(edge.source) || !ids.has(edge.target)) return null;
   const duplicate = doc.edges.some(
     (e) => e.type === edge.type && e.source === edge.source && e.target === edge.target,
   );
-  if (duplicate) return null;
+  if (duplicate && !options.allowDuplicate) return null;
   const edgeId = edge.id ?? createId('e');
   return {
     command: insertEdge(

@@ -21,30 +21,53 @@ export interface ArrangeEdge {
 
 export const ARRANGE_GAPS = { column: 120, row: 96 } as const;
 
-/** Rækker via længste sti over "skal ligge under"-krav. Løkker brydes. */
+/**
+ * Rækker via længste sti over "skal ligge under"-krav. Cykler (fx A ⇄ B i et
+ * tilstandsdiagram) brydes ved en dybde-først-søgning fra kilderne, hvor
+ * kanter tilbage til en node på den aktuelle sti ignoreres.
+ */
 function computeRanks(ids: readonly string[], edges: readonly ArrangeEdge[]): Map<string, number> {
   const known = new Set(ids);
-  const above = new Map<string, string[]>(); // node -> noder der skal ligge over den
+  const below = new Map<string, string[]>(); // node -> noder der skal ligge under den
+  const hasUpper = new Set<string>();
   for (const e of edges) {
     if (e.direction === 'none' || e.source === e.target) continue;
     if (!known.has(e.source) || !known.has(e.target)) continue;
     const [upper, lower] = e.direction === 'up' ? [e.target, e.source] : [e.source, e.target];
-    above.set(lower, [...(above.get(lower) ?? []), upper]);
+    below.set(upper, [...(below.get(upper) ?? []), lower]);
+    hasUpper.add(lower);
   }
-  const rank = new Map<string, number>();
-  const visiting = new Set<string>();
-  const rankOf = (id: string): number => {
-    const cached = rank.get(id);
-    if (cached !== undefined) return cached;
-    if (visiting.has(id)) return 0;
-    visiting.add(id);
-    const uppers = above.get(id) ?? [];
-    const r = uppers.length === 0 ? 0 : Math.max(...uppers.map(rankOf)) + 1;
-    visiting.delete(id);
-    rank.set(id, r);
-    return r;
+  // Find de kanter der giver en cykel, og drop dem.
+  const kept = new Map<string, string[]>();
+  const state = new Map<string, 'active' | 'done'>();
+  const visit = (id: string) => {
+    state.set(id, 'active');
+    for (const next of below.get(id) ?? []) {
+      if (state.get(next) === 'active') continue; // tilbagegående kant
+      kept.set(id, [...(kept.get(id) ?? []), next]);
+      if (!state.has(next)) visit(next);
+    }
+    state.set(id, 'done');
   };
-  for (const id of ids) rankOf(id);
+  for (const id of ids) if (!hasUpper.has(id) && !state.has(id)) visit(id);
+  for (const id of ids) if (!state.has(id)) visit(id);
+
+  // Længste sti ovenfra i den cyklusfri graf.
+  const rank = new Map<string, number>(ids.map((id) => [id, 0]));
+  const order: string[] = [];
+  const seen = new Set<string>();
+  const topo = (id: string) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    for (const next of kept.get(id) ?? []) topo(next);
+    order.unshift(id);
+  };
+  for (const id of ids) topo(id);
+  for (const id of order) {
+    for (const next of kept.get(id) ?? []) {
+      rank.set(next, Math.max(rank.get(next) ?? 0, (rank.get(id) ?? 0) + 1));
+    }
+  }
 
   // Noder uden rækkekrav (fx kun associationer eller noter) lægges i samme
   // række som deres nabo i stedet for øverst.

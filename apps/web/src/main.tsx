@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { createRegistry } from '@diagrammix/core';
 import { mindMapDiagramType } from '@diagrammix/diagram-mindmap/react';
 import { umlClassDiagramType } from '@diagrammix/diagram-uml-class/react';
+import { umlStateDiagramType } from '@diagrammix/diagram-uml-state/react';
+import { umlUseCaseDiagramType } from '@diagrammix/diagram-uml-usecase/react';
 import { DiagrammixEditor, type EditorApi, type EditorStatus } from '@diagrammix/editor';
 import { createAutosaver, loadAutosave } from './autosave';
 import { createWebPlatform } from './web-platform';
@@ -14,7 +16,12 @@ declare global {
   }
 }
 
-const registry = createRegistry([mindMapDiagramType, umlClassDiagramType]);
+const registry = createRegistry([
+  mindMapDiagramType,
+  umlClassDiagramType,
+  umlUseCaseDiagramType,
+  umlStateDiagramType,
+]);
 const platform = createWebPlatform();
 const restored = loadAutosave(registry);
 const autosaver = createAutosaver();

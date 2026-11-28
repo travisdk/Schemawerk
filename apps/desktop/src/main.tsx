@@ -7,10 +7,17 @@ import { ask } from '@tauri-apps/plugin-dialog';
 import { createRegistry } from '@diagrammix/core';
 import { mindMapDiagramType } from '@diagrammix/diagram-mindmap/react';
 import { umlClassDiagramType } from '@diagrammix/diagram-uml-class/react';
+import { umlStateDiagramType } from '@diagrammix/diagram-uml-state/react';
+import { umlUseCaseDiagramType } from '@diagrammix/diagram-uml-usecase/react';
 import { DiagrammixEditor, type EditorApi, type EditorStatus } from '@diagrammix/editor';
 import { createTauriPlatform } from './tauri-platform';
 
-const registry = createRegistry([mindMapDiagramType, umlClassDiagramType]);
+const registry = createRegistry([
+  mindMapDiagramType,
+  umlClassDiagramType,
+  umlUseCaseDiagramType,
+  umlStateDiagramType,
+]);
 const platform = createTauriPlatform();
 
 /** Kommandoer fra den native menu (se src-tauri/src/main.rs). */
@@ -26,6 +33,12 @@ function runMenuCommand(api: EditorApi, id: string): void {
       break;
     case 'new-uml-class':
       void api.newDocument('uml-class');
+      break;
+    case 'new-uml-usecase':
+      void api.newDocument('uml-usecase');
+      break;
+    case 'new-uml-state':
+      void api.newDocument('uml-state');
       break;
     case 'open':
       void api.open();
@@ -53,6 +66,12 @@ function runMenuCommand(api: EditorApi, id: string): void {
       break;
     case 'import-plantuml':
       api.openImport('plantuml');
+      break;
+    case 'import-plantuml-usecase':
+      api.openImport('plantuml-usecase');
+      break;
+    case 'import-plantuml-state':
+      api.openImport('plantuml-state');
       break;
     case 'undo':
       api.undo();

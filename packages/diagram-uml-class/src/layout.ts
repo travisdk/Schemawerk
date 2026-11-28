@@ -12,7 +12,7 @@ import {
 } from '@diagrammix/core';
 import {
   nodePosition,
-  routeRelation,
+  routeEdges,
   unionRects,
   type RelationGeometry,
 } from '@diagrammix/uml-common';
@@ -144,27 +144,9 @@ export function layoutClassDiagram(
       data: data as unknown as Record<string, unknown>,
     });
   }
-  const edges = new Map<string, EdgeLayout>();
-  for (const edge of doc.edges) {
-    const source = nodes.get(edge.source);
-    const target = nodes.get(edge.target);
+  const edges = routeEdges(doc.edges, nodes, (edge) => {
     const relation = relationOf(edge.type);
-    if (!source || !target || !relation) continue;
-    const text = (key: string) =>
-      typeof edge.data[key] === 'string' ? (edge.data[key] as string) : '';
-    const geometry = routeRelation(source, target, relation, {
-      label: relation.labels === 'none' ? '' : text('label'),
-      sourceLabel: relation.labels === 'all' ? text('sourceLabel') : '',
-      targetLabel: relation.labels === 'all' ? text('targetLabel') : '',
-    });
-    edges.set(edge.id, {
-      id: edge.id,
-      source: edge.source,
-      target: edge.target,
-      sourcePoint: geometry.sourcePoint,
-      targetPoint: geometry.targetPoint,
-      data: geometry as unknown as Record<string, unknown>,
-    });
-  }
+    return relation ? { style: relation } : undefined;
+  });
   return { nodes, edges, bounds: unionRects([...nodes.values()]) };
 }

@@ -1,0 +1,25 @@
+import type { ConnectionKind } from '@diagrammix/core';
+import type { EdgeAppearance } from '@diagrammix/uml-common';
+
+export const UML_STATE_TYPE_ID = 'uml-state';
+export const STATE_NODE = 'uml.state';
+export const INITIAL_NODE = 'uml.initial';
+export const FINAL_NODE = 'uml.final';
+export const CHOICE_NODE = 'uml.choice';
+export const TRANSITION = 'uml.transition';
+
+export const PSEUDO_STATES = new Set([INITIAL_NODE, FINAL_NODE, CHOICE_NODE]);
+
+export const TRANSITION_APPEARANCE: EdgeAppearance = {
+  style: {
+    line: 'solid',
+    sourceEnd: 'none',
+    targetEnd: 'arrow',
+    labels: 'name',
+    labelCaption: 'Hændelse [vagt] / handling',
+  },
+};
+
+export const STATE_CONNECTION_KINDS: readonly ConnectionKind[] = [
+  { id: TRANSITION, label: 'Transition' },
+];

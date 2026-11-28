@@ -1,0 +1,261 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Page } from '@playwright/test';
+import {
+  connect,
+  docState,
+  idOf,
+  importOutline,
+  newDocument,
+  node,
+  openApp,
+  stableBox,
+  useFallbackFileApi,
+} from './helpers';
+
+const nameEditor = (page: Page) => page.getByRole('textbox', { name: 'Navn' });
+
+async function dragBy(page: Page, x: number, y: number, dx: number, dy: number) {
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 4, y + dy / 4, { steps: 4 });
+  await page.mouse.move(x + dx, y + dy, { steps: 12 });
+  await page.mouse.up();
+}
+
+test.describe('use case-diagram', () => {
+  test.beforeEach(async ({ page }) => {
+    await openApp(page);
+    await newDocument(page, 'UML-use case-diagram');
+    await expect(node(page, 'System')).toBeAttached();
+  });
+
+  test('nyt diagram, aktør, use case i systemet og relationer', async ({ page }) => {
+    let doc = await docState(page);
+    expect(doc.nodes.map((n) => n.type).sort()).toEqual(['uml.actor', 'uml.system', 'uml.usecase']);
+    expect(doc.edges).toHaveLength(1);
+
+    await page.getByRole('button', { name: 'Ny aktør' }).click();
+    await expect(nameEditor(page)).toBeFocused();
+    await page.keyboard.type('Kunde');
+    await page.keyboard.press('Enter');
+    await expect(node(page, 'Kunde')).toBeVisible();
+
+    // Dobbeltklik inde i systemets ramme laver en use case som medlem.
+    const frame = await node(page, 'System').boundingBox();
+    if (!frame) throw new Error('mangler ramme');
+    await page.mouse.dblclick(frame.x + frame.width / 2, frame.y + frame.height - 20);
+    await expect(nameEditor(page)).toBeFocused();
+    await page.keyboard.type('Betal');
+    await page.keyboard.press('Enter');
+    doc = await docState(page);
+    const systemId = doc.nodes.find((n) => n.type === 'uml.system')?.id;
+    expect(doc.nodes.find((n) => n.text === 'Betal')?.data.system).toBe(systemId);
+
+    // Aktør → use case bliver en association.
+    await connect(page, 'Kunde', 'Betal');
+    doc = await docState(page);
+    expect(doc.edges.at(-1)).toMatchObject({
+      type: 'uml.uc-association',
+      source: await idOf(page, 'Kunde'),
+      target: await idOf(page, 'Betal'),
+    });
+
+    // Use case → use case med «include».
+    await page.getByRole('button', { name: /^Relation:/ }).click();
+    await page.getByRole('menuitemradio', { name: /^Include/ }).click();
+    await connect(page, 'Betal', 'Use case', 'bottom');
+    doc = await docState(page);
+    const include = doc.edges.at(-1);
+    expect(include).toMatchObject({ type: 'uml.include', source: await idOf(page, 'Betal') });
+    await expect(
+      page.locator(`[data-relation-id="${include?.id}"]`).getByText('«include»'),
+    ).toBeVisible();
+  });
+
+  test('use cases bliver medlem ved at blive trukket ind og ud, og rammen flytter sine medlemmer', async ({
+    page,
+  }) => {
+    const useCase = node(page, 'Use case');
+    const box = await useCase.boundingBox();
+    if (!box) throw new Error('mangler use case');
+    await dragBy(page, box.x + box.width / 2, box.y + box.height / 2, 0, 400);
+    let doc = await docState(page);
+    expect(doc.nodes.find((n) => n.text === 'Use case')?.data.system).toBeUndefined();
+    await expect(node(page, 'System').getByText('Træk use cases herind')).toBeVisible();
+
+    const moved = await stableBox(useCase);
+    const frame = await stableBox(node(page, 'System'));
+    await dragBy(
+      page,
+      moved.x + moved.width / 2,
+      moved.y + moved.height / 2,
+      frame.x + frame.width / 2 - (moved.x + moved.width / 2),
+      frame.y + frame.height / 2 - (moved.y + moved.height / 2),
+    );
+    doc = await docState(page);
+    const systemId = doc.nodes.find((n) => n.type === 'uml.system')?.id;
+    expect(doc.nodes.find((n) => n.text === 'Use case')?.data.system).toBe(systemId);
+
+    // Træk i rammens titel: use casen følger med.
+    const before = doc.nodes.find((n) => n.text === 'Use case')?.data as { x: number; y: number };
+    const title = await stableBox(node(page, 'System').locator('.uc-system-title'));
+    await dragBy(page, title.x + 20, title.y + title.height / 2, 120, 80);
+    const after = (await docState(page)).nodes.find((n) => n.text === 'Use case')?.data as {
+      x: number;
+      y: number;
+    };
+    expect(after.x - before.x).toBeGreaterThan(80);
+    expect(after.y - before.y).toBeGreaterThan(40);
+
+    // Slet rammen: use casen bliver.
+    await node(page, 'System').locator('.uc-system-title').click();
+    await page.keyboard.press('Delete');
+    doc = await docState(page);
+    expect(doc.nodes.map((n) => n.type).sort()).toEqual(['uml.actor', 'uml.usecase']);
+    expect(doc.nodes.find((n) => n.text === 'Use case')?.data.system).toBeUndefined();
+    await page.keyboard.press('Control+z');
+    expect((await docState(page)).nodes).toHaveLength(3);
+  });
+
+  test('importerer og eksporterer PlantUML', async ({ page }) => {
+    await useFallbackFileApi(page);
+    await page.reload();
+    await newDocument(page, 'UML-use case-diagram');
+    await importOutline(
+      page,
+      '@startuml\ntitle Bibliotek\nactor Låner\nrectangle Bibliotek {\n  usecase "Lån bog" as UC1\n  usecase "Find bog" as UC2\n}\nLåner -- UC1\nUC1 ..> UC2 : <<include>>\n@enduml',
+      'PlantUML (use case)',
+    );
+    await expect(node(page, 'Lån bog')).toBeVisible();
+    await page.getByRole('button', { name: 'Eksportér' }).click();
+    const pending = page.waitForEvent('download');
+    await page.getByRole('menuitem', { name: /^PlantUML/ }).click();
+    const text = await readFile(await (await pending).path(), 'utf8');
+    expect(text).toContain('rectangle "Bibliotek" {');
+    expect(text).toContain('usecase "Lån bog" as UC1');
+    expect(text).toContain('A1 -- UC1');
+    expect(text).toContain('UC1 ..> UC2 : <<include>>');
+  });
+});
+
+test.describe('tilstandsdiagram', () => {
+  test.beforeEach(async ({ page }) => {
+    await openApp(page);
+    await newDocument(page, 'UML-tilstandsdiagram');
+    await expect(node(page, 'Tilstand')).toBeVisible();
+  });
+
+  test('bygger et forløb med Insert, redigerer tilstande og transitioner', async ({ page }) => {
+    let doc = await docState(page);
+    expect(doc.nodes.map((n) => n.type)).toEqual(['uml.initial', 'uml.state']);
+
+    // Tilstanden er valgt; Enter redigerer navn og aktiviteter.
+    await page.keyboard.press('Enter');
+    const editor = page.getByRole('textbox', { name: 'Tilstand' });
+    await editor.fill('Klar\nentry / nulstil');
+    await page.keyboard.press('Control+Enter');
+    await expect(node(page, 'Klar').getByText('entry / nulstil')).toBeVisible();
+
+    // Insert: ny tilstand under den valgte, forbundet med en transition.
+    await page.keyboard.press('Insert');
+    await expect(editor).toBeFocused();
+    await page.keyboard.type('Kører');
+    await page.keyboard.press('Control+Enter');
+    doc = await docState(page);
+    const transition = doc.edges.at(-1);
+    expect(transition).toMatchObject({
+      type: 'uml.transition',
+      source: await idOf(page, 'Klar'),
+      target: await idOf(page, 'Kører'),
+    });
+
+    // Redigér transitionens tekst via formularen.
+    const hit = await page.locator(`[data-relation-id="${transition?.id}"] .uml-hit`).boundingBox();
+    if (!hit) throw new Error('mangler transition');
+    await page.mouse.dblclick(hit.x + hit.width / 2, hit.y + hit.height / 2);
+    await page.getByLabel('Hændelse [vagt] / handling').fill('start [klar] / log');
+    await page.keyboard.press('Enter');
+    doc = await docState(page);
+    expect(doc.edges.find((e) => e.id === transition?.id)?.data).toEqual({
+      label: 'start [klar] / log',
+    });
+    await expect(page.getByText('start [klar] / log')).toBeVisible();
+
+    // Transition tilbage og til sig selv (løkke).
+    await connect(page, 'Kører', 'Klar', 'right');
+    await connect(page, 'Kører', 'Kører', 'top');
+    doc = await docState(page);
+    const koerer = await idOf(page, 'Kører');
+    expect(
+      doc.edges.some(
+        (e) => e.source === koerer && e.target === doc.nodes.find((n) => n.text === 'Klar')?.id,
+      ),
+    ).toBe(true);
+    expect(doc.edges.some((e) => e.source === koerer && e.target === koerer)).toBe(true);
+  });
+
+  test('start, slut og valg; ugyldige transitioner afvises', async ({ page }) => {
+    await page.getByRole('button', { name: 'Valg', exact: true }).click();
+    await page.getByRole('button', { name: 'Slut', exact: true }).click();
+    let doc = await docState(page);
+    expect(doc.nodes.map((n) => n.type)).toEqual([
+      'uml.initial',
+      'uml.state',
+      'uml.choice',
+      'uml.final',
+    ]);
+    // Valg blev forbundet fra tilstanden, slut fra valget.
+    expect(
+      doc.edges.map((e) => [
+        doc.nodes.find((n) => n.id === e.source)?.type,
+        doc.nodes.find((n) => n.id === e.target)?.type,
+      ]),
+    ).toEqual([
+      ['uml.initial', 'uml.state'],
+      ['uml.state', 'uml.choice'],
+      ['uml.choice', 'uml.final'],
+    ]);
+    // En transition ind i startpunktet afvises.
+    const start = page.locator('[data-node-type="uml.initial"]');
+    const state = node(page, 'Tilstand');
+    await state.hover();
+    const handle = await state.locator('.dmx-connector-top').boundingBox();
+    const target = await start.boundingBox();
+    if (!handle || !target) throw new Error('mangler positioner');
+    await dragBy(
+      page,
+      handle.x + handle.width / 2,
+      handle.y + handle.height / 2,
+      target.x + target.width / 2 - (handle.x + handle.width / 2),
+      target.y + target.height / 2 - (handle.y + handle.height / 2),
+    );
+    doc = await docState(page);
+    expect(doc.edges).toHaveLength(3);
+  });
+
+  test('eksporterer PlantUML og SVG', async ({ page }) => {
+    await useFallbackFileApi(page);
+    await page.reload();
+    await newDocument(page, 'UML-tilstandsdiagram');
+    await importOutline(
+      page,
+      '@startuml\ntitle Lampe\n[*] --> Slukket\nSlukket --> Tændt : tryk\nTændt --> Slukket : tryk\nTændt --> Tændt : dæmp\n@enduml',
+      'PlantUML (tilstand)',
+    );
+    await expect(node(page, 'Tændt')).toBeVisible();
+    await page.getByRole('button', { name: 'Eksportér' }).click();
+    const pending = page.waitForEvent('download');
+    await page.getByRole('menuitem', { name: /^PlantUML/ }).click();
+    const download = await pending;
+    expect(download.suggestedFilename()).toBe('Lampe.puml');
+    const text = await readFile(await download.path(), 'utf8');
+    expect(text).toContain('[*] --> S1');
+    expect(text).toContain('S2 --> S2 : dæmp');
+
+    await page.getByRole('button', { name: 'Eksportér' }).click();
+    const svgPending = page.waitForEvent('download');
+    await page.getByRole('menuitem', { name: /^SVG/ }).click();
+    const svg = await readFile(await (await svgPending).path(), 'utf8');
+    for (const t of ['Slukket', 'Tændt', 'tryk', 'dæmp']) expect(svg).toContain(`>${t}</text>`);
+  });
+});

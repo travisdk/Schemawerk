@@ -52,6 +52,7 @@ function buildNodes(
     const node = nodesById.get(item.id);
     if (!node) continue;
     const isEditing = editing?.nodeId === item.id;
+    const nodeConnectable = connectable && item.connectable !== false;
     result.push({
       id: item.id,
       type: 'diagram',
@@ -60,15 +61,16 @@ function buildNodes(
       height: item.height,
       draggable: !isEditing && canDrag(item.id),
       selectable: false,
-      connectable,
-      zIndex: isEditing ? 10 : undefined,
+      connectable: nodeConnectable,
+      zIndex: isEditing ? 10 : item.zIndex,
+      ...(item.passThrough ? { className: 'dmx-pass-through' } : {}),
       data: {
         node,
         layout: item,
         isSelected: selection === item.id,
         editing: editingFor(item.id, editing),
         dropTarget: dropTarget === item.id,
-        connectable,
+        connectable: nodeConnectable,
       },
     });
   }
@@ -341,6 +343,17 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
     [store],
   );
 
+  // Diagramtypen afgør hvad der må forbindes (fx løkker i tilstandsdiagrammer).
+  const isValidConnection = useCallback(
+    (c: { source: string; target: string }) => {
+      const state = store.getState();
+      const kind = state.connectionKind ?? state.type.connectionKinds?.[0]?.id;
+      if (!state.type.connect || !kind) return false;
+      return state.type.connect(state.context(), c.source, c.target, kind) !== null;
+    },
+    [store],
+  );
+
   const onDoubleClick = useCallback(
     (event: ReactMouseEvent) => {
       const state = store.getState();
@@ -379,7 +392,7 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
         onConnect={onConnect}
         onConnectStart={() => setConnecting(true)}
         onConnectEnd={() => setConnecting(false)}
-        isValidConnection={(c) => c.source !== c.target}
+        isValidConnection={isValidConnection}
         onInit={(instance) => updateViewport(instance.getViewport())}
         onMoveEnd={(_e, viewport) => updateViewport(viewport)}
         nodesConnectable={connectable}

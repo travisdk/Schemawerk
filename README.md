@@ -1,9 +1,9 @@
 # Diagrammix
 
 Diagrammix er et diagramværktøj, der kører både som webapp og som desktop-app ud fra den samme
-kodebase. Indtil videre findes diagramtyperne **mind map** og **UML-klassediagram**. Arkitekturen
-er lavet, så nye diagramtyper (use case-, tilstands-, aktivitets- og sekvensdiagrammer er de
-næste) kan tilføjes uden at ændre kernen eller editoren.
+kodebase. Diagramtyperne er **mind map**, **UML-klassediagram**, **UML-use case-diagram** og
+**UML-tilstandsdiagram**. Arkitekturen er lavet, så nye diagramtyper (aktivitets- og
+sekvensdiagrammer er de næste) kan tilføjes uden at ændre kernen eller editoren.
 
 ## Funktioner i mind map
 
@@ -59,6 +59,36 @@ næste) kan tilføjes uden at ændre kernen eller editoren.
   enum, noter og de almindelige pile, også de omvendte). Importerede diagrammer arrangeres
   automatisk.
 
+## Funktioner i UML-use case-diagram
+
+- **Aktører** («Ny aktør»), **use cases** («Ny use case», `Insert` eller dobbeltklik) og
+  **systemgrænser** («Ny systemgrænse»). Omdøb med `Enter`, `F2`, dobbeltklik eller ved at
+  begynde at skrive.
+- En systemgrænse omslutter automatisk sine use cases. En use case bliver medlem ved at blive
+  trukket ind i rammen (eller oprettet inde i den) og forlader den ved at blive trukket ud. Træk i
+  rammens titel for at flytte hele systemet. Klik inde i rammen går igennem til lærredet.
+- Relationer: association (aktør — use case), «include», «extend» og generalisering. Typen
+  tilpasses automatisk til det der forbindes (to aktører giver generalisering, aktør og use case
+  giver association), og associationer kan få et navn.
+- «Arrangér»: aktører til venstre, systemets use cases i en kolonne med inkluderede/udvidende
+  ved siden af, use cases uden system og deres aktører til højre.
+- Eksport til SVG, PNG og PlantUML; import fra PlantUML (`actor`, `usecase`, `:Navn:`, `(Navn)`,
+  `rectangle`/`package`, `<<include>>`/`<<extend>>`).
+
+## Funktioner i UML-tilstandsdiagram
+
+- **Tilstande** med navn og aktiviteter (første linje er navnet, de næste fx `entry / tænd lys`),
+  samt **start**, **slut** og **valg** (rombe).
+- `Insert` laver en ny tilstand under den valgte og forbinder dem med en transition; knapperne
+  Start, Slut og Valg gør det samme for pseudotilstande. Så kan et forløb bygges med tastaturet.
+- **Transitioner** trækkes mellem tilstande, også fra en tilstand til sig selv (tegnes som en
+  løkke). Teksten redigeres som `hændelse [vagt] / handling`. Transitioner i begge retninger
+  mellem to tilstande lægges side om side med teksten på hver sin side.
+- Reglerne håndhæves: intet ind i start, intet ud af slut, og løkker kun på tilstande.
+- «Arrangér» lægger forløbet ovenfra og ned (cykler brydes automatisk). Eksport til SVG, PNG og
+  PlantUML; import fra PlantUML (`[*]`, `state`, `<<choice>>`, aktiviteter, retningspile som
+  `-down->`).
+
 ## Struktur
 
 ```
@@ -75,6 +105,10 @@ packages/
                     src/react/ har den fælles relationskomponent med tekstformular.
   diagram-uml-class/ UML-klassediagrammet: klasser, noter, relationer, tekstformat for
                     klasser, PlantUML-import/-eksport og SVG. src/react/ har komponenterne.
+  diagram-uml-usecase/ Use case-diagrammet: aktører, use cases, systemgrænser (afledt af
+                    medlemmerne), relationsregler, arrangering, PlantUML og SVG.
+  diagram-uml-state/ Tilstandsdiagrammet: tilstande med aktiviteter, start/slut/valg,
+                    transitioner inkl. løkker, PlantUML og SVG.
   editor/           React-editoren: lærred (React Flow), værktøjslinje, tastatur, Zustand-store
                     og PlatformServices-interfacet. Kender hverken web eller Tauri.
 apps/
@@ -156,11 +190,13 @@ fordi `tauri-plugin-dialog` 2.8.4 endnu bygger mod gtk 0.18, mens Tauri 2.13 er 
 En diagramtype er en pakke der implementerer `DiagramType` fra `@diagrammix/core`. Hverken kernen
 eller editoren skal ændres.
 
-Til de kommende UML-typer (use case, tilstand, aktivitet) er det meste allerede i
-`@diagrammix/uml-common`: `freeformKeyboard()`, `moveNodeTo`, `connectNodes`, `deleteElement`,
-`routeRelation` med valgfrie ender, `arrangeLayered` og `RelationEdge`. En ny type definerer
-hovedsageligt sine nodeformer, relationstabel og eventuelle import/eksport-formater;
-`diagram-uml-class` er skabelonen.
+Til de kommende UML-typer (aktivitet, sekvens) er det meste allerede i `@diagrammix/uml-common`:
+`freeformKeyboard()` (med egen flyt/slet), `moveNodeTo`, `connectNodes` (evt. med løkker og
+dubletter), `deleteElement`, `routeEdges` (kanter klippet til rektangel, ellipse eller rombe,
+parallelle kanter side om side, løkker, faste tekster), `arrangeLayered` (med cyklusbrydning) og
+`RelationEdge`. Et nodelayout kan desuden have `zIndex`, `passThrough` (rammer man kan klikke
+igennem) og `connectable: false`. En ny type definerer hovedsageligt sine nodeformer,
+relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste skabelon.
 
 1. **Opret pakken** `packages/diagram-<navn>` med samme opsætning som `diagram-mindmap`
    (`package.json` med `exports` for `.` og `./react`, `tsconfig.json`, `vitest.config.ts`).
@@ -201,7 +237,9 @@ hovedsageligt sine nodeformer, relationstabel og eventuelle import/eksport-forma
   layout uden overlap og med balanceret fordeling, fold, flytning af undertræer, navigation,
   Markdown frem og tilbage (også 100 tilfældige træer) og SVG (mind map); geometri,
   relationsender, fri placering og auto-arrangering (uml-common); klassetekst, kommandoer,
-  layout, tastatur, validering, PlantUML frem og tilbage og SVG (klassediagram); store og
+  layout, tastatur, validering, PlantUML frem og tilbage og SVG (klassediagram); omrids-klipning,
+  parallelle kanter og løkker (uml-common); systemgrænser og medlemskab, relationsregler og
+  arrangering (use case); tilstandstekst, transitionsregler og løkker (tilstand); store og
   filhandlinger mod en falsk platform og en minimal testdiagramtype (editor).
 - **End-to-end (Playwright)** mod produktionsbuildet af webappen i Chromium og WebKit:
   oprettelse med Tab/Enter, piletaster, redigering, sletning, fold, undo/redo, træk-og-slip,
@@ -209,7 +247,11 @@ hovedsageligt sine nodeformer, relationstabel og eventuelle import/eksport-forma
   og PNG, autosave og indsæt fra udklipsholderen. For klassediagrammer: oprettelse (knap og
   dobbeltklik), redigering af klasser, relationer trukket mellem klasser, skift af
   relationstype, multipliciteter, note-forbindelser, flytning med træk og piletaster,
-  sletning, Arrangér, gem/åbn samt PlantUML- og SVG-eksport.
+  sletning, Arrangér, gem/åbn samt PlantUML- og SVG-eksport. For use case: aktør, use case
+  ved dobbeltklik i systemet, associationer og «include», medlemskab ved træk ind og ud,
+  flytning af hele systemet og PlantUML. For tilstande: forløb med `Insert`, redigering af
+  tilstande og transitioner, løkker, start/slut/valg, afvisning af ugyldige transitioner,
+  PlantUML og SVG.
 
 ## Licenser
 

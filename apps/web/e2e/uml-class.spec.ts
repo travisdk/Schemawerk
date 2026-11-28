@@ -1,28 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { importOutline, newDocument, node, openApp, useFallbackFileApi } from './helpers';
-
-interface DocView {
-  nodes: { id: string; type: string; text: string; data: Record<string, unknown> }[];
-  edges: {
-    id: string;
-    type: string;
-    source: string;
-    target: string;
-    data: Record<string, unknown>;
-  }[];
-}
-
-function docState(page: Page): Promise<DocView> {
-  return page.evaluate(() => {
-    const state = window.diagrammix?.store.getState();
-    if (!state) throw new Error('Editor-API mangler');
-    return JSON.parse(JSON.stringify({ nodes: state.doc.nodes, edges: state.doc.edges })) as never;
-  });
-}
-
-const idOf = async (page: Page, text: string) =>
-  (await docState(page)).nodes.find((n) => n.text === text)?.id ?? '';
+import {
+  connect,
+  docState,
+  idOf,
+  importOutline,
+  newDocument,
+  node,
+  openApp,
+  useFallbackFileApi,
+} from './helpers';
 
 const classEditor = (page: Page) => page.getByRole('textbox', { name: 'Klasse' });
 
@@ -33,22 +20,7 @@ async function startUml(page: Page) {
 }
 
 async function importPlantUml(page: Page, text: string) {
-  await importOutline(page, text, 'PlantUML');
-}
-
-/** Trækker en forbindelse fra en prik på kilden hen på målet. */
-async function connect(page: Page, from: string, to: string, side = 'right') {
-  const source = node(page, from);
-  await source.hover();
-  const handle = source.locator(`.dmx-connector-${side}`);
-  const a = await handle.boundingBox();
-  const b = await node(page, to).boundingBox();
-  if (!a || !b) throw new Error('mangler positioner');
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(a.x + 30, a.y + 10, { steps: 4 });
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
-  await page.mouse.up();
+  await importOutline(page, text, 'PlantUML (klasse)');
 }
 
 test('nyt klassediagram, ny klasse og redigering af indhold', async ({ page }) => {

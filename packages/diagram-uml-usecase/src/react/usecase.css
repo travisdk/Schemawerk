@@ -1,0 +1,128 @@
+.uc-actor,
+.uc-usecase,
+.uc-system {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  color: var(--dmx-ink);
+}
+
+.uc-figure {
+  display: block;
+  overflow: visible;
+}
+
+.uc-figure circle {
+  fill: var(--uml-surface);
+  stroke: var(--uml-line);
+  stroke-width: 1.6px;
+}
+
+.uc-figure path {
+  fill: none;
+  stroke: var(--uml-line);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+}
+
+.uc-actor-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  white-space: pre;
+}
+
+.uc-actor.uc-selected {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--dmx-focus) 12%, transparent);
+  box-shadow: 0 0 0 1.5px var(--dmx-focus);
+}
+
+.uc-usecase {
+  border-radius: 50%;
+  border: 1.4px solid var(--uml-line);
+  background: var(--uml-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uc-usecase-text {
+  text-align: center;
+  white-space: pre;
+}
+
+.uc-usecase.uc-selected {
+  box-shadow:
+    0 0 0 3px var(--dmx-bg),
+    0 0 0 5px var(--dmx-focus);
+}
+
+.uc-system {
+  border: 1.4px solid var(--uml-line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--uml-surface) 55%, transparent);
+}
+
+.uc-system-selected {
+  border-color: var(--dmx-focus);
+  box-shadow: 0 0 0 1.5px var(--dmx-focus);
+}
+
+.uc-system-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  border-radius: 6px 6px 0 0;
+}
+
+.uc-system-title:hover {
+  background: color-mix(in srgb, var(--uml-header) 70%, transparent);
+}
+
+.uc-system-edge {
+  position: absolute;
+}
+
+.uc-system-edge-left,
+.uc-system-edge-right {
+  top: 0;
+  bottom: 0;
+  width: 8px;
+}
+
+.uc-system-edge-left {
+  left: -4px;
+}
+
+.uc-system-edge-right {
+  right: -4px;
+}
+
+.uc-system-edge-bottom {
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 8px;
+}
+
+.uc-system-empty {
+  position: absolute;
+  inset: 34px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dmx-muted);
+  font: 12px var(--dmx-font);
+}
+
+.uc-editor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  pointer-events: auto;
+}

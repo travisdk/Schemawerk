@@ -13,6 +13,8 @@
     "@diagrammix/core": "workspace:*",
     "@diagrammix/diagram-mindmap": "workspace:*",
     "@diagrammix/diagram-uml-class": "workspace:*",
+    "@diagrammix/diagram-uml-state": "workspace:*",
+    "@diagrammix/diagram-uml-usecase": "workspace:*",
     "@diagrammix/editor": "workspace:*",
     "@tauri-apps/api": "2.12.5",
     "@tauri-apps/plugin-dialog": "2.8.4",

@@ -51,9 +51,6 @@ export function validateStructure(doc: DiagramDocument): ValidationIssue[] {
     if (!nodeIds.has(edge.target)) {
       issues.push({ path: `edges[${i}].target`, message: `Ukendt mål-node "${edge.target}"` });
     }
-    if (edge.source === edge.target) {
-      issues.push({ path: `edges[${i}]`, message: 'En kant kan ikke pege på sin egen kilde' });
-    }
   });
   for (const id of Object.keys(doc.styles)) {
     if (!nodeIds.has(id) && !edgeIds.has(id)) {

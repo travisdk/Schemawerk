@@ -14,6 +14,8 @@
     "@diagrammix/core": "workspace:*",
     "@diagrammix/diagram-mindmap": "workspace:*",
     "@diagrammix/diagram-uml-class": "workspace:*",
+    "@diagrammix/diagram-uml-state": "workspace:*",
+    "@diagrammix/diagram-uml-usecase": "workspace:*",
     "@diagrammix/editor": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"

@@ -560,3 +560,14 @@ textarea.dmx-text-input {
   display: block;
   padding: 4px 8px;
 }
+
+/* Rammer (fx systemgrænser): klik går igennem, undtagen på .dmx-hit-elementer. */
+/* React Flow sætter pointer-events som inline-stil, derfor !important. */
+.react-flow__node.dmx-pass-through,
+.react-flow__node.dmx-pass-through .dmx-node-shell {
+  pointer-events: none !important;
+}
+
+.react-flow__node.dmx-pass-through .dmx-hit {
+  pointer-events: auto;
+}
