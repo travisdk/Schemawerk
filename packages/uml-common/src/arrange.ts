@@ -1,0 +1,163 @@
+import type { Point } from '@diagrammix/core';
+import { snap } from './geometry';
+
+export interface ArrangeNode {
+  readonly id: string;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface ArrangeEdge {
+  readonly source: string;
+  readonly target: string;
+  /**
+   * Hvordan kanten påvirker rækkerne:
+   * - 'up': målet lægges over kilden (fx generalisering: overklassen øverst)
+   * - 'down': målet lægges under kilden (fx komposition: delen under helheden)
+   * - 'none': ingen rækkekrav, men kanten trækker noderne mod hinanden vandret
+   */
+  readonly direction: 'up' | 'down' | 'none';
+}
+
+export const ARRANGE_GAPS = { column: 120, row: 96 } as const;
+
+/** Rækker via længste sti over "skal ligge under"-krav. Løkker brydes. */
+function computeRanks(ids: readonly string[], edges: readonly ArrangeEdge[]): Map<string, number> {
+  const known = new Set(ids);
+  const above = new Map<string, string[]>(); // node -> noder der skal ligge over den
+  for (const e of edges) {
+    if (e.direction === 'none' || e.source === e.target) continue;
+    if (!known.has(e.source) || !known.has(e.target)) continue;
+    const [upper, lower] = e.direction === 'up' ? [e.target, e.source] : [e.source, e.target];
+    above.set(lower, [...(above.get(lower) ?? []), upper]);
+  }
+  const rank = new Map<string, number>();
+  const visiting = new Set<string>();
+  const rankOf = (id: string): number => {
+    const cached = rank.get(id);
+    if (cached !== undefined) return cached;
+    if (visiting.has(id)) return 0;
+    visiting.add(id);
+    const uppers = above.get(id) ?? [];
+    const r = uppers.length === 0 ? 0 : Math.max(...uppers.map(rankOf)) + 1;
+    visiting.delete(id);
+    rank.set(id, r);
+    return r;
+  };
+  for (const id of ids) rankOf(id);
+
+  // Noder uden rækkekrav (fx kun associationer eller noter) lægges i samme
+  // række som deres nabo i stedet for øverst.
+  const constrained = new Set<string>();
+  const neighbors = new Map<string, string[]>();
+  for (const e of edges) {
+    if (!known.has(e.source) || !known.has(e.target) || e.source === e.target) continue;
+    if (e.direction !== 'none') {
+      constrained.add(e.source);
+      constrained.add(e.target);
+    }
+    neighbors.set(e.source, [...(neighbors.get(e.source) ?? []), e.target]);
+    neighbors.set(e.target, [...(neighbors.get(e.target) ?? []), e.source]);
+  }
+  const settled = new Set(constrained);
+  for (let pass = 0; pass < ids.length; pass++) {
+    let changed = false;
+    for (const id of ids) {
+      if (settled.has(id)) continue;
+      const anchors = (neighbors.get(id) ?? []).filter((m) => settled.has(m));
+      if (anchors.length === 0) continue;
+      rank.set(id, Math.min(...anchors.map((m) => rank.get(m) ?? 0)));
+      settled.add(id);
+      changed = true;
+    }
+    if (!changed) break;
+  }
+  return rank;
+}
+
+/**
+ * Enkelt lagdelt auto-layout (Sugiyama-agtigt): rækker ud fra relationernes
+ * retning, og rækkefølgen i hver række efter naboernes gennemsnitlige
+ * position (barycenter) i et gennemløb ned og et op. Bruges til import og
+ * "Arrangér".
+ */
+export function arrangeLayered(
+  nodes: readonly ArrangeNode[],
+  edges: readonly ArrangeEdge[],
+): Map<string, Point> {
+  const rank = computeRanks(
+    nodes.map((n) => n.id),
+    edges,
+  );
+  const neighbors = new Map<string, string[]>();
+  for (const e of edges) {
+    if (e.source === e.target) continue;
+    neighbors.set(e.source, [...(neighbors.get(e.source) ?? []), e.target]);
+    neighbors.set(e.target, [...(neighbors.get(e.target) ?? []), e.source]);
+  }
+
+  const rows: ArrangeNode[][] = [];
+  for (const n of nodes) (rows[rank.get(n.id) ?? 0] ??= []).push(n);
+  const filled = rows.filter((r): r is ArrangeNode[] => Array.isArray(r) && r.length > 0);
+
+  const centerX = new Map<string, number>();
+  const place = (row: ArrangeNode[]) => {
+    const total = row.reduce((sum, n) => sum + n.width, 0) + ARRANGE_GAPS.column * (row.length - 1);
+    let x = -total / 2;
+    for (const n of row) {
+      centerX.set(n.id, x + n.width / 2);
+      x += n.width + ARRANGE_GAPS.column;
+    }
+  };
+  const reorder = (row: ArrangeNode[], reference: ReadonlySet<string>): ArrangeNode[] =>
+    row
+      .map((n, i) => {
+        const xs = (neighbors.get(n.id) ?? [])
+          .filter((m) => reference.has(m))
+          .map((m) => centerX.get(m))
+          .filter((v): v is number => v !== undefined);
+        const own = centerX.get(n.id) ?? i;
+        return { n, i, key: xs.length > 0 ? xs.reduce((a, b) => a + b, 0) / xs.length : own };
+      })
+      .sort((a, b) => (a.key === b.key ? a.i - b.i : a.key - b.key))
+      .map((o) => o.n);
+
+  filled.forEach(place);
+  // Ned: sortér efter naboer i rækkerne over; op: efter naboer i rækkerne under.
+  for (let i = 1; i < filled.length; i++) {
+    const above = new Set(
+      filled
+        .slice(0, i)
+        .flat()
+        .map((n) => n.id),
+    );
+    filled[i] = reorder(filled[i] ?? [], above);
+    place(filled[i] ?? []);
+  }
+  for (let i = filled.length - 2; i >= 0; i--) {
+    const below = new Set(
+      filled
+        .slice(i + 1)
+        .flat()
+        .map((n) => n.id),
+    );
+    filled[i] = reorder(filled[i] ?? [], below);
+    place(filled[i] ?? []);
+  }
+  // Til sidst: naboer i samme række (fx associationer) samles ved én omgang efter alle naboer.
+  for (let i = 0; i < filled.length; i++) {
+    const all = new Set(nodes.map((n) => n.id));
+    filled[i] = reorder(filled[i] ?? [], all);
+    place(filled[i] ?? []);
+  }
+
+  const positions = new Map<string, Point>();
+  let y = 0;
+  for (const row of filled) {
+    for (const n of row) {
+      positions.set(n.id, { x: snap((centerX.get(n.id) ?? 0) - n.width / 2), y: snap(y) });
+    }
+    y += Math.max(...row.map((n) => n.height)) + ARRANGE_GAPS.row;
+  }
+  return positions;
+}

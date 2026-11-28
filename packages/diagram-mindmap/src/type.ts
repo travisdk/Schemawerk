@@ -158,6 +158,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
     ...(edgeComponents ? { edgeComponents } : {}),
     keyboard,
     actions,
+    hints: ['F2: redigér', 'Træk: flyt gren'],
     editText: (ctx, nodeId, text) => setTopicText(ctx.doc, nodeId, text),
     canEditText: (doc, nodeId) => doc.nodes.some((n) => n.id === nodeId),
     defaultSelection: findRootId,

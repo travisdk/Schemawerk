@@ -18,6 +18,8 @@ export interface FlowNodeData extends Record<string, unknown> {
   readonly isSelected: boolean;
   readonly editing: { readonly initialText?: string } | null;
   readonly dropTarget: boolean;
+  /** Diagramtypen tillader at trække forbindelser fra noden. */
+  readonly connectable: boolean;
 }
 
 export type FlowNode = Node<FlowNodeData, 'diagram'>;
@@ -25,6 +27,8 @@ export type FlowNode = Node<FlowNodeData, 'diagram'>;
 export interface FlowEdgeData extends Record<string, unknown> {
   readonly edge: EdgeLayout;
   readonly edgeType: string;
+  readonly isSelected: boolean;
+  readonly editing: { readonly initialText?: string } | null;
 }
 
 export type FlowEdge = Edge<FlowEdgeData, 'diagram'>;
@@ -58,16 +62,20 @@ function FallbackNode({
   );
 }
 
-function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
-  const store = useEditorStore();
-  const Component = useEditor((s) => s.type.nodeComponents[data.node.type]) ?? FallbackNode;
+const CONNECTOR_SIDES = [
+  { id: 'top', position: Position.Top },
+  { id: 'right', position: Position.Right },
+  { id: 'bottom', position: Position.Bottom },
+  { id: 'left', position: Position.Left },
+] as const;
 
+function useEditCallbacks() {
+  const store = useEditorStore();
   const onCommitText = useCallback((text: string) => store.getState().commitEdit(text), [store]);
   const onCancelEdit = useCallback(() => store.getState().cancelEdit(), [store]);
   const onTabFromEdit = useCallback(
     (text: string) => {
-      const state = store.getState();
-      state.commitEdit(text);
+      store.getState().commitEdit(text);
       const next = store.getState();
       next.dispatch(
         handleKey(next.type, next.context(), { key: 'Tab', shift: false, mod: false, alt: false }),
@@ -75,6 +83,12 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
     },
     [store],
   );
+  return { onCommitText, onCancelEdit, onTabFromEdit };
+}
+
+function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
+  const Component = useEditor((s) => s.type.nodeComponents[data.node.type]) ?? FallbackNode;
+  const callbacks = useEditCallbacks();
 
   return (
     <div
@@ -82,27 +96,50 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
       data-testid="diagram-node"
       data-node-id={id}
       data-node-text={data.node.text}
+      data-node-type={data.node.type}
       data-selected={data.isSelected ? 'true' : undefined}
       data-editing={data.editing ? 'true' : undefined}
       data-drop-target={data.dropTarget ? 'true' : undefined}
       style={{ width: data.layout.width, height: data.layout.height }}
     >
-      <Handle type="target" position={Position.Left} className="dmx-handle" isConnectable={false} />
-      <Handle
-        type="source"
-        position={Position.Right}
-        className="dmx-handle"
-        isConnectable={false}
-      />
+      {data.connectable ? (
+        <>
+          {/* Hele noden er mål for en ny forbindelse (aktiv kun mens der trækkes). */}
+          <Handle type="target" position={Position.Left} className="dmx-target-area" />
+          {CONNECTOR_SIDES.map((side) => (
+            <Handle
+              key={side.id}
+              id={side.id}
+              type="source"
+              position={side.position}
+              className={`dmx-connector dmx-connector-${side.id}`}
+              title="Træk for at forbinde"
+            />
+          ))}
+        </>
+      ) : (
+        <>
+          <Handle
+            type="target"
+            position={Position.Left}
+            className="dmx-handle"
+            isConnectable={false}
+          />
+          <Handle
+            type="source"
+            position={Position.Right}
+            className="dmx-handle"
+            isConnectable={false}
+          />
+        </>
+      )}
       <Component
         node={data.node}
         layout={data.layout}
         selected={data.isSelected}
         editing={data.editing}
         dropTarget={data.dropTarget}
-        onCommitText={onCommitText}
-        onCancelEdit={onCancelEdit}
-        onTabFromEdit={onTabFromEdit}
+        {...callbacks}
       />
     </div>
   );
@@ -114,8 +151,20 @@ function DiagramEdgeViewImpl({ data }: EdgeProps<FlowEdge>) {
   const doc = useEditor((s) => s.doc);
   const edgeType = data?.edgeType;
   const Component = useEditor((s) => (edgeType ? s.type.edgeComponents?.[edgeType] : undefined));
+  const { onCommitText, onCancelEdit } = useEditCallbacks();
   if (!data) return null;
-  if (Component) return <Component edge={data.edge} doc={doc} />;
+  if (Component) {
+    return (
+      <Component
+        edge={data.edge}
+        doc={doc}
+        selected={data.isSelected}
+        editing={data.editing}
+        onCommitText={onCommitText}
+        onCancelEdit={onCancelEdit}
+      />
+    );
+  }
   const { sourcePoint: s, targetPoint: t } = data.edge;
   const mx = (s.x + t.x) / 2;
   return (

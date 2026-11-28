@@ -46,7 +46,12 @@ export interface LayoutOptions {
 export interface EditorContext {
   readonly doc: DiagramDocument;
   readonly layout: LayoutResult;
+  /** Id på den valgte node eller kant. */
   readonly selection: string | null;
+  /** Den synlige del af lærredet i diagramkoordinater, hvis kendt. */
+  readonly viewport?: Rect;
+  /** Den relationstype brugeren har valgt til nye forbindelser. */
+  readonly connectionKind?: string | null;
 }
 
 /**
@@ -111,6 +116,14 @@ export interface SvgRenderOptions {
   readonly padding?: number;
 }
 
+/** En type forbindelse brugeren kan trække mellem noder (fx en UML-relation). */
+export interface ConnectionKind {
+  readonly id: string;
+  readonly label: string;
+  /** Kort forklaring af retningen, fx "fra underklasse til overklasse". */
+  readonly hint?: string;
+}
+
 /** En handling diagramtypen tilbyder i værktøjslinjen. */
 export interface DiagramAction {
   readonly id: string;
@@ -151,12 +164,36 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   /** Tekst indsat fra udklipsholderen, mens der ikke redigeres. */
   pasteText?(ctx: EditorContext, text: string): EditorEffect | null;
   readonly actions?: readonly DiagramAction[];
+  /** Korte tips der vises nederst på lærredet, fx "Træk: flyt gren". */
+  readonly hints?: readonly string[];
   readonly colorChoices?: readonly ColorChoice[];
   currentColor?(ctx: EditorContext): string | null;
   setColor?(ctx: EditorContext, colorId: string | null): EditorEffect | null;
   readonly textExports?: readonly TextExport[];
   readonly textImports?: readonly TextImport[];
   renderSvg?(doc: DiagramDocument, layout: LayoutResult, options: SvgRenderOptions): string;
+
+  // --- Frit placerede diagrammer (UML m.fl.) ---
+
+  /** Om man kan begynde at redigere en node ved bare at skrive (standard: ja). */
+  readonly editOnType?: boolean;
+  /** En node er trukket til en ny position (øverste venstre hjørne). */
+  moveNode?(ctx: EditorContext, nodeId: string, position: Point): EditorEffect | null;
+  /** Typer af forbindelser brugeren kan trække mellem noder. */
+  readonly connectionKinds?: readonly ConnectionKind[];
+  /** Brugeren har trukket en forbindelse fra en node til en anden. */
+  connect?(
+    ctx: EditorContext,
+    sourceId: string,
+    targetId: string,
+    kindId: string,
+  ): EditorEffect | null;
+  /** Den valgte kants relationstype, hvis en kant er valgt. */
+  selectedConnectionKind?(ctx: EditorContext): string | null;
+  /** Skift relationstype for den valgte kant. */
+  setConnectionKind?(ctx: EditorContext, kindId: string): EditorEffect | null;
+  /** Dobbeltklik på et tomt sted i lærredet. */
+  createAt?(ctx: EditorContext, point: Point): EditorEffect | null;
 }
 
 export function matchesKey(binding: KeyBinding, input: KeyInput): boolean {

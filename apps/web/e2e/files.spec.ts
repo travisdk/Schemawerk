@@ -4,6 +4,7 @@ import {
   SAMPLE,
   expectOutline,
   importOutline,
+  newDocument,
   node,
   openApp,
   outline,
@@ -38,7 +39,7 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     await expect(page.getByTestId('document-title')).toHaveText('Projekt.diagrammix');
     await expect(page.getByLabel('Ugemte ændringer')).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Ny', exact: true }).click();
+    await newDocument(page, 'Mind map');
     await expectOutline(page, '# Central idé\n');
 
     const chooser = page.waitForEvent('filechooser');
@@ -156,7 +157,7 @@ test.describe('med File System Access API', () => {
     expect(state.saves).toBe(1);
     expect(JSON.parse(state.text).nodes.some((n: { text: string }) => n.text === 'D1')).toBe(true);
 
-    await page.getByRole('button', { name: 'Ny', exact: true }).click();
+    await newDocument(page, 'Mind map');
     await expectOutline(page, '# Central idé\n');
     await page.getByRole('button', { name: 'Åbn' }).click();
     await expect.poll(() => outline(page)).toContain('  - D1');

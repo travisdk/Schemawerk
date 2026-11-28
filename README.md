@@ -1,9 +1,9 @@
 # Diagrammix
 
 Diagrammix er et diagramværktøj, der kører både som webapp og som desktop-app ud fra den samme
-kodebase. Første trin indeholder den fælles kerne og diagramtypen **mind map**. Arkitekturen er
-lavet, så nye diagramtyper (fx UML-klasse-, use case-, tilstands-, aktivitets- og
-sekvensdiagrammer) kan tilføjes uden at ændre kernen eller editoren.
+kodebase. Indtil videre findes diagramtyperne **mind map** og **UML-klassediagram**. Arkitekturen
+er lavet, så nye diagramtyper (use case-, tilstands-, aktivitets- og sekvensdiagrammer er de
+næste) kan tilføjes uden at ændre kernen eller editoren.
 
 ## Funktioner i mind map
 
@@ -34,6 +34,31 @@ sekvensdiagrammer) kan tilføjes uden at ændre kernen eller editoren.
 - Lyst og mørkt tema følger systemet.
 - Webappen gemmer løbende det åbne dokument i `localStorage` og gendanner det ved genindlæsning.
 
+## Funktioner i UML-klassediagram
+
+| Handling                       | Tast / greb                                                      |
+| ------------------------------ | ---------------------------------------------------------------- |
+| Ny klasse                      | «Ny klasse», `Insert` eller dobbeltklik på et tomt sted          |
+| Ny note                        | «Ny note»                                                        |
+| Redigér klasse, note, relation | `Enter`, `F2` eller dobbeltklik; `Ctrl+Enter` gemmer             |
+| Ny relation                    | Træk fra en af prikkerne på kanten af et element hen på et andet |
+| Relationstype                  | «Relation»-menuen (gælder nye relationer og den valgte relation) |
+| Flyt                           | Træk, eller piletaster (`Shift` = større skridt); gitter på 8 px |
+| Gå mellem elementer            | `Tab` / `Shift+Tab`                                              |
+| Slet element (med relationer)  | `Delete` eller `Backspace`                                       |
+| Ryd op                         | «Arrangér» (lagdelt auto-layout, kan fortrydes)                  |
+
+- En klasse redigeres som tekst: navn, `--`, attributter, `--`, operationer. En linje som
+  `«interface»`, `«abstract»` (kursivt navn) eller `«enumeration»` øverst giver en stereotype.
+  Uden `--` sorteres linjer med parentes automatisk som operationer.
+- Relationer: association, rettet association, generalisering, realisering, afhængighed,
+  aggregering og komposition. Kilde → mål følger trækretningen (underklasse → overklasse,
+  helhed → del). Associationer har navn og multipliciteter i begge ender. Forbindelser til en
+  note bliver automatisk stiplede note-forbindelser.
+- Eksport til SVG, PNG og **PlantUML**; import fra PlantUML (class, abstract class, interface,
+  enum, noter og de almindelige pile, også de omvendte). Importerede diagrammer arrangeres
+  automatisk.
+
 ## Struktur
 
 ```
@@ -44,6 +69,12 @@ packages/
   diagram-mindmap/  Mind map-typen. Roden (src/*.ts) er ren TypeScript: træudledning af noder
                     og kanter, kommandoer, layout, navigation, Markdown og SVG.
                     src/react/ indeholder nodekomponenter og den færdige editor-diagramtype.
+  uml-common/       Fælles grundlag for alle UML-typer: geometri (kanter klippet til omrids),
+                    relationsender (pile, trekanter, romber), fri placering på gitter,
+                    lagdelt auto-arrangering, standardtaster og SVG-hjælpere.
+                    src/react/ har den fælles relationskomponent med tekstformular.
+  diagram-uml-class/ UML-klassediagrammet: klasser, noter, relationer, tekstformat for
+                    klasser, PlantUML-import/-eksport og SVG. src/react/ har komponenterne.
   editor/           React-editoren: lærred (React Flow), værktøjslinje, tastatur, Zustand-store
                     og PlatformServices-interfacet. Kender hverken web eller Tauri.
 apps/
@@ -53,8 +84,8 @@ apps/
                     plugin-fs. Native menu (Fil, Rediger, Vis) med de normale genveje.
 ```
 
-Afhængighederne går kun én vej: `core` ← `diagram-mindmap` (ren del) og `core` ← `editor` ←
-`diagram-mindmap/react` ← apps. ESLint håndhæver at `core` og den rene del af `diagram-mindmap`
+Afhængighederne går kun én vej: `core` ← `diagram-mindmap`/`uml-common`/`diagram-uml-class`
+(rene dele) og `core` ← `editor` ← de enkelte typers `react`-dele ← apps. ESLint håndhæver at `core` og den rene del af `diagram-mindmap`
 ikke importerer React eller editoren, og `core` typechecker uden DOM-typer.
 
 ### Nøglebegreber
@@ -68,6 +99,10 @@ ikke importerer React eller editoren, og `core` typechecker uden DOM-typer.
   præsentationsdata), `nodeComponents`, `keyboard` (tastebindinger som returnerer effekter),
   `validate` og en række valgfrie udvidelser (træk-og-slip, indsæt, farver, eksport/import,
   SVG-rendering, værktøjslinje-handlinger).
+- **Frit placerede diagrammer** (UML) bruger de valgfrie dele af `DiagramType`: `moveNode`
+  (træk, med live forhåndsvisning af kanterne), `connectionKinds` + `connect` (træk fra
+  nodernes forbindelsesprikker), `selectedConnectionKind`/`setConnectionKind`, `createAt`
+  (dobbeltklik) og `editOnType: false`. Mind map bruger dem ikke og er upåvirket.
 - **PlatformServices**: åbn, gem, eksportér og bekræft. Implementeres af hver app.
 
 ## Kom i gang
@@ -121,6 +156,12 @@ fordi `tauri-plugin-dialog` 2.8.4 endnu bygger mod gtk 0.18, mens Tauri 2.13 er 
 En diagramtype er en pakke der implementerer `DiagramType` fra `@diagrammix/core`. Hverken kernen
 eller editoren skal ændres.
 
+Til de kommende UML-typer (use case, tilstand, aktivitet) er det meste allerede i
+`@diagrammix/uml-common`: `freeformKeyboard()`, `moveNodeTo`, `connectNodes`, `deleteElement`,
+`routeRelation` med valgfrie ender, `arrangeLayered` og `RelationEdge`. En ny type definerer
+hovedsageligt sine nodeformer, relationstabel og eventuelle import/eksport-formater;
+`diagram-uml-class` er skabelonen.
+
 1. **Opret pakken** `packages/diagram-<navn>` med samme opsætning som `diagram-mindmap`
    (`package.json` med `exports` for `.` og `./react`, `tsconfig.json`, `vitest.config.ts`).
 2. **Model og regler (ren TypeScript)** i `src/`:
@@ -147,8 +188,9 @@ eller editoren skal ændres.
    const registry = createRegistry([mindMapDiagramType, umlClassDiagramType]);
    ```
 
-   Med mere end én type bliver «Ny» automatisk en menu, og filer åbnes med den rigtige type ud
-   fra `diagramType`.
+   «Ny» og «Importér» er menuer med alle registrerede typer, og filer åbnes med den rigtige
+   type ud fra `diagramType`. Husk også et punkt i desktop-appens native menu
+   (`apps/desktop/src-tauri/src/main.rs` og `runMenuCommand` i `apps/desktop/src/main.tsx`).
 
 5. **Filformat**: ændres strukturen inkompatibelt, hæves `CURRENT_SCHEMA_VERSION` i core, og der
    tilføjes en migrering i `migrations` (`serialization.ts`), så gamle filer stadig kan åbnes.
@@ -157,12 +199,17 @@ eller editoren skal ændres.
 
 - **Unit (Vitest)**: kommandoer, undo/redo, serialisering, validering og migrering (core);
   layout uden overlap og med balanceret fordeling, fold, flytning af undertræer, navigation,
-  Markdown frem og tilbage (også 100 tilfældige træer) og SVG (mind map); store og
+  Markdown frem og tilbage (også 100 tilfældige træer) og SVG (mind map); geometri,
+  relationsender, fri placering og auto-arrangering (uml-common); klassetekst, kommandoer,
+  layout, tastatur, validering, PlantUML frem og tilbage og SVG (klassediagram); store og
   filhandlinger mod en falsk platform og en minimal testdiagramtype (editor).
 - **End-to-end (Playwright)** mod produktionsbuildet af webappen i Chromium og WebKit:
   oprettelse med Tab/Enter, piletaster, redigering, sletning, fold, undo/redo, træk-og-slip,
   farver, zoom, gem/åbn (både File System Access API og fallback), eksport til Markdown, SVG
-  og PNG, autosave og indsæt fra udklipsholderen.
+  og PNG, autosave og indsæt fra udklipsholderen. For klassediagrammer: oprettelse (knap og
+  dobbeltklik), redigering af klasser, relationer trukket mellem klasser, skift af
+  relationstype, multipliciteter, note-forbindelser, flytning med træk og piletaster,
+  sletning, Arrangér, gem/åbn samt PlantUML- og SVG-eksport.
 
 ## Licenser
 

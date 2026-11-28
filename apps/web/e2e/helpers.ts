@@ -46,8 +46,14 @@ export async function expectOutline(page: Page, expected: string) {
   await expect.poll(() => outline(page)).toBe(expected);
 }
 
-export async function importOutline(page: Page, markdown: string) {
+export async function newDocument(page: Page, typeLabel: string) {
+  await page.getByRole('button', { name: 'Ny', exact: true }).click();
+  await page.getByRole('menuitem', { name: typeLabel, exact: true }).click();
+}
+
+export async function importOutline(page: Page, markdown: string, format = 'Markdown-outline') {
   await page.getByRole('button', { name: 'Importér', exact: true }).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${format}`) }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').fill(markdown);
   await dialog.getByRole('button', { name: 'Importér', exact: true }).click();

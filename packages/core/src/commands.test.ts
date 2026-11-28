@@ -7,6 +7,8 @@ import {
   removeEdge,
   removeNode,
   setMetadata,
+  setEdgeData,
+  setEdgeType,
   setNodeData,
   setNodeText,
   setStyle,
@@ -71,6 +73,19 @@ describe('primitive kommandoer', () => {
     const undone = d.inverse.apply(d.doc).doc;
     expect(undone.nodes[0]?.data).toEqual({});
     expect('collapsed' in (undone.nodes[0]?.data ?? {})).toBe(false);
+  });
+
+  it('setEdgeType og setEdgeData ændrer kanten og kan fortrydes', () => {
+    const doc = baseDoc();
+    const t = setEdgeType('e1', 'y').apply(doc);
+    expect(t.doc.edges[0]?.type).toBe('y');
+    expect(t.inverse.apply(t.doc).doc).toEqual(doc);
+    const d = setEdgeData('e1', 'label', '1..*').apply(doc);
+    expect(d.doc.edges[0]?.data).toEqual({ label: '1..*' });
+    expect(d.inverse.apply(d.doc).doc).toEqual(doc);
+    const removed = setEdgeData('e1', 'label', undefined).apply(d.doc);
+    expect(removed.doc.edges[0]?.data).toEqual({});
+    expect(() => setEdgeType('nope', 'x').apply(doc)).toThrow(CommandError);
   });
 
   it('setStyle og setMetadata gendanner forrige værdi', () => {

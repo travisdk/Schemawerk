@@ -133,7 +133,8 @@ function EditorShell({
 
   const api = useMemo<EditorApi>(
     () => ({
-      newDocument: (typeId) => after(newDocument(store, platform, typeId)),
+      newDocument: (typeId) =>
+        after(newDocument(store, platform, typeId ?? store.getState().type.id)),
       open: () => after(openDocument(store, platform)),
       save: () => after(saveDocument(store, platform, false)),
       saveAs: () => after(saveDocument(store, platform, true)),
@@ -205,7 +206,7 @@ function EditorShell({
       }
       const printable =
         e.key.length === 1 && e.key !== ' ' && !mod && !e.ctrlKey && !e.metaKey && !e.altKey;
-      if (printable && state.selection) {
+      if (printable && state.selection && state.type.editOnType !== false) {
         e.preventDefault();
         state.startEdit(state.selection, e.key);
       }
@@ -226,7 +227,11 @@ function EditorShell({
     };
   }, [api, fileShortcuts, store]);
 
+  const connectionKind = useEditor((s) => s.connectionKind);
   const ctx = { doc, layout, selection };
+  const selectedKind = type.selectedConnectionKind?.(ctx) ?? null;
+  const shownKind = selectedKind ?? connectionKind;
+  const kindLabel = type.connectionKinds?.find((k) => k.id === shownKind)?.label ?? '';
   const currentColor = type.currentColor?.(ctx) ?? null;
   const colorEnabled = Boolean(
     type.setColor && type.colorChoices?.some((c) => type.setColor?.(ctx, c.id) != null),
@@ -290,13 +295,23 @@ function EditorShell({
             onClick={() => void api.saveAs()}
           />
           <Menu label="Eksportér" items={exportItems} onClose={refocus} />
-          {allImporters.length > 0 && (
+          {allImporters.length > 1 ? (
+            <Menu
+              label="Importér"
+              items={allImporters.map((imp) => ({
+                id: imp.id,
+                label: imp.label,
+                hint: `.${imp.extensions[0] ?? 'txt'}`,
+                onSelect: () => api.openImport(imp.id),
+              }))}
+            />
+          ) : allImporters.length === 1 ? (
             <ToolButton
               label="Importér"
-              title="Importér fra Markdown-outline"
+              title={`Importér fra ${allImporters[0]?.label ?? ''}`}
               onClick={() => api.openImport()}
             />
-          )}
+          ) : null}
         </div>
         <div className="dmx-group">
           <ToolButton
@@ -333,6 +348,44 @@ function EditorShell({
             />
           ))}
         </div>
+        {type.connectionKinds && type.connectionKinds.length > 0 && (
+          <div className="dmx-group">
+            <Dropdown
+              label={<span className="dmx-kind-label">Relation: {kindLabel}</span>}
+              title={
+                selectedKind
+                  ? 'Skift typen af den valgte relation'
+                  : 'Typen af nye relationer (træk fra en prik på kanten af et element)'
+              }
+              popup="menu"
+              panelRole="menu"
+            >
+              {(close) =>
+                type.connectionKinds?.map((kind) => (
+                  <button
+                    key={kind.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={kind.id === shownKind}
+                    className="dmx-menu-item"
+                    onClick={() => {
+                      close();
+                      const state = store.getState();
+                      state.setConnectionKind(kind.id);
+                      state.dispatch(
+                        state.type.setConnectionKind?.(state.context(), kind.id) ?? null,
+                      );
+                      refocus();
+                    }}
+                  >
+                    <span>{kind.label}</span>
+                    {kind.hint && <span className="dmx-menu-hint">{kind.hint}</span>}
+                  </button>
+                ))
+              }
+            </Dropdown>
+          </div>
+        )}
         {type.colorChoices && type.setColor && (
           <div className="dmx-group">
             <Dropdown
@@ -436,7 +489,7 @@ function EditorShell({
           {(type.actions ?? [])
             .filter((a) => a.shortcut)
             .map((a) => `${a.shortcut}: ${a.label.toLowerCase()}`)
-            .concat(['F2: redigér', 'Træk: flyt gren'])
+            .concat(type.hints ?? [])
             .join('  ·  ')}
         </p>
         <div className="dmx-notices" role="status" aria-live="polite">

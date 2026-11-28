@@ -120,6 +120,46 @@ export function removeEdge(id: string, label = 'Slet kant'): Command {
   };
 }
 
+/** Skifter en kants type (fx fra association til generalisering). */
+export function setEdgeType(id: string, type: string, label = 'Skift relation'): Command {
+  return {
+    label,
+    apply(doc) {
+      const index = indexOfEdge(doc, id);
+      const edge = doc.edges[index] as DiagramEdge;
+      return {
+        doc: { ...doc, edges: replaceAt(doc.edges, index, { ...edge, type }) },
+        inverse: setEdgeType(id, edge.type, label),
+      };
+    },
+  };
+}
+
+/** Sætter (eller fjerner, ved undefined) ét felt i kantens data. */
+export function setEdgeData(
+  id: string,
+  key: string,
+  value: JsonValue | undefined,
+  label = 'Opdatér kant',
+): Command {
+  return {
+    label,
+    apply(doc) {
+      const index = indexOfEdge(doc, id);
+      const edge = doc.edges[index] as DiagramEdge;
+      const previous = Object.prototype.hasOwnProperty.call(edge.data, key)
+        ? edge.data[key]
+        : undefined;
+      const { [key]: _removed, ...rest } = edge.data;
+      const data = value === undefined ? rest : { ...rest, [key]: value };
+      return {
+        doc: { ...doc, edges: replaceAt(doc.edges, index, { ...edge, data }) },
+        inverse: setEdgeData(id, key, previous, label),
+      };
+    },
+  };
+}
+
 export function setNodeText(id: string, text: string, label = 'Redigér tekst'): Command {
   return {
     label,

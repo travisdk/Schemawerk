@@ -1,0 +1,51 @@
+import type { DiagramDocument, ValidationIssue } from '@diagrammix/core';
+import { isFiniteNumber } from '@diagrammix/uml-common';
+import { CLASS_NODE, NOTE_LINK, NOTE_NODE, relationOf } from './constants';
+
+const isStringArray = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === 'string');
+
+export function validateClassDiagram(doc: DiagramDocument): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const typeOf = new Map(doc.nodes.map((n) => [n.id, n.type]));
+  doc.nodes.forEach((node, i) => {
+    const path = `nodes[${i}]`;
+    if (node.type !== CLASS_NODE && node.type !== NOTE_NODE) {
+      issues.push({ path: `${path}.type`, message: `Ukendt elementtype "${node.type}"` });
+    }
+    if (!isFiniteNumber(node.data.x) || !isFiniteNumber(node.data.y)) {
+      issues.push({ path: `${path}.data`, message: 'Mangler gyldig position (x, y)' });
+    }
+    if (node.type === CLASS_NODE) {
+      for (const key of ['attributes', 'operations'] as const) {
+        if (node.data[key] !== undefined && !isStringArray(node.data[key])) {
+          issues.push({ path: `${path}.data.${key}`, message: 'Skal være en liste af tekster' });
+        }
+      }
+      if (node.data.stereotype !== undefined && typeof node.data.stereotype !== 'string') {
+        issues.push({ path: `${path}.data.stereotype`, message: 'Skal være en tekst' });
+      }
+    }
+  });
+  doc.edges.forEach((edge, i) => {
+    const path = `edges[${i}]`;
+    if (!relationOf(edge.type)) {
+      issues.push({ path: `${path}.type`, message: `Ukendt relation "${edge.type}"` });
+      return;
+    }
+    const notes = [typeOf.get(edge.source), typeOf.get(edge.target)].filter(
+      (t) => t === NOTE_NODE,
+    ).length;
+    if (edge.type === NOTE_LINK && notes !== 1) {
+      issues.push({ path, message: 'En note-forbindelse skal gå mellem en note og en klasse' });
+    }
+    if (edge.type !== NOTE_LINK && notes > 0) {
+      issues.push({ path, message: 'Relationer mellem klasser kan ikke forbinde noter' });
+    }
+    for (const key of ['label', 'sourceLabel', 'targetLabel']) {
+      if (edge.data[key] !== undefined && typeof edge.data[key] !== 'string') {
+        issues.push({ path: `${path}.data.${key}`, message: 'Skal være en tekst' });
+      }
+    }
+  });
+  return issues;
+}

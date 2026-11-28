@@ -16,6 +16,7 @@ import {
   type History,
   type HistoryStep,
   type LayoutResult,
+  type Rect,
   type TextMeasurer,
 } from '@diagrammix/core';
 import type { FileRef } from './platform';
@@ -49,6 +50,10 @@ export interface EditorState {
   /** Tæller der øges hver gang et helt nyt dokument indlæses (bruges til "tilpas til skærm"). */
   readonly loadCount: number;
   readonly notices: readonly Notice[];
+  /** Den synlige del af lærredet i diagramkoordinater. */
+  readonly viewport: Rect | null;
+  /** Den relationstype nye forbindelser får (frit placerede diagrammer). */
+  readonly connectionKind: string | null;
 }
 
 export interface EditorActions {
@@ -68,6 +73,8 @@ export interface EditorActions {
   markSaved(doc: DiagramDocument, name: string, ref: FileRef | null): void;
   notify(kind: Notice['kind'], message: string): void;
   dismissNotice(id: number): void;
+  setViewport(viewport: Rect): void;
+  setConnectionKind(kind: string): void;
 }
 
 export type EditorStore = StoreApi<EditorState & EditorActions>;
@@ -109,7 +116,10 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
       type: EditorDiagramType,
       doc: DiagramDocument,
       wanted: string | null | undefined,
-    ) => (wanted && doc.nodes.some((n) => n.id === wanted) ? wanted : type.defaultSelection(doc));
+    ) =>
+      wanted && (doc.nodes.some((n) => n.id === wanted) || doc.edges.some((e) => e.id === wanted))
+        ? wanted
+        : type.defaultSelection(doc);
 
     const applyStep = (step: HistoryStep, selection: string | null | undefined) => {
       const { type } = get();
@@ -136,10 +146,18 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
       fileRef: null,
       loadCount: 0,
       notices: [],
+      viewport: null,
+      connectionKind: initialType.connectionKinds?.[0]?.id ?? null,
 
       context() {
-        const { doc, layout, selection } = get();
-        return { doc, layout, selection };
+        const { doc, layout, selection, viewport, connectionKind } = get();
+        return {
+          doc,
+          layout,
+          selection,
+          connectionKind,
+          ...(viewport ? { viewport } : {}),
+        };
       },
 
       dispatch(effect) {
@@ -265,6 +283,8 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
           fileName: file?.name ?? null,
           fileRef: file?.ref ?? null,
           loadCount: get().loadCount + 1,
+          connectionKind:
+            type === get().type ? get().connectionKind : (type.connectionKinds?.[0]?.id ?? null),
         });
       },
 
@@ -286,6 +306,14 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
 
       dismissNotice(id) {
         set({ notices: get().notices.filter((n) => n.id !== id) });
+      },
+
+      setViewport(viewport) {
+        set({ viewport });
+      },
+
+      setConnectionKind(kind) {
+        set({ connectionKind: kind });
       },
     };
   });

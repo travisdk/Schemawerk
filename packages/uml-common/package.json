@@ -1,0 +1,42 @@
+{
+  "name": "@diagrammix/uml-common",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fælles grundlag for UML-diagramtyper: geometri, relationer, fri placering, auto-arrangering og kantkomponent.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@diagrammix/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@diagrammix/editor": "workspace:*",
+    "@xyflow/react": "12.12.1",
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@diagrammix/editor": {
+      "optional": true
+    },
+    "@xyflow/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@diagrammix/editor": "workspace:*",
+    "@types/react": "19.3.3",
+    "@xyflow/react": "12.12.1",
+    "react": "19.3.1",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

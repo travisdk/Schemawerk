@@ -1,0 +1,15 @@
+import type { EditorDiagramType } from '@diagrammix/editor';
+import { RelationEdge } from '@diagrammix/uml-common/react';
+import { CLASS_NODE, NOTE_NODE, RELATIONS } from '../constants';
+import { createUmlClassType } from '../type';
+import { ClassNode } from './ClassNode';
+import { NoteNode } from './NoteNode';
+import './class.css';
+
+export { ClassNode, NoteNode };
+
+/** UML-klassediagrammet klar til editoren. */
+export const umlClassDiagramType: EditorDiagramType = createUmlClassType(
+  { [CLASS_NODE]: ClassNode, [NOTE_NODE]: NoteNode },
+  Object.fromEntries(Object.keys(RELATIONS).map((kind) => [kind, RelationEdge])),
+);

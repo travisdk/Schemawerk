@@ -26,6 +26,11 @@ export interface DiagramNodeProps {
 export interface DiagramEdgeProps {
   readonly edge: EdgeLayout;
   readonly doc: DiagramDocument;
+  readonly selected: boolean;
+  /** Sat mens kantens tekster redigeres. */
+  readonly editing: { readonly initialText?: string } | null;
+  onCommitText(text: string): void;
+  onCancelEdit(): void;
 }
 
 export type EditorDiagramType = DiagramType<

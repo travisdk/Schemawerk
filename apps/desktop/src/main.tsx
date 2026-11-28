@@ -6,10 +6,11 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { ask } from '@tauri-apps/plugin-dialog';
 import { createRegistry } from '@diagrammix/core';
 import { mindMapDiagramType } from '@diagrammix/diagram-mindmap/react';
+import { umlClassDiagramType } from '@diagrammix/diagram-uml-class/react';
 import { DiagrammixEditor, type EditorApi, type EditorStatus } from '@diagrammix/editor';
 import { createTauriPlatform } from './tauri-platform';
 
-const registry = createRegistry([mindMapDiagramType]);
+const registry = createRegistry([mindMapDiagramType, umlClassDiagramType]);
 const platform = createTauriPlatform();
 
 /** Kommandoer fra den native menu (se src-tauri/src/main.rs). */
@@ -19,6 +20,12 @@ function runMenuCommand(api: EditorApi, id: string): void {
   switch (id) {
     case 'new':
       void api.newDocument();
+      break;
+    case 'new-mindmap':
+      void api.newDocument('mindmap');
+      break;
+    case 'new-uml-class':
+      void api.newDocument('uml-class');
       break;
     case 'open':
       void api.open();
@@ -35,11 +42,17 @@ function runMenuCommand(api: EditorApi, id: string): void {
     case 'export-png':
       void api.exportAs('png');
       break;
-    case 'export-markdown':
-      void api.exportAs('text:markdown');
+    case 'export-text': {
+      // Den aktuelle diagramtypes tekstformat (Markdown for mind map, PlantUML for UML).
+      const exporter = api.store.getState().type.textExports?.[0];
+      if (exporter) void api.exportAs(`text:${exporter.id}`);
       break;
+    }
     case 'import-markdown':
       api.openImport('markdown');
+      break;
+    case 'import-plantuml':
+      api.openImport('plantuml');
       break;
     case 'undo':
       api.undo();

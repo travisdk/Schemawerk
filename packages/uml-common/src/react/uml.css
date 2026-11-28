@@ -1,0 +1,126 @@
+:root {
+  --uml-line: #3d424b;
+  --uml-surface: #ffffff;
+  --uml-header: #eef3f2;
+  --uml-note: #fbf4dc;
+  --uml-note-line: #b69b52;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --uml-line: #c4c1ba;
+    --uml-surface: #1e2126;
+    --uml-header: #243231;
+    --uml-note: #3a3424;
+    --uml-note-line: #bfa45f;
+  }
+}
+
+:root[data-theme='dark'] {
+  --uml-line: #c4c1ba;
+  --uml-surface: #1e2126;
+  --uml-header: #243231;
+  --uml-note: #3a3424;
+  --uml-note-line: #bfa45f;
+}
+
+.uml-relation {
+  cursor: pointer;
+}
+
+.uml-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14px;
+  pointer-events: stroke;
+}
+
+.uml-line {
+  fill: none;
+  stroke: var(--uml-line);
+  stroke-width: 1.4px;
+}
+
+.uml-end {
+  stroke: var(--uml-line);
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+}
+
+.uml-end-none {
+  fill: none;
+}
+
+.uml-end-background {
+  fill: var(--uml-surface);
+}
+
+.uml-end-stroke {
+  fill: var(--uml-line);
+}
+
+.uml-selected .uml-line,
+.uml-selected .uml-end {
+  stroke: var(--dmx-focus);
+  stroke-width: 2px;
+}
+
+.uml-selected .uml-end-stroke {
+  fill: var(--dmx-focus);
+}
+
+.uml-label {
+  font-size: 12px;
+  fill: var(--dmx-ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--dmx-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.uml-label-small {
+  font-size: 11px;
+}
+
+.uml-label-form {
+  position: absolute;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--dmx-surface);
+  border: 1px solid var(--dmx-line);
+  border-radius: 8px;
+  box-shadow: var(--dmx-shadow);
+  pointer-events: all;
+  font: 12px var(--dmx-font);
+  color: var(--dmx-ink);
+  z-index: 20;
+}
+
+.uml-label-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.uml-label-form span {
+  color: var(--dmx-muted);
+  font-size: 11px;
+}
+
+.uml-label-form input {
+  font: 12px var(--dmx-font);
+  padding: 3px 5px;
+  border: 1px solid var(--dmx-line);
+  border-radius: 5px;
+  background: var(--dmx-bg);
+  color: var(--dmx-ink);
+}
+
+.uml-label-form input:focus {
+  outline: 2px solid var(--dmx-focus);
+  outline-offset: -1px;
+}

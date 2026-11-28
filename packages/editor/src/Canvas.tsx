@@ -6,9 +6,17 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
 } from 'react';
-import { ReactFlow, useReactFlow, type NodeChange, type OnNodeDrag } from '@xyflow/react';
-import type { LayoutResult, Rect } from '@diagrammix/core';
+import {
+  ReactFlow,
+  useReactFlow,
+  type Connection,
+  type NodeChange,
+  type OnNodeDrag,
+  type Viewport,
+} from '@xyflow/react';
+import type { DiagramDocument, LayoutResult, Rect } from '@diagrammix/core';
 import { useEditor, useEditorStore } from './context';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './flow-elements';
 import type { EditingState } from './store';
@@ -24,14 +32,21 @@ const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 2.5;
 const FIT_MAX_ZOOM = 1.25;
 
+function editingFor(id: string, editing: EditingState | null) {
+  if (editing?.nodeId !== id) return null;
+  return editing.initialText !== undefined ? { initialText: editing.initialText } : {};
+}
+
 function buildNodes(
   layout: LayoutResult,
-  nodesById: ReadonlyMap<string, FlowNode['data']['node']>,
+  doc: DiagramDocument,
   selection: string | null,
   editing: EditingState | null,
   dropTarget: string | null,
   canDrag: (id: string) => boolean,
+  connectable: boolean,
 ): FlowNode[] {
+  const nodesById = new Map(doc.nodes.map((n) => [n.id, n]));
   const result: FlowNode[] = [];
   for (const item of layout.nodes.values()) {
     const node = nodesById.get(item.id);
@@ -45,18 +60,15 @@ function buildNodes(
       height: item.height,
       draggable: !isEditing && canDrag(item.id),
       selectable: false,
-      connectable: false,
+      connectable,
       zIndex: isEditing ? 10 : undefined,
       data: {
         node,
         layout: item,
         isSelected: selection === item.id,
-        editing: isEditing
-          ? editing.initialText !== undefined
-            ? { initialText: editing.initialText }
-            : {}
-          : null,
+        editing: editingFor(item.id, editing),
         dropTarget: dropTarget === item.id,
+        connectable,
       },
     });
   }
@@ -83,32 +95,54 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
   const layout = useEditor((s) => s.layout);
   const doc = useEditor((s) => s.doc);
   const type = useEditor((s) => s.type);
+  const measure = useEditor((s) => s.measure);
   const selection = useEditor((s) => s.selection);
   const editing = useEditor((s) => s.editing);
   const loadCount = useEditor((s) => s.loadCount);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const [connecting, setConnecting] = useState(false);
   const dragging = useRef<string | null>(null);
+  const freeform = Boolean(type.moveNode);
+  const connectable = Boolean(type.connect);
+  const edgesSelectable = Boolean(type.connectionKinds);
 
-  const nodesById = useMemo(() => new Map(doc.nodes.map((n) => [n.id, n])), [doc.nodes]);
+  // Positionen af en node der trækkes lige nu (rå, før gitter-snap).
+  const [dragPosition, setDragPosition] = useState<{ id: string; x: number; y: number } | null>(
+    null,
+  );
+
+  // Ved frit placerede diagrammer vises et forhåndslayout under træk, så
+  // kanter følger med og noden snapper til gitteret undervejs.
+  const shownLayout = useMemo(() => {
+    if (!dragPosition || !type.moveNode) return layout;
+    const ctx = { doc, layout, selection };
+    const effect = type.moveNode(ctx, dragPosition.id, { x: dragPosition.x, y: dragPosition.y });
+    if (!effect?.command) return layout;
+    try {
+      return type.layout(effect.command.apply(doc).doc, { measureText: measure });
+    } catch {
+      return layout;
+    }
+  }, [dragPosition, type, doc, layout, selection, measure]);
+
   const canDrag = useCallback((id: string) => type.canDrag?.(doc, id) ?? false, [type, doc]);
   const built = useMemo(
-    () => buildNodes(layout, nodesById, selection, editing, dropTarget, canDrag),
-    [layout, nodesById, selection, editing, dropTarget, canDrag],
+    () => buildNodes(shownLayout, doc, selection, editing, dropTarget, canDrag, connectable),
+    [shownLayout, doc, selection, editing, dropTarget, canDrag, connectable],
   );
+
   // React Flows noder afledes direkte af layoutet under render (ingen ekstra
   // effekt-runde, så et tekstfelt der åbnes er klar med det samme). Kun målte
   // størrelser og positionen af en node der trækkes, holdes som lokal tilstand.
   const [measured, setMeasured] = useState<ReadonlyMap<string, { width: number; height: number }>>(
     () => new Map(),
   );
-  const [dragPosition, setDragPosition] = useState<{ id: string; x: number; y: number } | null>(
-    null,
-  );
   const nodes = useMemo<FlowNode[]>(
     () =>
       built.map((n) => {
         const size = measured.get(n.id);
-        const dragged = dragPosition?.id === n.id;
+        // Træstrukturer (mind map) viser den rå trækposition; frie diagrammer bruger forhåndslayoutet.
+        const dragged = !freeform && dragPosition?.id === n.id;
         return size || dragged
           ? {
               ...n,
@@ -119,21 +153,28 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
             }
           : n;
       }),
-    [built, measured, dragPosition],
+    [built, measured, dragPosition, freeform],
   );
 
+  const edgeTypeById = useMemo(() => new Map(doc.edges.map((e) => [e.id, e.type])), [doc.edges]);
   const edges = useMemo<FlowEdge[]>(
     () =>
-      [...layout.edges.values()].map((edge) => ({
+      [...shownLayout.edges.values()].map((edge) => ({
         id: edge.id,
         source: edge.source,
         target: edge.target,
         type: 'diagram',
         selectable: false,
         focusable: false,
-        data: { edge, edgeType: doc.edges.find((e) => e.id === edge.id)?.type ?? '' },
+        zIndex: editing?.nodeId === edge.id ? 10 : undefined,
+        data: {
+          edge,
+          edgeType: edgeTypeById.get(edge.id) ?? '',
+          isSelected: selection === edge.id,
+          editing: editingFor(edge.id, editing),
+        },
       })),
-    [layout, doc.edges],
+    [shownLayout, edgeTypeById, selection, editing],
   );
 
   const onNodesChange = useCallback((changes: NodeChange<FlowNode>[]) => {
@@ -159,6 +200,21 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
     }
   }, []);
 
+  const updateViewport = useCallback(
+    (viewport: Viewport) => {
+      const el = wrapper.current;
+      if (!el || el.clientWidth === 0) return;
+      const { x, y, zoom } = viewport;
+      store.getState().setViewport({
+        x: -x / zoom,
+        y: -y / zoom,
+        width: el.clientWidth / zoom,
+        height: el.clientHeight / zoom,
+      });
+    },
+    [store],
+  );
+
   const fit = useCallback(
     (animate = true) => {
       const el = wrapper.current;
@@ -177,12 +233,15 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
       );
       const cx = bounds.x + bounds.width / 2;
       const cy = bounds.y + bounds.height / 2;
-      void flow.setViewport(
-        { x: el.clientWidth / 2 - cx * zoom, y: el.clientHeight / 2 - cy * zoom, zoom },
-        animate ? { duration: 250 } : undefined,
-      );
+      const viewport = {
+        x: el.clientWidth / 2 - cx * zoom,
+        y: el.clientHeight / 2 - cy * zoom,
+        zoom,
+      };
+      void flow.setViewport(viewport, animate ? { duration: 250 } : undefined);
+      updateViewport(viewport);
     },
-    [flow, store],
+    [flow, store, updateViewport],
   );
 
   useImperativeHandle(
@@ -261,15 +320,46 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
       const state = store.getState();
       if (target && state.type.dropNode) {
         state.dispatch(state.type.dropNode(state.context(), node.id, target));
+      } else if (state.type.moveNode) {
+        state.dispatch(state.type.moveNode(state.context(), node.id, node.position));
       }
-      // Noder kan ikke placeres frit: alt falder tilbage til layoutets positioner.
+      // Uden moveNode kan noder ikke placeres frit: de falder tilbage til layoutet.
       setDragPosition(null);
     },
     [findDropTarget, store],
   );
 
+  const onConnect = useCallback(
+    (connection: Connection) => {
+      const state = store.getState();
+      const kind = state.connectionKind ?? state.type.connectionKinds?.[0]?.id;
+      if (!state.type.connect || !kind) return;
+      state.dispatch(
+        state.type.connect(state.context(), connection.source, connection.target, kind),
+      );
+    },
+    [store],
+  );
+
+  const onDoubleClick = useCallback(
+    (event: ReactMouseEvent) => {
+      const state = store.getState();
+      if (!state.type.createAt || state.editing) return;
+      if (!(event.target instanceof Element) || !event.target.closest('.react-flow__pane')) return;
+      const point = flow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
+      state.dispatch(state.type.createAt(state.context(), point));
+    },
+    [flow, store],
+  );
+
   return (
-    <div className="dmx-canvas" ref={wrapper} tabIndex={-1} data-testid="canvas">
+    <div
+      className={connecting ? 'dmx-canvas dmx-connecting' : 'dmx-canvas'}
+      ref={wrapper}
+      tabIndex={-1}
+      data-testid="canvas"
+      onDoubleClick={onDoubleClick}
+    >
       <ReactFlow<FlowNode, FlowEdge>
         nodes={nodes}
         edges={edges}
@@ -278,16 +368,27 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
         onNodesChange={onNodesChange}
         onNodeClick={(_e, node) => store.getState().select(node.id)}
         onNodeDoubleClick={(_e, node) => store.getState().startEdit(node.id)}
+        onEdgeClick={edgesSelectable ? (_e, edge) => store.getState().select(edge.id) : undefined}
+        onEdgeDoubleClick={
+          edgesSelectable ? (_e, edge) => store.getState().startEdit(edge.id) : undefined
+        }
         onPaneClick={() => store.getState().select(null)}
         onNodeDragStart={onNodeDragStart}
         onNodeDrag={onNodeDrag}
         onNodeDragStop={onNodeDragStop}
-        nodesConnectable={false}
+        onConnect={onConnect}
+        onConnectStart={() => setConnecting(true)}
+        onConnectEnd={() => setConnecting(false)}
+        isValidConnection={(c) => c.source !== c.target}
+        onInit={(instance) => updateViewport(instance.getViewport())}
+        onMoveEnd={(_e, viewport) => updateViewport(viewport)}
+        nodesConnectable={connectable}
         nodesFocusable={false}
         edgesFocusable={false}
         elementsSelectable={false}
         selectNodesOnDrag={false}
         nodeDragThreshold={4}
+        connectionRadius={30}
         deleteKeyCode={null}
         selectionKeyCode={null}
         multiSelectionKeyCode={null}

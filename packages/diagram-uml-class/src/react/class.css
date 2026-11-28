@@ -1,0 +1,101 @@
+.uml-class {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  background: var(--uml-surface);
+  border: 1.4px solid var(--uml-line);
+  border-radius: 4px;
+  color: var(--dmx-ink);
+  overflow: visible;
+}
+
+.uml-class-header {
+  box-sizing: border-box;
+  background: var(--uml-header);
+  border-radius: 3px 3px 0 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.uml-stereotype {
+  color: var(--dmx-muted);
+}
+
+.uml-compartment {
+  box-sizing: border-box;
+  border-top: 1px solid var(--uml-line);
+  white-space: pre;
+}
+
+.uml-class-selected,
+.uml-note-selected .uml-note-shape path:first-child {
+  outline: none;
+}
+
+.uml-class-selected {
+  box-shadow:
+    0 0 0 3px var(--dmx-bg),
+    0 0 0 5px var(--dmx-focus);
+}
+
+.uml-note {
+  position: absolute;
+  inset: 0;
+  color: var(--dmx-ink);
+}
+
+.uml-note-shape {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.uml-note-shape path {
+  fill: var(--uml-note);
+  stroke: var(--uml-note-line);
+  stroke-width: 1.2px;
+}
+
+.uml-note-shape .uml-note-fold {
+  fill: none;
+}
+
+.uml-note-selected .uml-note-shape path:first-child {
+  stroke: var(--dmx-focus);
+  stroke-width: 2px;
+}
+
+.uml-note-text {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  white-space: pre;
+}
+
+.uml-editor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.uml-editor-help {
+  font: 11px var(--dmx-font);
+  color: var(--dmx-muted);
+  background: var(--dmx-surface);
+  border-radius: 6px;
+  padding: 3px 6px;
+  box-shadow: var(--dmx-shadow);
+  white-space: nowrap;
+}
+
+.uml-editor-help code {
+  font:
+    11px ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}

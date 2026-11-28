@@ -26,11 +26,13 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let export = SubmenuBuilder::new(app, "Eksportér")
         .item(&item(app, "export-svg", "SVG-billede…", None)?)
         .item(&item(app, "export-png", "PNG-billede…", None)?)
-        .item(&item(app, "export-markdown", "Markdown-outline…", None)?)
+        .item(&item(app, "export-text", "Tekst (Markdown / PlantUML)…", None)?)
         .build()?;
 
     let file = SubmenuBuilder::new(app, "Fil")
         .item(&item(app, "new", "Ny", Some("CmdOrCtrl+N"))?)
+        .item(&item(app, "new-mindmap", "Nyt mind map", None)?)
+        .item(&item(app, "new-uml-class", "Nyt UML-klassediagram", None)?)
         .item(&item(app, "open", "Åbn…", Some("CmdOrCtrl+O"))?)
         .separator()
         .item(&item(app, "save", "Gem", Some("CmdOrCtrl+S"))?)
@@ -38,6 +40,7 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .separator()
         .item(&export)
         .item(&item(app, "import-markdown", "Importér Markdown-outline…", None)?)
+        .item(&item(app, "import-plantuml", "Importér PlantUML…", None)?)
         .separator()
         .item(&PredefinedMenuItem::quit(app, Some("Afslut"))?)
         .build()?;
