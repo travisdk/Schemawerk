@@ -10,10 +10,14 @@ export function branchColorValue(colorId: string | null): string {
 }
 
 export function MindMapNode(props: DiagramNodeProps) {
-  const { node, layout, selected, editing, dropTarget, onCommitText, onCancelEdit, onTabFromEdit } = props;
+  const { node, layout, selected, editing, dropTarget, onCommitText, onCancelEdit, onTabFromEdit } =
+    props;
   const d = mindMapNodeData(layout);
   const side = d.side ?? 'center';
-  const textInset = { left: side === 'left' ? d.badgeWidth : 0, right: side === 'left' ? 0 : d.badgeWidth };
+  const textInset = {
+    left: side === 'left' ? d.badgeWidth : 0,
+    right: side === 'left' ? 0 : d.badgeWidth,
+  };
   const className = [
     'mm-node',
     `mm-${d.variant}`,
@@ -54,12 +58,18 @@ export function MindMapNode(props: DiagramNodeProps) {
         )}
       </div>
       {d.collapsed && (
-        <span className="mm-badge" title={`${d.hiddenCount} skjulte emner`} aria-label={`${d.hiddenCount} skjulte emner`}>
+        <span
+          className="mm-badge"
+          title={`${d.hiddenCount} skjulte emner`}
+          aria-label={`${d.hiddenCount} skjulte emner`}
+        >
           {d.hiddenCount}
         </span>
       )}
       {editing && (
-        <div className={`mm-editor mm-editor-${d.variant === 'leaf' ? (side === 'left' ? 'end' : 'start') : 'center'}`}>
+        <div
+          className={`mm-editor mm-editor-${d.variant === 'leaf' ? (side === 'left' ? 'end' : 'start') : 'center'}`}
+        >
           <NodeTextEditor
             text={node.text}
             {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}

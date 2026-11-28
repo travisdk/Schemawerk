@@ -12,7 +12,12 @@ function sampleDoc(): DiagramDocument {
       title: 'Prøve æøå',
       now: '2026-01-01T00:00:00.000Z',
       nodes: [
-        { id: 'a', type: 't', text: 'Rod', data: { side: 'right', n: 2, deep: { list: [1, null] } } },
+        {
+          id: 'a',
+          type: 't',
+          text: 'Rod',
+          data: { side: 'right', n: 2, deep: { list: [1, null] } },
+        },
         { id: 'b', type: 't', text: 'Barn "citat"', data: {} },
       ],
       edges: [{ id: 'e', type: 'x', source: 'a', target: 'b', data: {} }],

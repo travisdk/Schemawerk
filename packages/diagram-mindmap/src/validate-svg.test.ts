@@ -15,7 +15,10 @@ describe('validering af mind maps', () => {
 
   it('kræver præcis én rod', () => {
     const doc = base();
-    const noRoot: DiagramDocument = { ...doc, nodes: doc.nodes.map((n) => ({ ...n, type: 'mindmap.topic' })) };
+    const noRoot: DiagramDocument = {
+      ...doc,
+      nodes: doc.nodes.map((n) => ({ ...n, type: 'mindmap.topic' })),
+    };
     expect(validateMindMap(noRoot).some((i) => /præcis én rod/.test(i.message))).toBe(true);
   });
 
@@ -26,7 +29,10 @@ describe('validering af mind maps', () => {
 
     const twoParents: DiagramDocument = {
       ...doc,
-      edges: [...doc.edges, { id: 'x', type: 'mindmap.branch', source: 'r.1', target: 'r.0.0', data: {} }],
+      edges: [
+        ...doc.edges,
+        { id: 'x', type: 'mindmap.branch', source: 'r.1', target: 'r.0.0', data: {} },
+      ],
     };
     expect(validateMindMap(twoParents).length).toBeGreaterThan(0);
 
@@ -41,12 +47,19 @@ describe('validering af mind maps', () => {
     const doc = base();
     const bad: DiagramDocument = {
       ...doc,
-      nodes: doc.nodes.map((n) => (n.id === 'r.0' ? { ...n, type: 'x', data: { side: 'top', collapsed: 'ja' } } : n)),
+      nodes: doc.nodes.map((n) =>
+        n.id === 'r.0' ? { ...n, type: 'x', data: { side: 'top', collapsed: 'ja' } } : n,
+      ),
       styles: { 'r.1': { color: 'neon' } },
     };
     const paths = validateMindMap(bad).map((i) => i.path);
     expect(paths).toEqual(
-      expect.arrayContaining(['nodes[1].type', 'nodes[1].data.side', 'nodes[1].data.collapsed', 'styles.r.1.color']),
+      expect.arrayContaining([
+        'nodes[1].type',
+        'nodes[1].data.side',
+        'nodes[1].data.collapsed',
+        'styles.r.1.color',
+      ]),
     );
   });
 });
@@ -64,7 +77,9 @@ describe('SVG-eksport', () => {
 
   it('viser fold-indikator med antal og bruger temaets farver', () => {
     let doc = base();
-    doc = (toggleCollapse(doc, 'r.0') as NonNullable<ReturnType<typeof toggleCollapse>>).apply(doc).doc;
+    doc = (toggleCollapse(doc, 'r.0') as NonNullable<ReturnType<typeof toggleCollapse>>).apply(
+      doc,
+    ).doc;
     const dark = renderMindMapSvg(doc, layoutMindMap(doc), { theme: 'dark' });
     expect(dark).toContain('<circle');
     expect(dark).toMatch(/>1<\/text>/);

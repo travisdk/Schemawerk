@@ -17,7 +17,8 @@ export async function openApp(page: Page) {
   await expect(page.locator('[data-testid="diagram-node"]').first()).toBeVisible();
 }
 
-export const node = (page: Page, text: string) => page.locator(`[data-testid="diagram-node"][data-node-text="${text}"]`);
+export const node = (page: Page, text: string) =>
+  page.locator(`[data-testid="diagram-node"][data-node-text="${text}"]`);
 
 export const selectedText = (page: Page) =>
   page.locator('[data-testid="diagram-node"][data-selected="true"]').getAttribute('data-node-text');

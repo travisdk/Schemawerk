@@ -35,7 +35,8 @@ export function validateStructure(doc: DiagramDocument): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const nodeIds = new Set<string>();
   doc.nodes.forEach((node, i) => {
-    if (nodeIds.has(node.id)) issues.push({ path: `nodes[${i}].id`, message: `Dublet node-id "${node.id}"` });
+    if (nodeIds.has(node.id))
+      issues.push({ path: `nodes[${i}].id`, message: `Dublet node-id "${node.id}"` });
     nodeIds.add(node.id);
   });
   const edgeIds = new Set<string>();

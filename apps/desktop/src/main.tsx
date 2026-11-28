@@ -1,0 +1,114 @@
+import { StrictMode, useCallback, useEffect, useRef } from 'react';
+import { createRoot } from 'react-dom/client';
+import { isTauri } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import { ask } from '@tauri-apps/plugin-dialog';
+import { createRegistry } from '@diagrammix/core';
+import { mindMapDiagramType } from '@diagrammix/diagram-mindmap/react';
+import { DiagrammixEditor, type EditorApi, type EditorStatus } from '@diagrammix/editor';
+import { createTauriPlatform } from './tauri-platform';
+
+const registry = createRegistry([mindMapDiagramType]);
+const platform = createTauriPlatform();
+
+/** Kommandoer fra den native menu (se src-tauri/src/main.rs). */
+const MENU_EVENT = 'diagrammix://menu';
+
+function runMenuCommand(api: EditorApi, id: string): void {
+  switch (id) {
+    case 'new':
+      void api.newDocument();
+      break;
+    case 'open':
+      void api.open();
+      break;
+    case 'save':
+      void api.save();
+      break;
+    case 'save-as':
+      void api.saveAs();
+      break;
+    case 'export-svg':
+      void api.exportAs('svg');
+      break;
+    case 'export-png':
+      void api.exportAs('png');
+      break;
+    case 'export-markdown':
+      void api.exportAs('text:markdown');
+      break;
+    case 'import-markdown':
+      api.openImport('markdown');
+      break;
+    case 'undo':
+      api.undo();
+      break;
+    case 'redo':
+      api.redo();
+      break;
+    case 'fit':
+      api.fitToScreen();
+      break;
+  }
+}
+
+function App() {
+  const api = useRef<EditorApi | null>(null);
+  const dirty = useRef(false);
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    const window = getCurrentWindow();
+    const unlistenMenu = listen<string>(MENU_EVENT, (event) => {
+      if (api.current) runMenuCommand(api.current, event.payload);
+    });
+    const unlistenClose = window.onCloseRequested(async (event) => {
+      if (!dirty.current) return;
+      const discard = await ask(
+        'Dokumentet har ændringer der ikke er gemt. Vil du lukke alligevel?',
+        {
+          title: 'Diagrammix',
+          kind: 'warning',
+          okLabel: 'Luk uden at gemme',
+          cancelLabel: 'Annullér',
+        },
+      );
+      if (!discard) event.preventDefault();
+    });
+    return () => {
+      void unlistenMenu.then((f) => f());
+      void unlistenClose.then((f) => f());
+    };
+  }, []);
+
+  const onReady = useCallback((editor: EditorApi) => {
+    api.current = editor;
+  }, []);
+
+  const onStatusChange = useCallback((status: EditorStatus) => {
+    dirty.current = status.dirty;
+    const title = `${status.dirty ? '• ' : ''}${status.title} – Diagrammix`;
+    document.title = title;
+    if (isTauri()) void getCurrentWindow().setTitle(title);
+  }, []);
+
+  // Fil-genvejene håndteres af den native menu, så editoren ikke også gør det.
+  return (
+    <DiagrammixEditor
+      registry={registry}
+      platform={platform}
+      fileShortcuts={!isTauri()}
+      onReady={onReady}
+      onStatusChange={onStatusChange}
+    />
+  );
+}
+
+const container = document.getElementById('root');
+if (!container) throw new Error('Mangler #root');
+createRoot(container).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

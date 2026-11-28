@@ -1,5 +1,12 @@
 import { memo, useCallback } from 'react';
-import { Handle, Position, type Edge, type EdgeProps, type Node, type NodeProps } from '@xyflow/react';
+import {
+  Handle,
+  Position,
+  type Edge,
+  type EdgeProps,
+  type Node,
+  type NodeProps,
+} from '@xyflow/react';
 import { handleKey, type DiagramNode, type EdgeLayout, type NodeLayout } from '@diagrammix/core';
 import { useEditor, useEditorStore } from './context';
 import { NodeTextEditor } from './NodeTextEditor';
@@ -23,7 +30,14 @@ export interface FlowEdgeData extends Record<string, unknown> {
 export type FlowEdge = Edge<FlowEdgeData, 'diagram'>;
 
 /** Bruges hvis en diagramtype mangler en komponent for en nodetype. */
-function FallbackNode({ node, layout, editing, onCommitText, onCancelEdit, onTabFromEdit }: DiagramNodeProps) {
+function FallbackNode({
+  node,
+  layout,
+  editing,
+  onCommitText,
+  onCancelEdit,
+  onTabFromEdit,
+}: DiagramNodeProps) {
   const font = { size: 14, weight: 400 };
   return (
     <div className="dmx-fallback-node">
@@ -55,7 +69,9 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
       const state = store.getState();
       state.commitEdit(text);
       const next = store.getState();
-      next.dispatch(handleKey(next.type, next.context(), { key: 'Tab', shift: false, mod: false, alt: false }));
+      next.dispatch(
+        handleKey(next.type, next.context(), { key: 'Tab', shift: false, mod: false, alt: false }),
+      );
     },
     [store],
   );
@@ -72,7 +88,12 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
       style={{ width: data.layout.width, height: data.layout.height }}
     >
       <Handle type="target" position={Position.Left} className="dmx-handle" isConnectable={false} />
-      <Handle type="source" position={Position.Right} className="dmx-handle" isConnectable={false} />
+      <Handle
+        type="source"
+        position={Position.Right}
+        className="dmx-handle"
+        isConnectable={false}
+      />
       <Component
         node={data.node}
         layout={data.layout}
@@ -97,7 +118,9 @@ function DiagramEdgeViewImpl({ data }: EdgeProps<FlowEdge>) {
   if (Component) return <Component edge={data.edge} doc={doc} />;
   const { sourcePoint: s, targetPoint: t } = data.edge;
   const mx = (s.x + t.x) / 2;
-  return <path className="dmx-edge" d={`M ${s.x} ${s.y} C ${mx} ${s.y} ${mx} ${t.y} ${t.x} ${t.y}`} />;
+  return (
+    <path className="dmx-edge" d={`M ${s.x} ${s.y} C ${mx} ${s.y} ${mx} ${t.y} ${t.x} ${t.y}`} />
+  );
 }
 
 export const DiagramEdgeView = memo(DiagramEdgeViewImpl);

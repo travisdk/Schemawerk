@@ -28,6 +28,18 @@ export function paletteColor(id: string | null | undefined): ColorChoice | undef
 
 /** Neutrale farver brugt til roden og ved eksport. */
 export const THEME_COLORS = {
-  light: { background: '#fbfaf7', ink: '#22252b', muted: '#6b707a', rootFill: '#22252b', rootInk: '#fbfaf7' },
-  dark: { background: '#16181c', ink: '#e7e5e0', muted: '#9a9ea7', rootFill: '#e7e5e0', rootInk: '#16181c' },
+  light: {
+    background: '#fbfaf7',
+    ink: '#22252b',
+    muted: '#6b707a',
+    rootFill: '#22252b',
+    rootInk: '#fbfaf7',
+  },
+  dark: {
+    background: '#16181c',
+    ink: '#e7e5e0',
+    muted: '#9a9ea7',
+    rootFill: '#e7e5e0',
+    rootInk: '#16181c',
+  },
 } as const;

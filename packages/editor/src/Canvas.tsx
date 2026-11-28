@@ -7,13 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  ReactFlow,
-  applyNodeChanges,
-  useReactFlow,
-  type NodeChange,
-  type OnNodeDrag,
-} from '@xyflow/react';
+import { ReactFlow, useReactFlow, type NodeChange, type OnNodeDrag } from '@xyflow/react';
 import type { LayoutResult, Rect } from '@diagrammix/core';
 import { useEditor, useEditorStore } from './context';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './flow-elements';
@@ -101,26 +95,32 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
     () => buildNodes(layout, nodesById, selection, editing, dropTarget, canDrag),
     [layout, nodesById, selection, editing, dropTarget, canDrag],
   );
-  const [nodes, setNodes] = useState<FlowNode[]>(built);
-
-  // Synkronisér React Flows noder med layoutet, men bevar målte størrelser
-  // og positionen af en node der er ved at blive trukket.
-  const sync = useCallback((next: FlowNode[]) => {
-    setNodes((previous) => {
-      const old = new Map(previous.map((n) => [n.id, n]));
-      return next.map((n) => {
-        const prev = old.get(n.id);
-        if (!prev) return n;
-        const keepPosition = dragging.current === n.id;
-        return {
-          ...n,
-          ...(prev.measured ? { measured: prev.measured } : {}),
-          ...(keepPosition ? { position: prev.position, dragging: prev.dragging } : {}),
-        };
-      });
-    });
-  }, []);
-  useEffect(() => sync(built), [built, sync]);
+  // React Flows noder afledes direkte af layoutet under render (ingen ekstra
+  // effekt-runde, så et tekstfelt der åbnes er klar med det samme). Kun målte
+  // størrelser og positionen af en node der trækkes, holdes som lokal tilstand.
+  const [measured, setMeasured] = useState<ReadonlyMap<string, { width: number; height: number }>>(
+    () => new Map(),
+  );
+  const [dragPosition, setDragPosition] = useState<{ id: string; x: number; y: number } | null>(
+    null,
+  );
+  const nodes = useMemo<FlowNode[]>(
+    () =>
+      built.map((n) => {
+        const size = measured.get(n.id);
+        const dragged = dragPosition?.id === n.id;
+        return size || dragged
+          ? {
+              ...n,
+              ...(size ? { measured: size } : {}),
+              ...(dragged
+                ? { position: { x: dragPosition.x, y: dragPosition.y }, dragging: true }
+                : {}),
+            }
+          : n;
+      }),
+    [built, measured, dragPosition],
+  );
 
   const edges = useMemo<FlowEdge[]>(
     () =>
@@ -137,8 +137,26 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
   );
 
   const onNodesChange = useCallback((changes: NodeChange<FlowNode>[]) => {
-    const relevant = changes.filter((c) => c.type === 'position' || c.type === 'dimensions');
-    if (relevant.length > 0) setNodes((nds) => applyNodeChanges(relevant, nds));
+    const sizes = changes.filter((c) => c.type === 'dimensions' && c.dimensions);
+    if (sizes.length > 0) {
+      setMeasured((previous) => {
+        let next: Map<string, { width: number; height: number }> | null = null;
+        for (const change of sizes) {
+          if (change.type !== 'dimensions' || !change.dimensions) continue;
+          const old = previous.get(change.id);
+          const { width, height } = change.dimensions;
+          if (old && old.width === width && old.height === height) continue;
+          next ??= new Map(previous);
+          next.set(change.id, { width, height });
+        }
+        return next ?? previous;
+      });
+    }
+    for (const change of changes) {
+      if (change.type === 'position' && change.position && dragging.current === change.id) {
+        setDragPosition({ id: change.id, x: change.position.x, y: change.position.y });
+      }
+    }
   }, []);
 
   const fit = useCallback(
@@ -195,7 +213,13 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
     const top = item.y * zoom + y;
     const right = left + item.width * zoom;
     const bottom = top + item.height * zoom;
-    if (left >= margin && top >= margin && right <= el.clientWidth - margin && bottom <= el.clientHeight - margin) return;
+    if (
+      left >= margin &&
+      top >= margin &&
+      right <= el.clientWidth - margin &&
+      bottom <= el.clientHeight - margin
+    )
+      return;
     void flow.setCenter(item.x + item.width / 2, item.y + item.height / 2, { zoom, duration: 200 });
   }, [selection, layout, flow]);
 
@@ -213,10 +237,13 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
     [flow, store],
   );
 
-  const onNodeDragStart = useCallback<OnNodeDrag<FlowNode>>((_event, node) => {
-    dragging.current = node.id;
-    store.getState().select(node.id);
-  }, [store]);
+  const onNodeDragStart = useCallback<OnNodeDrag<FlowNode>>(
+    (_event, node) => {
+      dragging.current = node.id;
+      store.getState().select(node.id);
+    },
+    [store],
+  );
 
   const onNodeDrag = useCallback<OnNodeDrag<FlowNode>>(
     (event, node) => {
@@ -235,20 +262,10 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
       if (target && state.type.dropNode) {
         state.dispatch(state.type.dropNode(state.context(), node.id, target));
       }
-      // Noder kan ikke placeres frit: læg altid alt tilbage efter layoutet.
-      const latest = store.getState();
-      sync(
-        buildNodes(
-          latest.layout,
-          new Map(latest.doc.nodes.map((n) => [n.id, n])),
-          latest.selection,
-          latest.editing,
-          null,
-          (id) => latest.type.canDrag?.(latest.doc, id) ?? false,
-        ),
-      );
+      // Noder kan ikke placeres frit: alt falder tilbage til layoutets positioner.
+      setDragPosition(null);
     },
-    [findDropTarget, store, sync],
+    [findDropTarget, store],
   );
 
   return (

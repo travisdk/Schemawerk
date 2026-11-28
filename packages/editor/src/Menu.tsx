@@ -1,26 +1,33 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
-export interface MenuItem {
-  readonly id: string;
-  readonly label: string;
-  readonly hint?: string;
-  readonly disabled?: boolean;
-  onSelect(): void;
-}
-
-interface MenuProps {
-  readonly label: string;
+interface DropdownProps {
+  readonly label: ReactNode;
   readonly title?: string;
-  readonly items: readonly MenuItem[];
+  readonly disabled?: boolean;
+  readonly popup: 'menu' | 'true';
   readonly align?: 'start' | 'end';
-  onClose?(): void;
+  readonly panelClassName?: string;
+  readonly panelRole?: string;
+  readonly panelLabel?: string;
+  children(close: () => void): ReactNode;
 }
 
-/** Lille rullemenu med tastatur- og klik-udenfor-lukning. */
-export function Menu({ label, title, items, align = 'start', onClose }: MenuProps) {
+/** Knap med et panel der lukker ved klik udenfor eller Escape. */
+export function Dropdown(props: DropdownProps) {
+  const {
+    label,
+    title,
+    disabled,
+    popup,
+    align = 'start',
+    panelClassName,
+    panelRole,
+    panelLabel,
+    children,
+  } = props;
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const menuId = useId();
+  const panelId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -46,36 +53,75 @@ export function Menu({ label, title, items, align = 'start', onClose }: MenuProp
       <button
         type="button"
         className="dmx-button"
-        aria-haspopup="menu"
+        aria-haspopup={popup}
         aria-expanded={open}
-        aria-controls={menuId}
+        aria-controls={panelId}
         title={title}
+        disabled={disabled}
         onClick={() => setOpen((v) => !v)}
       >
         {label}
         <span className="dmx-caret" aria-hidden="true" />
       </button>
-      {open && (
-        <div className={`dmx-menu-list dmx-menu-${align}`} role="menu" id={menuId}>
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="menuitem"
-              className="dmx-menu-item"
-              disabled={item.disabled}
-              onClick={() => {
-                setOpen(false);
-                item.onSelect();
-                onClose?.();
-              }}
-            >
-              <span>{item.label}</span>
-              {item.hint && <span className="dmx-menu-hint">{item.hint}</span>}
-            </button>
-          ))}
+      {open && !disabled && (
+        <div
+          className={`dmx-menu-list dmx-menu-${align} ${panelClassName ?? ''}`}
+          role={panelRole}
+          aria-label={panelLabel}
+          id={panelId}
+        >
+          {children(() => setOpen(false))}
         </div>
       )}
     </div>
+  );
+}
+
+export interface MenuItem {
+  readonly id: string;
+  readonly label: string;
+  readonly hint?: string;
+  readonly disabled?: boolean;
+  onSelect(): void;
+}
+
+interface MenuProps {
+  readonly label: string;
+  readonly title?: string;
+  readonly items: readonly MenuItem[];
+  readonly align?: 'start' | 'end';
+  onClose?(): void;
+}
+
+/** Lille rullemenu. */
+export function Menu({ label, title, items, align, onClose }: MenuProps) {
+  return (
+    <Dropdown
+      label={label}
+      {...(title ? { title } : {})}
+      {...(align ? { align } : {})}
+      popup="menu"
+      panelRole="menu"
+    >
+      {(close) =>
+        items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="menuitem"
+            className="dmx-menu-item"
+            disabled={item.disabled}
+            onClick={() => {
+              close();
+              item.onSelect();
+              onClose?.();
+            }}
+          >
+            <span>{item.label}</span>
+            {item.hint && <span className="dmx-menu-hint">{item.hint}</span>}
+          </button>
+        ))
+      }
+    </Dropdown>
   );
 }

@@ -22,7 +22,18 @@ export interface NodeTextEditorProps {
  * Tab bekræfter og lader diagramtypen håndtere Tab; fokus væk bekræfter.
  */
 export function NodeTextEditor(props: NodeTextEditorProps) {
-  const { text, initialText, font, minWidth, align = 'left', className, style, onCommit, onCancel, onTab } = props;
+  const {
+    text,
+    initialText,
+    font,
+    minWidth,
+    align = 'left',
+    className,
+    style,
+    onCommit,
+    onCancel,
+    onTab,
+  } = props;
   const measure = useEditor((s) => s.measure);
   const [value, setValue] = useState(initialText ?? text);
   const input = useRef<HTMLInputElement>(null);

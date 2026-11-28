@@ -7,12 +7,7 @@ import {
   type ElementStyle,
   type JsonObject,
 } from './model';
-import {
-  isJsonValue,
-  isPlainObject,
-  validateStructure,
-  type ValidationIssue,
-} from './validation';
+import { isJsonValue, isPlainObject, validateStructure, type ValidationIssue } from './validation';
 
 export const FILE_FORMAT = 'diagrammix';
 export const FILE_EXTENSION = 'diagrammix';
@@ -55,7 +50,12 @@ export function serializeDocument(doc: DiagramDocument): string {
   return `${JSON.stringify(file, null, 2)}\n`;
 }
 
-function str(raw: Record<string, unknown>, key: string, path: string, issues: ValidationIssue[]): string {
+function str(
+  raw: Record<string, unknown>,
+  key: string,
+  path: string,
+  issues: ValidationIssue[],
+): string {
   const value = raw[key];
   if (typeof value !== 'string') {
     issues.push({ path: `${path}${key}`, message: 'Skal være en tekststreng' });
@@ -130,7 +130,10 @@ export function parseDocument(
   }
   const version = raw.schemaVersion;
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 0) {
-    return { ok: false, errors: [{ path: 'schemaVersion', message: 'Mangler gyldig schemaVersion' }] };
+    return {
+      ok: false,
+      errors: [{ path: 'schemaVersion', message: 'Mangler gyldig schemaVersion' }],
+    };
   }
   if (version > CURRENT_SCHEMA_VERSION) {
     return {
@@ -147,7 +150,10 @@ export function parseDocument(
   for (let v = version; v < CURRENT_SCHEMA_VERSION; v++) {
     const migrate = migrations[v];
     if (!migrate) {
-      return { ok: false, errors: [{ path: 'schemaVersion', message: `Ingen migrering fra version ${v}` }] };
+      return {
+        ok: false,
+        errors: [{ path: 'schemaVersion', message: `Ingen migrering fra version ${v}` }],
+      };
     }
     migrated = migrate(migrated);
   }

@@ -19,7 +19,8 @@ export function currentTheme(): ThemeName {
     const forced = document.documentElement.dataset.theme;
     if (forced === 'light' || forced === 'dark') return forced;
   }
-  if (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches)
+    return 'dark';
   return 'light';
 }
 
@@ -61,7 +62,12 @@ export async function newDocument(
   return true;
 }
 
-export function loadFromText(store: EditorStore, text: string, name: string | null, ref: unknown): boolean {
+export function loadFromText(
+  store: EditorStore,
+  text: string,
+  name: string | null,
+  ref: unknown,
+): boolean {
   const state = store.getState();
   const result = parseDocument(text, { registry: state.registry });
   if (!result.ok) {
@@ -77,7 +83,10 @@ export function loadFromText(store: EditorStore, text: string, name: string | nu
   return true;
 }
 
-export async function openDocument(store: EditorStore, platform: PlatformServices): Promise<boolean> {
+export async function openDocument(
+  store: EditorStore,
+  platform: PlatformServices,
+): Promise<boolean> {
   if (!(await confirmDiscard(store, platform))) return false;
   try {
     const file = await platform.openTextFile(DOCUMENT_FILTERS);

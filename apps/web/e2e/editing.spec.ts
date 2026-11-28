@@ -28,7 +28,10 @@ test('opretter emner med Tab og Enter', async ({ page }) => {
   await typeAndCommit(page, 'Under anden');
   await page.keyboard.press('Enter');
   await typeAndCommit(page, 'Også under anden');
-  await expectOutline(page, '# Central idé\n- Første\n- Anden\n  - Under anden\n  - Også under anden\n');
+  await expectOutline(
+    page,
+    '# Central idé\n- Første\n- Anden\n  - Under anden\n  - Også under anden\n',
+  );
 
   // Enter på roden opretter et barn.
   await page.keyboard.press('Home');
@@ -197,17 +200,31 @@ test('trækker et emne over på et andet for at flytte det', async ({ page }) =>
 
 test('ændrer farven på en gren', async ({ page }) => {
   await importOutline(page, SAMPLE);
+  const colorButton = page.getByRole('button', { name: 'Farve', exact: true });
+  await expect(colorButton).toBeDisabled(); // roden har ingen grenfarve
   await node(page, 'A').click();
+  await colorButton.click();
   await page.getByRole('button', { name: 'Farve: Rose' }).click();
+  await expect(page.getByRole('button', { name: 'Farve: Rose' })).toHaveCount(0);
   const styles = await page.evaluate(() => {
     const state = window.diagrammix?.store.getState();
     const a = state?.doc.nodes.find((n) => n.text === 'A');
     return a ? state?.doc.styles[a.id] : null;
   });
   expect(styles).toEqual({ color: 'rose' });
-  await expect(page.getByRole('button', { name: 'Farve: Rose' })).toHaveAttribute('aria-pressed', 'true');
+  // Efterkommerne arver farven.
   await node(page, 'A1').click();
-  await expect(page.getByRole('button', { name: 'Farve: Rose' })).toHaveAttribute('aria-pressed', 'true');
+  await colorButton.click();
+  await expect(page.getByRole('button', { name: 'Farve: Rose' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await node(page, 'A').click();
+  await colorButton.click();
+  await page.getByRole('button', { name: 'Automatisk farve' }).click();
+  const after = await page.evaluate(() => window.diagrammix?.store.getState().doc.styles);
+  expect(after).toEqual({});
 });
 
 test('zoom, panorering og tilpas til skærm', async ({ page }) => {

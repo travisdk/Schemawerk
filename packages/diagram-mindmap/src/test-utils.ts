@@ -1,4 +1,9 @@
-import { createDocument, type DiagramDocument, type DiagramEdge, type DiagramNode } from '@diagrammix/core';
+import {
+  createDocument,
+  type DiagramDocument,
+  type DiagramEdge,
+  type DiagramNode,
+} from '@diagrammix/core';
 import { BRANCH_EDGE, MINDMAP_TYPE_ID, ROOT_NODE, TOPIC_NODE } from './constants';
 import type { OutlineNode } from './commands';
 
@@ -40,15 +45,37 @@ export function rng(seed: number): () => number {
 }
 
 const WORDS = [
-  'Idé', 'Plan', 'Mål', 'Budget', 'Marked', 'Kunder', 'Risiko', 'Team', 'Æbler', 'Økonomi',
-  'Åben dialog', 'Lang overskrift der skal ombrydes over flere linjer', 'C#', '- streg', '1. punkt',
-  'x', 'Supercalifragilisticexpialidocious', 'Under & over <tag>',
+  'Idé',
+  'Plan',
+  'Mål',
+  'Budget',
+  'Marked',
+  'Kunder',
+  'Risiko',
+  'Team',
+  'Æbler',
+  'Økonomi',
+  'Åben dialog',
+  'Lang overskrift der skal ombrydes over flere linjer',
+  'C#',
+  '- streg',
+  '1. punkt',
+  'x',
+  'Supercalifragilisticexpialidocious',
+  'Under & over <tag>',
 ];
 
-export function randomOutline(random: () => number, maxDepth = 4, maxChildren = 5, depth = 0): OutlineNode {
+export function randomOutline(
+  random: () => number,
+  maxDepth = 4,
+  maxChildren = 5,
+  depth = 0,
+): OutlineNode {
   const text = WORDS[Math.floor(random() * WORDS.length)] ?? 'x';
-  const count = depth >= maxDepth ? 0 : Math.floor(random() * (maxChildren + (depth === 0 ? 3 : 0)));
+  const count =
+    depth >= maxDepth ? 0 : Math.floor(random() * (maxChildren + (depth === 0 ? 3 : 0)));
   const children: OutlineNode[] = [];
-  for (let i = 0; i < count; i++) children.push(randomOutline(random, maxDepth, maxChildren - 1, depth + 1));
+  for (let i = 0; i < count; i++)
+    children.push(randomOutline(random, maxDepth, maxChildren - 1, depth + 1));
   return { text, children };
 }

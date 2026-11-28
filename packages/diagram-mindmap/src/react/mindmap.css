@@ -3,7 +3,9 @@
   inset: 0;
   box-sizing: border-box;
   color: var(--dmx-ink);
-  transition: box-shadow 120ms ease, background-color 120ms ease;
+  transition:
+    box-shadow 120ms ease,
+    background-color 120ms ease;
 }
 
 .mm-text {
@@ -61,7 +63,9 @@
 
 .mm-selected.mm-root,
 .mm-selected.mm-branch {
-  box-shadow: 0 0 0 3px var(--dmx-bg), 0 0 0 5px var(--dmx-focus);
+  box-shadow:
+    0 0 0 3px var(--dmx-bg),
+    0 0 0 5px var(--dmx-focus);
 }
 
 .mm-selected.mm-leaf {
@@ -70,11 +74,17 @@
 }
 
 .mm-drop {
-  box-shadow: 0 0 0 3px var(--dmx-bg), 0 0 0 5px var(--branch), 0 0 0 9px color-mix(in srgb, var(--branch) 25%, transparent) !important;
+  box-shadow:
+    0 0 0 3px var(--dmx-bg),
+    0 0 0 5px var(--branch),
+    0 0 0 9px color-mix(in srgb, var(--branch) 25%, transparent) !important;
 }
 
 .mm-drop.mm-root {
-  box-shadow: 0 0 0 3px var(--dmx-bg), 0 0 0 5px var(--dmx-accent), 0 0 0 9px var(--dmx-accent-soft) !important;
+  box-shadow:
+    0 0 0 3px var(--dmx-bg),
+    0 0 0 5px var(--dmx-accent),
+    0 0 0 9px var(--dmx-accent-soft) !important;
 }
 
 .mm-badge {

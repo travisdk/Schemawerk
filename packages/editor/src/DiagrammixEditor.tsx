@@ -7,6 +7,7 @@ import {
   canUndo,
   matchesKey,
   type DiagramDocument,
+  type ColorChoice,
   type KeyInput,
   type TextImport,
 } from '@diagrammix/core';
@@ -23,7 +24,7 @@ import {
 } from './file-actions';
 import { ImportDialog } from './ImportDialog';
 import { createCanvasMeasurer } from './measure';
-import { Menu, type MenuItem } from './Menu';
+import { Dropdown, Menu, type MenuItem } from './Menu';
 import type { PlatformServices } from './platform';
 import { createEditorStore, isDirty, type EditorStore } from './store';
 import type { EditorRegistry } from './types';
@@ -125,7 +126,10 @@ function EditorShell({
     [refocus],
   );
 
-  const allImporters = useMemo(() => registry.types.flatMap((t) => t.textImports ?? []), [registry]);
+  const allImporters = useMemo(
+    () => registry.types.flatMap((t) => t.textImports ?? []),
+    [registry],
+  );
 
   const api = useMemo<EditorApi>(
     () => ({
@@ -175,7 +179,15 @@ function EditorShell({
         }
         if (fileShortcuts) {
           const action =
-            key === 's' ? (e.shiftKey ? api.saveAs : api.save) : key === 'o' ? api.open : key === 'n' ? api.newDocument : null;
+            key === 's'
+              ? e.shiftKey
+                ? api.saveAs
+                : api.save
+              : key === 'o'
+                ? api.open
+                : key === 'n'
+                  ? api.newDocument
+                  : null;
           if (action && !(key !== 's' && e.shiftKey)) {
             e.preventDefault();
             void action();
@@ -191,7 +203,8 @@ function EditorShell({
         state.dispatch(binding.run(state.context()));
         return;
       }
-      const printable = e.key.length === 1 && e.key !== ' ' && !mod && !e.ctrlKey && !e.metaKey && !e.altKey;
+      const printable =
+        e.key.length === 1 && e.key !== ' ' && !mod && !e.ctrlKey && !e.metaKey && !e.altKey;
       if (printable && state.selection) {
         e.preventDefault();
         state.startEdit(state.selection, e.key);
@@ -227,8 +240,18 @@ function EditorShell({
   const exportItems: MenuItem[] = [
     ...(type.renderSvg
       ? [
-          { id: 'svg', label: 'SVG-billede', hint: '.svg', onSelect: () => void api.exportAs('svg') },
-          { id: 'png', label: 'PNG-billede', hint: '.png', onSelect: () => void api.exportAs('png') },
+          {
+            id: 'svg',
+            label: 'SVG-billede',
+            hint: '.svg',
+            onSelect: () => void api.exportAs('svg'),
+          },
+          {
+            id: 'png',
+            label: 'PNG-billede',
+            hint: '.png',
+            onSelect: () => void api.exportAs('png'),
+          },
         ]
       : []),
     ...(type.textExports ?? []).map((x) => ({
@@ -253,19 +276,47 @@ function EditorShell({
           {newItems.length > 1 ? (
             <Menu label="Ny" items={newItems} onClose={refocus} />
           ) : (
-            <ToolButton label="Ny" title={`Nyt dokument (${MOD}N)`} onClick={() => void api.newDocument()} />
+            <ToolButton
+              label="Ny"
+              title={`Nyt dokument (${MOD}N)`}
+              onClick={() => void api.newDocument()}
+            />
           )}
           <ToolButton label="Åbn" title={`Åbn (${MOD}O)`} onClick={() => void api.open()} />
           <ToolButton label="Gem" title={`Gem (${MOD}S)`} onClick={() => void api.save()} />
-          <ToolButton label="Gem som" title={`Gem som (${MOD}Shift+S)`} onClick={() => void api.saveAs()} />
+          <ToolButton
+            label="Gem som"
+            title={`Gem som (${MOD}Shift+S)`}
+            onClick={() => void api.saveAs()}
+          />
           <Menu label="Eksportér" items={exportItems} onClose={refocus} />
           {allImporters.length > 0 && (
-            <ToolButton label="Importér" title="Importér fra Markdown-outline" onClick={() => api.openImport()} />
+            <ToolButton
+              label="Importér"
+              title="Importér fra Markdown-outline"
+              onClick={() => api.openImport()}
+            />
           )}
         </div>
         <div className="dmx-group">
-          <ToolButton label="Fortryd" title={`Fortryd (${MOD}Z)`} disabled={!canUndo(history)} onClick={() => { api.undo(); refocus(); }} />
-          <ToolButton label="Gentag" title={`Gentag (${MOD}Y)`} disabled={!canRedo(history)} onClick={() => { api.redo(); refocus(); }} />
+          <ToolButton
+            label="Fortryd"
+            title={`Fortryd (${MOD}Z)`}
+            disabled={!canUndo(history)}
+            onClick={() => {
+              api.undo();
+              refocus();
+            }}
+          />
+          <ToolButton
+            label="Gentag"
+            title={`Gentag (${MOD}Y)`}
+            disabled={!canRedo(history)}
+            onClick={() => {
+              api.redo();
+              refocus();
+            }}
+          />
         </div>
         <div className="dmx-group">
           {(type.actions ?? []).map((action) => (
@@ -283,54 +334,101 @@ function EditorShell({
           ))}
         </div>
         {type.colorChoices && type.setColor && (
-          <div className="dmx-group dmx-swatches" role="group" aria-label="Grenfarve">
-            {type.colorChoices.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className="dmx-swatch"
-                aria-label={`Farve: ${c.label}`}
-                title={c.label}
-                aria-pressed={currentColor === c.id}
-                disabled={!colorEnabled}
-                style={{ color: `light-dark(${c.light}, ${c.dark})` }}
-                onClick={() => {
-                  const state = store.getState();
-                  state.dispatch(type.setColor?.(state.context(), c.id) ?? null);
-                  refocus();
-                }}
-              />
-            ))}
-            <button
-              type="button"
-              className="dmx-button dmx-small"
+          <div className="dmx-group">
+            <Dropdown
+              label={
+                <>
+                  <span
+                    className="dmx-color-dot"
+                    aria-hidden="true"
+                    style={{ color: colorValue(type.colorChoices, currentColor) }}
+                  />
+                  Farve
+                </>
+              }
+              title="Grenens farve"
               disabled={!colorEnabled}
-              title="Brug grenens automatiske farve"
-              onClick={() => {
-                const state = store.getState();
-                state.dispatch(type.setColor?.(state.context(), null) ?? null);
-                refocus();
-              }}
+              popup="true"
+              panelRole="group"
+              panelLabel="Grenfarve"
+              panelClassName="dmx-swatch-panel"
             >
-              Auto
-            </button>
+              {(close) => (
+                <>
+                  <div className="dmx-swatches">
+                    {type.colorChoices?.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className="dmx-swatch"
+                        aria-label={`Farve: ${c.label}`}
+                        title={c.label}
+                        aria-pressed={currentColor === c.id}
+                        style={{ color: `light-dark(${c.light}, ${c.dark})` }}
+                        onClick={() => {
+                          const state = store.getState();
+                          state.dispatch(type.setColor?.(state.context(), c.id) ?? null);
+                          close();
+                          refocus();
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="dmx-menu-item"
+                    title="Brug grenens automatiske farve"
+                    onClick={() => {
+                      const state = store.getState();
+                      state.dispatch(type.setColor?.(state.context(), null) ?? null);
+                      close();
+                      refocus();
+                    }}
+                  >
+                    Automatisk farve
+                  </button>
+                </>
+              )}
+            </Dropdown>
           </div>
         )}
         <div className="dmx-title" title={title}>
           <span data-testid="document-title">{title}</span>
-          {dirty && <span className="dmx-dirty" aria-label="Ugemte ændringer" title="Ugemte ændringer" />}
+          {dirty && (
+            <span className="dmx-dirty" aria-label="Ugemte ændringer" title="Ugemte ændringer" />
+          )}
         </div>
       </header>
       <main className="dmx-stage">
         <Canvas ref={canvas} />
         <div className="dmx-view-controls" role="group" aria-label="Visning">
-          <button type="button" className="dmx-button" aria-label="Zoom ud" title="Zoom ud" onClick={() => canvas.current?.zoomOut()}>
+          <button
+            type="button"
+            className="dmx-button"
+            aria-label="Zoom ud"
+            title="Zoom ud"
+            onClick={() => canvas.current?.zoomOut()}
+          >
             −
           </button>
-          <button type="button" className="dmx-button" aria-label="Zoom ind" title="Zoom ind" onClick={() => canvas.current?.zoomIn()}>
+          <button
+            type="button"
+            className="dmx-button"
+            aria-label="Zoom ind"
+            title="Zoom ind"
+            onClick={() => canvas.current?.zoomIn()}
+          >
             +
           </button>
-          <button type="button" className="dmx-button" title="Tilpas til skærm" onClick={() => { canvas.current?.fit(); refocus(); }}>
+          <button
+            type="button"
+            className="dmx-button"
+            title="Tilpas til skærm"
+            onClick={() => {
+              canvas.current?.fit();
+              refocus();
+            }}
+          >
             Tilpas
           </button>
         </div>
@@ -370,15 +468,34 @@ function EditorShell({
   );
 }
 
+function colorValue(choices: readonly ColorChoice[], id: string | null): string {
+  const choice = choices.find((c) => c.id === id);
+  return choice ? `light-dark(${choice.light}, ${choice.dark})` : 'var(--dmx-muted)';
+}
+
 function ToolButton(props: { label: string; title: string; disabled?: boolean; onClick(): void }) {
   return (
-    <button type="button" className="dmx-button" title={props.title} disabled={props.disabled} onClick={props.onClick}>
+    <button
+      type="button"
+      className="dmx-button"
+      title={props.title}
+      disabled={props.disabled}
+      onClick={props.onClick}
+    >
       {props.label}
     </button>
   );
 }
 
-function NoticeView({ id, kind, message }: { id: number; kind: 'info' | 'error'; message: string }) {
+function NoticeView({
+  id,
+  kind,
+  message,
+}: {
+  id: number;
+  kind: 'info' | 'error';
+  message: string;
+}) {
   const dismiss = useEditor((s) => s.dismissNotice);
   useEffect(() => {
     const timer = setTimeout(() => dismiss(id), kind === 'error' ? 8000 : 3500);

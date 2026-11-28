@@ -1,4 +1,9 @@
-import { parseDocument, serializeDocument, type DiagramDocument, type DiagramTypeRegistry } from '@diagrammix/core';
+import {
+  parseDocument,
+  serializeDocument,
+  type DiagramDocument,
+  type DiagramTypeRegistry,
+} from '@diagrammix/core';
 
 export const AUTOSAVE_KEY = 'diagrammix.autosave.v1';
 
@@ -15,7 +20,10 @@ export interface Restored {
   readonly dirty: boolean;
 }
 
-export function loadAutosave(registry: DiagramTypeRegistry<unknown, unknown>, storage: Storage = localStorage): Restored | null {
+export function loadAutosave(
+  registry: DiagramTypeRegistry<unknown, unknown>,
+  storage: Storage = localStorage,
+): Restored | null {
   try {
     const raw = storage.getItem(AUTOSAVE_KEY);
     if (!raw) return null;
@@ -50,7 +58,12 @@ export function createAutosaver(storage: Storage = localStorage, delay = 400) {
   };
   return {
     schedule(doc: DiagramDocument, fileName: string | null, dirty: boolean) {
-      pending = { document: serializeDocument(doc), fileName, dirty, savedAt: new Date().toISOString() };
+      pending = {
+        document: serializeDocument(doc),
+        fileName,
+        dirty,
+        savedAt: new Date().toISOString(),
+      };
       if (timer) clearTimeout(timer);
       timer = setTimeout(flush, delay);
     },

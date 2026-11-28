@@ -41,7 +41,9 @@ describe('layout', () => {
     for (const count of [1, 2, 3, 6, 9]) {
       const doc = docFromOutline(o('Rod', ...Array.from({ length: count }, (_, i) => o(`G${i}`))));
       const layout = layoutMindMap(doc);
-      const branches = childrenOf(buildTree(doc), 'r').map((id) => layout.nodes.get(id) as NodeLayout);
+      const branches = childrenOf(buildTree(doc), 'r').map(
+        (id) => layout.nodes.get(id) as NodeLayout,
+      );
       const right = branches.filter((b) => b.x > 0).length;
       const left = branches.filter((b) => b.x + b.width < 0).length;
       expect(right + left).toBe(count);
@@ -50,9 +52,7 @@ describe('layout', () => {
   });
 
   it('lader dybere niveauer vokse væk fra roden på begge sider', () => {
-    const doc = docFromOutline(
-      o('Rod', o('H', o('H1', o('H11'))), o('V', o('V1', o('V11')))),
-    );
+    const doc = docFromOutline(o('Rod', o('H', o('H1', o('H11'))), o('V', o('V1', o('V11')))));
     const layout = layoutMindMap(doc);
     const x = (id: string) => (layout.nodes.get(id) as NodeLayout).x;
     const right = (id: string) => x(id) + (layout.nodes.get(id) as NodeLayout).width;
@@ -74,7 +74,9 @@ describe('layout', () => {
 
   it('skjuler foldede undertræer og viser antal skjulte noder', () => {
     let doc = docFromOutline(o('Rod', o('A', o('A1', o('A1a'), o('A1b')), o('A2')), o('B')));
-    doc = (toggleCollapse(doc, 'r.0') as NonNullable<ReturnType<typeof toggleCollapse>>).apply(doc).doc;
+    doc = (toggleCollapse(doc, 'r.0') as NonNullable<ReturnType<typeof toggleCollapse>>).apply(
+      doc,
+    ).doc;
     const layout = layoutMindMap(doc);
     expect([...layout.nodes.keys()].sort()).toEqual(['r', 'r.0', 'r.1']);
     const a = mindMapNodeData(layout.nodes.get('r.0') as NodeLayout);
@@ -102,7 +104,9 @@ describe('layout', () => {
 
   it('respekterer ændret grenfarve for noden og dens efterkommere', () => {
     let doc = docFromOutline(o('Rod', o('A', o('A1', o('A1a')), o('A2'))));
-    doc = (setBranchColor(doc, 'r.0.0', 'rose') as NonNullable<ReturnType<typeof setBranchColor>>).apply(doc).doc;
+    doc = (
+      setBranchColor(doc, 'r.0.0', 'rose') as NonNullable<ReturnType<typeof setBranchColor>>
+    ).apply(doc).doc;
     const layout = layoutMindMap(doc);
     const color = (id: string) => mindMapNodeData(layout.nodes.get(id) as NodeLayout).color;
     expect(color('r.0.0')).toBe('rose');

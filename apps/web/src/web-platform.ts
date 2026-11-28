@@ -13,8 +13,14 @@ interface PickerType {
 }
 
 interface FileSystemAccessWindow {
-  showOpenFilePicker?: (options?: { types?: PickerType[]; multiple?: boolean }) => Promise<FileSystemFileHandle[]>;
-  showSaveFilePicker?: (options?: { types?: PickerType[]; suggestedName?: string }) => Promise<FileSystemFileHandle>;
+  showOpenFilePicker?: (options?: {
+    types?: PickerType[];
+    multiple?: boolean;
+  }) => Promise<FileSystemFileHandle[]>;
+  showSaveFilePicker?: (options?: {
+    types?: PickerType[];
+    suggestedName?: string;
+  }) => Promise<FileSystemFileHandle>;
 }
 
 const MIME_BY_EXTENSION: Record<string, string> = {
@@ -91,7 +97,8 @@ async function writeHandle(handle: FileSystemFileHandle, blob: Blob): Promise<vo
  * (Chromium), så "Gem" kan skrive tilbage til samme fil; ellers download og filvælger.
  */
 export function createWebPlatform(win: Window & FileSystemAccessWindow = window): PlatformServices {
-  const fsa = typeof win.showOpenFilePicker === 'function' && typeof win.showSaveFilePicker === 'function';
+  const fsa =
+    typeof win.showOpenFilePicker === 'function' && typeof win.showSaveFilePicker === 'function';
 
   return {
     kind: 'web',
@@ -99,7 +106,10 @@ export function createWebPlatform(win: Window & FileSystemAccessWindow = window)
     async openTextFile(filters): Promise<OpenedFile | null> {
       if (fsa && win.showOpenFilePicker) {
         try {
-          const [handle] = await win.showOpenFilePicker({ types: pickerTypes(filters), multiple: false });
+          const [handle] = await win.showOpenFilePicker({
+            types: pickerTypes(filters),
+            multiple: false,
+          });
           if (!handle) return null;
           const file = await handle.getFile();
           return { name: file.name, text: await file.text(), ref: handle };

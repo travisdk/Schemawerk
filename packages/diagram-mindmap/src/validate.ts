@@ -6,7 +6,10 @@ export function validateMindMap(doc: DiagramDocument): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const roots = doc.nodes.filter((n) => n.type === ROOT_NODE);
   if (roots.length !== 1) {
-    issues.push({ path: 'nodes', message: `Et mind map skal have præcis én rod (fandt ${roots.length})` });
+    issues.push({
+      path: 'nodes',
+      message: `Et mind map skal have præcis én rod (fandt ${roots.length})`,
+    });
   }
   doc.nodes.forEach((node, i) => {
     if (node.type !== ROOT_NODE && node.type !== TOPIC_NODE) {
@@ -35,7 +38,10 @@ export function validateMindMap(doc: DiagramDocument): ValidationIssue[] {
     if (node.id === rootId && count > 0) {
       issues.push({ path: `nodes[${i}]`, message: 'Roden kan ikke have en forælder' });
     } else if (node.id !== rootId && count !== 1) {
-      issues.push({ path: `nodes[${i}]`, message: `Emnet "${node.text}" skal have præcis én forælder (har ${count})` });
+      issues.push({
+        path: `nodes[${i}]`,
+        message: `Emnet "${node.text}" skal have præcis én forælder (har ${count})`,
+      });
     }
   });
   if (issues.length === 0 && rootId) {

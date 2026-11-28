@@ -67,7 +67,9 @@ describe('undo/redo', () => {
   });
 
   it('amendLast slår to ændringer sammen til ét undo-trin', () => {
-    let { doc, history } = execute(emptyDoc(), createHistory(), add('a'), { selectionBefore: null });
+    let { doc, history } = execute(emptyDoc(), createHistory(), add('a'), {
+      selectionBefore: null,
+    });
     ({ doc, history } = amendLast(doc, history, setNodeText('a', 'Hej'), { selectionAfter: 'a' }));
     expect(history.past).toHaveLength(1);
     expect(doc.nodes[0]?.text).toBe('Hej');

@@ -32,7 +32,11 @@ function App() {
       registry={registry}
       platform={platform}
       {...(restored
-        ? { initialDocument: restored.doc, initialFileName: restored.fileName, initialDirty: restored.dirty }
+        ? {
+            initialDocument: restored.doc,
+            initialFileName: restored.fileName,
+            initialDirty: restored.dirty,
+          }
         : {})}
       onStatusChange={onStatusChange}
       onReady={onReady}

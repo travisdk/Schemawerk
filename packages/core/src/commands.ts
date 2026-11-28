@@ -149,9 +149,8 @@ export function setNodeData(
       const previous = Object.prototype.hasOwnProperty.call(node.data, key)
         ? node.data[key]
         : undefined;
-      const data: Record<string, JsonValue> = { ...node.data };
-      if (value === undefined) delete data[key];
-      else data[key] = value;
+      const { [key]: _removed, ...rest } = node.data;
+      const data = value === undefined ? rest : { ...rest, [key]: value };
       return {
         doc: { ...doc, nodes: replaceAt(doc.nodes, index, { ...node, data }) },
         inverse: setNodeData(id, key, previous, label),
@@ -170,9 +169,9 @@ export function setStyle(
     label,
     apply(doc) {
       const previous = doc.styles[elementId];
-      const styles: Record<string, ElementStyle> = { ...doc.styles };
-      if (style === undefined || Object.keys(style).length === 0) delete styles[elementId];
-      else styles[elementId] = style;
+      const { [elementId]: _removed, ...rest } = doc.styles;
+      const empty = style === undefined || Object.keys(style).length === 0;
+      const styles = empty ? rest : { ...rest, [elementId]: style };
       return {
         doc: { ...doc, styles },
         inverse: setStyle(elementId, previous, label),
@@ -181,10 +180,7 @@ export function setStyle(
   };
 }
 
-export function setMetadata(
-  patch: Partial<DocumentMetadata>,
-  label = 'Opdatér dokument',
-): Command {
+export function setMetadata(patch: Partial<DocumentMetadata>, label = 'Opdatér dokument'): Command {
   return {
     label,
     apply(doc) {

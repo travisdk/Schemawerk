@@ -78,7 +78,8 @@ export function renderMindMapSvg(
         `<line x1="${r(node.x)}" y1="${r(node.y + node.height)}" x2="${r(node.x + node.width)}" y2="${r(node.y + node.height)}" stroke="${color}" stroke-width="${edgeStrokeWidth(data.depth)}" stroke-linecap="round"/>`,
       );
     }
-    const textX = anchor === 'middle' ? textArea.x + textArea.width / 2 : textArea.x + data.paddingX;
+    const textX =
+      anchor === 'middle' ? textArea.x + textArea.width / 2 : textArea.x + data.paddingX;
     data.lines.forEach((line, i) => {
       const y = node.y + data.paddingY + data.lineHeight * (i + 0.5);
       out.push(

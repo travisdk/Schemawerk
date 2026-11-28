@@ -7,7 +7,8 @@ import { cssFont, estimateTextWidth, type TextMeasurer } from '@diagrammix/core'
 export function createCanvasMeasurer(): TextMeasurer {
   let context: CanvasRenderingContext2D | null = null;
   try {
-    context = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
+    context =
+      typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
   } catch {
     context = null;
   }

@@ -61,7 +61,10 @@ export interface EditorActions {
   startEdit(nodeId: string, initialText?: string): void;
   commitEdit(text: string): void;
   cancelEdit(): void;
-  loadDocument(doc: DiagramDocument, file?: { name: string | null; ref: FileRef | null; dirty?: boolean }): void;
+  loadDocument(
+    doc: DiagramDocument,
+    file?: { name: string | null; ref: FileRef | null; dirty?: boolean },
+  ): void;
   markSaved(doc: DiagramDocument, name: string, ref: FileRef | null): void;
   notify(kind: Notice['kind'], message: string): void;
   dismissNotice(id: number): void;
@@ -82,7 +85,8 @@ let noticeCounter = 0;
 export function isDirty(state: Pick<EditorState, 'doc' | 'savedDoc'>): boolean {
   if (state.savedDoc === null) return true;
   if (state.doc === state.savedDoc) return false;
-  const strip = (d: DiagramDocument) => serializeDocument({ ...d, metadata: { ...d.metadata, modifiedAt: '' } });
+  const strip = (d: DiagramDocument) =>
+    serializeDocument({ ...d, metadata: { ...d.metadata, modifiedAt: '' } });
   return strip(state.doc) !== strip(state.savedDoc);
 }
 
@@ -98,10 +102,14 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
   const initialType = resolveType(initialDoc);
 
   return createStore<EditorState & EditorActions>()((set, get) => {
-    const layoutFor = (type: EditorDiagramType, doc: DiagramDocument) => type.layout(doc, { measureText: measure });
+    const layoutFor = (type: EditorDiagramType, doc: DiagramDocument) =>
+      type.layout(doc, { measureText: measure });
 
-    const validSelection = (type: EditorDiagramType, doc: DiagramDocument, wanted: string | null | undefined) =>
-      wanted && doc.nodes.some((n) => n.id === wanted) ? wanted : type.defaultSelection(doc);
+    const validSelection = (
+      type: EditorDiagramType,
+      doc: DiagramDocument,
+      wanted: string | null | undefined,
+    ) => (wanted && doc.nodes.some((n) => n.id === wanted) ? wanted : type.defaultSelection(doc));
 
     const applyStep = (step: HistoryStep, selection: string | null | undefined) => {
       const { type } = get();
@@ -160,7 +168,9 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
             ? {
                 nodeId: effect.edit.nodeId,
                 fresh: effect.edit.fresh ?? false,
-                ...(effect.edit.initialText !== undefined ? { initialText: effect.edit.initialText } : {}),
+                ...(effect.edit.initialText !== undefined
+                  ? { initialText: effect.edit.initialText }
+                  : {}),
               }
             : null,
         });
@@ -212,7 +222,10 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
           const meta = { selectionAfter: editing.nodeId };
           const step = editing.fresh
             ? amendLast(state.doc, state.history, command, meta)
-            : execute(state.doc, state.history, command, { ...meta, selectionBefore: editing.nodeId });
+            : execute(state.doc, state.history, command, {
+                ...meta,
+                selectionBefore: editing.nodeId,
+              });
           set({
             doc: step.doc,
             history: step.history,

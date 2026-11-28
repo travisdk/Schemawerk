@@ -18,6 +18,11 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 900 } },
     },
+    // Samme browsermotor som Tauri bruger på Linux (WebKitGTK) og macOS.
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'], viewport: { width: 1400, height: 900 } },
+    },
   ],
   // Testene kører mod produktionsbuildet (pnpm build køres af test:e2e-scriptet).
   webServer: {

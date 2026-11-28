@@ -1,0 +1,71 @@
+import { ask, open, save } from '@tauri-apps/plugin-dialog';
+import { readTextFile, writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
+import type { FileFilter, PlatformServices } from '@diagrammix/editor';
+
+function fileName(path: string): string {
+  return path.split(/[\\/]/).pop() ?? path;
+}
+
+/** GTK's gem-dialog tilføjer ikke selv filendelsen. */
+function withExtension(path: string, filters: readonly FileFilter[]): string {
+  const extensions = filters.flatMap((f) => f.extensions);
+  const lower = path.toLowerCase();
+  if (extensions.length === 0 || extensions.some((e) => lower.endsWith(`.${e.toLowerCase()}`)))
+    return path;
+  return `${path}.${extensions[0]}`;
+}
+
+const dialogFilters = (filters: readonly FileFilter[]) =>
+  filters.map((f) => ({ name: f.name, extensions: [...f.extensions] }));
+
+/** PlatformServices for desktop via Tauri's dialog- og fs-plugins. Referencen er filstien. */
+export function createTauriPlatform(): PlatformServices {
+  return {
+    kind: 'desktop',
+
+    async openTextFile(filters) {
+      const path = await open({
+        multiple: false,
+        directory: false,
+        filters: dialogFilters(filters),
+      });
+      if (typeof path !== 'string') return null;
+      return { name: fileName(path), text: await readTextFile(path), ref: path };
+    },
+
+    async saveTextFile(request) {
+      const chosen =
+        typeof request.ref === 'string'
+          ? request.ref
+          : await save({
+              defaultPath: request.suggestedName,
+              filters: dialogFilters(request.filters),
+            });
+      if (!chosen) return null;
+      const path = withExtension(chosen, request.filters);
+      await writeTextFile(path, request.text);
+      return { name: fileName(path), ref: path };
+    },
+
+    async exportFile(request) {
+      const chosen = await save({
+        defaultPath: request.suggestedName,
+        filters: dialogFilters(request.filters),
+      });
+      if (!chosen) return false;
+      const path = withExtension(chosen, request.filters);
+      if (typeof request.data === 'string') await writeTextFile(path, request.data);
+      else await writeFile(path, request.data);
+      return true;
+    },
+
+    confirm(message) {
+      return ask(message, {
+        title: 'Diagrammix',
+        kind: 'warning',
+        okLabel: 'Kassér',
+        cancelLabel: 'Annullér',
+      });
+    },
+  };
+}

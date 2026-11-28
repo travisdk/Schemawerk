@@ -11,7 +11,14 @@ import {
   type Point,
 } from '@diagrammix/core';
 import { BRANCH_PALETTE, paletteColor, type Side } from './constants';
-import { assignSides, buildTree, childrenOf, descendants, isCollapsed, type MindMapTree } from './tree';
+import {
+  assignSides,
+  buildTree,
+  childrenOf,
+  descendants,
+  isCollapsed,
+  type MindMapTree,
+} from './tree';
 
 export type NodeVariant = 'root' | 'branch' | 'leaf';
 
@@ -50,9 +57,27 @@ interface VariantStyle {
 }
 
 export const VARIANT_STYLES: Readonly<Record<NodeVariant, VariantStyle>> = {
-  root: { font: { size: 18, weight: 600 }, paddingX: 24, paddingY: 13, maxTextWidth: 240, minWidth: 120 },
-  branch: { font: { size: 15, weight: 600 }, paddingX: 14, paddingY: 8, maxTextWidth: 220, minWidth: 56 },
-  leaf: { font: { size: 14, weight: 400 }, paddingX: 8, paddingY: 6, maxTextWidth: 220, minWidth: 40 },
+  root: {
+    font: { size: 18, weight: 600 },
+    paddingX: 24,
+    paddingY: 13,
+    maxTextWidth: 240,
+    minWidth: 120,
+  },
+  branch: {
+    font: { size: 15, weight: 600 },
+    paddingX: 14,
+    paddingY: 8,
+    maxTextWidth: 220,
+    minWidth: 56,
+  },
+  leaf: {
+    font: { size: 14, weight: 400 },
+    paddingX: 8,
+    paddingY: 6,
+    maxTextWidth: 220,
+    minWidth: 40,
+  },
 };
 
 export const LAYOUT_GAPS = {
@@ -149,7 +174,10 @@ export function layoutMindMap(doc: DiagramDocument, options: LayoutOptions = {})
   for (const id of visible) {
     if (id === tree.rootId) continue;
     const parent = tree.parent.get(id) as string;
-    sideOfNode.set(id, parent === tree.rootId ? (sides.get(id) ?? 'right') : (sideOfNode.get(parent) ?? 'right'));
+    sideOfNode.set(
+      id,
+      parent === tree.rootId ? (sides.get(id) ?? 'right') : (sideOfNode.get(parent) ?? 'right'),
+    );
   }
 
   const sized = new Map<string, Sized>();
@@ -193,7 +221,14 @@ export function layoutMindMap(doc: DiagramDocument, options: LayoutOptions = {})
 
   const root = sized.get(tree.rootId) as Sized;
   const nodes = new Map<string, NodeLayout>();
-  nodes.set(root.id, { id: root.id, x: -root.width / 2, y: -root.height / 2, width: root.width, height: root.height, data: root.data as unknown as Record<string, unknown> });
+  nodes.set(root.id, {
+    id: root.id,
+    x: -root.width / 2,
+    y: -root.height / 2,
+    width: root.width,
+    height: root.height,
+    data: root.data as unknown as Record<string, unknown>,
+  });
 
   const build = (id: string): HNode => ({
     id,
@@ -272,8 +307,10 @@ export function layoutMindMap(doc: DiagramDocument, options: LayoutOptions = {})
 function anchorOut(node: NodeLayout, side: Side): Point {
   const data = mindMapNodeData(node);
   const right = side === 'right';
-  if (data.variant === 'root') return { x: node.x + (right ? node.width : 0), y: node.y + node.height / 2 };
-  if (data.variant === 'branch') return { x: right ? node.x + node.width : node.x, y: node.y + node.height / 2 };
+  if (data.variant === 'root')
+    return { x: node.x + (right ? node.width : 0), y: node.y + node.height / 2 };
+  if (data.variant === 'branch')
+    return { x: right ? node.x + node.width : node.x, y: node.y + node.height / 2 };
   return { x: right ? node.x + node.width : node.x, y: node.y + node.height };
 }
 
@@ -282,5 +319,7 @@ function anchorIn(node: NodeLayout, side: Side): Point {
   const data = mindMapNodeData(node);
   const right = side === 'right';
   const x = right ? node.x : node.x + node.width;
-  return data.variant === 'leaf' ? { x, y: node.y + node.height } : { x, y: node.y + node.height / 2 };
+  return data.variant === 'leaf'
+    ? { x, y: node.y + node.height }
+    : { x, y: node.y + node.height / 2 };
 }

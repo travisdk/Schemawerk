@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createHistory, execute, redo, undo, type Command, type DiagramDocument } from '@diagrammix/core';
+import {
+  createHistory,
+  execute,
+  redo,
+  undo,
+  type Command,
+  type DiagramDocument,
+} from '@diagrammix/core';
 import {
   addChild,
   addSibling,
@@ -29,7 +36,11 @@ function sample() {
 describe('oprettelse', () => {
   it('addChild tilføjer et sidste barn og bevarer et gyldigt træ', () => {
     const doc = sample();
-    const { command, nodeId } = addChild(doc, 'r.0', { id: 'new', edgeId: 'enew', text: '  Ny \n idé ' });
+    const { command, nodeId } = addChild(doc, 'r.0', {
+      id: 'new',
+      edgeId: 'enew',
+      text: '  Ny \n idé ',
+    });
     const next = apply(doc, command);
     const tree = buildTree(next);
     expect(childrenOf(tree, 'r.0')).toEqual(['r.0.0', 'r.0.1', 'new']);
@@ -146,9 +157,9 @@ describe('fold, tekst og farve', () => {
     const doc = sample();
     expect(normalizeText(' a \t b\nc ')).toBe('a b c');
     expect(setTopicText(doc, 'r.0', 'A')).toBeNull();
-    expect(apply(doc, setTopicText(doc, 'r.0', ' Ny  tekst ')).nodes.find((n) => n.id === 'r.0')?.text).toBe(
-      'Ny tekst',
-    );
+    expect(
+      apply(doc, setTopicText(doc, 'r.0', ' Ny  tekst ')).nodes.find((n) => n.id === 'r.0')?.text,
+    ).toBe('Ny tekst');
   });
 
   it('setBranchColor sætter, nulstiller og afviser ukendte farver og roden', () => {

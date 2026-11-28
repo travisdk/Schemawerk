@@ -50,7 +50,9 @@ function endOfChildrenIndex(doc: DiagramDocument, parentId: string): number {
 }
 
 function expandIfCollapsed(tree: MindMapTree, id: string): Command[] {
-  return isCollapsed(tree.nodes.get(id)) ? [setNodeData(id, 'collapsed', undefined, 'Fold ud')] : [];
+  return isCollapsed(tree.nodes.get(id))
+    ? [setNodeData(id, 'collapsed', undefined, 'Fold ud')]
+    : [];
 }
 
 function newEdge(id: string, source: string, target: string): DiagramEdge {
@@ -145,7 +147,11 @@ export function moveSubtree(
   const detached = detach.apply(doc).doc;
   const commands: Command[] = [detach, ...expandIfCollapsed(tree, newParentId)];
   commands.push(
-    insertEdge({ ...edge, source: newParentId }, endOfChildrenIndex(detached, newParentId), 'Flyt emne'),
+    insertEdge(
+      { ...edge, source: newParentId },
+      endOfChildrenIndex(detached, newParentId),
+      'Flyt emne',
+    ),
   );
   if (newParentId === tree.rootId) {
     commands.push(setNodeData(nodeId, 'side', lighterSide(tree, nodeId), 'Flyt emne'));
@@ -159,7 +165,12 @@ export function toggleCollapse(doc: DiagramDocument, nodeId: string): Command | 
   const tree = buildTree(doc);
   if (childrenOf(tree, nodeId).length === 0) return null;
   const collapsed = isCollapsed(tree.nodes.get(nodeId));
-  return setNodeData(nodeId, 'collapsed', collapsed ? undefined : true, collapsed ? 'Fold ud' : 'Fold ind');
+  return setNodeData(
+    nodeId,
+    'collapsed',
+    collapsed ? undefined : true,
+    collapsed ? 'Fold ud' : 'Fold ind',
+  );
 }
 
 export function setTopicText(doc: DiagramDocument, nodeId: string, text: string): Command | null {

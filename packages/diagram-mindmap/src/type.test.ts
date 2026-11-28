@@ -21,7 +21,11 @@ function ctx(doc: DiagramDocument, selection: string | null): EditorContext {
   return { doc, layout: layoutMindMap(doc), selection };
 }
 
-function press(state: { doc: DiagramDocument; selection: string | null }, key: string, mods: Partial<{ shift: boolean; mod: boolean; alt: boolean }> = {}) {
+function press(
+  state: { doc: DiagramDocument; selection: string | null },
+  key: string,
+  mods: Partial<{ shift: boolean; mod: boolean; alt: boolean }> = {},
+) {
   const c = ctx(state.doc, state.selection);
   const effect = handleKey(type, c, { key, shift: false, mod: false, alt: false, ...mods });
   return { ...applyEffect(c, effect), effect };
@@ -40,7 +44,10 @@ describe('mind map-diagramtypen', () => {
   it('kan gemmes og indlæses med validering gennem registret', () => {
     const doc = docFromOutline(o('Rod', o('A', o('A1')), o('B')));
     const registry = createRegistry([type]);
-    expect(parseDocument(serializeDocument(doc), { registry })).toEqual({ ok: true, document: doc });
+    expect(parseDocument(serializeDocument(doc), { registry })).toEqual({
+      ok: true,
+      document: doc,
+    });
   });
 });
 

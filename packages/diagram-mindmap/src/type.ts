@@ -57,10 +57,12 @@ export function toggleFoldEffect(ctx: EditorContext): EditorEffect | null {
   return command ? { command } : null;
 }
 
-const move = (direction: Direction) => (ctx: EditorContext): EditorEffect | null => {
-  const next = navigate(ctx, direction);
-  return next ? { select: next } : null;
-};
+const move =
+  (direction: Direction) =>
+  (ctx: EditorContext): EditorEffect | null => {
+    const next = navigate(ctx, direction);
+    return next ? { select: next } : null;
+  };
 
 const keyboard: readonly KeyBinding[] = [
   { key: 'Tab', description: 'Nyt underemne', run: createChildEffect },
@@ -90,11 +92,25 @@ const keyboard: readonly KeyBinding[] = [
 
 const hasSelection = (ctx: EditorContext) => target(ctx) !== null;
 const isTopicSelected = (ctx: EditorContext) =>
-  ctx.selection !== null && ctx.selection !== findRootId(ctx.doc) && ctx.doc.nodes.some((n) => n.id === ctx.selection);
+  ctx.selection !== null &&
+  ctx.selection !== findRootId(ctx.doc) &&
+  ctx.doc.nodes.some((n) => n.id === ctx.selection);
 
 const actions: readonly DiagramAction[] = [
-  { id: 'add-child', label: 'Underemne', shortcut: 'Tab', isEnabled: hasSelection, run: createChildEffect },
-  { id: 'add-sibling', label: 'Søskende', shortcut: 'Enter', isEnabled: hasSelection, run: createSiblingEffect },
+  {
+    id: 'add-child',
+    label: 'Underemne',
+    shortcut: 'Tab',
+    isEnabled: hasSelection,
+    run: createChildEffect,
+  },
+  {
+    id: 'add-sibling',
+    label: 'Søskende',
+    shortcut: 'Enter',
+    isEnabled: hasSelection,
+    run: createSiblingEffect,
+  },
   {
     id: 'toggle-fold',
     label: 'Fold',
@@ -105,7 +121,13 @@ const actions: readonly DiagramAction[] = [
     },
     run: toggleFoldEffect,
   },
-  { id: 'delete', label: 'Slet', shortcut: 'Delete', isEnabled: isTopicSelected, run: deleteEffect },
+  {
+    id: 'delete',
+    label: 'Slet',
+    shortcut: 'Delete',
+    isEnabled: isTopicSelected,
+    run: deleteEffect,
+  },
 ];
 
 /**

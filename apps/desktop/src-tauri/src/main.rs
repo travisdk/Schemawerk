@@ -1,0 +1,97 @@
+// Skjul konsolvinduet på Windows i release-builds.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
+use tauri::{AppHandle, Emitter, Runtime};
+
+/// Hændelsen frontend lytter på; payload er kommando-id'et uden "dmx:"-præfiks.
+const MENU_EVENT: &str = "diagrammix://menu";
+const PREFIX: &str = "dmx:";
+
+fn item<R: Runtime>(
+    app: &AppHandle<R>,
+    id: &str,
+    text: &str,
+    accelerator: Option<&str>,
+) -> tauri::Result<tauri::menu::MenuItem<R>> {
+    let builder = MenuItemBuilder::with_id(format!("{PREFIX}{id}"), text);
+    match accelerator {
+        Some(acc) => builder.accelerator(acc).build(app),
+        None => builder.build(app),
+    }
+}
+
+/// Native menu. CmdOrCtrl giver Cmd på macOS og Ctrl på Windows/Linux.
+fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
+    let export = SubmenuBuilder::new(app, "Eksportér")
+        .item(&item(app, "export-svg", "SVG-billede…", None)?)
+        .item(&item(app, "export-png", "PNG-billede…", None)?)
+        .item(&item(app, "export-markdown", "Markdown-outline…", None)?)
+        .build()?;
+
+    let file = SubmenuBuilder::new(app, "Fil")
+        .item(&item(app, "new", "Ny", Some("CmdOrCtrl+N"))?)
+        .item(&item(app, "open", "Åbn…", Some("CmdOrCtrl+O"))?)
+        .separator()
+        .item(&item(app, "save", "Gem", Some("CmdOrCtrl+S"))?)
+        .item(&item(app, "save-as", "Gem som…", Some("CmdOrCtrl+Shift+S"))?)
+        .separator()
+        .item(&export)
+        .item(&item(app, "import-markdown", "Importér Markdown-outline…", None)?)
+        .separator()
+        .item(&PredefinedMenuItem::quit(app, Some("Afslut"))?)
+        .build()?;
+
+    // Fortryd/Gentag håndteres af editoren (Ctrl/Cmd+Z, Ctrl+Y, Ctrl/Cmd+Shift+Z),
+    // så menupunkterne har ingen accelerator og stjæler ikke tasterne fra tekstfelter.
+    let edit = SubmenuBuilder::new(app, "Rediger")
+        .item(&item(app, "undo", "Fortryd", None)?)
+        .item(&item(app, "redo", "Gentag", None)?)
+        .separator()
+        .cut()
+        .copy()
+        .paste()
+        .select_all()
+        .build()?;
+
+    let view = SubmenuBuilder::new(app, "Vis")
+        .item(&item(app, "fit", "Tilpas til skærm", None)?)
+        .build()?;
+
+    let mut menu = MenuBuilder::new(app);
+    #[cfg(target_os = "macos")]
+    {
+        let app_menu = SubmenuBuilder::new(app, "Diagrammix")
+            .about(None)
+            .separator()
+            .services()
+            .separator()
+            .hide()
+            .hide_others()
+            .show_all()
+            .separator()
+            .quit()
+            .build()?;
+        menu = menu.item(&app_menu);
+    }
+    menu = menu.item(&file).item(&edit).item(&view);
+    menu.build()
+}
+
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .setup(|app| {
+            let menu = build_menu(app.handle())?;
+            app.set_menu(menu)?;
+            Ok(())
+        })
+        .on_menu_event(|app, event| {
+            if let Some(command) = event.id().as_ref().strip_prefix(PREFIX) {
+                let _ = app.emit(MENU_EVENT, command.to_string());
+            }
+        })
+        .run(tauri::generate_context!())
+        .expect("Diagrammix kunne ikke starte");
+}

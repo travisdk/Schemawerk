@@ -179,13 +179,22 @@ body {
   opacity: 0.6;
 }
 
-.dmx-swatches {
+.dmx-swatch-panel {
+  min-width: 0;
+  padding: 8px;
   gap: 4px;
 }
 
+.dmx-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 22px);
+  gap: 8px;
+  padding: 4px 4px 8px;
+}
+
 .dmx-swatch {
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   border: 2px solid var(--dmx-surface);
   background: currentColor;
@@ -194,13 +203,19 @@ body {
   padding: 0;
 }
 
+.dmx-swatch:hover {
+  box-shadow: 0 0 0 2px var(--dmx-line);
+}
+
 .dmx-swatch[aria-pressed='true'] {
   box-shadow: 0 0 0 2px currentColor;
 }
 
-.dmx-swatch:disabled {
-  opacity: 0.35;
-  cursor: default;
+.dmx-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .dmx-title {
@@ -442,7 +457,12 @@ body {
   width: 100%;
   min-height: 220px;
   resize: vertical;
-  font: 13px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font:
+    13px/1.5 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
   background: var(--dmx-bg);
   color: var(--dmx-ink);
   border: 1px solid var(--dmx-line);

@@ -1,0 +1,201 @@
+import { describe, expect, it } from 'vitest';
+import { createRegistry, handleKey, serializeDocument } from '@diagrammix/core';
+import {
+  exportDocument,
+  importText,
+  newDocument,
+  openDocument,
+  saveDocument,
+} from './file-actions';
+import type { ExportRequest, PlatformServices, SaveRequest } from './platform';
+import { createEditorStore, isDirty } from './store';
+import { listType } from './test-type';
+import type { EditorRegistry } from './types';
+
+const registry: EditorRegistry = createRegistry([listType]);
+
+function press(store: ReturnType<typeof createEditorStore>, key: string) {
+  const state = store.getState();
+  return state.dispatch(
+    handleKey(state.type, state.context(), { key, shift: false, mod: false, alt: false }),
+  );
+}
+
+const texts = (store: ReturnType<typeof createEditorStore>) =>
+  store.getState().doc.nodes.map((n) => n.text);
+
+describe('editor-store', () => {
+  it('starter med diagramtypens tomme dokument og standardmarkering', () => {
+    const store = createEditorStore({ registry });
+    expect(texts(store)).toEqual(['Første']);
+    expect(store.getState().selection).toBe('first');
+    expect(isDirty(store.getState())).toBe(false);
+  });
+
+  it('en ny node der redigeres og bekræftes er ét undo-trin', () => {
+    const store = createEditorStore({ registry });
+    press(store, 'Enter');
+    expect(store.getState().editing?.fresh).toBe(true);
+    store.getState().commitEdit('Anden');
+    expect(texts(store)).toEqual(['Første', 'Anden']);
+    expect(store.getState().history.past).toHaveLength(1);
+    store.getState().undo();
+    expect(texts(store)).toEqual(['Første']);
+    expect(store.getState().selection).toBe('first');
+    store.getState().redo();
+    expect(texts(store)).toEqual(['Første', 'Anden']);
+    expect(store.getState().selection).toBe(store.getState().doc.nodes[1]?.id);
+  });
+
+  it('afbrudt redigering af en ny node fjerner den uden spor i historikken', () => {
+    const store = createEditorStore({ registry });
+    press(store, 'Enter');
+    store.getState().cancelEdit();
+    expect(texts(store)).toEqual(['Første']);
+    expect(store.getState().history.past).toHaveLength(0);
+    expect(store.getState().history.future).toHaveLength(0);
+  });
+
+  it('redigering af eksisterende tekst kan fortrydes, og uændret tekst giver intet trin', () => {
+    const store = createEditorStore({ registry });
+    store.getState().startEdit('first');
+    store.getState().commitEdit('Første');
+    expect(store.getState().history.past).toHaveLength(0);
+    store.getState().startEdit('first', 'X');
+    expect(store.getState().editing).toEqual({ nodeId: 'first', fresh: false, initialText: 'X' });
+    store.getState().commitEdit('Xylofon');
+    expect(texts(store)).toEqual(['Xylofon']);
+    expect(isDirty(store.getState())).toBe(true);
+    store.getState().undo();
+    expect(texts(store)).toEqual(['Første']);
+    expect(isDirty(store.getState())).toBe(false);
+  });
+
+  it('melder fejl i stedet for at kaste, hvis en kommando fejler', () => {
+    const store = createEditorStore({ registry });
+    const ok = store.getState().dispatch({
+      command: {
+        label: 'Fejl',
+        apply: () => {
+          throw new Error('bum');
+        },
+      },
+    });
+    expect(ok).toBe(false);
+    expect(store.getState().notices.at(-1)).toMatchObject({ kind: 'error' });
+  });
+
+  it('loadDocument nulstiller historik og markerer gemt tilstand', () => {
+    const store = createEditorStore({ registry });
+    press(store, 'Enter');
+    store.getState().commitEdit('Anden');
+    const fresh = listType.createEmptyDocument({ id: 'ny' });
+    store.getState().loadDocument(fresh, { name: 'a.diagrammix', ref: 'ref' });
+    expect(store.getState().history.past).toHaveLength(0);
+    expect(store.getState().fileName).toBe('a.diagrammix');
+    expect(isDirty(store.getState())).toBe(false);
+    expect(store.getState().loadCount).toBe(1);
+  });
+});
+
+interface FakePlatform extends PlatformServices {
+  saved: SaveRequest[];
+  exported: ExportRequest[];
+  nextOpen: { name: string; text: string } | null;
+  confirmAnswer: boolean;
+  confirms: number;
+}
+
+function fakePlatform(): FakePlatform {
+  const platform: FakePlatform = {
+    kind: 'test',
+    saved: [],
+    exported: [],
+    nextOpen: null,
+    confirmAnswer: true,
+    confirms: 0,
+    async openTextFile() {
+      return platform.nextOpen
+        ? { ...platform.nextOpen, ref: `path/${platform.nextOpen.name}` }
+        : null;
+    },
+    async saveTextFile(request) {
+      platform.saved.push(request);
+      return { name: request.ref ? 'samme.diagrammix' : request.suggestedName, ref: 'path/x' };
+    },
+    async exportFile(request) {
+      platform.exported.push(request);
+      return true;
+    },
+    async confirm() {
+      platform.confirms++;
+      return platform.confirmAnswer;
+    },
+  };
+  return platform;
+}
+
+describe('filhandlinger via PlatformServices', () => {
+  it('Gem viser dialog første gang og skriver derefter til samme reference', async () => {
+    const store = createEditorStore({ registry });
+    const platform = fakePlatform();
+    expect(await saveDocument(store, platform, false)).toBe(true);
+    expect(platform.saved[0]?.ref).toBeNull();
+    expect(platform.saved[0]?.suggestedName).toBe('Liste.diagrammix');
+    expect(await saveDocument(store, platform, false)).toBe(true);
+    expect(platform.saved[1]?.ref).toBe('path/x');
+    expect(await saveDocument(store, platform, true)).toBe(true);
+    expect(platform.saved[2]?.ref).toBeNull();
+    expect(JSON.parse(platform.saved[0]?.text ?? '{}').format).toBe('diagrammix');
+    expect(isDirty(store.getState())).toBe(false);
+  });
+
+  it('Åbn indlæser og validerer, og afviser ugyldige filer med en besked', async () => {
+    const store = createEditorStore({ registry });
+    const platform = fakePlatform();
+    const doc = {
+      ...listType.createEmptyDocument({ id: 'x' }),
+      nodes: [{ id: 'a', type: 'item', text: 'Fra fil', data: {} }],
+    };
+    platform.nextOpen = { name: 'fil.diagrammix', text: serializeDocument(doc) };
+    expect(await openDocument(store, platform)).toBe(true);
+    expect(texts(store)).toEqual(['Fra fil']);
+    expect(store.getState().fileName).toBe('fil.diagrammix');
+
+    platform.nextOpen = {
+      name: 'dårlig.diagrammix',
+      text: serializeDocument({ ...doc, nodes: [{ id: 'a', type: 'andet', text: '', data: {} }] }),
+    };
+    expect(await openDocument(store, platform)).toBe(false);
+    expect(store.getState().notices.at(-1)?.message).toMatch(/Kun items/);
+    expect(texts(store)).toEqual(['Fra fil']);
+  });
+
+  it('spørger før ugemte ændringer kasseres og respekterer svaret', async () => {
+    const store = createEditorStore({ registry });
+    const platform = fakePlatform();
+    expect(await newDocument(store, platform)).toBe(true);
+    expect(platform.confirms).toBe(0);
+    store.getState().startEdit('first');
+    store.getState().commitEdit('Ændret');
+    platform.confirmAnswer = false;
+    expect(await newDocument(store, platform)).toBe(false);
+    expect(texts(store)).toEqual(['Ændret']);
+    platform.confirmAnswer = true;
+    expect(await newDocument(store, platform)).toBe(true);
+    expect(texts(store)).toEqual(['Første']);
+    expect(platform.confirms).toBe(2);
+  });
+
+  it('eksporterer tekst via diagramtypens eksportør og importerer som nyt ugemt dokument', async () => {
+    const store = createEditorStore({ registry });
+    const platform = fakePlatform();
+    expect(await exportDocument(store, platform, 'text:plain')).toBe(true);
+    expect(platform.exported[0]).toMatchObject({ data: 'Første', suggestedName: 'Liste.txt' });
+    expect(await exportDocument(store, platform, 'svg')).toBe(false);
+
+    expect(await importText(store, platform, 'en\nto', 'plain')).toBe(true);
+    expect(texts(store)).toEqual(['en', 'to']);
+    expect(isDirty(store.getState())).toBe(true);
+  });
+});

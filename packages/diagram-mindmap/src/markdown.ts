@@ -1,4 +1,10 @@
-import { createDocument, createId, type DiagramDocument, type DiagramEdge, type DiagramNode } from '@diagrammix/core';
+import {
+  createDocument,
+  createId,
+  type DiagramDocument,
+  type DiagramEdge,
+  type DiagramNode,
+} from '@diagrammix/core';
 import { normalizeText, type OutlineNode } from './commands';
 import { BRANCH_EDGE, MINDMAP_TYPE_ID, ROOT_NODE, TOPIC_NODE } from './constants';
 import { buildTree, childrenOf } from './tree';
@@ -61,7 +67,8 @@ export function parseOutline(markdown: string): OutlineNode[] {
     if (heading) {
       const level = (heading[1] ?? '#').length;
       const node: MutableOutline = { text: normalizeText(heading[2] ?? ''), children: [] };
-      while (headings.length > 0 && (headings[headings.length - 1]?.level ?? 0) >= level) headings.pop();
+      while (headings.length > 0 && (headings[headings.length - 1]?.level ?? 0) >= level)
+        headings.pop();
       addTo(headings[headings.length - 1]?.node, node);
       headings.push({ level, node });
       listStack = [];

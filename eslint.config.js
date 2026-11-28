@@ -31,7 +31,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ['packages/editor/**/*.{ts,tsx}', 'packages/diagram-mindmap/src/react/**/*.{ts,tsx}', 'apps/**/*.{ts,tsx}'],
+    files: [
+      'packages/editor/**/*.{ts,tsx}',
+      'packages/diagram-mindmap/src/react/**/*.{ts,tsx}',
+      'apps/**/*.{ts,tsx}',
+    ],
     plugins: { 'react-hooks': reactHooks },
     rules: {
       'react-hooks/rules-of-hooks': 'error',

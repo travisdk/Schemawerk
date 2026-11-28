@@ -1,6 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { SAMPLE, expectOutline, importOutline, node, openApp, outline, useFallbackFileApi } from './helpers';
+import {
+  SAMPLE,
+  expectOutline,
+  importOutline,
+  node,
+  openApp,
+  outline,
+  useFallbackFileApi,
+} from './helpers';
 
 async function downloadVia(page: Page, action: () => Promise<void>) {
   const pending = page.waitForEvent('download');
@@ -35,7 +43,9 @@ test.describe('uden File System Access API (download og filvælger)', () => {
 
     const chooser = page.waitForEvent('filechooser');
     await page.keyboard.press('Control+o');
-    await (await chooser).setFiles({
+    await (
+      await chooser
+    ).setFiles({
       name: saved.name,
       mimeType: 'application/json',
       buffer: saved.content,
@@ -49,7 +59,9 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     await importOutline(page, SAMPLE);
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Åbn' }).click();
-    await (await chooser).setFiles({
+    await (
+      await chooser
+    ).setFiles({
       name: 'forkert.diagrammix',
       mimeType: 'application/json',
       buffer: Buffer.from('{"format":"diagrammix","schemaVersion":99}'),
@@ -61,7 +73,9 @@ test.describe('uden File System Access API (download og filvælger)', () => {
   test('eksporterer til Markdown-outline', async ({ page }) => {
     await importOutline(page, SAMPLE);
     await page.getByRole('button', { name: 'Eksportér' }).click();
-    const md = await downloadVia(page, () => page.getByRole('menuitem', { name: /Markdown-outline/ }).click());
+    const md = await downloadVia(page, () =>
+      page.getByRole('menuitem', { name: /Markdown-outline/ }).click(),
+    );
     expect(md.name).toBe('Projekt.md');
     expect(md.content.toString('utf8')).toBe(SAMPLE);
   });
@@ -78,7 +92,9 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     await page.getByRole('button', { name: 'Eksportér' }).click();
     const png = await downloadVia(page, () => page.getByRole('menuitem', { name: /PNG/ }).click());
     expect(png.name).toBe('Projekt.png');
-    expect([...png.content.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    expect([...png.content.subarray(0, 8)]).toEqual([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ]);
     expect(png.content.length).toBeGreaterThan(2000);
   });
 });
@@ -132,7 +148,9 @@ test.describe('med File System Access API', () => {
     await expect(page.getByLabel('Ugemte ændringer')).toHaveCount(0);
 
     const state = await page.evaluate(() => {
-      const fsa = (window as unknown as { __fsa: { files: Map<string, string>; calls: { save: number } } }).__fsa;
+      const fsa = (
+        window as unknown as { __fsa: { files: Map<string, string>; calls: { save: number } } }
+      ).__fsa;
       return { saves: fsa.calls.save, text: fsa.files.get('Projekt.diagrammix') ?? '' };
     });
     expect(state.saves).toBe(1);
@@ -159,7 +177,9 @@ test('autosave gendanner dokumentet efter genindlæsning', async ({ page }) => {
   await expectOutline(page, expected);
 });
 
-test('indsætter en Markdown-outline fra udklipsholderen under det valgte emne', async ({ page }) => {
+test('indsætter en Markdown-outline fra udklipsholderen under det valgte emne', async ({
+  page,
+}) => {
   await openApp(page);
   await page.evaluate(() => {
     const data = new DataTransfer();

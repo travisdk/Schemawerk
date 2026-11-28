@@ -6,15 +6,16 @@ import { docFromOutline, o, randomOutline, rng } from './test-utils';
 describe('Markdown-eksport', () => {
   it('skriver roden som overskrift og resten som indrykket liste', () => {
     const doc = docFromOutline(o('Projekt', o('Mål', o('Kort sigt'), o('Lang sigt')), o('Team')));
-    expect(toMarkdownOutline(doc)).toBe(
-      '# Projekt\n- Mål\n  - Kort sigt\n  - Lang sigt\n- Team\n',
-    );
+    expect(toMarkdownOutline(doc)).toBe('# Projekt\n- Mål\n  - Kort sigt\n  - Lang sigt\n- Team\n');
   });
 });
 
 describe('Markdown-import', () => {
   it('læser punktlister med mellemrum eller tabulatorer', () => {
-    expect(parseOutline('- A\n  - A1\n    - A1a\n- B')).toEqual([o('A', o('A1', o('A1a'))), o('B')]);
+    expect(parseOutline('- A\n  - A1\n    - A1a\n- B')).toEqual([
+      o('A', o('A1', o('A1a'))),
+      o('B'),
+    ]);
     expect(parseOutline('* A\n\t* A1\n+ B')).toEqual([o('A', o('A1')), o('B')]);
   });
 
@@ -33,7 +34,9 @@ describe('Markdown-import', () => {
   });
 
   it('accepterer indrykkede linjer uden punkttegn og ignorerer tomme linjer', () => {
-    expect(parseOutline('Rod\n  A\n    A1\n\n  B\r\n')).toEqual([o('Rod', o('A', o('A1')), o('B'))]);
+    expect(parseOutline('Rod\n  A\n    A1\n\n  B\r\n')).toEqual([
+      o('Rod', o('A', o('A1')), o('B')),
+    ]);
   });
 
   it('samler flere topniveauer under en ny rod', () => {
@@ -52,7 +55,13 @@ describe('Markdown-import', () => {
 describe('Markdown frem og tilbage uden tab', () => {
   it('bevarer struktur og tekst for faste eksempler', () => {
     const original = docFromOutline(
-      o('Rod # med hash', o('- starter med streg', o('1. ligner nummer')), o('C#'), o(''), o('Æ Ø Å <&>')),
+      o(
+        'Rod # med hash',
+        o('- starter med streg', o('1. ligner nummer')),
+        o('C#'),
+        o(''),
+        o('Æ Ø Å <&>'),
+      ),
     );
     const restored = fromMarkdownOutline(toMarkdownOutline(original));
     expect(toOutline(restored)).toEqual(toOutline(original));
