@@ -33,7 +33,7 @@ export default tseslint.config(
   {
     files: [
       'packages/editor/**/*.{ts,tsx}',
-      'packages/diagram-mindmap/src/react/**/*.{ts,tsx}',
+      'packages/*/src/react/**/*.{ts,tsx}',
       'apps/**/*.{ts,tsx}',
     ],
     plugins: { 'react-hooks': reactHooks },

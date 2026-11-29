@@ -11,7 +11,9 @@ import {
   useFallbackFileApi,
 } from './helpers';
 
-const classEditor = (page: Page) => page.getByRole('textbox', { name: 'Klasse' });
+/** Klassens navnefelt i redigeringsformularen. */
+const classEditor = (page: Page) => page.getByRole('textbox', { name: 'Klassenavn' });
+const classForm = (page: Page) => page.getByRole('group', { name: 'Klasse' });
 
 async function startUml(page: Page) {
   await openApp(page);
@@ -33,11 +35,21 @@ test('nyt klassediagram, ny klasse og redigering af indhold', async ({ page }) =
   await page.keyboard.press('Control+Enter');
   await expect(node(page, 'Kunde')).toBeVisible();
 
+  // Formularen: ét felt pr. del, Enter i en linje giver en ny linje under den.
   await page.keyboard.press('Enter');
-  await classEditor(page).fill(
-    '«abstract»\nKunde\n--\n+ navn: String\n- id: Int\n--\n+ bestil(): Ordre',
-  );
+  const form = classForm(page);
+  await expect(classEditor(page)).toBeFocused();
+  await form.getByRole('textbox', { name: 'Stereotype' }).fill('«abstract»');
+  await form.getByRole('button', { name: 'Tilføj attribut' }).click();
+  await expect(form.getByRole('textbox', { name: 'Attribut 1' })).toBeFocused();
+  await page.keyboard.type('+ navn: String');
+  await page.keyboard.press('Enter');
+  await expect(form.getByRole('textbox', { name: 'Attribut 2' })).toBeFocused();
+  await page.keyboard.type('- id: Int');
+  await form.getByRole('button', { name: 'Tilføj operation' }).click();
+  await page.keyboard.type('+ bestil(): Ordre');
   await page.keyboard.press('Control+Enter');
+  await expect(form).toHaveCount(0);
   const kunde = (await docState(page)).nodes.find((n) => n.text === 'Kunde');
   expect(kunde?.data).toMatchObject({
     stereotype: 'abstract',
@@ -54,6 +66,72 @@ test('nyt klassediagram, ny klasse og redigering af indhold', async ({ page }) =
   });
   await page.keyboard.press('Control+z');
   await expect(node(page, 'Kunde')).toHaveCount(0);
+});
+
+test('formularen: dobbeltklik på en linje redigerer netop den, og afsnit kan ikke blandes', async ({
+  page,
+}) => {
+  await startUml(page);
+  const form = classForm(page);
+  const data = async () => (await docState(page)).nodes.find((n) => n.type === 'uml.class')?.data;
+
+  // Dobbeltklik på det tomme attributafsnit: ny attribut med fokus.
+  const klasse = node(page, 'Klasse');
+  const compartments = klasse.locator('.uml-compartment');
+  await compartments.first().dblclick();
+  await expect(form.getByRole('textbox', { name: 'Attribut 1' })).toBeFocused();
+  // "--" og linjeskift kan ikke længere flytte noget til et andet afsnit.
+  await page.keyboard.type('--');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('+ id: Int');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('+ navn: String');
+  await page.keyboard.press('Enter');
+  // Enter i en tom linje gemmer og lukker.
+  await page.keyboard.press('Enter');
+  await expect(form).toHaveCount(0);
+  expect(await data()).toMatchObject({
+    attributes: ['+ id: Int', '+ navn: String'],
+    operations: [],
+  });
+
+  // Dobbeltklik på anden attribut: præcis det felt får fokus med teksten markeret.
+  await klasse.getByText('+ navn: String').dblclick();
+  const second = form.getByRole('textbox', { name: 'Attribut 2' });
+  await expect(second).toBeFocused();
+  await page.keyboard.type('+ email: String');
+  // ↑ flytter til forrige felt; Backspace i en tømt linje fjerner den.
+  await page.keyboard.press('ArrowUp');
+  await expect(form.getByRole('textbox', { name: 'Attribut 1' })).toBeFocused();
+  await form.getByRole('textbox', { name: 'Attribut 1' }).fill('');
+  await page.keyboard.press('Backspace');
+  await expect(form.getByRole('textbox', { name: /^Attribut/ })).toHaveCount(1);
+  // Klik på tomme flader i formularen lukker den ikke.
+  await form.locator('.uml-ff-caption').first().click();
+  await expect(form).toBeVisible();
+  // Dobbeltklik i operationsafsnittet åbner en ny operation; klik udenfor gemmer.
+  await page.keyboard.press('Control+Enter');
+  // Til venstre: midt på underkanten sidder forbindelsesprikken.
+  await compartments.nth(1).dblclick({ position: { x: 12, y: 5 } });
+  await expect(form.getByRole('textbox', { name: 'Operation 1' })).toBeFocused();
+  await page.keyboard.type('+ gem(): void');
+  await page.getByTestId('canvas').click({ position: { x: 20, y: 20 } });
+  await expect(form).toHaveCount(0);
+  expect(await data()).toMatchObject({
+    attributes: ['+ email: String'],
+    operations: ['+ gem(): void'],
+  });
+
+  // Fjern-knappen og Escape (fortryder hele redigeringen).
+  await klasse.getByText('+ email: String').dblclick();
+  await form.getByRole('button', { name: 'Fjern attribut 1' }).click();
+  await expect(form.getByRole('textbox', { name: /^Attribut/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  expect(await data()).toMatchObject({ attributes: ['+ email: String'] });
+  await klasse.getByText('+ email: String').dblclick();
+  await form.getByRole('button', { name: 'Fjern attribut 1' }).click();
+  await page.keyboard.press('Control+Enter');
+  expect(await data()).toMatchObject({ attributes: [], operations: ['+ gem(): void'] });
 });
 
 test('dobbeltklik på lærredet opretter en klasse, Escape fortryder den', async ({ page }) => {

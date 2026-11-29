@@ -151,8 +151,11 @@ test.describe('tilstandsdiagram', () => {
 
     // Tilstanden er valgt; Enter redigerer navn og aktiviteter.
     await page.keyboard.press('Enter');
-    const editor = page.getByRole('textbox', { name: 'Tilstand' });
-    await editor.fill('Klar\nentry / nulstil');
+    const editor = page.getByRole('textbox', { name: 'Tilstandsnavn' });
+    await expect(editor).toBeFocused();
+    await page.keyboard.type('Klar');
+    await page.getByRole('button', { name: 'Tilføj aktivitet' }).click();
+    await page.keyboard.type('entry / nulstil');
     await page.keyboard.press('Control+Enter');
     await expect(node(page, 'Klar').getByText('entry / nulstil')).toBeVisible();
 

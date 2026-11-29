@@ -35,9 +35,9 @@ test('valg af diagramtype åbner et tomt diagram med fokus på lærredet', async
     .poll(() => page.evaluate(() => window.diagrammix?.store.getState().doc.diagramType))
     .toBe('uml-class');
   await expect(page).toHaveTitle(/– Diagrammix$/);
-  // Tastaturet virker straks: Insert opretter en klasse og starter redigering.
+  // Tastaturet virker straks: Insert opretter en klasse og starter redigering af navnet.
   await page.keyboard.press('Insert');
-  await expect(page.getByRole('textbox').first()).toBeFocused();
+  await expect(page.getByRole('textbox', { name: 'Klassenavn' })).toBeFocused();
 });
 
 test('importér fra velkomstskærmen', async ({ page }) => {

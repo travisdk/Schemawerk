@@ -1,29 +1,50 @@
 import { cssFont } from '@diagrammix/core';
-import { NodeTextEditor, type DiagramNodeProps } from '@diagrammix/editor';
-import { classSpecOf, formatClassText } from '../class-text';
+import type { DiagramNodeProps } from '@diagrammix/editor';
+import { FieldForm, useClickedField, type FormValues } from '@diagrammix/uml-common/react';
+import { classSpecOf, formatClassText, type ClassSpec } from '../class-text';
 import { CLASS_STYLE, umlNodeData } from '../layout';
 
-function nameRange(text: string, hasStereotype: boolean): [number, number] {
-  const lines = text.split('\n');
-  const start = hasStereotype ? (lines[0]?.length ?? 0) + 1 : 0;
-  const name = lines[hasStereotype ? 1 : 0] ?? '';
-  return [start, start + name.length];
+/** Fjerner «» eller <<>> som brugeren selv har skrevet om stereotypen. */
+const bareStereotype = (value: string) =>
+  value
+    .trim()
+    .replace(/^(?:«|<<)\s*/, '')
+    .replace(/\s*(?:»|>>)$/, '');
+
+/** Linjer der ligner skillelinjer ("--") ville blive læst som afsnit; de udelades. */
+const members = (items: readonly string[] | undefined) =>
+  (items ?? []).filter((m) => !/^-{2,}$/.test(m));
+
+function specFromForm(values: FormValues, current: ClassSpec): ClassSpec {
+  const stereotype = bareStereotype(values.fields.stereotype ?? '');
+  return {
+    name: values.fields.name || current.name,
+    stereotype: stereotype || null,
+    attributes: members(values.lists.attributes),
+    operations: members(values.lists.operations),
+  };
 }
 
 export function ClassNode(props: DiagramNodeProps) {
-  const { node, layout, selected, editing, onCommitText, onCancelEdit, onTabFromEdit } = props;
+  const { node, layout, selected, editing, onCommitText, onCancelEdit } = props;
+  const clicked = useClickedField();
   const d = umlNodeData(layout);
   if (d.kind !== 'class') return null;
-  const text = formatClassText(classSpecOf(node));
+  const spec = classSpecOf(node);
   const memberStyle = {
     font: cssFont(CLASS_STYLE.member),
     lineHeight: `${CLASS_STYLE.memberLine}px`,
     padding: `${CLASS_STYLE.compartmentPaddingY}px ${CLASS_STYLE.paddingX}px`,
   };
   return (
-    <div className={selected ? 'uml-class uml-class-selected' : 'uml-class'} data-kind="class">
+    <div
+      className={selected ? 'uml-class uml-class-selected' : 'uml-class'}
+      data-kind="class"
+      onPointerDownCapture={clicked.onPointerDownCapture}
+    >
       <div
         className="uml-class-header"
+        data-focus="field:name"
         style={{
           height: d.headerHeight,
           padding: `${CLASS_STYLE.headerPaddingY}px ${CLASS_STYLE.paddingX}px`,
@@ -32,6 +53,7 @@ export function ClassNode(props: DiagramNodeProps) {
         {d.stereotype && (
           <div
             className="uml-stereotype"
+            data-focus="field:stereotype"
             style={{
               font: cssFont(CLASS_STYLE.stereotype),
               lineHeight: `${CLASS_STYLE.stereotypeLine}px`,
@@ -51,38 +73,62 @@ export function ClassNode(props: DiagramNodeProps) {
           {d.name}
         </div>
       </div>
-      <div className="uml-compartment" style={{ height: d.attributesHeight, ...memberStyle }}>
+      <div
+        className="uml-compartment"
+        data-focus="list:attributes"
+        style={{ height: d.attributesHeight, ...memberStyle }}
+      >
         {d.attributes.map((a, i) => (
-          <div key={i} className="uml-member">
+          <div key={i} className="uml-member" data-focus={`list:attributes:${i}`}>
             {a}
           </div>
         ))}
       </div>
-      <div className="uml-compartment" style={{ height: d.operationsHeight, ...memberStyle }}>
+      <div
+        className="uml-compartment"
+        data-focus="list:operations"
+        style={{ height: d.operationsHeight, ...memberStyle }}
+      >
         {d.operations.map((o, i) => (
-          <div key={i} className="uml-member">
+          <div key={i} className="uml-member" data-focus={`list:operations:${i}`}>
             {o}
           </div>
         ))}
       </div>
       {editing && (
-        <div className="uml-editor">
-          <NodeTextEditor
-            text={text}
-            {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}
-            multiline
-            selectRange={nameRange(text, Boolean(d.stereotype))}
-            label="Klasse"
-            font={CLASS_STYLE.member}
-            minWidth={Math.max(220, layout.width)}
-            onCommit={onCommitText}
-            onCancel={onCancelEdit}
-            onTab={onTabFromEdit}
-          />
-          <div className="uml-editor-help">
-            Linjer med «--» adskiller navn, attributter og operationer · Ctrl+Enter gemmer
-          </div>
-        </div>
+        <FieldForm
+          title="Klasse"
+          fields={[
+            {
+              id: 'stereotype',
+              label: 'Stereotype',
+              value: spec.stereotype ?? '',
+              placeholder: '«stereotype» (valgfri)',
+            },
+            { id: 'name', label: 'Klassenavn', value: spec.name, primary: true },
+          ]}
+          lists={[
+            {
+              id: 'attributes',
+              label: 'Attributter',
+              itemLabel: 'Attribut',
+              items: spec.attributes,
+              placeholder: '+ navn: Type',
+            },
+            {
+              id: 'operations',
+              label: 'Operationer',
+              itemLabel: 'Operation',
+              items: spec.operations,
+              placeholder: '+ metode(): Type',
+            },
+          ]}
+          {...(clicked.recent() ? { focus: clicked.recent() } : {})}
+          {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}
+          minWidth={Math.max(260, layout.width + 12)}
+          onCommit={(values) => onCommitText(formatClassText(specFromForm(values, spec)))}
+          onCancel={onCancelEdit}
+        />
       )}
     </div>
   );

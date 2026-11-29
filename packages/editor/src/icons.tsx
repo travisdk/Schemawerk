@@ -33,6 +33,7 @@ import {
   UserPlus,
   Users,
   Workflow,
+  X,
   ZoomIn,
   ZoomOut,
   type LucideIcon,
@@ -77,6 +78,7 @@ const ICONS: Readonly<Record<string, LucideIcon>> = {
   'user-plus': UserPlus,
   users: Users,
   workflow: Workflow,
+  x: X,
   'zoom-in': ZoomIn,
   'zoom-out': ZoomOut,
 };

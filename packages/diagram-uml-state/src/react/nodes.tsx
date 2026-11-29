@@ -1,21 +1,24 @@
 import { cssFont } from '@diagrammix/core';
-import { NodeTextEditor, type DiagramNodeProps } from '@diagrammix/editor';
+import type { DiagramNodeProps } from '@diagrammix/editor';
+import { FieldForm, useClickedField } from '@diagrammix/uml-common/react';
 import { formatStateText } from '../commands';
 import { STATE_STYLE, stateNodeData } from '../layout';
 
 export function StateNode(props: DiagramNodeProps) {
-  const { layout, selected, editing, onCommitText, onCancelEdit, onTabFromEdit } = props;
+  const { layout, selected, editing, onCommitText, onCancelEdit } = props;
+  const clicked = useClickedField();
   const d = stateNodeData(layout);
   if (d.kind !== 'state') return null;
-  const text = formatStateText({ name: d.name, activities: d.activities });
   return (
     <div
       className={selected ? 'st-state st-selected' : 'st-state'}
       data-kind="state"
       style={{ borderRadius: STATE_STYLE.radius }}
+      onPointerDownCapture={clicked.onPointerDownCapture}
     >
       <div
         className="st-name"
+        data-focus="field:name"
         style={{
           font: cssFont(STATE_STYLE.name),
           lineHeight: `${STATE_STYLE.nameLine}px`,
@@ -28,6 +31,7 @@ export function StateNode(props: DiagramNodeProps) {
       {d.activities.length > 0 && (
         <div
           className="st-activities"
+          data-focus="list:activities"
           style={{
             font: cssFont(STATE_STYLE.activity),
             lineHeight: `${STATE_STYLE.activityLine}px`,
@@ -35,28 +39,38 @@ export function StateNode(props: DiagramNodeProps) {
           }}
         >
           {d.activities.map((a, i) => (
-            <div key={i}>{a}</div>
+            <div key={i} data-focus={`list:activities:${i}`}>
+              {a}
+            </div>
           ))}
         </div>
       )}
       {editing && (
-        <div className="st-editor">
-          <NodeTextEditor
-            text={text}
-            {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}
-            multiline
-            selectRange={[0, d.name.length]}
-            label="Tilstand"
-            font={STATE_STYLE.activity}
-            minWidth={Math.max(200, layout.width)}
-            onCommit={onCommitText}
-            onCancel={onCancelEdit}
-            onTab={onTabFromEdit}
-          />
-          <div className="uml-editor-help">
-            Første linje: navn · derefter aktiviteter, fx «entry / tænd lys» · Ctrl+Enter gemmer
-          </div>
-        </div>
+        <FieldForm
+          title="Tilstand"
+          fields={[{ id: 'name', label: 'Tilstandsnavn', value: d.name, primary: true }]}
+          lists={[
+            {
+              id: 'activities',
+              label: 'Aktiviteter',
+              itemLabel: 'Aktivitet',
+              items: d.activities,
+              placeholder: 'entry / handling',
+            },
+          ]}
+          {...(clicked.recent() ? { focus: clicked.recent() } : {})}
+          {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}
+          minWidth={Math.max(240, layout.width + 12)}
+          onCommit={(values) =>
+            onCommitText(
+              formatStateText({
+                name: values.fields.name || d.name,
+                activities: (values.lists.activities ?? []).filter((a) => !/^-{2,}$/.test(a)),
+              }),
+            )
+          }
+          onCancel={onCancelEdit}
+        />
       )}
     </div>
   );
