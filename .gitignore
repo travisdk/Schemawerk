@@ -8,5 +8,7 @@ playwright-report/
 blob-report/
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/schemas/
+# Dokumenter gemt fra desktop-appen under udvikling (arbejdsmappen er src-tauri).
+apps/desktop/src-tauri/*.diagrammix
 .DS_Store
 *.tsbuildinfo
