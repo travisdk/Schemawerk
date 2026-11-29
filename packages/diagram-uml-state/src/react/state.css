@@ -70,3 +70,66 @@
   stroke: var(--uml-border);
   stroke-width: 1.2px;
 }
+
+/* Sammensat tilstand: en ramme om indholdet (klik i midten går igennem). */
+.st-state.st-composite {
+  background: color-mix(in srgb, var(--uml-tint) 55%, transparent);
+  box-shadow: none;
+}
+
+.st-composite-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 1px solid var(--uml-divider);
+  border-radius: 13px 13px 0 0;
+  background: var(--uml-surface);
+  cursor: grab;
+}
+
+.st-composite-header .st-name {
+  flex: none;
+}
+
+.st-composite-header .st-activities {
+  flex: none;
+}
+
+.st-composite-edge {
+  position: absolute;
+}
+
+.st-composite-edge-left,
+.st-composite-edge-right {
+  top: 0;
+  bottom: 0;
+  width: 8px;
+}
+
+.st-composite-edge-left {
+  left: -4px;
+}
+
+.st-composite-edge-right {
+  right: -4px;
+}
+
+.st-composite-edge-bottom {
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 8px;
+}
+
+.st-composite-form {
+  display: contents;
+  pointer-events: auto;
+}
+
+/* Under træk: den tilstand elementet vil lande i. */
+.st-state.st-drop {
+  border-color: var(--dmx-focus);
+  border-style: dashed;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dmx-focus) 22%, transparent);
+}

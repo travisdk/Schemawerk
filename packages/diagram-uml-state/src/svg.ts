@@ -32,11 +32,22 @@ export function renderStateSvg(
         `<path d="M ${round2(cx)} ${round2(y)} L ${round2(x + w)} ${round2(cy)} L ${round2(cx)} ${round2(y + h)} L ${round2(x)} ${round2(cy)} Z" fill="${c.tint}" stroke="${c.border}" stroke-width="1.2"/>`,
       );
     } else {
+      // En sammensat tilstand: hovedet øverst, en skillelinje, og indholdet tegnes ovenpå.
+      const header = d.header;
       out.push(
-        `<rect x="${round2(x)}" y="${round2(y)}" width="${round2(w)}" height="${round2(h)}" rx="${STATE_STYLE.radius}" fill="${c.surface}" stroke="${c.border}" stroke-width="1.2"/>`,
+        `<rect x="${round2(x)}" y="${round2(y)}" width="${round2(w)}" height="${round2(h)}" rx="${STATE_STYLE.radius}" fill="${header === undefined ? c.surface : c.tint}" stroke="${c.border}" stroke-width="1.2"/>`,
       );
+      if (header !== undefined) {
+        out.push(
+          `<line x1="${round2(x)}" y1="${round2(y + header)}" x2="${round2(x + w)}" y2="${round2(y + header)}" stroke="${c.divider}" stroke-width="1"/>`,
+        );
+      }
       const nameY =
-        d.activities.length > 0 ? y + STATE_STYLE.paddingY + STATE_STYLE.nameLine / 2 : cy;
+        d.activities.length > 0
+          ? y + STATE_STYLE.paddingY + STATE_STYLE.nameLine / 2
+          : header !== undefined
+            ? y + header / 2
+            : cy;
       out.push(
         `<text x="${round2(cx)}" y="${round2(nameY)}" font-size="${STATE_STYLE.name.size}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${c.ink}">${escapeXml(d.name)}</text>`,
       );

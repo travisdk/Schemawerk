@@ -1,43 +1,16 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { setMetadata, type DiagramDocument } from '@diagrammix/core';
 import { mermaidHeader, readMermaid } from '@diagrammix/uml-common';
-import { CHOICE_NODE, FINAL_NODE, INITIAL_NODE, STATE_NODE, TRANSITION } from './constants';
-import { activitiesOf } from './layout';
-import { fromPlantUmlState } from './plantuml';
-
-const quote = (text: string) => `"${text.replace(/"/g, "'")}"`;
+import { fromPlantUmlState, stateLines } from './plantuml';
 
 /**
  * Eksporterer som Mermaid (`stateDiagram-v2`). Tilstande får korte id'er med
- * navnet som beskrivelse, aktiviteter skrives som `S1 : aktivitet`, og start-
- * og slutpunkter som [*].
+ * navnet som beskrivelse, aktiviteter skrives som `S1 : aktivitet`, start-
+ * og slutpunkter som [*], og sammensatte tilstande som `state S1 { … }`.
  */
 export function toMermaidState(doc: DiagramDocument): string {
   const out = mermaidHeader('stateDiagram-v2', doc.metadata.title);
-  const ref = new Map<string, string>();
-  let states = 0;
-  let choices = 0;
-  for (const n of doc.nodes) {
-    if (n.type === STATE_NODE) {
-      const id = `S${++states}`;
-      ref.set(n.id, id);
-      out.push(`  state ${quote(n.text)} as ${id}`);
-      for (const a of activitiesOf(n)) out.push(`  ${id} : ${a}`);
-    } else if (n.type === CHOICE_NODE) {
-      const id = `C${++choices}`;
-      ref.set(n.id, id);
-      out.push(`  state ${id} <<choice>>`);
-    } else if (n.type === INITIAL_NODE || n.type === FINAL_NODE) {
-      ref.set(n.id, '[*]');
-    }
-  }
-  for (const e of doc.edges) {
-    const s = ref.get(e.source);
-    const t = ref.get(e.target);
-    if (!s || !t || e.type !== TRANSITION) continue;
-    const label = typeof e.data.label === 'string' && e.data.label ? ` : ${e.data.label}` : '';
-    out.push(`  ${s} --> ${t}${label}`);
-  }
+  for (const line of stateLines(doc, { indent: '  ', separateBlock: true })) out.push(`  ${line}`);
   return `${out.join('\n')}\n`;
 }
 

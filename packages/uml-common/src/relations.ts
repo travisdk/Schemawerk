@@ -278,6 +278,13 @@ const MIN_OVERLAP = 24;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Normalen til et vandret/lodret stykke: opad for vandrette, til højre for lodrette. */
+/** Vender siden om, hvis den peger mod `away` (så teksten lægges på den anden side). */
+function awaySide(side: Point, at: Point, away: Point | undefined): Point {
+  if (!away) return side;
+  const toward = (away.x - at.x) * side.x + (away.y - at.y) * side.y;
+  return toward > 0 ? { x: -side.x, y: -side.y } : side;
+}
+
 function segmentSide(a: Point, b: Point): Point {
   return Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? { x: 0, y: -1 } : { x: 1, y: 0 };
 }
@@ -398,6 +405,8 @@ export function finishPath(
   style: RelationStyle,
   labels: RelationLabels,
   points: Point[],
+  /** Læg navnet på den side af linjen, der vender væk fra dette punkt (fx en parallel linje). */
+  awayFrom?: Point,
 ): RelationGeometry {
   const n = points.length;
   const first = points[0] as Point;
@@ -427,7 +436,7 @@ export function finishPath(
     targetPoint: last,
     sourceShape: s.shape,
     targetShape: t.shape,
-    labelPoint: besideLine(mid, segmentSide(a, b), labels.label, 12),
+    labelPoint: besideLine(mid, awaySide(segmentSide(a, b), mid, awayFrom), labels.label, 12),
     midPoint: mid,
     sourceLabelPoint: besideLine(
       add(first, direction(first, second), startAlong),

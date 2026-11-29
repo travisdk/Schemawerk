@@ -10,7 +10,9 @@ import {
   type NodeLayout,
   type TextMeasurer,
 } from '@diagrammix/core';
+import { ancestorsOf, stateTree, type StateTree } from './hierarchy';
 import {
+  GRID,
   nodePosition,
   routeEdges,
   routingOf,
@@ -39,6 +41,18 @@ export const STATE_STYLE = {
   radius: 14,
 } as const;
 
+/** Sammensatte tilstande: luft mellem rammen og indholdet. */
+export const COMPOSITE_STYLE = {
+  padding: 24,
+  /** Lag (z-index) for rammer: under almindelige elementer, dybere rammer øverst. */
+  zBase: -50,
+} as const;
+
+/** Hovedet i en sammensat tilstand rundes op til gitteret, så indholdet står på gitteret. */
+export function compositeHeader(height: number): number {
+  return Math.ceil(height / GRID) * GRID;
+}
+
 export const PSEUDO_SIZE = {
   [INITIAL_NODE]: 22,
   [FINAL_NODE]: 26,
@@ -46,7 +60,13 @@ export const PSEUDO_SIZE = {
 } as const;
 
 export type StateNodeData =
-  | { readonly kind: 'state'; readonly name: string; readonly activities: readonly string[] }
+  | {
+      readonly kind: 'state';
+      readonly name: string;
+      readonly activities: readonly string[];
+      /** Sat når tilstanden har indhold: højden af hovedet (navn og aktiviteter). */
+      readonly header?: number;
+    }
   | { readonly kind: 'initial' }
   | { readonly kind: 'final' }
   | { readonly kind: 'choice' };
@@ -97,31 +117,81 @@ export function measureStateNode(
   return { width, height, data: { kind: 'state', name: node.text, activities }, shape: 'rect' };
 }
 
+/**
+ * Tilstande placeres frit. En sammensat tilstand er en ramme om sit indhold:
+ * hovedet (navn og aktiviteter) øverst, indholdet under med luft omkring.
+ * Rammerne tegnes bagved, og klik i dem går igennem til indholdet.
+ */
 export function layoutStateDiagram(
   doc: DiagramDocument,
   options: LayoutOptions = {},
 ): LayoutResult {
+  const tree = stateTree(doc);
+  const known = doc.nodes.filter((n) =>
+    [STATE_NODE, INITIAL_NODE, FINAL_NODE, CHOICE_NODE].includes(n.type),
+  );
+  const measured = new Map(known.map((n) => [n.id, measureStateNode(n, options.measureText)]));
+  const rects = new Map<string, { x: number; y: number; width: number; height: number }>();
+  const rectOf = (node: DiagramNode): { x: number; y: number; width: number; height: number } => {
+    const done = rects.get(node.id);
+    if (done) return done;
+    const m = measured.get(node.id);
+    const kids = (tree.children.get(node.id) ?? []).filter((c) => measured.has(c.id));
+    let rect;
+    if (!m) rect = { x: 0, y: 0, width: 0, height: 0 };
+    else if (kids.length === 0) rect = { ...nodePosition(node), width: m.width, height: m.height };
+    else {
+      const u = unionRects(kids.map(rectOf));
+      const p = COMPOSITE_STYLE.padding;
+      const top = compositeHeader(m.height);
+      rect = {
+        x: u.x - p,
+        y: u.y - p - top,
+        width: Math.max(m.width, u.width + 2 * p),
+        height: top + u.height + 2 * p,
+      };
+    }
+    rects.set(node.id, rect);
+    return rect;
+  };
+
   const nodes = new Map<string, NodeLayout>();
   const outlines = new Map<string, Outline>();
-  for (const node of doc.nodes) {
-    if (![STATE_NODE, INITIAL_NODE, FINAL_NODE, CHOICE_NODE].includes(node.type)) continue;
-    const { width, height, data, shape } = measureStateNode(node, options.measureText);
-    const { x, y } = nodePosition(node);
+  // Rammer først (yderste først), så SVG-eksporten tegner dem bag indholdet.
+  const composites = known
+    .filter((n) => (tree.children.get(n.id)?.length ?? 0) > 0)
+    .sort((a, b) => (tree.depth.get(a.id) ?? 0) - (tree.depth.get(b.id) ?? 0));
+  const leaves = known.filter((n) => !composites.includes(n));
+  for (const node of [...composites, ...leaves]) {
+    const m = measured.get(node.id);
+    if (!m) continue;
+    const rect = rectOf(node);
+    const isComposite = composites.includes(node);
+    const data: StateNodeData =
+      isComposite && m.data.kind === 'state'
+        ? { ...m.data, header: compositeHeader(m.height) }
+        : m.data;
     nodes.set(node.id, {
       id: node.id,
-      x,
-      y,
-      width,
-      height,
+      ...rect,
+      ...(isComposite
+        ? { zIndex: COMPOSITE_STYLE.zBase + (tree.depth.get(node.id) ?? 0), passThrough: true }
+        : {}),
       data: data as unknown as Record<string, unknown>,
     });
-    outlines.set(node.id, { x, y, width, height, ...(shape ? { shape } : {}) });
+    outlines.set(node.id, { ...rect, ...(m.shape ? { shape: m.shape } : {}) });
   }
   const edges = routeEdges(
     doc.edges,
     outlines,
     (edge) => (edge.type === TRANSITION ? TRANSITION_APPEARANCE : undefined),
     routingOf(doc),
+    (edge) => passableFor(tree, edge.source, edge.target),
   );
   return { nodes, edges, bounds: unionRects([...nodes.values()]) };
+}
+
+/** En forbindelse må gå igennem de rammer, der omslutter dens ender. */
+function passableFor(tree: StateTree, source: string, target: string): ReadonlySet<string> {
+  return new Set([...ancestorsOf(tree, source), ...ancestorsOf(tree, target)]);
 }

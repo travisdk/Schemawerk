@@ -19,6 +19,7 @@ import {
 import { Canvas, type CanvasHandle, type ContextTarget } from './Canvas';
 import { ContextMenu } from './ContextMenu';
 import { canvasMenuItems, elementMenuItems, fragmentOrigin } from './context-menu-items';
+import { independentIds } from './combine';
 import { EditorStoreContext, useEditor } from './context';
 import {
   displayName,
@@ -479,7 +480,11 @@ function EditorShell({
           if (e.key === 'Delete' || e.key === 'Backspace') {
             deleteElements(ids, 'Slet');
           } else {
-            const nodeIds = ids.filter((id) => state.doc.nodes.some((n) => n.id === id));
+            const nodeIds = independentIds(
+              state.type,
+              state.doc,
+              ids.filter((id) => state.doc.nodes.some((n) => n.id === id)),
+            );
             state.applyToEach(nodeIds, (ctx) => groupBinding.run(ctx), 'Flyt');
           }
           return;

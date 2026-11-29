@@ -142,3 +142,31 @@ describe('rækkefølge og udfyldt pil', () => {
     expect(r.lineEnd.x).toBeLessThan(100);
   });
 });
+
+describe('modsatrettede forbindelser med rette vinkler', () => {
+  it('ligger side om side med navnene på hver sin yderside', () => {
+    const outlines = new Map<string, Outline>([
+      ['a', { x: 0, y: 0, width: 100, height: 40 }],
+      ['b', { x: 0, y: 200, width: 100, height: 40 }],
+    ]);
+    const edges: DiagramEdge[] = [
+      { id: 'frem', type: 't', source: 'a', target: 'b', data: { label: 'start' } },
+      { id: 'tilbage', type: 't', source: 'b', target: 'a', data: { label: 'stop' } },
+    ];
+    const result = routeEdges(
+      edges,
+      outlines,
+      () => ({ style }),
+      () => 'orthogonal',
+    );
+    const geometry = (id: string) =>
+      result.get(id)?.data as unknown as { labelPoint: { x: number }; sourcePoint: { x: number } };
+    const frem = geometry('frem');
+    const tilbage = geometry('tilbage');
+    expect(frem.sourcePoint.x).not.toBe(tilbage.sourcePoint.x);
+    const left = frem.sourcePoint.x < tilbage.sourcePoint.x ? frem : tilbage;
+    const right = left === frem ? tilbage : frem;
+    expect(left.labelPoint.x).toBeLessThan(left.sourcePoint.x);
+    expect(right.labelPoint.x).toBeGreaterThan(right.sourcePoint.x);
+  });
+});

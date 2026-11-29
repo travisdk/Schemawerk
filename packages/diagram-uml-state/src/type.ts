@@ -10,15 +10,13 @@ import {
   type Point,
 } from '@diagrammix/core';
 import {
-  arrangeLayered,
-  deleteSelection,
   freeformKeyboard,
-  moveNodeTo,
   moveNodes,
+  pasteElements,
   placementPoint,
   selectedNode,
-  freeformClipboard,
   freeformLineStyles,
+  type MoveHandler,
 } from '@diagrammix/uml-common';
 import { addStateNode, connectStates, setStateText, setTransitionLabel } from './commands';
 import {
@@ -30,7 +28,17 @@ import {
   TRANSITION,
   UML_STATE_TYPE_ID,
 } from './constants';
+import { descendantsOf, hasChildren, stateTree } from './hierarchy';
 import { layoutStateDiagram, measureStateNode } from './layout';
+import {
+  arrangeStates,
+  containerAt,
+  copyStates,
+  deleteStateElement,
+  firstChildSpot,
+  landingContainer,
+  moveStateElement,
+} from './structure';
 import { fromMermaidState, toMermaidState } from './mermaid';
 import { fromPlantUmlState, toPlantUmlState } from './plantuml';
 import { renderStateSvg } from './svg';
@@ -43,13 +51,22 @@ function belowSelection(ctx: EditorContext, type: string): Point {
   return placementPoint(ctx, size);
 }
 
+/** Et nyt element ved siden af det valgte havner i samme sammensatte tilstand. */
+function parentForNew(ctx: EditorContext): string | null {
+  const node = selectedNode(ctx);
+  return node ? (stateTree(ctx.doc).parent.get(node.id) ?? null) : null;
+}
+
 /**
  * Opretter et element under det valgte og forbinder dem med en transition,
  * så forløbet kan bygges med tastaturet (Insert, skriv navn, Ctrl+Enter, Insert …).
  */
 function addEffect(type: string) {
   return (ctx: EditorContext): EditorEffect | null => {
-    const added = addStateNode(ctx.doc, type, { at: belowSelection(ctx, type) });
+    const added = addStateNode(ctx.doc, type, {
+      at: belowSelection(ctx, type),
+      parent: parentForNew(ctx),
+    });
     const from = selectedNode(ctx);
     const afterAdd = added.command.apply(ctx.doc).doc;
     const link = from ? connectStates(afterAdd, from.id, added.nodeId) : null;
@@ -63,13 +80,54 @@ function addEffect(type: string) {
   };
 }
 
+/**
+ * Ny undertilstand i den valgte tilstand: lige under hovedet, eller under det
+ * nederste af det eksisterende indhold. Tilstanden bliver dermed sammensat.
+ */
+function addSubstate(ctx: EditorContext): EditorEffect | null {
+  const parent = selectedNode(ctx);
+  if (parent?.type !== STATE_NODE) return null;
+  const tree = stateTree(ctx.doc);
+  const kids = (tree.children.get(parent.id) ?? [])
+    .map((c) => ctx.layout.nodes.get(c.id))
+    .filter((r) => r !== undefined);
+  const at =
+    kids.length === 0
+      ? firstChildSpot(ctx.layout, parent.id)
+      : {
+          x: Math.min(...kids.map((r) => r.x)),
+          y: Math.max(...kids.map((r) => r.y + r.height)) + 48,
+        };
+  if (!at) return null;
+  const { command, nodeId } = addStateNode(ctx.doc, STATE_NODE, {
+    at,
+    exact: true,
+    parent: parent.id,
+  });
+  return { command, select: nodeId, edit: { nodeId, fresh: true } };
+}
+
+const moveState: MoveHandler = (ctx, id, to) => {
+  const command = moveStateElement(ctx.doc, ctx.layout, id, to);
+  return command ? { command, select: id } : { select: id };
+};
+
+function deleteEffect(ctx: EditorContext): EditorEffect | null {
+  if (!ctx.selection) return null;
+  const command = deleteStateElement(ctx.doc, ctx.layout, ctx.selection);
+  return command ? { command, select: null } : null;
+}
+
 const newState = addEffect(STATE_NODE);
 
 function arrangeEffect(ctx: EditorContext): EditorEffect | null {
-  const positions = arrangeLayered(
-    [...ctx.layout.nodes.values()].map((n) => ({ id: n.id, width: n.width, height: n.height })),
-    ctx.doc.edges.map((e) => ({ source: e.source, target: e.target, direction: 'down' as const })),
-  );
+  // Elementer uden indhold måles fra layoutet (med de rigtige skrifter).
+  const measured = (id: string) => {
+    const r = ctx.layout.nodes.get(id);
+    const composite = (r?.data as { header?: number } | undefined)?.header !== undefined;
+    return r && !composite ? { width: r.width, height: r.height } : null;
+  };
+  const positions = arrangeStates(ctx.doc, undefined, measured);
   const command = moveNodes(ctx.doc, positions);
   return command ? { command } : null;
 }
@@ -84,6 +142,14 @@ const actions: readonly DiagramAction[] = [
     shortcut: 'Insert',
     isEnabled: () => true,
     run: newState,
+  },
+  {
+    id: 'add-substate',
+    menu: 'element',
+    label: 'Ny undertilstand',
+    icon: 'square-plus',
+    isEnabled: (ctx) => selectedNode(ctx)?.type === STATE_NODE,
+    run: addSubstate,
   },
   {
     id: 'add-initial',
@@ -121,7 +187,7 @@ const actions: readonly DiagramAction[] = [
       Boolean(
         ctx.selection && (selectedNode(ctx) ?? ctx.doc.edges.some((e) => e.id === ctx.selection)),
       ),
-    run: deleteSelection,
+    run: deleteEffect,
   },
   {
     id: 'arrange',
@@ -160,9 +226,16 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
     validate: validateStateDiagram,
     nodeComponents,
     ...(edgeComponents ? { edgeComponents } : {}),
-    keyboard: [...freeformKeyboard(), { key: 'Insert', description: 'Ny tilstand', run: newState }],
+    keyboard: [
+      ...freeformKeyboard({ remove: deleteEffect, move: moveState }),
+      { key: 'Insert', description: 'Ny tilstand', run: newState },
+    ],
     actions,
-    hints: ['Træk fra en prik: ny transition (også til sig selv)', 'Enter/F2: redigér'],
+    hints: [
+      'Træk fra en prik: ny transition (også til sig selv)',
+      'Træk ind i en tilstand: undertilstand',
+      'Enter/F2: redigér',
+    ],
     editOnType: false,
     editText(ctx, id, text) {
       if (ctx.doc.nodes.some((n) => n.id === id)) return setStateText(ctx.doc, id, text);
@@ -176,12 +249,12 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
     defaultSelection: (doc) =>
       doc.nodes.find((n) => n.type === STATE_NODE)?.id ?? doc.nodes[0]?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
-    ...freeformClipboard,
+    copy: copyStates,
+    paste: pasteElements,
     ...freeformLineStyles,
-    moveNode(ctx, id, position) {
-      const command = moveNodeTo(ctx.doc, id, position);
-      return command ? { command, select: id } : { select: id };
-    },
+    moveNode: moveState,
+    movesAlong: (doc, id) => descendantsOf(stateTree(doc), id),
+    dropContainer: (ctx, id, position) => landingContainer(ctx.doc, ctx.layout, id, position),
     connectionKinds: STATE_CONNECTION_KINDS,
     connect(ctx, sourceId, targetId) {
       const result = connectStates(ctx.doc, sourceId, targetId);
@@ -189,9 +262,11 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
     },
     createAt(ctx, point) {
       const size = measureStateNode({ id: '?', type: STATE_NODE, text: 'Tilstand', data: {} });
+      const parent = containerAt(ctx.doc, ctx.layout, point);
       const { command, nodeId } = addStateNode(ctx.doc, STATE_NODE, {
         at: { x: point.x - size.width / 2, y: point.y - size.height / 2 },
         exact: true,
+        parent: parent && hasChildren(stateTree(ctx.doc), parent) ? parent : null,
       });
       return { command, select: nodeId, edit: { nodeId, fresh: true } };
     },

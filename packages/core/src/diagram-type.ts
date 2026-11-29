@@ -194,6 +194,17 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   /** Markering efter undo/redo eller indlæsning, hvis den nuværende ikke findes. */
   defaultSelection(doc: DiagramDocument): string | null;
   canDrag?(doc: DiagramDocument, nodeId: string): boolean;
+  /**
+   * Noder der flytter med, når noden flyttes (fx indholdet af en ramme). Når
+   * flere markerede noder flyttes samlet, springes de medførte over, så de
+   * ikke flyttes to gange.
+   */
+  movesAlong?(doc: DiagramDocument, nodeId: string): readonly string[];
+  /**
+   * Den ramme (node) en node vil lande i, hvis den slippes med øverste venstre
+   * hjørne i `position` (bruges til at fremhæve rammen under træk); null = ingen.
+   */
+  dropContainer?(ctx: EditorContext, nodeId: string, position: Point): string | null;
   /** En node er sluppet oven på en anden. */
   dropNode?(ctx: EditorContext, draggedId: string, targetId: string): EditorEffect | null;
   /** Tekst indsat fra udklipsholderen, mens der ikke redigeres. */

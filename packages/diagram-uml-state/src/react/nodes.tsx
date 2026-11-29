@@ -6,17 +6,21 @@ import { formatStateText } from '../commands';
 import { STATE_STYLE, stateNodeData } from '../layout';
 
 export function StateNode(props: DiagramNodeProps) {
-  const { layout, selected, editing, onCommitText, onCancelEdit } = props;
+  const { layout, selected, dropTarget, editing, onCommitText, onCancelEdit } = props;
   const clicked = useClickedField();
   const d = stateNodeData(layout);
   if (d.kind !== 'state') return null;
-  return (
-    <div
-      className={selected ? 'st-state st-selected' : 'st-state'}
-      data-kind="state"
-      style={{ borderRadius: STATE_STYLE.radius }}
-      onPointerDownCapture={clicked.onPointerDownCapture}
-    >
+  const composite = d.header !== undefined;
+  const classes = [
+    'st-state',
+    composite ? 'st-composite' : '',
+    selected ? 'st-selected' : '',
+    dropTarget ? 'st-drop' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const header = (
+    <>
       <div
         className="st-name"
         data-focus="field:name"
@@ -46,33 +50,68 @@ export function StateNode(props: DiagramNodeProps) {
           ))}
         </div>
       )}
-      {editing && (
-        <FieldForm
-          title="Tilstand"
-          fields={[{ id: 'name', label: 'Tilstandsnavn', value: d.name, primary: true }]}
-          lists={[
-            {
-              id: 'activities',
-              label: 'Aktiviteter',
-              itemLabel: 'Aktivitet',
-              items: d.activities,
-              placeholder: 'entry / handling',
-            },
-          ]}
-          {...(clicked.recent() ? { focus: clicked.recent() } : {})}
-          {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}
-          minWidth={Math.max(240, layout.width + 12)}
-          onCommit={(values) =>
-            onCommitText(
-              formatStateText({
-                name: values.fields.name || d.name,
-                activities: (values.lists.activities ?? []).filter((a) => !/^-{2,}$/.test(a)),
-              }),
-            )
-          }
-          onCancel={onCancelEdit}
-        />
-      )}
+    </>
+  );
+  const form = editing && (
+    <FieldForm
+      title="Tilstand"
+      fields={[{ id: 'name', label: 'Tilstandsnavn', value: d.name, primary: true }]}
+      lists={[
+        {
+          id: 'activities',
+          label: 'Aktiviteter',
+          itemLabel: 'Aktivitet',
+          items: d.activities,
+          placeholder: 'entry / handling',
+        },
+      ]}
+      {...(clicked.recent() ? { focus: clicked.recent() } : {})}
+      {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}
+      minWidth={Math.max(240, (composite ? Math.min(layout.width, 360) : layout.width) + 12)}
+      onCommit={(values) =>
+        onCommitText(
+          formatStateText({
+            name: values.fields.name || d.name,
+            activities: (values.lists.activities ?? []).filter((a) => !/^-{2,}$/.test(a)),
+          }),
+        )
+      }
+      onCancel={onCancelEdit}
+    />
+  );
+  if (composite) {
+    // Rammen om indholdet: kun hovedet og kanten fanger klik, resten går igennem.
+    return (
+      <div
+        className={classes}
+        data-kind="state"
+        data-composite="true"
+        style={{ borderRadius: STATE_STYLE.radius }}
+        onPointerDownCapture={clicked.onPointerDownCapture}
+      >
+        <div
+          className="st-composite-header dmx-hit"
+          title="Træk for at flytte tilstanden med indhold"
+          style={{ height: d.header }}
+        >
+          {header}
+        </div>
+        <div className="st-composite-edge st-composite-edge-left dmx-hit" />
+        <div className="st-composite-edge st-composite-edge-right dmx-hit" />
+        <div className="st-composite-edge st-composite-edge-bottom dmx-hit" />
+        {form && <div className="st-composite-form">{form}</div>}
+      </div>
+    );
+  }
+  return (
+    <div
+      className={classes}
+      data-kind="state"
+      style={{ borderRadius: STATE_STYLE.radius }}
+      onPointerDownCapture={clicked.onPointerDownCapture}
+    >
+      {header}
+      {form}
     </div>
   );
 }

@@ -6,7 +6,6 @@ import {
   type DiagramEdge,
   type DiagramNode,
 } from '@diagrammix/core';
-import { arrangeLayered } from '@diagrammix/uml-common';
 import {
   CHOICE_NODE,
   FINAL_NODE,
@@ -15,41 +14,81 @@ import {
   TRANSITION,
   UML_STATE_TYPE_ID,
 } from './constants';
-import { activitiesOf, measureStateNode } from './layout';
+import { hasChildren, stateTree } from './hierarchy';
+import { activitiesOf } from './layout';
+import { arrangeStates } from './structure';
 
 const quote = (text: string) => `"${text.replace(/"/g, "'")}"`;
 
 /**
- * Eksporterer som PlantUML. Start- og slutpunkter skrives som [*]; PlantUML
- * skelner ikke mellem flere start- eller slutpunkter, så de slås sammen ved import.
+ * Skriver tilstande og transitioner som PlantUML/Mermaid-linjer. Sammensatte
+ * tilstande bliver `state … { … }`-blokke; start- og slutpunkter skrives som
+ * [*] i blokken for den tilstand, de ligger i (dér betyder [*] netop den
+ * tilstands start/slut). Transitioner mellem elementer i samme tilstand
+ * skrives i dens blok, resten på øverste niveau.
  */
-export function toPlantUmlState(doc: DiagramDocument): string {
-  const out = ['@startuml'];
-  if (doc.metadata.title) out.push(`title ${doc.metadata.title}`);
+export function stateLines(
+  doc: DiagramDocument,
+  options: { readonly indent: string; readonly separateBlock: boolean },
+): string[] {
+  const tree = stateTree(doc);
   const ref = new Map<string, string>();
   let states = 0;
   let choices = 0;
   for (const n of doc.nodes) {
-    if (n.type === STATE_NODE) {
-      const id = `S${++states}`;
-      ref.set(n.id, id);
-      out.push(`state ${quote(n.text)} as ${id}`);
-      for (const a of activitiesOf(n)) out.push(`${id} : ${a}`);
-    } else if (n.type === CHOICE_NODE) {
-      const id = `C${++choices}`;
-      ref.set(n.id, id);
-      out.push(`state ${id} <<choice>>`);
-    } else if (n.type === INITIAL_NODE || n.type === FINAL_NODE) {
-      ref.set(n.id, '[*]');
+    if (n.type === STATE_NODE) ref.set(n.id, `S${++states}`);
+    else if (n.type === CHOICE_NODE) ref.set(n.id, `C${++choices}`);
+    else if (n.type === INITIAL_NODE || n.type === FINAL_NODE) ref.set(n.id, '[*]');
+  }
+  const isPseudo = (id: string) => ref.get(id) === '[*]';
+  /** Den blok (tilstand eller øverste niveau) en transition skal skrives i. */
+  const scopeOf = (source: string, target: string): string | null => {
+    if (isPseudo(source)) return tree.parent.get(source) ?? null;
+    if (isPseudo(target)) return tree.parent.get(target) ?? null;
+    // To elementer i samme tilstand: inde i dens blok.
+    const p = tree.parent.get(source) ?? null;
+    return p === (tree.parent.get(target) ?? null) ? p : null;
+  };
+  const out: string[] = [];
+  const write = (container: string | null, pad: string) => {
+    for (const n of tree.children.get(container) ?? []) {
+      const id = ref.get(n.id);
+      if (!id || id === '[*]') continue;
+      if (n.type === CHOICE_NODE) {
+        out.push(`${pad}state ${id} <<choice>>`);
+        continue;
+      }
+      if (hasChildren(tree, n.id)) {
+        if (options.separateBlock) {
+          out.push(`${pad}state ${quote(n.text)} as ${id}`, `${pad}state ${id} {`);
+        } else out.push(`${pad}state ${quote(n.text)} as ${id} {`);
+        write(n.id, pad + options.indent);
+        out.push(`${pad}}`);
+      } else out.push(`${pad}state ${quote(n.text)} as ${id}`);
+      for (const a of activitiesOf(n)) out.push(`${pad}${id} : ${a}`);
     }
-  }
-  for (const e of doc.edges) {
-    const s = ref.get(e.source);
-    const t = ref.get(e.target);
-    if (!s || !t || e.type !== TRANSITION) continue;
-    const label = typeof e.data.label === 'string' && e.data.label ? ` : ${e.data.label}` : '';
-    out.push(`${s} --> ${t}${label}`);
-  }
+    for (const e of doc.edges) {
+      const s = ref.get(e.source);
+      const t = ref.get(e.target);
+      if (!s || !t || e.type !== TRANSITION) continue;
+      if (scopeOf(e.source, e.target) !== container) continue;
+      const label = typeof e.data.label === 'string' && e.data.label ? ` : ${e.data.label}` : '';
+      out.push(`${pad}${s} --> ${t}${label}`);
+    }
+  };
+  write(null, '');
+  return out;
+}
+
+/**
+ * Eksporterer som PlantUML. Start- og slutpunkter skrives som [*]; PlantUML
+ * skelner ikke mellem flere start- eller slutpunkter i samme blok, så de slås
+ * sammen ved import.
+ */
+export function toPlantUmlState(doc: DiagramDocument): string {
+  const out = ['@startuml'];
+  if (doc.metadata.title) out.push(`title ${doc.metadata.title}`);
+  out.push(...stateLines(doc, { indent: '  ', separateBlock: false }));
   out.push('@enduml');
   return `${out.join('\n')}\n`;
 }
@@ -59,32 +98,47 @@ const STATE_DECL =
 const ACTIVITY = /^([^\s:"]+)\s*:\s*(.+)$/;
 const TRANSITION_LINE = /^(\[\*\]|[^\s-]+)\s*-+(?:\w+-+)?>\s*(\[\*\]|[^\s:]+)\s*(?::\s*(.*))?$/;
 
-/** Læser state/[*]/transitioner/aktiviteter/<<choice>> fra PlantUML og arrangerer automatisk. */
+/**
+ * Læser state/[*]/transitioner/aktiviteter/<<choice>> og indlejrede
+ * `state X { … }`-blokke fra PlantUML og arrangerer automatisk.
+ */
 export function fromPlantUmlState(text: string): DiagramDocument {
   const nodes: DiagramNode[] = [];
   const edges: DiagramEdge[] = [];
   const byRef = new Map<string, string>();
   let title = '';
-  let initial: string | null = null;
-  let final: string | null = null;
+  // Start/slut pr. blok ('' = øverste niveau).
+  const initial = new Map<string, string>();
+  const final = new Map<string, string>();
+  const stack: string[] = [];
+  const scope = () => stack[stack.length - 1] ?? '';
 
-  const add = (type: string, name: string, ref: string) => {
+  const add = (type: string, name: string, ref: string | null) => {
     const id = createId('n');
-    nodes.push({ id, type, text: name, data: { x: 0, y: 0 } });
-    byRef.set(ref, id);
+    const parent = scope();
+    nodes.push({ id, type, text: name, data: { x: 0, y: 0, ...(parent ? { parent } : {}) } });
+    if (ref !== null) byRef.set(ref, id);
     return id;
   };
   const resolve = (raw: string, side: 'source' | 'target') => {
     if (raw === '[*]') {
-      if (side === 'source') return (initial ??= add(INITIAL_NODE, '', '[*]start'));
-      return (final ??= add(FINAL_NODE, '', '[*]slut'));
+      const map = side === 'source' ? initial : final;
+      const known = map.get(scope());
+      if (known) return known;
+      const id = add(side === 'source' ? INITIAL_NODE : FINAL_NODE, '', null);
+      map.set(scope(), id);
+      return id;
     }
     return byRef.get(raw) ?? add(STATE_NODE, raw, raw);
   };
 
   for (const rawLine of text.replace(/\r\n?/g, '\n').split('\n')) {
     const line = rawLine.trim();
-    if (!line || line.startsWith("'") || line.startsWith('@') || line === '}') continue;
+    if (!line || line.startsWith("'") || line.startsWith('@')) continue;
+    if (line === '}') {
+      stack.pop();
+      continue;
+    }
     if (line.startsWith('title ')) {
       title = line.slice(6).trim();
       continue;
@@ -93,9 +147,13 @@ export function fromPlantUmlState(text: string): DiagramDocument {
     if (decl) {
       const name = decl[1] ?? decl[3] ?? decl[5] ?? decl[6] ?? decl[4] ?? '';
       const ref = decl[2] ?? decl[4] ?? name;
-      if (byRef.has(ref)) continue;
-      const choice = decl[7]?.toLowerCase() === 'choice';
-      add(choice ? CHOICE_NODE : STATE_NODE, choice ? '' : name, ref);
+      const opens = decl[8] === '{';
+      let id = byRef.get(ref);
+      if (!id) {
+        const choice = decl[7]?.toLowerCase() === 'choice';
+        id = add(choice ? CHOICE_NODE : STATE_NODE, choice ? '' : name, ref);
+      }
+      if (opens) stack.push(id);
       continue;
     }
     const transition = TRANSITION_LINE.exec(line);
@@ -126,18 +184,19 @@ export function fromPlantUmlState(text: string): DiagramDocument {
     }
   }
 
-  const positions = arrangeLayered(
-    nodes.map((n) => ({ id: n.id, ...measureStateNode(n) })),
-    edges.map((e) => ({ source: e.source, target: e.target, direction: 'down' as const })),
-  );
-  return createDocument({
+  const doc = createDocument({
     id: createId('doc'),
     diagramType: UML_STATE_TYPE_ID,
     title: title || 'Tilstandsdiagram',
-    nodes: nodes.map((n) => {
+    nodes,
+    edges,
+  });
+  const positions = arrangeStates(doc);
+  return {
+    ...doc,
+    nodes: doc.nodes.map((n) => {
       const p = positions.get(n.id) ?? { x: 0, y: 0 };
       return { ...n, data: { ...n.data, x: p.x, y: p.y } };
     }),
-    edges,
-  });
+  };
 }

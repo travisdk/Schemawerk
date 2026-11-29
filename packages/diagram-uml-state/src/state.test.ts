@@ -339,3 +339,255 @@ describe('validering og SVG', () => {
     expect(svg).toContain(UML_THEME.dark.background);
   });
 });
+
+describe('sammensatte tilstande', () => {
+  /** Klar (fri) og Kører (sammensat) med [*] → Langsom → Hurtig indeni. */
+  function nested(): DiagramDocument {
+    let doc: DiagramDocument = {
+      ...type.createEmptyDocument({ id: 'doc', now: '2026-01-01T00:00:00Z' }),
+      nodes: [],
+      edges: [],
+    };
+    const add = (id: string, t: string, x: number, y: number, name?: string, parent?: string) => {
+      doc = apply(
+        doc,
+        addStateNode(doc, t, {
+          id,
+          at: { x, y },
+          exact: true,
+          ...(name ? { spec: { name } } : {}),
+          ...(parent ? { parent } : {}),
+        }).command,
+      );
+    };
+    add('klar', STATE_NODE, 0, 0, 'Klar');
+    add('koerer', STATE_NODE, 0, 200, 'Kører');
+    add('ind', INITIAL_NODE, 24, 320, undefined, 'koerer');
+    add('langsom', STATE_NODE, 0, 400, 'Langsom', 'koerer');
+    add('hurtig', STATE_NODE, 200, 400, 'Hurtig', 'koerer');
+    for (const [s, t, l] of [
+      ['klar', 'koerer', 'start'],
+      ['ind', 'langsom', ''],
+      ['langsom', 'hurtig', 'speed'],
+      ['koerer', 'klar', 'stop'],
+    ] as const) {
+      doc = apply(doc, connectStates(doc, s, t, `${s}-${t}`, l || undefined)?.command);
+    }
+    return doc;
+  }
+
+  it('rammen omslutter indholdet med hovedet øverst og ligger bagved', () => {
+    const layout = layoutStateDiagram(nested());
+    const frame = layout.nodes.get('koerer');
+    const inner = ['ind', 'langsom', 'hurtig'].map((id) => layout.nodes.get(id));
+    if (!frame) throw new Error('mangler ramme');
+    const d = stateNodeData(frame);
+    expect(d.kind === 'state' && d.header).toBe(48);
+    for (const r of inner) {
+      if (!r) throw new Error('mangler indhold');
+      expect(r.x).toBeGreaterThanOrEqual(frame.x + 24);
+      expect(r.y).toBeGreaterThanOrEqual(frame.y + 48 + 24);
+      expect(r.x + r.width).toBeLessThanOrEqual(frame.x + frame.width - 24);
+      expect(r.y + r.height).toBeLessThanOrEqual(frame.y + frame.height - 24);
+    }
+    expect(frame.zIndex).toBeLessThan(0);
+    expect(frame.passThrough).toBe(true);
+    // Rammen kommer før indholdet (SVG tegner i den rækkefølge).
+    expect([...layout.nodes.keys()].indexOf('koerer')).toBeLessThan(
+      [...layout.nodes.keys()].indexOf('langsom'),
+    );
+    expect(layout.nodes.get('klar')?.zIndex).toBeUndefined();
+  });
+
+  it('flytning af rammen flytter indholdet med; ét element flyttes ikke to gange', () => {
+    const doc = nested();
+    const before = layoutStateDiagram(doc);
+    const frame = before.nodes.get('koerer');
+    if (!frame) throw new Error('mangler ramme');
+    const moved = applyEffect(
+      ctx(doc, 'koerer'),
+      type.moveNode?.(ctx(doc, 'koerer'), 'koerer', { x: frame.x + 400, y: frame.y }) ?? null,
+    ).doc;
+    const after = layoutStateDiagram(moved);
+    for (const id of ['koerer', 'ind', 'langsom', 'hurtig']) {
+      expect(after.nodes.get(id)?.x).toBeCloseTo((before.nodes.get(id)?.x ?? 0) + 400, 0);
+    }
+    expect(after.nodes.get('klar')?.x).toBe(0);
+    expect(type.movesAlong?.(doc, 'koerer')).toEqual(['ind', 'langsom', 'hurtig']);
+  });
+
+  it('et element trukket ud af rammen forlader den; trukket ind i en tilstand bliver det en del af den', () => {
+    let doc = nested();
+    // Hurtig trækkes langt væk: forlader Kører.
+    doc = applyEffect(ctx(doc), type.moveNode?.(ctx(doc), 'hurtig', { x: 800, y: 0 }) ?? null).doc;
+    expect(doc.nodes.find((n) => n.id === 'hurtig')?.data.parent).toBeUndefined();
+    // Inden for rammen: bliver (og rammen vokser).
+    const frame = layoutStateDiagram(doc).nodes.get('koerer');
+    if (!frame) throw new Error('mangler ramme');
+    doc = applyEffect(
+      ctx(doc),
+      type.moveNode?.(ctx(doc), 'langsom', { x: frame.x + 40, y: frame.y + 80 }) ?? null,
+    ).doc;
+    expect(doc.nodes.find((n) => n.id === 'langsom')?.data.parent).toBe('koerer');
+    // Klar slippes oven på Hurtig (uden indhold): Hurtig bliver sammensat, Klar lægges under hovedet.
+    const hurtig = layoutStateDiagram(doc).nodes.get('hurtig');
+    if (!hurtig) throw new Error('mangler Hurtig');
+    expect(type.dropContainer?.(ctx(doc), 'klar', { x: hurtig.x, y: hurtig.y })).toBe('hurtig');
+    doc = applyEffect(
+      ctx(doc),
+      type.moveNode?.(ctx(doc), 'klar', { x: hurtig.x, y: hurtig.y }) ?? null,
+    ).doc;
+    expect(doc.nodes.find((n) => n.id === 'klar')?.data.parent).toBe('hurtig');
+    const layout = layoutStateDiagram(doc);
+    expect(layout.nodes.get('hurtig')?.x).toBe(hurtig.x);
+    expect(layout.nodes.get('hurtig')?.y).toBe(hurtig.y);
+    expect(layout.nodes.get('klar')?.y).toBe(hurtig.y + 48 + 24);
+    // En tilstand kan ikke lægges ind i sit eget indhold.
+    expect(type.dropContainer?.(ctx(doc), 'hurtig', { x: 0, y: 0 })).not.toBe('klar');
+  });
+
+  it('en ramme der bliver tom, bliver stående hvor den var', () => {
+    let doc = nested();
+    let frame = layoutStateDiagram(doc).nodes.get('koerer');
+    for (const id of ['ind', 'langsom', 'hurtig']) {
+      frame = layoutStateDiagram(doc).nodes.get('koerer');
+      doc = applyEffect(ctx(doc), type.moveNode?.(ctx(doc), id, { x: 900, y: 900 }) ?? null).doc;
+    }
+    const after = layoutStateDiagram(doc).nodes.get('koerer');
+    expect(after?.x).toBe(frame?.x);
+    expect(after?.y).toBe(frame?.y);
+    expect(after && stateNodeData(after)).toMatchObject({ kind: 'state', name: 'Kører' });
+  });
+
+  it('sletning tager indholdet med (ét undo-trin)', () => {
+    const doc = nested();
+    const deleted = applyEffect(
+      ctx(doc, 'koerer'),
+      handleKey(type, ctx(doc, 'koerer'), { key: 'Delete', shift: false, mod: false, alt: false }),
+    ).doc;
+    expect(deleted.nodes.map((n) => n.id)).toEqual(['klar']);
+    expect(deleted.edges).toHaveLength(0);
+  });
+
+  it('ny undertilstand, og Insert ved et indre element giver en søskende i samme ramme', () => {
+    let doc = nested();
+    const action = type.actions?.find((a) => a.id === 'add-substate');
+    expect(action?.isEnabled(ctx(doc, 'klar'))).toBe(true);
+    expect(action?.isEnabled(ctx(doc, 'ind'))).toBe(false);
+    const sub = applyEffect(ctx(doc, 'klar'), action?.run(ctx(doc, 'klar')) ?? null);
+    doc = sub.doc;
+    const child = doc.nodes.at(-1);
+    expect(child?.data.parent).toBe('klar');
+    expect(sub.selection).toBe(child?.id);
+    const sibling = applyEffect(
+      ctx(doc, 'langsom'),
+      handleKey(type, ctx(doc, 'langsom'), { key: 'Insert', shift: false, mod: false, alt: false }),
+    ).doc;
+    expect(sibling.nodes.at(-1)?.data.parent).toBe('koerer');
+  });
+
+  it('kopiér tager indholdet med, og indsæt peger på kopierne', () => {
+    const doc = nested();
+    const fragment = type.copy?.(doc, ['koerer']);
+    expect(fragment?.nodes.map((n) => n.id)).toEqual(['koerer', 'ind', 'langsom', 'hurtig']);
+    expect(fragment?.edges.map((e) => e.id)).toEqual(['ind-langsom', 'langsom-hurtig']);
+    if (!fragment) throw new Error('mangler udsnit');
+    const pasted = applyEffect(
+      ctx(doc),
+      type.paste?.(ctx(doc), fragment, { x: 0, y: 600 }) ?? null,
+    ).doc;
+    const copy = pasted.nodes.slice(doc.nodes.length);
+    const frameCopy = copy[0]?.id;
+    expect(copy.slice(1).every((n) => n.data.parent === frameCopy)).toBe(true);
+  });
+
+  it('arrangering lægger indholdet inden i rammen', () => {
+    const doc = nested();
+    const effect = type.actions?.find((a) => a.id === 'arrange')?.run(ctx(doc)) ?? null;
+    const layout = layoutStateDiagram(applyEffect(ctx(doc), effect).doc);
+    const frame = layout.nodes.get('koerer');
+    const klar = layout.nodes.get('klar');
+    if (!frame || !klar) throw new Error('mangler');
+    for (const id of ['ind', 'langsom', 'hurtig']) {
+      const r = layout.nodes.get(id);
+      expect(r && r.x >= frame.x && r.y >= frame.y + 48).toBe(true);
+    }
+    // Rammen og Klar overlapper ikke.
+    const overlap =
+      klar.x < frame.x + frame.width &&
+      frame.x < klar.x + klar.width &&
+      klar.y < frame.y + frame.height &&
+      frame.y < klar.y + klar.height;
+    expect(overlap).toBe(false);
+  });
+
+  it('rette vinkler: en forbindelse ud af rammen må krydse den', () => {
+    const doc = nested();
+    const routed: DiagramDocument = {
+      ...doc,
+      styles: { '@document': { routing: 'orthogonal' } },
+    };
+    const layout = layoutStateDiagram(routed);
+    // Indre forbindelser findes og starter/slutter på deres noder.
+    const inner = layout.edges.get('langsom-hurtig');
+    expect(inner).toBeDefined();
+    const langsom = layout.nodes.get('langsom');
+    expect(inner?.sourcePoint.x).toBeGreaterThanOrEqual((langsom?.x ?? 0) - 1);
+  });
+
+  it('PlantUML og Mermaid: blokke frem og tilbage', () => {
+    const plant = toPlantUmlState(nested());
+    expect(plant).toContain(
+      [
+        'state "Kører" as S2 {',
+        '  state "Langsom" as S3',
+        '  state "Hurtig" as S4',
+        '  [*] --> S3',
+        '  S3 --> S4 : speed',
+        '}',
+        'S1 --> S2 : start',
+      ].join('\n'),
+    );
+    const back = fromPlantUmlState(plant);
+    const parentName = (name: string) => {
+      const n = back.nodes.find((x) => x.text === name);
+      return back.nodes.find((x) => x.id === n?.data.parent)?.text ?? null;
+    };
+    expect(parentName('Langsom')).toBe('Kører');
+    expect(parentName('Hurtig')).toBe('Kører');
+    expect(parentName('Klar')).toBeNull();
+    const initial = back.nodes.find((n) => n.type === INITIAL_NODE);
+    expect(initial?.data.parent).toBe(back.nodes.find((n) => n.text === 'Kører')?.id);
+    expect(toPlantUmlState(back)).toBe(plant);
+    expect(validateStateDiagram(back)).toEqual([]);
+
+    const mermaid = toMermaidState(nested());
+    expect(mermaid).toContain('  state "Kører" as S2\n  state S2 {\n    state "Langsom" as S3\n');
+    expect(toMermaidState(fromMermaidState(mermaid))).toBe(mermaid);
+  });
+
+  it('validering afviser ugyldige og ringformede forældre', () => {
+    const doc = nested();
+    const bad: DiagramDocument = {
+      ...doc,
+      nodes: doc.nodes.map((n) =>
+        n.id === 'koerer'
+          ? { ...n, data: { ...n.data, parent: 'langsom' } }
+          : n.id === 'klar'
+            ? { ...n, data: { ...n.data, parent: 'ind' } }
+            : n,
+      ),
+    };
+    const messages = validateStateDiagram(bad).map((i) => i.message);
+    expect(messages).toContain('Tilstande kan ikke ligge i ring');
+    expect(messages).toContain('Skal være id på en tilstand');
+    // Layoutet klarer det alligevel (ringen brydes).
+    expect(() => layoutStateDiagram(bad)).not.toThrow();
+  });
+
+  it('SVG tegner rammen med hoved før indholdet', () => {
+    const svg = renderStateSvg(nested(), layoutStateDiagram(nested()), { theme: 'light' });
+    expect(svg.indexOf('data-node="koerer"')).toBeLessThan(svg.indexOf('data-node="langsom"'));
+    expect(svg).toContain(UML_THEME.light.tint);
+  });
+});

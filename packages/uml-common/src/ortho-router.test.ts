@@ -112,4 +112,25 @@ describe('ruteplanlægning med rette vinkler', () => {
       { x: 20, y: 30 },
     ]);
   });
+
+  it('modsatrettede lige forbindelser lægges side om side, ikke oven i hinanden', () => {
+    const rects = new Map([
+      ['a', box(0, 0)],
+      ['b', box(0, 200)],
+    ]);
+    const paths = routeOrthogonalEdges(
+      [
+        { id: 'frem', source: 'a', target: 'b' },
+        { id: 'tilbage', source: 'b', target: 'a' },
+      ],
+      rects,
+    );
+    const frem = paths.get('frem') ?? [];
+    const tilbage = paths.get('tilbage') ?? [];
+    expect(frem).toHaveLength(2);
+    expect(tilbage).toHaveLength(2);
+    expect(Math.abs((frem[0]?.x ?? 0) - (tilbage[0]?.x ?? 0))).toBe(16);
+    expect(frem[0]?.x).toBe(frem[1]?.x);
+    expect(tilbage[0]?.x).toBe(tilbage[1]?.x);
+  });
 });

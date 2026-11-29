@@ -198,6 +198,87 @@ test.describe('tilstandsdiagram', () => {
     expect(doc.edges.some((e) => e.source === koerer && e.target === koerer)).toBe(true);
   });
 
+  test('sammensatte tilstande: undertilstand, træk ind og ud, flyt og slet med indhold', async ({
+    page,
+  }) => {
+    const parentOf = async (text: string) =>
+      (await docState(page)).nodes.find((n) => n.text === text)?.data.parent ?? null;
+    const editor = page.getByRole('textbox', { name: 'Tilstandsnavn' });
+
+    // Højreklik → Ny undertilstand: Tilstand bliver en ramme om den nye.
+    await node(page, 'Tilstand').click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Ny undertilstand' }).click();
+    await expect(editor).toBeFocused();
+    await page.keyboard.type('Indre');
+    await page.keyboard.press('Control+Enter');
+    const outerId = await idOf(page, 'Tilstand');
+    expect(await parentOf('Indre')).toBe(outerId);
+    const frame = node(page, 'Tilstand');
+    await expect(frame.locator('[data-composite="true"]')).toBeVisible();
+
+    // Insert ved Indre: en søskende i samme ramme.
+    await page.keyboard.press('Insert');
+    await expect(editor).toBeFocused();
+    await page.keyboard.type('Indre 2');
+    await page.keyboard.press('Control+Enter');
+    expect(await parentOf('Indre 2')).toBe(outerId);
+
+    // Træk Indre 2 ud af rammen: den forlader den.
+    const inner2 = await stableBox(node(page, 'Indre 2'));
+    await dragBy(page, inner2.x + inner2.width / 2, inner2.y + inner2.height / 2, 420, 0);
+    expect(await parentOf('Indre 2')).toBeNull();
+
+    // … og tilbage ind (under Indre, inden for rammen): rammen fremhæves under træk.
+    const out = await stableBox(node(page, 'Indre 2'));
+    const target = await stableBox(node(page, 'Indre'));
+    const frameBox = await stableBox(frame);
+    const drop = { x: target.x + target.width / 2, y: frameBox.y + frameBox.height - 10 };
+    await page.mouse.move(out.x + out.width / 2, out.y + out.height / 2);
+    await page.mouse.down();
+    // Lille første ryk: React Flow starter først trækket efter nogle pixel.
+    await page.mouse.move(out.x + out.width / 2 + 3, out.y + out.height / 2 + 3, { steps: 3 });
+    await page.mouse.move(drop.x, drop.y, { steps: 12 });
+    await expect(frame.locator('.st-drop')).toBeVisible();
+    await expect(node(page, 'Indre').locator('.st-drop')).toHaveCount(0);
+    await page.mouse.up();
+    expect(await parentOf('Indre 2')).toBe(outerId);
+    await expect(page.locator('.st-drop')).toHaveCount(0);
+
+    // Klik inde i rammens tomme flade går igennem (dobbeltklik laver en tilstand dér).
+    const box = await stableBox(frame);
+    const inside = { x: box.x + box.width - 16, y: box.y + box.height - 16 };
+    await page.mouse.dblclick(inside.x, inside.y);
+    await expect(editor).toBeFocused();
+    await page.keyboard.type('Fra dobbeltklik');
+    await page.keyboard.press('Control+Enter');
+    expect(await parentOf('Fra dobbeltklik')).toBe(outerId);
+
+    // Træk i rammens hoved: indholdet følger med.
+    const before = (await docState(page)).nodes.find((n) => n.text === 'Indre')?.data as {
+      x: number;
+      y: number;
+    };
+    const header = await stableBox(frame.locator('.st-composite-header'));
+    await dragBy(page, header.x + 12, header.y + header.height / 2, 160, 80);
+    const after = (await docState(page)).nodes.find((n) => n.text === 'Indre')?.data as {
+      x: number;
+      y: number;
+    };
+    expect(after.x - before.x).toBeGreaterThan(80);
+    expect(after.y - before.y).toBeGreaterThan(40);
+    expect(await parentOf('Indre')).toBe(outerId);
+
+    // Slet rammen: indholdet forsvinder med, og fortryd bringer det hele tilbage.
+    await frame.locator('.st-composite-header').click();
+    await page.keyboard.press('Delete');
+    let doc = await docState(page);
+    expect(doc.nodes.map((n) => n.type)).toEqual(['uml.initial']);
+    await page.keyboard.press('Control+z');
+    doc = await docState(page);
+    expect(doc.nodes).toHaveLength(5);
+    expect(doc.nodes.filter((n) => n.data.parent === outerId)).toHaveLength(3);
+  });
+
   test('start, slut og valg; ugyldige transitioner afvises', async ({ page }) => {
     await page.getByRole('button', { name: 'Valg', exact: true }).click();
     await page.getByRole('button', { name: 'Slut', exact: true }).click();

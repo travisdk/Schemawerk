@@ -56,6 +56,8 @@ export function routeEdges(
   outlines: ReadonlyMap<string, Outline>,
   appearanceOf: (edge: DiagramEdge) => EdgeAppearance | undefined,
   routing: (edge: DiagramEdge) => Routing = () => 'straight',
+  /** Noder en forbindelse må krydse med rette vinkler (fx rammer der omslutter dens ender). */
+  passable?: (edge: DiagramEdge) => ReadonlySet<string>,
 ): Map<string, EdgeLayout> {
   const routable = edges.filter(
     (e) => outlines.has(e.source) && outlines.has(e.target) && appearanceOf(e),
@@ -65,7 +67,29 @@ export function routeEdges(
   const orthogonal = routeOrthogonalEdges(
     routable.filter((e) => e.source !== e.target && routing(e) === 'orthogonal'),
     outlines,
+    // Router-kanterne er netop de DiagramEdge-objekter der sendes ind.
+    passable ? (e) => passable(e as DiagramEdge) : undefined,
   );
+  // Retvinklede forbindelser mellem samme to noder: navnene lægges på hver sin yderside.
+  const pairKey = (e: DiagramEdge) =>
+    e.source < e.target ? `${e.source}\u0000${e.target}` : `${e.target}\u0000${e.source}`;
+  const middles = new Map<string, { id: string; mid: Point }[]>();
+  for (const edge of routable) {
+    const path = orthogonal.get(edge.id);
+    const appearance = appearanceOf(edge);
+    if (!path || !appearance) continue;
+    const mid = finishPath(appearance.style, labelsOf(edge, appearance), path).midPoint;
+    const key = pairKey(edge);
+    middles.set(key, [...(middles.get(key) ?? []), { id: edge.id, mid }]);
+  }
+  const awayFrom = (edge: DiagramEdge): Point | undefined => {
+    const others = (middles.get(pairKey(edge)) ?? []).filter((m) => m.id !== edge.id);
+    if (others.length === 0) return undefined;
+    return {
+      x: others.reduce((sum, m) => sum + m.mid.x, 0) / others.length,
+      y: others.reduce((sum, m) => sum + m.mid.y, 0) / others.length,
+    };
+  };
   const result = new Map<string, EdgeLayout>();
   for (const edge of routable) {
     const appearance = appearanceOf(edge);
@@ -75,7 +99,7 @@ export function routeEdges(
     const labels = labelsOf(edge, appearance);
     const path = orthogonal.get(edge.id);
     const geometry = path
-      ? finishPath(appearance.style, labels, onOutlines(path, source, target))
+      ? finishPath(appearance.style, labels, onOutlines(path, source, target), awayFrom(edge))
       : edge.source === edge.target
         ? routeSelfLoop(source, appearance.style, labels, offsets.get(edge.id) ?? 0)
         : (routing(edge) === 'orthogonal' ? routeOrthogonal : routeRelation)(

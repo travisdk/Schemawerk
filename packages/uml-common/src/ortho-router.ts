@@ -53,6 +53,9 @@ function portPoint(rect: Rect, side: Side, along: number): Point {
 const midAlong = (rect: Rect, side: Side) =>
   isVerticalSide(side) ? rect.y + rect.height / 2 : rect.x + rect.width / 2;
 
+/** Afstand mellem lige forbindelser der ellers ville ligge oven i hinanden. */
+const PARALLEL_GAP = 16;
+
 interface Port {
   readonly side: Side;
   readonly point: Point;
@@ -296,8 +299,15 @@ export function simplify(points: readonly Point[]): Point[] {
 export function routeOrthogonalEdges(
   edges: readonly OrthoEdge[],
   rects: ReadonlyMap<string, Rect & { readonly shape?: string }>,
+  passable?: (edge: OrthoEdge) => ReadonlySet<string>,
 ): Map<string, Point[]> {
-  const obstacles = [...rects.values()];
+  const all = [...rects.values()];
+  // Rammer en forbindelse må gå igennem (fx en sammensat tilstand om dens ende).
+  const obstaclesFor = (edge: OrthoEdge): readonly Rect[] => {
+    const open = passable?.(edge);
+    if (!open || open.size === 0) return all;
+    return [...rects].filter(([id]) => !open.has(id)).map(([, r]) => r);
+  };
   const result = new Map<string, Point[]>();
   const first = new Map<string, { start: Port; goal: Port; straight: boolean }>();
   for (const edge of edges) {
@@ -305,7 +315,7 @@ export function routeOrthogonalEdges(
     const target = rects.get(edge.target);
     if (!source || !target) continue;
     const found = search(
-      obstacles,
+      obstaclesFor(edge),
       candidatePorts(source, target),
       candidatePorts(target, source),
       new Map(),
@@ -358,14 +368,27 @@ export function routeOrthogonalEdges(
     const full = isVerticalSide(side) ? rect.height : rect.width;
     const start = (isVerticalSide(side) ? rect.y : rect.x) + (round ? full / 4 : 0);
     const length = round ? full / 2 : full;
+    // Lige forbindelser der deler punkt (fx A → B og B → A), lægges side om side;
+    // rækkefølgen efter id er den samme i begge ender, så de forbliver lige.
+    const along = (p: Point) => (isVerticalSide(side) ? p.y : p.x);
+    const shared = new Map<number, string[]>();
+    for (const entry of entries) {
+      const chosen = first.get(entry.edge.id);
+      if (!chosen || !entry.straight || entries.length === 1) continue;
+      const key = Math.round(along(chosen[entry.end].point));
+      shared.set(key, [...(shared.get(key) ?? []), entry.edge.id]);
+    }
     entries.forEach((entry, i) => {
       const chosen = first.get(entry.edge.id);
       if (!chosen) return;
-      // Lige forbindelser beholder deres punkt; de andre fordeles jævnt.
-      const port =
-        entries.length === 1 || entry.straight
-          ? chosen[entry.end]
-          : makePort(rect, side, start + ((i + 1) * length) / (entries.length + 1));
+      let port: Port;
+      if (entries.length === 1) port = chosen[entry.end];
+      else if (entry.straight) {
+        const own = chosen[entry.end];
+        const group = [...(shared.get(Math.round(along(own.point))) ?? [])].sort();
+        const shift = (group.indexOf(entry.edge.id) - (group.length - 1) / 2) * PARALLEL_GAP;
+        port = shift === 0 ? own : makePort(rect, side, along(own.point) + shift);
+      } else port = makePort(rect, side, start + ((i + 1) * length) / (entries.length + 1));
       fixed.set(entry.edge.id, { ...fixed.get(entry.edge.id), [entry.end]: port });
     });
   }
@@ -374,7 +397,7 @@ export function routeOrthogonalEdges(
   for (const edge of edges) {
     const ports = fixed.get(edge.id);
     if (!ports?.start || !ports.goal) continue;
-    const found = search(obstacles, [ports.start], [ports.goal], usage);
+    const found = search(obstaclesFor(edge), [ports.start], [ports.goal], usage);
     const raw = found ? found.points : [ports.start.point, ports.goal.point];
     // Brug registreres pr. gitterstykke (samme stykker som søgningen ser på).
     for (let i = 1; i < raw.length; i++) {

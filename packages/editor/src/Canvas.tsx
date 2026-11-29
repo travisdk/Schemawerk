@@ -21,7 +21,7 @@ import {
   type Viewport,
 } from '@xyflow/react';
 import type { DiagramDocument, LayoutResult, Point, Rect } from '@diagrammix/core';
-import { combineEffects } from './combine';
+import { combineEffects, independentIds } from './combine';
 import { findConnectTarget, type ConnectTarget } from './connect-target';
 import { useEditor, useEditorStore } from './context';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './flow-elements';
@@ -443,7 +443,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
       if (multiEnabled && state.multi.includes(node.id)) {
         // Hele markeringen flyttes med (kun noder; kanter følger deres ender).
         const origin = new Map<string, Point>();
-        for (const id of state.multi) {
+        for (const id of independentIds(state.type, state.doc, state.multi)) {
           const item = state.layout.nodes.get(id);
           if (item && (state.type.canDrag?.(state.doc, id) ?? false))
             origin.set(id, { x: item.x, y: item.y });
@@ -460,10 +460,13 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
   const onNodeDrag = useCallback<OnNodeDrag<FlowNode>>(
     (event, node) => {
       if (groupDrag) return;
-      const target = findDropTarget(clientPoint(event), node.id);
+      const state = store.getState();
+      const target = state.type.dropContainer
+        ? state.type.dropContainer(state.context(), node.id, node.position)
+        : findDropTarget(clientPoint(event), node.id);
       setDropTarget((current) => (current === target ? current : target));
     },
-    [findDropTarget, groupDrag],
+    [findDropTarget, groupDrag, store],
   );
 
   const onNodeDragStop = useCallback<OnNodeDrag<FlowNode>>(

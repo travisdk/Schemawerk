@@ -10,6 +10,7 @@ import {
 } from '@diagrammix/core';
 import { addFreeNode, connectNodes, findFreeSpot } from '@diagrammix/uml-common';
 import { FINAL_NODE, INITIAL_NODE, STATE_NODE, TRANSITION } from './constants';
+import { ancestorsOf, PARENT_KEY, stateTree } from './hierarchy';
 import { activitiesOf, layoutStateDiagram, measureStateNode } from './layout';
 
 /** En tilstands tekstform: første linje er navnet, resten aktiviteter (fx "entry / tænd lys"). */
@@ -46,20 +47,34 @@ export interface AddOptions {
 export function addStateNode(
   doc: DiagramDocument,
   type: string,
-  options: AddOptions & { readonly spec?: Partial<StateSpec> },
+  options: AddOptions & {
+    readonly spec?: Partial<StateSpec>;
+    /** Den sammensatte tilstand elementet skal ligge i (null/udeladt = øverste niveau). */
+    readonly parent?: string | null;
+  },
 ) {
   const text = type === STATE_NODE ? (options.spec?.name ?? nextStateName(doc)) : '';
   const activities = type === STATE_NODE ? [...(options.spec?.activities ?? [])] : [];
   const size = measureStateNode({ id: '?', type, text, data: { activities } });
+  const parent = options.parent ?? null;
+  // Rammerne om det nye element tæller ikke som optaget plads.
+  const around = parent ? new Set([parent, ...ancestorsOf(stateTree(doc), parent)]) : new Set();
   const position = options.exact
     ? options.at
-    : findFreeSpot([...layoutStateDiagram(doc).nodes.values()], options.at, size);
+    : findFreeSpot(
+        [...layoutStateDiagram(doc).nodes.values()].filter((r) => !around.has(r.id)),
+        options.at,
+        size,
+      );
   return addFreeNode({
     ...(options.id ? { id: options.id } : {}),
     type,
     text,
     position,
-    ...(activities.length > 0 ? { data: { activities } } : {}),
+    data: {
+      ...(activities.length > 0 ? { activities } : {}),
+      ...(parent ? { [PARENT_KEY]: parent } : {}),
+    },
   });
 }
 
