@@ -407,3 +407,26 @@ describe('UML-tema', () => {
     }
   });
 });
+
+describe('lagdelt arrangering med lange kanter', () => {
+  it('en node i et mellemliggende lag skubbes væk fra en kant der springer laget over', () => {
+    const nodes = ['a', 'b', 'c'].map((id) => ({ id, width: 100, height: 40 }));
+    const positions = arrangeLayered(nodes, [
+      { source: 'a', target: 'b', direction: 'down' },
+      { source: 'b', target: 'c', direction: 'down' },
+      { source: 'a', target: 'c', direction: 'down' },
+    ]);
+    const a = positions.get('a');
+    const b = positions.get('b');
+    const c = positions.get('c');
+    if (!a || !b || !c) throw new Error('mangler positioner');
+    expect(a.y).toBeLessThan(b.y);
+    expect(b.y).toBeLessThan(c.y);
+    // Den lige linje a→c (midte til midte) ved b's højde ligger uden for b.
+    const ax = a.x + 50;
+    const cx = c.x + 50;
+    const t = (b.y + 20 - (a.y + 20)) / (c.y - a.y);
+    const lineX = ax + (cx - ax) * t;
+    expect(lineX < b.x || lineX > b.x + 100).toBe(true);
+  });
+});

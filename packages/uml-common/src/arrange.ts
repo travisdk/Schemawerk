@@ -22,6 +22,10 @@ export interface ArrangeEdge {
 
 export const ARRANGE_GAPS = { column: 120, row: 96 } as const;
 
+/** Bredden af en usynlig pladsholder for en kant der springer rækker over. */
+const DUMMY_WIDTH = 48;
+const DUMMY_PREFIX = '\u0000dummy:';
+
 /**
  * Rækker via længste sti over "skal ligge under"-krav. Cykler (fx A ⇄ B i et
  * tilstandsdiagram) brydes ved en dybde-først-søgning fra kilderne, hvor
@@ -113,15 +117,38 @@ export function arrangeLayered(
     nodes.map((n) => n.id),
     edges,
   );
+  const known = new Set(nodes.map((n) => n.id));
   const neighbors = new Map<string, string[]>();
-  for (const e of edges) {
-    if (e.source === e.target) continue;
-    neighbors.set(e.source, [...(neighbors.get(e.source) ?? []), e.target]);
-    neighbors.set(e.target, [...(neighbors.get(e.target) ?? []), e.source]);
-  }
+  const link = (a: string, b: string) => {
+    neighbors.set(a, [...(neighbors.get(a) ?? []), b]);
+    neighbors.set(b, [...(neighbors.get(b) ?? []), a]);
+  };
+  // En kant der springer rækker over, får en usynlig pladsholder i hver
+  // mellemliggende række. Så optager den plads der, og noder i de rækker
+  // skubbes til siden i stedet for at ligge oven på kanten.
+  const dummies: ArrangeNode[] = [];
+  edges.forEach((e, index) => {
+    if (e.source === e.target || !known.has(e.source) || !known.has(e.target)) return;
+    const from = rank.get(e.source) ?? 0;
+    const to = rank.get(e.target) ?? 0;
+    if (Math.abs(to - from) <= 1) {
+      link(e.source, e.target);
+      return;
+    }
+    const step = to > from ? 1 : -1;
+    let previous = e.source;
+    for (let r = from + step; r !== to; r += step) {
+      const id = `${DUMMY_PREFIX}${index}:${r}`;
+      dummies.push({ id, width: DUMMY_WIDTH, height: 0 });
+      rank.set(id, r);
+      link(previous, id);
+      previous = id;
+    }
+    link(previous, e.target);
+  });
 
   const rows: ArrangeNode[][] = [];
-  for (const n of nodes) (rows[rank.get(n.id) ?? 0] ??= []).push(n);
+  for (const n of [...nodes, ...dummies]) (rows[rank.get(n.id) ?? 0] ??= []).push(n);
   const filled = rows.filter((r): r is ArrangeNode[] => Array.isArray(r) && r.length > 0);
 
   const centerX = new Map<string, number>();
@@ -170,7 +197,7 @@ export function arrangeLayered(
   }
   // Til sidst: naboer i samme række (fx associationer) samles ved én omgang efter alle naboer.
   for (let i = 0; i < filled.length; i++) {
-    const all = new Set(nodes.map((n) => n.id));
+    const all = new Set([...nodes, ...dummies].map((n) => n.id));
     filled[i] = reorder(filled[i] ?? [], all);
     place(filled[i] ?? []);
   }
@@ -179,6 +206,7 @@ export function arrangeLayered(
   let y = 0;
   for (const row of filled) {
     for (const n of row) {
+      if (n.id.startsWith(DUMMY_PREFIX)) continue;
       positions.set(n.id, { x: snap((centerX.get(n.id) ?? 0) - n.width / 2), y: snap(y) });
     }
     y += Math.max(...row.map((n) => n.height)) + ARRANGE_GAPS.row;

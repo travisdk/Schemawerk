@@ -331,3 +331,36 @@ describe('validering og SVG', () => {
     expect(svg.match(/data-node=/g)).toHaveLength(12);
   });
 });
+
+describe('import af forgreninger', () => {
+  it('en gren der springer et trin over, går ikke gennem en anden handling', () => {
+    const doc = fromMermaidActivity(
+      [
+        'flowchart TD',
+        '  A([Start]) --> B[Modtag ordre]',
+        '  B --> C{På lager?}',
+        '  C -->|ja| D[Send vare]',
+        '  C -->|nej| E[Bestil hjem]',
+        '  E --> D',
+        '  D --> F([Slut])',
+      ].join('\n'),
+    );
+    const layout = layoutActivityDiagram(doc);
+    const id = (text: string) => doc.nodes.find((n) => n.text === text)?.id ?? '';
+    // "ja"-grenen: fra beslutningen direkte til "Send vare".
+    const ja = doc.edges.find(
+      (e) => e.target === id('Send vare') && e.source !== id('Bestil hjem'),
+    );
+    const edge = layout.edges.get(ja?.id ?? '');
+    const hjem = layout.nodes.get(id('Bestil hjem'));
+    if (!edge || !hjem) throw new Error('mangler gren eller handling');
+    // Ingen punkter på den lige "ja"-linje må ligge inde i "Bestil hjem".
+    const { sourcePoint: a, targetPoint: b } = edge;
+    for (let i = 1; i < 50; i++) {
+      const p = { x: a.x + ((b.x - a.x) * i) / 50, y: a.y + ((b.y - a.y) * i) / 50 };
+      const inside =
+        p.x > hjem.x && p.x < hjem.x + hjem.width && p.y > hjem.y && p.y < hjem.y + hjem.height;
+      expect(inside).toBe(false);
+    }
+  });
+});
