@@ -26,9 +26,16 @@ export function renderClassDiagramSvg(
     const { x, y, width, height } = node;
     out.push(`<g data-node="${escapeXml(node.id)}">`);
     if (d.kind === 'class') {
+      const header =
+        d.stereotype === 'interface'
+          ? c.headerInterface
+          : d.stereotype === 'enumeration'
+            ? c.headerEnum
+            : c.header;
+      const r = 8;
       out.push(
-        `<rect x="${round2(x)}" y="${round2(y)}" width="${round2(width)}" height="${round2(height)}" rx="4" fill="${c.surface}" stroke="${c.line}" stroke-width="1.4"/>`,
-        `<path d="M ${round2(x + 0.7)} ${round2(y + d.headerHeight)} V ${round2(y + 4)} Q ${round2(x + 0.7)} ${round2(y + 0.7)} ${round2(x + 4)} ${round2(y + 0.7)} H ${round2(x + width - 4)} Q ${round2(x + width - 0.7)} ${round2(y + 0.7)} ${round2(x + width - 0.7)} ${round2(y + 4)} V ${round2(y + d.headerHeight)} Z" fill="${c.header}"/>`,
+        `<rect x="${round2(x)}" y="${round2(y)}" width="${round2(width)}" height="${round2(height)}" rx="${r}" fill="${c.surface}"/>`,
+        `<path d="M ${round2(x)} ${round2(y + d.headerHeight)} V ${round2(y + r)} Q ${round2(x)} ${round2(y)} ${round2(x + r)} ${round2(y)} H ${round2(x + width - r)} Q ${round2(x + width)} ${round2(y)} ${round2(x + width)} ${round2(y + r)} V ${round2(y + d.headerHeight)} Z" fill="${header}"/>`,
       );
       let ty = y + CLASS_STYLE.headerPaddingY;
       if (d.stereotype) {
@@ -53,18 +60,18 @@ export function renderClassDiagramSvg(
         { top: y + d.headerHeight, items: d.attributes },
         { top: y + d.headerHeight + d.attributesHeight, items: d.operations },
       ];
-      for (const section of sections) {
+      sections.forEach((section, index) => {
         out.push(
-          `<line x1="${round2(x)}" y1="${round2(section.top)}" x2="${round2(x + width)}" y2="${round2(section.top)}" stroke="${c.line}" stroke-width="1"/>`,
+          `<line x1="${round2(x)}" y1="${round2(section.top)}" x2="${round2(x + width)}" y2="${round2(section.top)}" stroke="${index === 0 ? c.border : c.divider}" stroke-width="1"/>`,
         );
         section.items.forEach((item, i) => {
           const iy =
             section.top + CLASS_STYLE.compartmentPaddingY + CLASS_STYLE.memberLine * (i + 0.5);
           out.push(text(item, x + CLASS_STYLE.paddingX, iy, { size: CLASS_STYLE.member.size }));
         });
-      }
+      });
       out.push(
-        `<rect x="${round2(x)}" y="${round2(y)}" width="${round2(width)}" height="${round2(height)}" rx="4" fill="none" stroke="${c.line}" stroke-width="1.4"/>`,
+        `<rect x="${round2(x)}" y="${round2(y)}" width="${round2(width)}" height="${round2(height)}" rx="8" fill="none" stroke="${c.border}" stroke-width="1.2"/>`,
       );
     } else {
       const f = NOTE_STYLE.fold;

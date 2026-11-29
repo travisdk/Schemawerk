@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createDocument, type DiagramDocument } from '@diagrammix/core';
 import { arrangeLayered } from './arrange';
@@ -14,6 +15,7 @@ import {
 import { clipToRect, rectsOverlap, snap } from './geometry';
 import { endShape, routeOrthogonal, routeRelation } from './relations';
 import { DOCUMENT_STYLE, routingOf } from './route-edges';
+import { UML_THEME } from './svg';
 import { copyElements, freeformLineStyles, pasteElements } from './type-kit';
 
 function doc(): DiagramDocument {
@@ -370,5 +372,38 @@ describe('linjeføring med rette vinkler', () => {
       .setLineStyle(ctx(one, 'e_ab'), 'orthogonal')
       ?.command?.apply(one).doc;
     expect(back?.styles.e_ab).toBeUndefined();
+  });
+});
+
+describe('UML-tema', () => {
+  it('CSS-variablerne har samme farver som UML_THEME (lærred = eksport)', () => {
+    const css = readFileSync(new URL('./react/uml.css', import.meta.url), 'utf8');
+    const vars = {
+      line: 'line',
+      border: 'border',
+      divider: 'divider',
+      surface: 'surface',
+      header: 'header',
+      'header-interface': 'headerInterface',
+      'header-enum': 'headerEnum',
+      tint: 'tint',
+      note: 'noteFill',
+      'note-line': 'noteLine',
+    } as const;
+    const blocks = {
+      light: css.slice(css.indexOf(':root {'), css.indexOf('@media')),
+      dark: css.slice(css.indexOf(":root[data-theme='dark']")),
+      darkMedia: css.slice(css.indexOf('@media'), css.indexOf(":root[data-theme='dark']")),
+    };
+    for (const [block, theme] of [
+      [blocks.light, UML_THEME.light],
+      [blocks.dark, UML_THEME.dark],
+      [blocks.darkMedia, UML_THEME.dark],
+    ] as const) {
+      for (const [name, key] of Object.entries(vars)) {
+        const value = new RegExp(`--uml-${name}:\\s*([^;]+);`).exec(block)?.[1];
+        expect(value, `--uml-${name}`).toBe(theme[key]);
+      }
+    }
   });
 });

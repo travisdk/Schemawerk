@@ -4,8 +4,9 @@
   inset: 0;
   box-sizing: border-box;
   background: var(--uml-surface);
-  border: 1.4px solid var(--uml-line);
-  border-radius: 4px;
+  border: 1.2px solid var(--uml-border);
+  border-radius: 8px;
+  box-shadow: var(--uml-shadow);
   color: var(--dmx-ink);
   overflow: visible;
 }
@@ -13,9 +14,18 @@
 .uml-class-header {
   box-sizing: border-box;
   background: var(--uml-header);
-  border-radius: 3px 3px 0 0;
+  border-radius: 7px 7px 0 0;
   text-align: center;
   white-space: nowrap;
+}
+
+/* Overskriftens farve efter slags: interface og enumeration skiller sig ud. */
+.uml-class[data-stereotype='interface'] .uml-class-header {
+  background: var(--uml-header-interface);
+}
+
+.uml-class[data-stereotype='enumeration'] .uml-class-header {
+  background: var(--uml-header-enum);
 }
 
 .uml-stereotype {
@@ -24,8 +34,12 @@
 
 .uml-compartment {
   box-sizing: border-box;
-  border-top: 1px solid var(--uml-line);
+  border-top: 1px solid var(--uml-divider);
   white-space: pre;
+}
+
+.uml-compartment:first-of-type {
+  border-top-color: var(--uml-border);
 }
 
 .uml-class-selected,
@@ -34,9 +48,10 @@
 }
 
 .uml-class-selected {
+  border-color: var(--dmx-focus);
   box-shadow:
-    0 0 0 3px var(--dmx-bg),
-    0 0 0 5px var(--dmx-focus);
+    0 0 0 3px color-mix(in srgb, var(--dmx-focus) 22%, transparent),
+    var(--uml-shadow);
 }
 
 .uml-note {
@@ -49,6 +64,7 @@
   position: absolute;
   inset: 0;
   overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(16, 24, 40, 0.08));
 }
 
 .uml-note-shape path {

@@ -8,8 +8,9 @@
 }
 
 .st-state {
-  border: 1.4px solid var(--uml-line);
+  border: 1.2px solid var(--uml-border);
   background: var(--uml-surface);
+  box-shadow: var(--uml-shadow);
 }
 
 .st-name {
@@ -21,14 +22,15 @@
 }
 
 .st-activities {
-  border-top: 1px solid var(--uml-line);
+  border-top: 1px solid var(--uml-divider);
   white-space: pre;
 }
 
 .st-state.st-selected {
+  border-color: var(--dmx-focus);
   box-shadow:
-    0 0 0 3px var(--dmx-bg),
-    0 0 0 5px var(--dmx-focus);
+    0 0 0 3px color-mix(in srgb, var(--dmx-focus) 22%, transparent),
+    var(--uml-shadow);
 }
 
 .st-pseudo-shape {
@@ -61,4 +63,10 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.st-pseudo[data-kind='choice'] .st-ring {
+  fill: var(--uml-tint);
+  stroke: var(--uml-border);
+  stroke-width: 1.2px;
 }

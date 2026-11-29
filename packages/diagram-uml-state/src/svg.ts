@@ -29,11 +29,11 @@ export function renderStateSvg(
       );
     } else if (d.kind === 'choice') {
       out.push(
-        `<path d="M ${round2(cx)} ${round2(y)} L ${round2(x + w)} ${round2(cy)} L ${round2(cx)} ${round2(y + h)} L ${round2(x)} ${round2(cy)} Z" fill="${c.surface}" stroke="${c.line}" stroke-width="1.4"/>`,
+        `<path d="M ${round2(cx)} ${round2(y)} L ${round2(x + w)} ${round2(cy)} L ${round2(cx)} ${round2(y + h)} L ${round2(x)} ${round2(cy)} Z" fill="${c.tint}" stroke="${c.border}" stroke-width="1.2"/>`,
       );
     } else {
       out.push(
-        `<rect x="${round2(x)}" y="${round2(y)}" width="${round2(w)}" height="${round2(h)}" rx="${STATE_STYLE.radius}" fill="${c.surface}" stroke="${c.line}" stroke-width="1.4"/>`,
+        `<rect x="${round2(x)}" y="${round2(y)}" width="${round2(w)}" height="${round2(h)}" rx="${STATE_STYLE.radius}" fill="${c.surface}" stroke="${c.border}" stroke-width="1.2"/>`,
       );
       const nameY =
         d.activities.length > 0 ? y + STATE_STYLE.paddingY + STATE_STYLE.nameLine / 2 : cy;
@@ -43,7 +43,7 @@ export function renderStateSvg(
       if (d.activities.length > 0) {
         const lineY = y + STATE_STYLE.paddingY + STATE_STYLE.nameLine + 3;
         out.push(
-          `<line x1="${round2(x)}" y1="${round2(lineY)}" x2="${round2(x + w)}" y2="${round2(lineY)}" stroke="${c.line}" stroke-width="1"/>`,
+          `<line x1="${round2(x)}" y1="${round2(lineY)}" x2="${round2(x + w)}" y2="${round2(lineY)}" stroke="${c.divider}" stroke-width="1"/>`,
         );
         d.activities.forEach((a, i) => {
           const ay = lineY + 3 + STATE_STYLE.activityLine * (i + 0.5);

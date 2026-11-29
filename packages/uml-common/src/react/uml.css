@@ -1,28 +1,47 @@
 /* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* UML-farver: samme værdier som UML_THEME i svg.ts (tjekkes af en test). */
 :root {
-  --uml-line: #3d424b;
+  --uml-line: #4b5565;
+  --uml-border: #9aa4b2;
+  --uml-divider: #dde2e8;
   --uml-surface: #ffffff;
-  --uml-header: #eef3f2;
-  --uml-note: #fbf4dc;
-  --uml-note-line: #b69b52;
+  --uml-header: #e7f3f0;
+  --uml-header-interface: #e6eefb;
+  --uml-header-enum: #fbf1dd;
+  --uml-tint: #eef7f5;
+  --uml-note: #fdf6dc;
+  --uml-note-line: #d4b04f;
+  --uml-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 12px -4px rgba(16, 24, 40, 0.12);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --uml-line: #c4c1ba;
-    --uml-surface: #1e2126;
-    --uml-header: #243231;
-    --uml-note: #3a3424;
-    --uml-note-line: #bfa45f;
+    --uml-line: #b5bcc8;
+    --uml-border: #4f5867;
+    --uml-divider: #2d333c;
+    --uml-surface: #1b1e24;
+    --uml-header: #1d3431;
+    --uml-header-interface: #1e2a40;
+    --uml-header-enum: #382d18;
+    --uml-tint: #1b2b29;
+    --uml-note: #38311f;
+    --uml-note-line: #a88a3c;
+    --uml-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px -4px rgba(0, 0, 0, 0.55);
   }
 }
 
 :root[data-theme='dark'] {
-  --uml-line: #c4c1ba;
-  --uml-surface: #1e2126;
-  --uml-header: #243231;
-  --uml-note: #3a3424;
-  --uml-note-line: #bfa45f;
+  --uml-line: #b5bcc8;
+  --uml-border: #4f5867;
+  --uml-divider: #2d333c;
+  --uml-surface: #1b1e24;
+  --uml-header: #1d3431;
+  --uml-header-interface: #1e2a40;
+  --uml-header-enum: #382d18;
+  --uml-tint: #1b2b29;
+  --uml-note: #38311f;
+  --uml-note-line: #a88a3c;
+  --uml-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px -4px rgba(0, 0, 0, 0.55);
 }
 
 .uml-relation {

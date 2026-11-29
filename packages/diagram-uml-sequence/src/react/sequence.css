@@ -22,9 +22,10 @@
   justify-content: center;
   text-align: center;
   white-space: pre;
-  border: 1.4px solid var(--uml-line);
-  border-radius: 4px;
+  border: 1.2px solid var(--uml-border);
+  border-radius: 8px;
   background: var(--uml-header);
+  box-shadow: var(--uml-shadow);
 }
 
 .seq-figure {
@@ -70,9 +71,10 @@
 }
 
 .seq-selected .seq-box {
+  border-color: var(--dmx-focus);
   box-shadow:
-    0 0 0 3px var(--dmx-bg),
-    0 0 0 5px var(--dmx-focus);
+    0 0 0 3px color-mix(in srgb, var(--dmx-focus) 22%, transparent),
+    var(--uml-shadow);
 }
 
 .seq-selected .seq-lifeline::before {
@@ -110,8 +112,9 @@
 .seq-bar {
   position: absolute;
   box-sizing: border-box;
-  border: 1.2px solid var(--uml-line);
-  background: var(--uml-surface);
+  border: 1.2px solid var(--uml-border);
+  border-radius: 2px;
+  background: var(--uml-header);
 }
 
 .seq-selected .seq-bar {
@@ -127,11 +130,12 @@
 }
 
 .seq-fragment {
-  border: 1.2px solid var(--uml-line);
+  border: 1.2px solid var(--uml-border);
+  border-radius: 4px;
 }
 
 .seq-else {
-  border-top: 1.2px dashed var(--uml-line);
+  border-top: 1.2px dashed var(--uml-border);
 }
 
 .seq-tab {
@@ -145,7 +149,7 @@
 
 .seq-tab path {
   fill: var(--uml-header);
-  stroke: var(--uml-line);
+  stroke: var(--uml-border);
   stroke-width: 1.2px;
 }
 

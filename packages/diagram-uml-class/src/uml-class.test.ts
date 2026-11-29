@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { UML_THEME } from '@diagrammix/uml-common';
 import { describe, expect, it } from 'vitest';
 import {
   applyEffect,
@@ -574,6 +575,6 @@ describe('SVG', () => {
     expect(svg).toContain('afgiver');
     expect(svg).toContain('stroke-dasharray="6 4"');
     expect(svg.match(/data-node=/g)).toHaveLength(4);
-    expect(svg).toContain('#16181c');
+    expect(svg).toContain(UML_THEME.dark.background);
   });
 });

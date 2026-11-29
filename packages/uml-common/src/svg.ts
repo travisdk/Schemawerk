@@ -3,27 +3,40 @@ import { FONT_FAMILY, type Rect, type ThemeName } from '@diagrammix/core';
 import { round2 } from './geometry';
 import type { EndShape, RelationGeometry } from './relations';
 
-/** Neutrale UML-farver, så diagrammerne er rolige og printvenlige. */
+/**
+ * UML-farverne. CSS-variablerne i react/uml.css skal have samme værdier
+ * (tjekkes af en test), så lærredet og eksporten ser ens ud.
+ */
 export const UML_THEME = {
   light: {
-    background: '#fbfaf7',
+    background: '#f7f8fa',
     surface: '#ffffff',
-    header: '#eef3f2',
-    ink: '#22252b',
-    line: '#3d424b',
-    muted: '#6b707a',
-    noteFill: '#fbf4dc',
-    noteLine: '#b69b52',
+    header: '#e7f3f0',
+    headerInterface: '#e6eefb',
+    headerEnum: '#fbf1dd',
+    ink: '#18202e',
+    line: '#4b5565',
+    border: '#9aa4b2',
+    divider: '#dde2e8',
+    muted: '#667085',
+    tint: '#eef7f5',
+    noteFill: '#fdf6dc',
+    noteLine: '#d4b04f',
   },
   dark: {
-    background: '#16181c',
-    surface: '#1e2126',
-    header: '#243231',
-    ink: '#e7e5e0',
-    line: '#c4c1ba',
-    muted: '#9a9ea7',
-    noteFill: '#3a3424',
-    noteLine: '#bfa45f',
+    background: '#111318',
+    surface: '#1b1e24',
+    header: '#1d3431',
+    headerInterface: '#1e2a40',
+    headerEnum: '#382d18',
+    ink: '#eceef2',
+    line: '#b5bcc8',
+    border: '#4f5867',
+    divider: '#2d333c',
+    muted: '#98a2b3',
+    tint: '#1b2b29',
+    noteFill: '#38311f',
+    noteLine: '#a88a3c',
   },
 } as const satisfies Record<ThemeName, Record<string, string>>;
 

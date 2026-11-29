@@ -9,8 +9,9 @@
 }
 
 .act-action {
-  border: 1.4px solid var(--uml-line);
-  background: var(--uml-surface);
+  border: 1.2px solid var(--uml-border);
+  background: var(--uml-tint);
+  box-shadow: var(--uml-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -19,9 +20,10 @@
 }
 
 .act-action.act-selected {
+  border-color: var(--dmx-focus);
   box-shadow:
-    0 0 0 3px var(--dmx-bg),
-    0 0 0 5px var(--dmx-focus);
+    0 0 0 3px color-mix(in srgb, var(--dmx-focus) 22%, transparent),
+    var(--uml-shadow);
 }
 
 .act-shape {
@@ -51,8 +53,9 @@
 }
 
 .act-lane {
-  border: 1.2px solid var(--uml-line);
-  background: color-mix(in srgb, var(--uml-surface) 45%, transparent);
+  border: 1.2px solid var(--uml-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--uml-surface) 50%, transparent);
 }
 
 .act-lane-selected {
@@ -64,7 +67,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid var(--uml-line);
+  border-bottom: 1px solid var(--uml-divider);
+  border-radius: 9px 9px 0 0;
   cursor: grab;
 }
 
@@ -108,4 +112,10 @@
 
 .act-lane .act-editor {
   top: 16px;
+}
+
+.act-control[data-kind='decision'] .act-ring {
+  fill: var(--uml-tint);
+  stroke: var(--uml-border);
+  stroke-width: 1.2px;
 }

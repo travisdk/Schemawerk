@@ -36,12 +36,12 @@ export function renderUseCaseSvg(
     out.push(`<g data-node="${escapeXml(node.id)}">`);
     if (d.kind === 'system') {
       out.push(
-        `<rect x="${round2(x)}" y="${round2(y)}" width="${round2(width)}" height="${round2(height)}" rx="6" fill="${c.surface}" fill-opacity="0.55" stroke="${c.line}" stroke-width="1.4"/>`,
+        `<rect x="${round2(x)}" y="${round2(y)}" width="${round2(width)}" height="${round2(height)}" rx="12" fill="${c.surface}" fill-opacity="0.6" stroke="${c.border}" stroke-width="1.2"/>`,
         text(d.title, x + width / 2, y + SYSTEM_STYLE.title / 2 + 4, SYSTEM_STYLE.font.size, 700),
       );
     } else if (d.kind === 'usecase') {
       out.push(
-        `<ellipse cx="${round2(x + width / 2)}" cy="${round2(y + height / 2)}" rx="${round2(width / 2)}" ry="${round2(height / 2)}" fill="${c.surface}" stroke="${c.line}" stroke-width="1.4"/>`,
+        `<ellipse cx="${round2(x + width / 2)}" cy="${round2(y + height / 2)}" rx="${round2(width / 2)}" ry="${round2(height / 2)}" fill="${c.tint}" stroke="${c.border}" stroke-width="1.2"/>`,
       );
       const top = y + height / 2 - (d.lines.length * USECASE_STYLE.line) / 2;
       d.lines.forEach((l, i) =>

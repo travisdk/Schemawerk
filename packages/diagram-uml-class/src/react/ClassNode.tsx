@@ -41,6 +41,7 @@ export function ClassNode(props: DiagramNodeProps) {
     <div
       className={selected ? 'uml-class uml-class-selected' : 'uml-class'}
       data-kind="class"
+      data-stereotype={d.stereotype ?? undefined}
       onPointerDownCapture={clicked.onPointerDownCapture}
     >
       <div

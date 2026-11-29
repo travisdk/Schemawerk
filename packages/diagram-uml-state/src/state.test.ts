@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { UML_THEME } from '@diagrammix/uml-common';
 import { describe, expect, it } from 'vitest';
 import {
   applyEffect,
@@ -335,6 +336,6 @@ describe('validering og SVG', () => {
     expect(svg).toContain('entry / tænd motor');
     expect(svg).toContain('stop [ingen fejl]');
     expect(svg.match(/data-node=/g)).toHaveLength(5);
-    expect(svg).toContain('#16181c');
+    expect(svg).toContain(UML_THEME.dark.background);
   });
 });

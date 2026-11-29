@@ -55,7 +55,7 @@ export function renderSequenceSvg(
       );
     } else {
       out.push(
-        `<rect x="${r(node.x)}" y="${r(node.y)}" width="${r(node.width)}" height="${r(d.headerHeight)}" rx="4" fill="${c.header}" stroke="${c.line}" stroke-width="1.4"/>`,
+        `<rect x="${r(node.x)}" y="${r(node.y)}" width="${r(node.width)}" height="${r(d.headerHeight)}" rx="8" fill="${c.header}" stroke="${c.border}" stroke-width="1.2"/>`,
       );
       const top = node.y + d.headerHeight / 2 - (d.lines.length * SEQ_STYLE.line) / 2;
       d.lines.forEach((l, i) =>
@@ -66,7 +66,7 @@ export function renderSequenceSvg(
     }
     for (const bar of d.bars) {
       out.push(
-        `<rect x="${r(cx + bar.x)}" y="${r(node.y + bar.y)}" width="${SEQ_STYLE.barWidth}" height="${r(bar.height)}" fill="${c.surface}" stroke="${c.line}" stroke-width="1.2"/>`,
+        `<rect x="${r(cx + bar.x)}" y="${r(node.y + bar.y)}" width="${SEQ_STYLE.barWidth}" height="${r(bar.height)}" rx="2" fill="${c.header}" stroke="${c.border}" stroke-width="1.2"/>`,
       );
     }
     out.push('</g>');
@@ -81,14 +81,14 @@ export function renderSequenceSvg(
     out.push(`<g data-node="${escapeXml(node.id)}">`);
     if (d.kind === 'fragment') {
       out.push(
-        `<rect x="${r(node.x)}" y="${r(node.y)}" width="${r(node.width)}" height="${r(node.height)}" fill="none" stroke="${c.line}" stroke-width="1.2"/>`,
-        `<path d="${fragmentTabPath(node.x, node.y, d.tabWidth)}" fill="${c.header}" stroke="${c.line}" stroke-width="1.2"/>`,
+        `<rect x="${r(node.x)}" y="${r(node.y)}" width="${r(node.width)}" height="${r(node.height)}" rx="4" fill="none" stroke="${c.border}" stroke-width="1.2"/>`,
+        `<path d="${fragmentTabPath(node.x, node.y, d.tabWidth)}" fill="${c.header}" stroke="${c.border}" stroke-width="1.2"/>`,
         `<text x="${r(node.x + 8)}" y="${r(mid)}" font-size="${SEQ_STYLE.frameFont.size}" font-weight="700" dominant-baseline="central" fill="${c.ink}">${escapeXml(d.operator)}</text>`,
         guardSvg(node.x + d.tabWidth + 8, mid, d.guard),
       );
     } else {
       out.push(
-        `<line x1="${r(node.x)}" y1="${r(node.y)}" x2="${r(node.x + node.width)}" y2="${r(node.y)}" stroke="${c.line}" stroke-width="1.2" stroke-dasharray="${DASH}"/>`,
+        `<line x1="${r(node.x)}" y1="${r(node.y)}" x2="${r(node.x + node.width)}" y2="${r(node.y)}" stroke="${c.border}" stroke-width="1.2" stroke-dasharray="${DASH}"/>`,
         guardSvg(node.x + 8, mid, d.guard),
       );
     }
