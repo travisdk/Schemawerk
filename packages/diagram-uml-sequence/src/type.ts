@@ -68,6 +68,7 @@ function frameAction(operator: string): DiagramAction {
   return {
     id: `frame-${operator}`,
     label: info?.label ?? operator,
+    icon: 'frame',
     group: 'Ramme',
     isEnabled: (ctx) => {
       const fragment = selectedFragment(ctx);
@@ -187,6 +188,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-participant',
     label: 'Ny deltager',
+    icon: 'square-plus',
     shortcut: 'Insert',
     isEnabled: () => true,
     run: newParticipant(PARTICIPANT_NODE),
@@ -194,12 +196,14 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-actor',
     label: 'Ny aktør',
+    icon: 'user-plus',
     isEnabled: () => true,
     run: newParticipant(SEQ_ACTOR_NODE),
   },
   {
     id: 'earlier',
     label: 'Tidligere',
+    icon: 'arrow-up',
     shortcut: 'Alt+↑',
     isEnabled: (ctx) => Boolean(step('y', -1, true)(ctx)),
     run: step('y', -1, true),
@@ -207,6 +211,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'later',
     label: 'Senere',
+    icon: 'arrow-down',
     shortcut: 'Alt+↓',
     isEnabled: (ctx) => Boolean(selectedMessage(ctx) && step('y', 1, true)(ctx)),
     run: step('y', 1, true),
@@ -214,6 +219,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'delete',
     label: 'Slet',
+    icon: 'trash',
     shortcut: 'Delete',
     isEnabled: (ctx) =>
       Boolean(selectedParticipant(ctx) ?? selectedMessage(ctx) ?? selectedFrame(ctx)),
@@ -223,6 +229,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-else',
     label: 'Ny else-gren (fra valgt besked)',
+    icon: 'plus',
     group: 'Ramme',
     isEnabled: (ctx) => {
       const m = selectedMessage(ctx);
@@ -239,6 +246,8 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
   return {
     id: UML_SEQUENCE_TYPE_ID,
     displayName: 'UML-sekvensdiagram',
+    description: 'Deltagere, beskeder i tid, aktiveringer og rammer',
+    icon: 'sequence',
     createEmptyDocument(options = {}) {
       let doc = createDocument({
         id: options.id ?? createId('doc'),

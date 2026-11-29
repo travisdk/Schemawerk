@@ -98,8 +98,12 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .setup(|app| {
-            let menu = build_menu(app.handle())?;
-            app.set_menu(menu)?;
+            // Kun macOS får den native menulinje; på Linux og Windows ville den ligge
+            // som en gammeldags GTK/Win32-menu oven over appens egen værktøjslinje.
+            if cfg!(target_os = "macos") {
+                let menu = build_menu(app.handle())?;
+                app.set_menu(menu)?;
+            }
             Ok(())
         })
         .on_menu_event(|app, event| {

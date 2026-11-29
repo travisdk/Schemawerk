@@ -106,12 +106,14 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-action',
     label: 'Ny handling',
+    icon: 'square-plus',
     shortcut: 'Insert',
     isEnabled: () => true,
     run: newAction,
   },
   {
     id: 'add-decision',
+    icon: 'diamond',
     group: 'Kontrolelement',
     label: 'Beslutning',
     isEnabled: () => true,
@@ -119,6 +121,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-bar',
+    icon: 'columns',
     group: 'Kontrolelement',
     label: 'Fork/join',
     isEnabled: () => true,
@@ -126,6 +129,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-start',
+    icon: 'circle',
     group: 'Kontrolelement',
     label: 'Start',
     isEnabled: () => true,
@@ -133,6 +137,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-end',
+    icon: 'circle-dot',
     group: 'Kontrolelement',
     label: 'Slut',
     isEnabled: () => true,
@@ -140,15 +145,17 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-flow-end',
+    icon: 'circle',
     group: 'Kontrolelement',
     label: 'Flowslut',
     isEnabled: () => true,
     run: addEffect(FLOW_END_NODE),
   },
-  { id: 'add-lane', label: 'Ny bane', isEnabled: () => true, run: newLaneEffect },
+  { id: 'add-lane', label: 'Ny bane', icon: 'columns', isEnabled: () => true, run: newLaneEffect },
   {
     id: 'delete',
     label: 'Slet',
+    icon: 'trash',
     shortcut: 'Delete',
     isEnabled: (ctx) =>
       Boolean(
@@ -159,6 +166,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'arrange',
     label: 'Arrangér',
+    icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,
     run: (ctx) => {
       const command = moveNodes(ctx.doc, arrangeActivity(ctx.doc));
@@ -174,6 +182,8 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
   return {
     id: UML_ACTIVITY_TYPE_ID,
     displayName: 'UML-aktivitetsdiagram',
+    description: 'Handlinger, beslutninger, fork/join og svømmebaner',
+    icon: 'workflow',
     createEmptyDocument(options = {}) {
       let doc = createDocument({
         id: options.id ?? createId('doc'),

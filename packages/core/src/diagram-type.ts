@@ -138,6 +138,8 @@ export interface DiagramAction {
   readonly id: string;
   readonly label: string;
   readonly shortcut?: string;
+  /** Ikonnavn (fx "plus", "trash"); editoren oversætter det til et ikon. */
+  readonly icon?: string;
   /** Handlinger med samme gruppe vises samlet i en menu med gruppens navn. */
   readonly group?: string;
   isEnabled(ctx: EditorContext): boolean;
@@ -155,6 +157,10 @@ export interface DiagramAction {
 export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown> {
   readonly id: string;
   readonly displayName: string;
+  /** Kort beskrivelse til menuen «Ny», fx "Klasser, interfaces og relationer". */
+  readonly description?: string;
+  /** Ikonnavn til menuer og dokumenttitlen; editoren oversætter det til et ikon. */
+  readonly icon?: string;
   createEmptyDocument(options?: { id?: string; title?: string; now?: string }): DiagramDocument;
   layout(doc: DiagramDocument, options?: LayoutOptions): LayoutResult;
   /** Typespecifik validering ud over kernens strukturelle kontrol. */

@@ -167,7 +167,9 @@ apps/
   web/              Vite-app. PlatformServices via File System Access API med fallback til
                     download og filvælger. Autosave til localStorage. Playwright-tests i e2e/.
   desktop/          Tauri v2-app der genbruger editoren. PlatformServices via plugin-dialog og
-                    plugin-fs. Native menu (Fil, Rediger, Vis) med de normale genveje.
+                    plugin-fs. På macOS en native menu (Fil, Rediger, Vis); på Linux og
+                    Windows bruges appens egen værktøjslinje og genveje. Desktop-tests i e2e/
+                    (tauri-driver + WebKitWebDriver + xdotool på Xvfb).
 ```
 
 Afhængighederne går kun én vej: `core` ← `diagram-mindmap`/`uml-common`/`diagram-uml-class`
@@ -204,18 +206,19 @@ pnpm dev:desktop    # desktop-appen (Tauri) med hot reload
 
 ### Scripts i roden
 
-| Script                 | Gør                                                                  |
-| ---------------------- | -------------------------------------------------------------------- |
-| `pnpm dev:web`         | Udviklingsserver for webappen                                        |
-| `pnpm dev:desktop`     | Desktop-appen i udviklingstilstand                                   |
-| `pnpm test`            | Alle tests: unit (Vitest) og end-to-end (Playwright mod prod-build)  |
-| `pnpm verify`          | Fuld verifikation: typecheck, lint, format, unit, e2e og Tauri-build |
-| `pnpm test:unit`       | Kun unit tests                                                       |
-| `pnpm test:e2e`        | Bygger webappen og kører Playwright-testene                          |
-| `pnpm build:web`       | Produktionsbuild af webappen (`apps/web/dist`)                       |
-| `pnpm build:desktop`   | Debug-build af Tauri-appen (uden installationspakker)                |
-| `pnpm typecheck`       | TypeScript strict på alle pakker                                     |
-| `pnpm lint` / `format` | ESLint / Prettier                                                    |
+| Script                 | Gør                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `pnpm dev:web`         | Udviklingsserver for webappen                                                     |
+| `pnpm dev:desktop`     | Desktop-appen i udviklingstilstand                                                |
+| `pnpm test`            | Alle tests: unit (Vitest) og end-to-end (Playwright mod prod-build)               |
+| `pnpm verify`          | Fuld verifikation: typecheck, lint, format, unit, e2e, Tauri-build og desktop-e2e |
+| `pnpm test:unit`       | Kun unit tests                                                                    |
+| `pnpm test:e2e`        | Bygger webappen og kører Playwright-testene                                       |
+| `pnpm test:desktop`    | Desktop-e2e på en virtuel skærm (Xvfb); springes over uden Xvfb                   |
+| `pnpm build:web`       | Produktionsbuild af webappen (`apps/web/dist`)                                    |
+| `pnpm build:desktop`   | Debug-build af Tauri-appen (uden installationspakker)                             |
+| `pnpm typecheck`       | TypeScript strict på alle pakker                                                  |
+| `pnpm lint` / `format` | ESLint / Prettier                                                                 |
 
 Første gang Playwright bruges: `pnpm --filter @diagrammix/web exec playwright install chromium webkit`.
 
@@ -280,7 +283,8 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
    ```
 
    «Ny» og «Importér» er menuer med alle registrerede typer, og filer åbnes med den rigtige
-   type ud fra `diagramType`. Husk også et punkt i desktop-appens native menu
+   type ud fra `diagramType`. Giv typen en `description` og et `icon` (navn fra
+   `packages/editor/src/icons.tsx`) til «Ny»-menuen. Husk også et punkt i macOS' native menu
    (`apps/desktop/src-tauri/src/main.rs` og `runMenuCommand` i `apps/desktop/src/main.tsx`).
 
 5. **Filformat**: ændres strukturen inkompatibelt, hæves `CURRENT_SCHEMA_VERSION` i core, og der
@@ -318,4 +322,5 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
 ## Licenser
 
 Bygget med React, React Flow (`@xyflow/react`, MIT), d3-hierarchy, Zustand, Vite og Tauri.
-Logo, farvepalet og udseende er lavet til Diagrammix.
+Ikoner fra Lucide (`lucide-react`, ISC). Skriften Inter (`@fontsource-variable/inter`, SIL Open
+Font License 1.1) følger med appen. Logo, farvepalet og udseende er lavet til Diagrammix.

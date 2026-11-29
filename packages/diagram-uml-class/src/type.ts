@@ -76,14 +76,16 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-class',
     label: 'Ny klasse',
+    icon: 'square-plus',
     shortcut: 'Insert',
     isEnabled: () => true,
     run: newClassEffect,
   },
-  { id: 'add-note', label: 'Ny note', isEnabled: () => true, run: newNoteEffect },
+  { id: 'add-note', label: 'Ny note', icon: 'note', isEnabled: () => true, run: newNoteEffect },
   {
     id: 'delete',
     label: 'Slet',
+    icon: 'trash',
     shortcut: 'Delete',
     isEnabled: (ctx) => Boolean(selectedNode(ctx) ?? selectedEdge(ctx)),
     run: deleteSelection,
@@ -91,6 +93,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'arrange',
     label: 'Arrangér',
+    icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,
     run: arrangeEffect,
   },
@@ -104,6 +107,8 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
   return {
     id: UML_CLASS_TYPE_ID,
     displayName: 'UML-klassediagram',
+    description: 'Klasser, interfaces, relationer og noter',
+    icon: 'box',
     createEmptyDocument(options = {}) {
       const empty = createDocument({
         id: options.id ?? createId('doc'),

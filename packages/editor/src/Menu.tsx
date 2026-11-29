@@ -1,7 +1,12 @@
+import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Icon } from './icons';
 
 interface DropdownProps {
   readonly label: ReactNode;
+  /** Tilgængeligt navn, hvis det skal være andet end den synlige tekst. */
+  readonly ariaLabel?: string;
+  readonly icon?: string;
   readonly title?: string;
   readonly disabled?: boolean;
   readonly popup: 'menu' | 'true';
@@ -16,6 +21,8 @@ interface DropdownProps {
 export function Dropdown(props: DropdownProps) {
   const {
     label,
+    ariaLabel,
+    icon,
     title,
     disabled,
     popup,
@@ -52,7 +59,8 @@ export function Dropdown(props: DropdownProps) {
     <div className="dmx-menu" ref={root}>
       <button
         type="button"
-        className="dmx-button"
+        className={open ? 'dmx-button dmx-open' : 'dmx-button'}
+        aria-label={ariaLabel}
         aria-haspopup={popup}
         aria-expanded={open}
         aria-controls={panelId}
@@ -60,8 +68,9 @@ export function Dropdown(props: DropdownProps) {
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
       >
+        <Icon name={icon} />
         {label}
-        <span className="dmx-caret" aria-hidden="true" />
+        <ChevronDown className="dmx-caret" size={14} strokeWidth={2} aria-hidden="true" />
       </button>
       {open && !disabled && (
         <div
@@ -81,45 +90,92 @@ export interface MenuItem {
   readonly id: string;
   readonly label: string;
   readonly hint?: string;
+  readonly icon?: string;
+  /** Forklarende linje under navnet (indgår ikke i det tilgængelige navn). */
+  readonly description?: string;
   readonly disabled?: boolean;
+  /** Afkrydsning for valg (menuitemradio). */
+  readonly checked?: boolean;
+  /** Overskrift over punktet, der starter en ny sektion. */
+  readonly section?: string;
   onSelect(): void;
 }
 
 interface MenuProps {
   readonly label: string;
+  readonly ariaLabel?: string;
+  readonly icon?: string;
   readonly title?: string;
   readonly items: readonly MenuItem[];
   readonly align?: 'start' | 'end';
+  readonly wide?: boolean;
   onClose?(): void;
 }
 
-/** Lille rullemenu. */
-export function Menu({ label, title, items, align, onClose }: MenuProps) {
+/** Ét punkt i en menu: ikon, navn (+ beskrivelse) og genvej/endelse. */
+export function MenuEntry(props: {
+  readonly item: MenuItem;
+  readonly radio?: boolean;
+  onClick(): void;
+}) {
+  const { item, radio } = props;
+  return (
+    <>
+      {item.section && (
+        <div className="dmx-menu-section" role="presentation">
+          {item.section}
+        </div>
+      )}
+      <button
+        type="button"
+        role={radio ? 'menuitemradio' : 'menuitem'}
+        aria-checked={radio ? Boolean(item.checked) : undefined}
+        aria-label={item.description ? item.label : undefined}
+        className="dmx-menu-item"
+        disabled={item.disabled}
+        onClick={props.onClick}
+      >
+        <span className="dmx-menu-icon" aria-hidden="true">
+          {radio ? (
+            item.checked && <Check size={15} strokeWidth={2.2} />
+          ) : (
+            <Icon name={item.icon} />
+          )}
+        </span>
+        <span className="dmx-menu-text">
+          <span className="dmx-menu-label">{item.label}</span>
+          {item.description && <span className="dmx-menu-description">{item.description}</span>}
+        </span>
+        {item.hint && <kbd className="dmx-menu-hint">{item.hint}</kbd>}
+      </button>
+    </>
+  );
+}
+
+/** Rullemenu med ikoner, beskrivelser og genveje. */
+export function Menu({ label, ariaLabel, icon, title, items, align, wide, onClose }: MenuProps) {
   return (
     <Dropdown
       label={label}
+      {...(ariaLabel ? { ariaLabel } : {})}
+      {...(icon ? { icon } : {})}
       {...(title ? { title } : {})}
       {...(align ? { align } : {})}
+      {...(wide ? { panelClassName: 'dmx-menu-wide' } : {})}
       popup="menu"
       panelRole="menu"
     >
       {(close) =>
         items.map((item) => (
-          <button
+          <MenuEntry
             key={item.id}
-            type="button"
-            role="menuitem"
-            className="dmx-menu-item"
-            disabled={item.disabled}
+            item={item}
             onClick={() => {
               close();
               item.onSelect();
               onClose?.();
             }}
-          >
-            <span>{item.label}</span>
-            {item.hint && <span className="dmx-menu-hint">{item.hint}</span>}
-          </button>
+          />
         ))
       }
     </Dropdown>

@@ -1,6 +1,8 @@
 export { DiagrammixEditor } from './DiagrammixEditor';
 export type { DiagrammixEditorProps, EditorApi, EditorStatus } from './DiagrammixEditor';
 export { NodeTextEditor } from './NodeTextEditor';
+export { loadEditorFonts } from './fonts';
+export { Icon } from './icons';
 export type { NodeTextEditorProps } from './NodeTextEditor';
 export { useEditor, useEditorStore } from './context';
 export { createEditorStore, isDirty } from './store';

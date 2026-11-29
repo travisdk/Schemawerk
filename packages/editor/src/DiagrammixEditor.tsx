@@ -25,7 +25,8 @@ import {
 } from './file-actions';
 import { ImportDialog } from './ImportDialog';
 import { createCanvasMeasurer } from './measure';
-import { Dropdown, Menu, type MenuItem } from './Menu';
+import { Icon } from './icons';
+import { Dropdown, Menu, MenuEntry, type MenuItem } from './Menu';
 import type { PlatformServices } from './platform';
 import { createEditorStore, isDirty, type EditorStore } from './store';
 import type { EditorRegistry } from './types';
@@ -241,6 +242,8 @@ function EditorShell({
   const newItems: MenuItem[] = registry.types.map((t) => ({
     id: t.id,
     label: t.displayName,
+    ...(t.icon ? { icon: t.icon } : {}),
+    ...(t.description ? { description: t.description } : {}),
     onSelect: () => void api.newDocument(t.id),
   }));
   const exportItems: MenuItem[] = [
@@ -249,229 +252,273 @@ function EditorShell({
           {
             id: 'svg',
             label: 'SVG-billede',
+            icon: 'download',
+            section: 'Billede',
             hint: '.svg',
             onSelect: () => void api.exportAs('svg'),
           },
           {
             id: 'png',
             label: 'PNG-billede',
+            icon: 'download',
             hint: '.png',
             onSelect: () => void api.exportAs('png'),
           },
         ]
       : []),
-    ...(type.textExports ?? []).map((x) => ({
+    ...(type.textExports ?? []).map((x, i) => ({
       id: `text:${x.id}`,
       label: x.label,
+      icon: 'list-tree',
+      ...(i === 0 ? { section: 'Tekst' } : {}),
       hint: `.${x.extension}`,
       onSelect: () => void api.exportAs(`text:${x.id}`),
     })),
   ];
 
+  const runAction = (action: DiagramAction) => {
+    const state = store.getState();
+    state.dispatch(action.run(state.context()));
+    if (!store.getState().editing) refocus();
+  };
+  const actionEntries = groupActions(type.actions ?? []);
+
   return (
     <div className="dmx-app">
       <header className="dmx-toolbar" role="toolbar" aria-label="Værktøjslinje">
-        <div className="dmx-brand" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" className="dmx-logo">
-            <circle cx="12" cy="12" r="3.2" />
-            <path d="M14.8 10.6 C17 8, 18 6.5, 20.5 6.5 M14.8 13.4 C17 16, 18 17.5, 20.5 17.5 M9.2 12 C7 12, 5.5 9, 3.5 9" />
-          </svg>
-          <span>Diagrammix</span>
-        </div>
-        <div className="dmx-group">
-          {newItems.length > 1 ? (
-            <Menu label="Ny" items={newItems} onClose={refocus} />
-          ) : (
-            <ToolButton
-              label="Ny"
-              title={`Nyt dokument (${MOD}N)`}
-              onClick={() => void api.newDocument()}
-            />
-          )}
-          <ToolButton label="Åbn" title={`Åbn (${MOD}O)`} onClick={() => void api.open()} />
-          <ToolButton label="Gem" title={`Gem (${MOD}S)`} onClick={() => void api.save()} />
-          <ToolButton
-            label="Gem som"
-            title={`Gem som (${MOD}Shift+S)`}
-            onClick={() => void api.saveAs()}
-          />
-          <Menu label="Eksportér" items={exportItems} onClose={refocus} />
-          {allImporters.length > 1 ? (
-            <Menu
-              label="Importér"
-              items={allImporters.map((imp) => ({
-                id: imp.id,
-                label: imp.label,
-                hint: `.${imp.extensions[0] ?? 'txt'}`,
-                onSelect: () => api.openImport(imp.id),
-              }))}
-            />
-          ) : allImporters.length === 1 ? (
-            <ToolButton
-              label="Importér"
-              title={`Importér fra ${allImporters[0]?.label ?? ''}`}
-              onClick={() => api.openImport()}
-            />
-          ) : null}
-        </div>
-        <div className="dmx-group">
-          <ToolButton
-            label="Fortryd"
-            title={`Fortryd (${MOD}Z)`}
-            disabled={!canUndo(history)}
-            onClick={() => {
-              api.undo();
-              refocus();
-            }}
-          />
-          <ToolButton
-            label="Gentag"
-            title={`Gentag (${MOD}Y)`}
-            disabled={!canRedo(history)}
-            onClick={() => {
-              api.redo();
-              refocus();
-            }}
-          />
-        </div>
-        <div className="dmx-group">
-          {groupActions(type.actions ?? []).map((entry) =>
-            'group' in entry ? (
-              <Menu
-                key={entry.group}
-                label={entry.group}
-                items={entry.actions.map((action) => ({
-                  id: action.id,
-                  label: action.label,
-                  ...(action.shortcut ? { hint: action.shortcut } : {}),
-                  disabled: !action.isEnabled(ctx),
-                  onSelect: () => {
-                    const state = store.getState();
-                    state.dispatch(action.run(state.context()));
-                    if (!store.getState().editing) refocus();
-                  },
-                }))}
-              />
+        <div className="dmx-toolbar-row">
+          <div className="dmx-brand" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" className="dmx-logo">
+              <rect x="1" y="1" width="22" height="22" rx="6.5" />
+              <circle cx="9" cy="12" r="2.6" />
+              <path d="M11.4 10.9 C13.6 9 14.6 7.8 17.4 7.8 M11.4 13.1 C13.6 15 14.6 16.2 17.4 16.2" />
+            </svg>
+            <span>Diagrammix</span>
+          </div>
+          <div className="dmx-group">
+            {newItems.length > 1 ? (
+              <Menu label="Ny" icon="file-plus" items={newItems} wide onClose={refocus} />
             ) : (
               <ToolButton
-                key={entry.action.id}
-                label={entry.action.label}
-                title={
-                  entry.action.shortcut
-                    ? `${entry.action.label} (${entry.action.shortcut})`
-                    : entry.action.label
-                }
-                disabled={!entry.action.isEnabled(ctx)}
-                onClick={() => {
-                  const state = store.getState();
-                  state.dispatch(entry.action.run(state.context()));
-                  if (!store.getState().editing) refocus();
-                }}
+                label="Ny"
+                icon="file-plus"
+                title={`Nyt dokument (${MOD}N)`}
+                onClick={() => void api.newDocument()}
               />
-            ),
-          )}
+            )}
+            <ToolButton
+              label="Åbn"
+              icon="folder-open"
+              iconOnly
+              title={`Åbn (${MOD}O)`}
+              onClick={() => void api.open()}
+            />
+            <ToolButton
+              label="Gem"
+              icon="save"
+              iconOnly
+              title={`Gem (${MOD}S)`}
+              onClick={() => void api.save()}
+            />
+            <ToolButton
+              label="Gem som"
+              icon="save-all"
+              iconOnly
+              title={`Gem som (${MOD}Shift+S)`}
+              onClick={() => void api.saveAs()}
+            />
+            <Menu label="Eksportér" icon="download" items={exportItems} onClose={refocus} />
+            {allImporters.length > 1 ? (
+              <Menu
+                label="Importér"
+                icon="upload"
+                items={allImporters.map((imp) => ({
+                  id: imp.id,
+                  label: imp.label,
+                  icon: 'list-tree',
+                  hint: `.${imp.extensions[0] ?? 'txt'}`,
+                  onSelect: () => api.openImport(imp.id),
+                }))}
+              />
+            ) : allImporters.length === 1 ? (
+              <ToolButton
+                label="Importér"
+                icon="upload"
+                title={`Importér fra ${allImporters[0]?.label ?? ''}`}
+                onClick={() => api.openImport()}
+              />
+            ) : null}
+          </div>
+          <div className="dmx-group">
+            <ToolButton
+              label="Fortryd"
+              icon="undo"
+              iconOnly
+              title={`Fortryd (${MOD}Z)`}
+              disabled={!canUndo(history)}
+              onClick={() => {
+                api.undo();
+                refocus();
+              }}
+            />
+            <ToolButton
+              label="Gentag"
+              icon="redo"
+              iconOnly
+              title={`Gentag (${MOD}Y)`}
+              disabled={!canRedo(history)}
+              onClick={() => {
+                api.redo();
+                refocus();
+              }}
+            />
+          </div>
+          <div className="dmx-title" title={title}>
+            <Icon name={type.icon} />
+            <span data-testid="document-title">{title}</span>
+            {dirty && (
+              <span className="dmx-dirty" aria-label="Ugemte ændringer" title="Ugemte ændringer" />
+            )}
+          </div>
         </div>
-        {type.connectionKinds && type.connectionKinds.length > 0 && (
-          <div className="dmx-group">
-            <Dropdown
-              label={<span className="dmx-kind-label">Relation: {kindLabel}</span>}
-              title={
-                selectedKind
-                  ? 'Skift typen af den valgte relation'
-                  : 'Typen af nye relationer (træk fra en prik på kanten af et element)'
-              }
-              popup="menu"
-              panelRole="menu"
-            >
-              {(close) =>
-                type.connectionKinds?.map((kind) => (
-                  <button
-                    key={kind.id}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={kind.id === shownKind}
-                    className="dmx-menu-item"
-                    onClick={() => {
-                      close();
-                      const state = store.getState();
-                      state.setConnectionKind(kind.id);
-                      state.dispatch(
-                        state.type.setConnectionKind?.(state.context(), kind.id) ?? null,
-                      );
-                      refocus();
-                    }}
-                  >
-                    <span>{kind.label}</span>
-                    {kind.hint && <span className="dmx-menu-hint">{kind.hint}</span>}
-                  </button>
-                ))
-              }
-            </Dropdown>
+        {/* Anden række: værktøjer for den aktuelle diagramtype. */}
+        <div className="dmx-toolbar-row dmx-toolbar-tools">
+          <div className="dmx-group dmx-actions">
+            {actionEntries.map((entry) =>
+              'group' in entry ? (
+                <Menu
+                  key={entry.group}
+                  label={entry.group}
+                  {...(entry.actions[0]?.icon ? { icon: entry.actions[0].icon } : {})}
+                  items={entry.actions.map((action) => ({
+                    id: action.id,
+                    label: action.label,
+                    ...(action.icon ? { icon: action.icon } : {}),
+                    ...(action.shortcut ? { hint: action.shortcut } : {}),
+                    disabled: !action.isEnabled(ctx),
+                    onSelect: () => runAction(action),
+                  }))}
+                />
+              ) : (
+                <ToolButton
+                  key={entry.action.id}
+                  label={entry.action.label}
+                  {...(entry.action.icon ? { icon: entry.action.icon } : {})}
+                  title={
+                    entry.action.shortcut
+                      ? `${entry.action.label} (${entry.action.shortcut})`
+                      : entry.action.label
+                  }
+                  disabled={!entry.action.isEnabled(ctx)}
+                  onClick={() => runAction(entry.action)}
+                />
+              ),
+            )}
           </div>
-        )}
-        {type.colorChoices && type.setColor && (
-          <div className="dmx-group">
-            <Dropdown
-              label={
-                <>
-                  <span
-                    className="dmx-color-dot"
-                    aria-hidden="true"
-                    style={{ color: colorValue(type.colorChoices, currentColor) }}
-                  />
-                  Farve
-                </>
-              }
-              title="Grenens farve"
-              disabled={!colorEnabled}
-              popup="true"
-              panelRole="group"
-              panelLabel="Grenfarve"
-              panelClassName="dmx-swatch-panel"
-            >
-              {(close) => (
-                <>
-                  <div className="dmx-swatches">
-                    {type.colorChoices?.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        className="dmx-swatch"
-                        aria-label={`Farve: ${c.label}`}
-                        title={c.label}
-                        aria-pressed={currentColor === c.id}
-                        style={{ color: `light-dark(${c.light}, ${c.dark})` }}
-                        onClick={() => {
-                          const state = store.getState();
-                          state.dispatch(type.setColor?.(state.context(), c.id) ?? null);
-                          close();
-                          refocus();
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    className="dmx-menu-item"
-                    title="Brug grenens automatiske farve"
-                    onClick={() => {
-                      const state = store.getState();
-                      state.dispatch(type.setColor?.(state.context(), null) ?? null);
-                      close();
-                      refocus();
-                    }}
-                  >
-                    Automatisk farve
-                  </button>
-                </>
-              )}
-            </Dropdown>
-          </div>
-        )}
-        <div className="dmx-title" title={title}>
-          <span data-testid="document-title">{title}</span>
-          {dirty && (
-            <span className="dmx-dirty" aria-label="Ugemte ændringer" title="Ugemte ændringer" />
+          {type.connectionKinds && type.connectionKinds.length > 0 && (
+            <div className="dmx-group">
+              <Dropdown
+                label={
+                  <span className="dmx-kind-label">
+                    <span className="dmx-kind-caption">Relation</span>
+                    {kindLabel}
+                  </span>
+                }
+                ariaLabel={`Relation: ${kindLabel}`}
+                icon="spline"
+                title={
+                  selectedKind
+                    ? 'Skift typen af den valgte relation'
+                    : 'Typen af nye relationer (træk fra en prik på kanten af et element)'
+                }
+                popup="menu"
+                panelRole="menu"
+              >
+                {(close) =>
+                  type.connectionKinds?.map((kind) => (
+                    <MenuEntry
+                      key={kind.id}
+                      radio
+                      item={{
+                        id: kind.id,
+                        label: kind.label,
+                        ...(kind.hint ? { hint: kind.hint } : {}),
+                        checked: kind.id === shownKind,
+                        onSelect: () => undefined,
+                      }}
+                      onClick={() => {
+                        close();
+                        const state = store.getState();
+                        state.setConnectionKind(kind.id);
+                        state.dispatch(
+                          state.type.setConnectionKind?.(state.context(), kind.id) ?? null,
+                        );
+                        refocus();
+                      }}
+                    />
+                  ))
+                }
+              </Dropdown>
+            </div>
+          )}
+          {type.colorChoices && type.setColor && (
+            <div className="dmx-group">
+              <Dropdown
+                label={
+                  <>
+                    <span
+                      className="dmx-color-dot"
+                      aria-hidden="true"
+                      style={{ color: colorValue(type.colorChoices, currentColor) }}
+                    />
+                    Farve
+                  </>
+                }
+                title="Grenens farve"
+                disabled={!colorEnabled}
+                popup="true"
+                panelRole="group"
+                panelLabel="Grenfarve"
+                panelClassName="dmx-swatch-panel"
+              >
+                {(close) => (
+                  <>
+                    <div className="dmx-swatches">
+                      {type.colorChoices?.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          className="dmx-swatch"
+                          aria-label={`Farve: ${c.label}`}
+                          title={c.label}
+                          aria-pressed={currentColor === c.id}
+                          style={{ color: `light-dark(${c.light}, ${c.dark})` }}
+                          onClick={() => {
+                            const state = store.getState();
+                            state.dispatch(type.setColor?.(state.context(), c.id) ?? null);
+                            close();
+                            refocus();
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className="dmx-menu-item"
+                      title="Brug grenens automatiske farve"
+                      onClick={() => {
+                        const state = store.getState();
+                        state.dispatch(type.setColor?.(state.context(), null) ?? null);
+                        close();
+                        refocus();
+                      }}
+                    >
+                      Automatisk farve
+                    </button>
+                  </>
+                )}
+              </Dropdown>
+            </div>
           )}
         </div>
       </header>
@@ -480,21 +527,21 @@ function EditorShell({
         <div className="dmx-view-controls" role="group" aria-label="Visning">
           <button
             type="button"
-            className="dmx-button"
+            className="dmx-button dmx-icon-button"
             aria-label="Zoom ud"
             title="Zoom ud"
             onClick={() => canvas.current?.zoomOut()}
           >
-            −
+            <Icon name="zoom-out" />
           </button>
           <button
             type="button"
-            className="dmx-button"
+            className="dmx-button dmx-icon-button"
             aria-label="Zoom ind"
             title="Zoom ind"
             onClick={() => canvas.current?.zoomIn()}
           >
-            +
+            <Icon name="zoom-in" />
           </button>
           <button
             type="button"
@@ -505,6 +552,7 @@ function EditorShell({
               refocus();
             }}
           >
+            <Icon name="maximize" />
             Tilpas
           </button>
         </div>
@@ -513,7 +561,21 @@ function EditorShell({
             .filter((a) => a.shortcut)
             .map((a) => `${a.shortcut}: ${a.label.toLowerCase()}`)
             .concat(type.hints ?? [])
-            .join('  ·  ')}
+            .map((hint) => {
+              const split = hint.indexOf(': ');
+              const key = split > 0 ? hint.slice(0, split) : '';
+              // Kun korte tastnavne (Insert, Alt+↑, Enter/F2) vises som taster.
+              return key && key.length <= 12 ? (
+                <span key={hint} className="dmx-hint">
+                  <kbd>{hint.slice(0, split)}</kbd>
+                  {hint.slice(split + 2)}
+                </span>
+              ) : (
+                <span key={hint} className="dmx-hint">
+                  {hint}
+                </span>
+              );
+            })}
         </p>
         <div className="dmx-notices" role="status" aria-live="polite">
           {notices.map((n) => (
@@ -566,16 +628,27 @@ function colorValue(choices: readonly ColorChoice[], id: string | null): string 
   return choice ? `light-dark(${choice.light}, ${choice.dark})` : 'var(--dmx-muted)';
 }
 
-function ToolButton(props: { label: string; title: string; disabled?: boolean; onClick(): void }) {
+function ToolButton(props: {
+  label: string;
+  title: string;
+  icon?: string;
+  /** Kun ikonet vises; navnet bliver det tilgængelige navn og står i værktøjstippet. */
+  iconOnly?: boolean;
+  disabled?: boolean;
+  onClick(): void;
+}) {
+  const iconOnly = Boolean(props.iconOnly && props.icon);
   return (
     <button
       type="button"
-      className="dmx-button"
+      className={iconOnly ? 'dmx-button dmx-icon-button' : 'dmx-button'}
       title={props.title}
+      aria-label={iconOnly ? props.label : undefined}
       disabled={props.disabled}
       onClick={props.onClick}
     >
-      {props.label}
+      <Icon name={props.icon} />
+      {!iconOnly && props.label}
     </button>
   );
 }

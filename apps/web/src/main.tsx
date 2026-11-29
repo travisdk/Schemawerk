@@ -7,7 +7,12 @@ import { umlClassDiagramType } from '@diagrammix/diagram-uml-class/react';
 import { umlSequenceDiagramType } from '@diagrammix/diagram-uml-sequence/react';
 import { umlStateDiagramType } from '@diagrammix/diagram-uml-state/react';
 import { umlUseCaseDiagramType } from '@diagrammix/diagram-uml-usecase/react';
-import { DiagrammixEditor, type EditorApi, type EditorStatus } from '@diagrammix/editor';
+import {
+  DiagrammixEditor,
+  loadEditorFonts,
+  type EditorApi,
+  type EditorStatus,
+} from '@diagrammix/editor';
 import { createAutosaver, loadAutosave } from './autosave';
 import { createWebPlatform } from './web-platform';
 
@@ -58,8 +63,12 @@ function App() {
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Mangler #root');
-createRoot(container).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+const root = createRoot(container);
+// Skriften indlæses først, så tekstmålingen (og dermed layoutet) passer fra start.
+void loadEditorFonts().then(() =>
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
 );

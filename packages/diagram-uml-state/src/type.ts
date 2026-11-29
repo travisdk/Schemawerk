@@ -75,16 +75,36 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-state',
     label: 'Ny tilstand',
+    icon: 'square-plus',
     shortcut: 'Insert',
     isEnabled: () => true,
     run: newState,
   },
-  { id: 'add-initial', label: 'Start', isEnabled: () => true, run: addEffect(INITIAL_NODE) },
-  { id: 'add-final', label: 'Slut', isEnabled: () => true, run: addEffect(FINAL_NODE) },
-  { id: 'add-choice', label: 'Valg', isEnabled: () => true, run: addEffect(CHOICE_NODE) },
+  {
+    id: 'add-initial',
+    label: 'Start',
+    icon: 'circle',
+    isEnabled: () => true,
+    run: addEffect(INITIAL_NODE),
+  },
+  {
+    id: 'add-final',
+    label: 'Slut',
+    icon: 'circle-dot',
+    isEnabled: () => true,
+    run: addEffect(FINAL_NODE),
+  },
+  {
+    id: 'add-choice',
+    label: 'Valg',
+    icon: 'diamond',
+    isEnabled: () => true,
+    run: addEffect(CHOICE_NODE),
+  },
   {
     id: 'delete',
     label: 'Slet',
+    icon: 'trash',
     shortcut: 'Delete',
     isEnabled: (ctx) =>
       Boolean(
@@ -95,6 +115,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'arrange',
     label: 'Arrangér',
+    icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,
     run: arrangeEffect,
   },
@@ -107,6 +128,8 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
   return {
     id: UML_STATE_TYPE_ID,
     displayName: 'UML-tilstandsdiagram',
+    description: 'Tilstande, transitioner og valg',
+    icon: 'circle-dot',
     createEmptyDocument(options = {}) {
       let doc = createDocument({
         id: options.id ?? createId('doc'),

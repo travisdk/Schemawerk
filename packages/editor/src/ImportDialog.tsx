@@ -35,7 +35,9 @@ export function ImportDialog({ importer, onImport, onPickFile, onClose }: Import
       >
         <h2 id={titleId}>Importér {importer.label}</h2>
         <p className="dmx-dialog-text">
-          Indsæt en indrykket liste. Hvert niveau af indrykning bliver et niveau i diagrammet.
+          {importer.id === 'markdown'
+            ? 'Indsæt en indrykket liste. Hvert niveau af indrykning bliver et niveau i diagrammet.'
+            : `Indsæt tekst i formatet ${importer.label}, eller hent den fra en fil. Elementerne placeres automatisk.`}
         </p>
         <textarea
           ref={area}

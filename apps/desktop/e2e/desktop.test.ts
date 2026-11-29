@@ -11,7 +11,7 @@ import { chooseFile, missingTools, Session, startDriver, waitFor, x11 } from './
 /**
  * End-to-end-tests af den rigtige desktop-app (Tauri + WebKitGTK) via
  * tauri-driver. De native dele testes hele vejen: GTK-fildialogerne (styret
- * med xdotool), Tauri's fs-plugin og rettigheder, den native menu (Ctrl+S) og
+ * med xdotool), Tauri's fs-plugin og rettigheder, tastaturgenvejen Ctrl+S og
  * vinduestitlen. Køres via run-headless.ts på en virtuel skærm (Xvfb).
  */
 
@@ -128,7 +128,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     });
   });
 
-  it('Ctrl+S i den native menu gemmer ændringer til samme fil', async () => {
+  it('Ctrl+S gemmer ændringer til samme fil (genvej i appen, ingen GTK-menulinje)', async () => {
     const path = join(DIR, 'bestilling.diagrammix');
     await session.execute(
       `const s = window.diagrammix.store.getState();

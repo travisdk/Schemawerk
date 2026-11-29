@@ -7,8 +7,9 @@ export interface FontSpec {
 export type TextMeasurer = (text: string, font: FontSpec) => number;
 
 /** Fælles skrifttype, så måling, visning og eksport bruger det samme. */
+/** Inter følger med editoren (@fontsource-variable/inter); resten er reserver, fx i eksporteret SVG. */
 export const FONT_FAMILY =
-  'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  '"Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
 export function cssFont(font: FontSpec): string {
   return `${font.weight} ${font.size}px ${FONT_FAMILY}`;

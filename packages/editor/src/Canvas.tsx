@@ -9,6 +9,8 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from 'react';
 import {
+  Background,
+  BackgroundVariant,
   ReactFlow,
   useReactFlow,
   type Connection,
@@ -413,7 +415,10 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
         maxZoom={MAX_ZOOM}
         colorMode="system"
         proOptions={{ hideAttribution: true }}
-      />
+      >
+        {/* Diskret prikgitter, der følger med ved panorering og zoom. */}
+        <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="var(--dmx-grid)" />
+      </ReactFlow>
     </div>
   );
 });

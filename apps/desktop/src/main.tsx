@@ -11,7 +11,12 @@ import { umlClassDiagramType } from '@diagrammix/diagram-uml-class/react';
 import { umlSequenceDiagramType } from '@diagrammix/diagram-uml-sequence/react';
 import { umlStateDiagramType } from '@diagrammix/diagram-uml-state/react';
 import { umlUseCaseDiagramType } from '@diagrammix/diagram-uml-usecase/react';
-import { DiagrammixEditor, type EditorApi, type EditorStatus } from '@diagrammix/editor';
+import {
+  DiagrammixEditor,
+  loadEditorFonts,
+  type EditorApi,
+  type EditorStatus,
+} from '@diagrammix/editor';
 import { createTauriPlatform } from './tauri-platform';
 
 declare global {
@@ -30,6 +35,11 @@ const registry = createRegistry([
   umlSequenceDiagramType,
 ]);
 const platform = createTauriPlatform();
+/**
+ * Kun macOS har en native menulinje (øverst på skærmen). På Linux og Windows
+ * bruges appens egen værktøjslinje, og editoren håndterer fil-genvejene.
+ */
+const nativeMenu = navigator.userAgent.includes('Mac');
 
 /** Kommandoer fra den native menu (se src-tauri/src/main.rs). */
 const MENU_EVENT = 'diagrammix://menu';
@@ -164,12 +174,12 @@ function App() {
     if (isTauri()) void getCurrentWindow().setTitle(title);
   }, []);
 
-  // Fil-genvejene håndteres af den native menu, så editoren ikke også gør det.
+  // Med en native menu (macOS) håndterer den fil-genvejene, ellers gør editoren.
   return (
     <DiagrammixEditor
       registry={registry}
       platform={platform}
-      fileShortcuts={!isTauri()}
+      fileShortcuts={!isTauri() || !nativeMenu}
       onReady={onReady}
       onStatusChange={onStatusChange}
     />
@@ -178,8 +188,12 @@ function App() {
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Mangler #root');
-createRoot(container).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+const root = createRoot(container);
+// Skriften indlæses først, så tekstmålingen (og dermed layoutet) passer fra start.
+void loadEditorFonts().then(() =>
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
 );

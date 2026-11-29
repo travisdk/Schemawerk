@@ -95,18 +95,32 @@ function moveEffect(ctx: EditorContext, id: string, to: Point): EditorEffect | n
 }
 
 const actions: readonly DiagramAction[] = [
-  { id: 'add-actor', label: 'Ny aktør', isEnabled: () => true, run: newActorEffect },
+  {
+    id: 'add-actor',
+    label: 'Ny aktør',
+    icon: 'user-plus',
+    isEnabled: () => true,
+    run: newActorEffect,
+  },
   {
     id: 'add-usecase',
     label: 'Ny use case',
+    icon: 'plus',
     shortcut: 'Insert',
     isEnabled: () => true,
     run: newUseCaseEffect,
   },
-  { id: 'add-system', label: 'Ny systemgrænse', isEnabled: () => true, run: newSystemEffect },
+  {
+    id: 'add-system',
+    label: 'Ny systemgrænse',
+    icon: 'frame',
+    isEnabled: () => true,
+    run: newSystemEffect,
+  },
   {
     id: 'delete',
     label: 'Slet',
+    icon: 'trash',
     shortcut: 'Delete',
     isEnabled: (ctx) =>
       Boolean(
@@ -117,6 +131,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'arrange',
     label: 'Arrangér',
+    icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,
     run: (ctx) => {
       const command = moveNodes(ctx.doc, arrangeUseCases(ctx.doc));
@@ -132,6 +147,8 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
   return {
     id: UML_USECASE_TYPE_ID,
     displayName: 'UML-use case-diagram',
+    description: 'Aktører, use cases og systemgrænser',
+    icon: 'users',
     createEmptyDocument(options = {}) {
       let doc = createDocument({
         id: options.id ?? createId('doc'),

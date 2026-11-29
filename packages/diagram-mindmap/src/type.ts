@@ -100,6 +100,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-child',
     label: 'Underemne',
+    icon: 'corner-down-right',
     shortcut: 'Tab',
     isEnabled: hasSelection,
     run: createChildEffect,
@@ -107,6 +108,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-sibling',
     label: 'Søskende',
+    icon: 'arrow-down',
     shortcut: 'Enter',
     isEnabled: hasSelection,
     run: createSiblingEffect,
@@ -114,6 +116,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'toggle-fold',
     label: 'Fold',
+    icon: 'fold',
     shortcut: 'Mellemrum',
     isEnabled: (ctx) => {
       const node = target(ctx);
@@ -124,6 +127,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'delete',
     label: 'Slet',
+    icon: 'trash',
     shortcut: 'Delete',
     isEnabled: isTopicSelected,
     run: deleteEffect,
@@ -142,6 +146,8 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
   return {
     id: MINDMAP_TYPE_ID,
     displayName: 'Mind map',
+    description: 'Emner og undergrene omkring en central idé',
+    icon: 'network',
     createEmptyDocument(options = {}) {
       const rootId = createId('n');
       return createDocument({
