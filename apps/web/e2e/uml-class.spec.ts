@@ -191,6 +191,47 @@ test('trækker en relation, skifter type og redigerer multipliciteter', async ({
   expect(doc.nodes).toHaveLength(2);
 });
 
+test('forbindelse: nærmeste punkt lyser op i nærheden af klassen, og slip forbinder', async ({
+  page,
+}) => {
+  await startUml(page);
+  await importPlantUml(page, '@startuml\nclass Kunde\nclass Ordre\n@enduml');
+  const ordre = node(page, 'Ordre');
+  const source = node(page, 'Kunde');
+  await source.hover();
+  const handle = await source.locator('.dmx-connector-right').boundingBox();
+  const target = await ordre.boundingBox();
+  if (!handle || !target) throw new Error('mangler positioner');
+
+  // Træk ud i det tomme: intet lyser op, og slip giver ingen relation.
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + 40, handle.y + 120, { steps: 6 });
+  await expect(page.locator('[data-connect-target]')).toHaveCount(0);
+  await page.mouse.up();
+  expect((await docState(page)).edges).toHaveLength(0);
+
+  // Træk hen til 20 px over Ordre (uden for klassen): dens øverste punkt lyser op.
+  await source.hover();
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + 40, handle.y + 10, { steps: 4 });
+  await page.mouse.move(target.x + target.width / 2 + 10, target.y - 20, { steps: 10 });
+  await expect(ordre).toHaveAttribute('data-connect-target', 'top');
+  await expect(ordre.locator('.dmx-connector-top')).toBeVisible();
+  // Lidt til venstre for klassen: venstre punkt.
+  await page.mouse.move(target.x - 15, target.y + target.height / 2, { steps: 4 });
+  await expect(ordre).toHaveAttribute('data-connect-target', 'left');
+  await page.mouse.up();
+  await expect(page.locator('[data-connect-target]')).toHaveCount(0);
+  const doc = await docState(page);
+  expect(doc.edges).toHaveLength(1);
+  expect(doc.edges[0]).toMatchObject({
+    source: await idOf(page, 'Kunde'),
+    target: await idOf(page, 'Ordre'),
+  });
+});
+
 test('musen over en relation: værktøjslinje med redigér/slet, multipliciteter med ét klik', async ({
   page,
 }) => {

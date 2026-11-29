@@ -13,12 +13,13 @@ import {
   BackgroundVariant,
   ReactFlow,
   useReactFlow,
-  type Connection,
+  type ConnectionLineComponentProps,
   type NodeChange,
   type OnNodeDrag,
   type Viewport,
 } from '@xyflow/react';
 import type { DiagramDocument, LayoutResult, Rect } from '@diagrammix/core';
+import { findConnectTarget, type ConnectTarget } from './connect-target';
 import { useEditor, useEditorStore } from './context';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './flow-elements';
 import type { EditingState } from './store';
@@ -47,6 +48,7 @@ function buildNodes(
   dropTarget: string | null,
   canDrag: (id: string) => boolean,
   connectable: boolean,
+  connectTarget: ConnectTarget | null,
 ): FlowNode[] {
   const nodesById = new Map(doc.nodes.map((n) => [n.id, n]));
   const result: FlowNode[] = [];
@@ -73,6 +75,7 @@ function buildNodes(
         editing: editingFor(item.id, editing),
         dropTarget: dropTarget === item.id,
         connectable: nodeConnectable,
+        connectTarget: connectTarget?.nodeId === item.id ? connectTarget.side : null,
       },
     });
   }
@@ -86,6 +89,19 @@ function clientPoint(event: MouseEvent | TouchEvent): { clientX: number; clientY
     return { clientX: touch?.clientX ?? 0, clientY: touch?.clientY ?? 0 };
   }
   return event;
+}
+
+/** Afstand (skærmpixel) fra en node hvor den stadig fanger en ny forbindelse. */
+const CONNECT_MARGIN = 40;
+
+/** Forbindelseslinjen under træk; snapper til det oplyste forbindelsespunkt. */
+function makeConnectionLine(snap: { current: ConnectTarget | null }) {
+  return function ConnectionLine({ fromX, fromY, toX, toY }: ConnectionLineComponentProps) {
+    const end = snap.current?.point ?? { x: toX, y: toY };
+    return (
+      <path className="react-flow__connection-path" d={`M ${fromX} ${fromY} L ${end.x} ${end.y}`} />
+    );
+  };
 }
 
 function contains(rect: Rect, x: number, y: number): boolean {
@@ -105,6 +121,11 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
   const loadCount = useEditor((s) => s.loadCount);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
+  // Målet for en forbindelse der trækkes lige nu (nærmeste node og forbindelsespunkt).
+  const [connectTarget, setConnectTarget] = useState<ConnectTarget | null>(null);
+  const connectSource = useRef<string | null>(null);
+  const connectTargetRef = useRef<ConnectTarget | null>(null);
+  const [ConnectionLine] = useState(() => makeConnectionLine(connectTargetRef));
   const dragging = useRef<string | null>(null);
   const freeform = Boolean(type.moveNode);
   const connectable = Boolean(type.connect);
@@ -131,8 +152,18 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
 
   const canDrag = useCallback((id: string) => type.canDrag?.(doc, id) ?? false, [type, doc]);
   const built = useMemo(
-    () => buildNodes(shownLayout, doc, selection, editing, dropTarget, canDrag, connectable),
-    [shownLayout, doc, selection, editing, dropTarget, canDrag, connectable],
+    () =>
+      buildNodes(
+        shownLayout,
+        doc,
+        selection,
+        editing,
+        dropTarget,
+        canDrag,
+        connectable,
+        connectTarget,
+      ),
+    [shownLayout, doc, selection, editing, dropTarget, canDrag, connectable, connectTarget],
   );
 
   // React Flows noder afledes direkte af layoutet under render (ingen ekstra
@@ -333,27 +364,56 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
     [findDropTarget, store],
   );
 
-  const onConnect = useCallback(
-    (connection: Connection) => {
+  /** Finder målet ud fra musens position (klientkoordinater) og den valgte relationstype. */
+  const updateConnectTarget = useCallback(
+    (clientX: number, clientY: number) => {
+      const source = connectSource.current;
       const state = store.getState();
       const kind = state.connectionKind ?? state.type.connectionKinds?.[0]?.id;
-      if (!state.type.connect || !kind) return;
-      state.dispatch(
-        state.type.connect(state.context(), connection.source, connection.target, kind),
-      );
+      let target: ConnectTarget | null = null;
+      if (source && state.type.connect && kind) {
+        const pointer = flow.screenToFlowPosition({ x: clientX, y: clientY });
+        const ctx = state.context();
+        // Diagramtypen afgør hvad der må forbindes (fx løkker i tilstandsdiagrammer).
+        target = findConnectTarget(
+          state.layout.nodes.values(),
+          pointer,
+          CONNECT_MARGIN / flow.getZoom(),
+          (id) => state.type.connect?.(ctx, source, id, kind) != null,
+        );
+      }
+      const previous = connectTargetRef.current;
+      if (previous?.nodeId === target?.nodeId && previous?.side === target?.side) return;
+      connectTargetRef.current = target;
+      setConnectTarget(target);
     },
-    [store],
+    [flow, store],
   );
 
-  // Diagramtypen afgør hvad der må forbindes (fx løkker i tilstandsdiagrammer).
-  const isValidConnection = useCallback(
-    (c: { source: string; target: string }) => {
+  // Følg musen mens en forbindelse trækkes.
+  useEffect(() => {
+    if (!connecting) return;
+    const onMove = (e: PointerEvent) => updateConnectTarget(e.clientX, e.clientY);
+    window.addEventListener('pointermove', onMove);
+    return () => window.removeEventListener('pointermove', onMove);
+  }, [connecting, updateConnectTarget]);
+
+  const onConnectEnd = useCallback(
+    (event: MouseEvent | TouchEvent) => {
+      const { clientX, clientY } = clientPoint(event);
+      updateConnectTarget(clientX, clientY);
+      const source = connectSource.current;
+      const target = connectTargetRef.current;
+      connectSource.current = null;
+      connectTargetRef.current = null;
+      setConnectTarget(null);
+      setConnecting(false);
       const state = store.getState();
       const kind = state.connectionKind ?? state.type.connectionKinds?.[0]?.id;
-      if (!state.type.connect || !kind) return false;
-      return state.type.connect(state.context(), c.source, c.target, kind) !== null;
+      if (!source || !target || !state.type.connect || !kind) return;
+      state.dispatch(state.type.connect(state.context(), source, target.nodeId, kind));
     },
-    [store],
+    [store, updateConnectTarget],
   );
 
   const onDoubleClick = useCallback(
@@ -391,10 +451,12 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
         onNodeDragStart={onNodeDragStart}
         onNodeDrag={onNodeDrag}
         onNodeDragStop={onNodeDragStop}
-        onConnect={onConnect}
-        onConnectStart={() => setConnecting(true)}
-        onConnectEnd={() => setConnecting(false)}
-        isValidConnection={isValidConnection}
+        onConnectStart={(_e, params) => {
+          connectSource.current = params.nodeId;
+          setConnecting(true);
+        }}
+        onConnectEnd={onConnectEnd}
+        connectionLineComponent={ConnectionLine}
         onInit={(instance) => updateViewport(instance.getViewport())}
         onMoveEnd={(_e, viewport) => updateViewport(viewport)}
         nodesConnectable={connectable}
@@ -403,7 +465,7 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
         elementsSelectable={false}
         selectNodesOnDrag={false}
         nodeDragThreshold={4}
-        connectionRadius={30}
+        connectionRadius={0}
         deleteKeyCode={null}
         selectionKeyCode={null}
         multiSelectionKeyCode={null}

@@ -20,6 +20,8 @@ export interface FlowNodeData extends Record<string, unknown> {
   readonly dropTarget: boolean;
   /** Diagramtypen tillader at trække forbindelser fra noden. */
   readonly connectable: boolean;
+  /** Noden er mål for forbindelsen der trækkes; siden hvis forbindelsespunkt lyser op. */
+  readonly connectTarget: string | null;
 }
 
 export type FlowNode = Node<FlowNodeData, 'diagram'>;
@@ -100,12 +102,19 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
       data-selected={data.isSelected ? 'true' : undefined}
       data-editing={data.editing ? 'true' : undefined}
       data-drop-target={data.dropTarget ? 'true' : undefined}
+      data-connect-target={data.connectTarget ?? undefined}
       style={{ width: data.layout.width, height: data.layout.height }}
     >
       {data.connectable ? (
         <>
-          {/* Hele noden er mål for en ny forbindelse (aktiv kun mens der trækkes). */}
-          <Handle type="target" position={Position.Left} className="dmx-target-area" />
+          {/* React Flow kræver et mål-håndtag for at tegne kanter; selve målet for nye
+              forbindelser findes ud fra musens afstand (se Canvas). */}
+          <Handle
+            type="target"
+            position={Position.Left}
+            className="dmx-handle"
+            isConnectable={false}
+          />
           {CONNECTOR_SIDES.map((side) => (
             <Handle
               key={side.id}
