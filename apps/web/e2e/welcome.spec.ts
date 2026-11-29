@@ -95,3 +95,19 @@ test('autosave gemmer ikke velkomstskærmens pladsholder', async ({ page }) => {
   await expect(welcome(page)).toBeVisible();
   expect(await outline(page)).toBe('# Central idé\n');
 });
+
+test('velkomstpanelet er centreret, og toppen er synlig i et lavt vindue', async ({ page }) => {
+  await page.goto('/');
+  const panel = page.locator('.dmx-welcome-inner');
+  await expect(panel).toBeVisible();
+  const box = await panel.boundingBox();
+  if (!box) throw new Error('Panel mangler');
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
+  expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(2);
+
+  await page.setViewportSize({ width: 900, height: 360 });
+  const low = await panel.boundingBox();
+  expect(low?.y).toBeGreaterThanOrEqual(0);
+  await expect(page.getByRole('heading', { name: 'Velkommen til Diagrammix' })).toBeInViewport();
+});

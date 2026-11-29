@@ -816,11 +816,10 @@ textarea.dmx-text-input {
 /* Velkomstskærm */
 .dmx-welcome {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: clamp(24px, 8vh, 88px) 16px 40px;
+  padding: 24px 16px;
   background-color: var(--dmx-bg);
   background-image: radial-gradient(var(--dmx-grid) 1px, transparent 1px);
   background-size: 22px 22px;
@@ -829,6 +828,8 @@ textarea.dmx-text-input {
 .dmx-welcome-inner {
   width: 100%;
   max-width: 860px;
+  /* Centreret vandret og lodret; auto-margen (frem for align-items) holder toppen synlig når vinduet er lavere end indholdet. */
+  margin: auto;
   background: var(--dmx-surface);
   border: 1px solid var(--dmx-line);
   border-radius: 16px;
