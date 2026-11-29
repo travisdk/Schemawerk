@@ -27,6 +27,7 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .item(&item(app, "export-svg", "SVG-billede…", None)?)
         .item(&item(app, "export-png", "PNG-billede…", None)?)
         .item(&item(app, "export-text", "Tekst (Markdown / PlantUML / Mermaid)…", None)?)
+        .item(&item(app, "export-mermaid", "Mermaid…", None)?)
         .build()?;
 
     let file = SubmenuBuilder::new(app, "Fil")
@@ -49,6 +50,9 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .item(&item(app, "import-plantuml-state", "Importér PlantUML (tilstand)…", None)?)
         .item(&item(app, "import-mermaid-activity", "Importér Mermaid (aktivitet)…", None)?)
         .item(&item(app, "import-plantuml-sequence", "Importér PlantUML (sekvens)…", None)?)
+        .item(&item(app, "import-mermaid-class", "Importér Mermaid (klasse)…", None)?)
+        .item(&item(app, "import-mermaid-state", "Importér Mermaid (tilstand)…", None)?)
+        .item(&item(app, "import-mermaid-sequence", "Importér Mermaid (sekvens)…", None)?)
         .separator()
         .item(&PredefinedMenuItem::quit(app, Some("Afslut"))?)
         .build()?;

@@ -14,6 +14,13 @@ import { umlUseCaseDiagramType } from '@diagrammix/diagram-uml-usecase/react';
 import { DiagrammixEditor, type EditorApi, type EditorStatus } from '@diagrammix/editor';
 import { createTauriPlatform } from './tauri-platform';
 
+declare global {
+  interface Window {
+    /** Editorens API; bruges af desktop-testene (WebDriver) og til fejlsøgning. */
+    diagrammix?: EditorApi;
+  }
+}
+
 const registry = createRegistry([
   mindMapDiagramType,
   umlClassDiagramType,
@@ -71,6 +78,12 @@ function runMenuCommand(api: EditorApi, id: string): void {
       if (exporter) void api.exportAs(`text:${exporter.id}`);
       break;
     }
+    case 'export-mermaid': {
+      // Mermaid findes for klasse, tilstand, aktivitet og sekvens.
+      const exporter = api.store.getState().type.textExports?.find((e) => e.id === 'mermaid');
+      if (exporter) void api.exportAs(`text:${exporter.id}`);
+      break;
+    }
     case 'import-markdown':
       api.openImport('markdown');
       break;
@@ -88,6 +101,15 @@ function runMenuCommand(api: EditorApi, id: string): void {
       break;
     case 'import-plantuml-sequence':
       api.openImport('plantuml-sequence');
+      break;
+    case 'import-mermaid-class':
+      api.openImport('mermaid-class');
+      break;
+    case 'import-mermaid-state':
+      api.openImport('mermaid-state');
+      break;
+    case 'import-mermaid-sequence':
+      api.openImport('mermaid-sequence');
       break;
     case 'undo':
       api.undo();
@@ -132,6 +154,7 @@ function App() {
 
   const onReady = useCallback((editor: EditorApi) => {
     api.current = editor;
+    window.diagrammix = editor;
   }, []);
 
   const onStatusChange = useCallback((status: EditorStatus) => {

@@ -1,0 +1,180 @@
+import assert from 'node:assert/strict';
+import type { ChildProcess } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { chooseFile, missingTools, Session, startDriver, waitFor, x11 } from './driver.ts';
+
+/**
+ * End-to-end-tests af den rigtige desktop-app (Tauri + WebKitGTK) via
+ * tauri-driver. De native dele testes hele vejen: GTK-fildialogerne (styret
+ * med xdotool), Tauri's fs-plugin og rettigheder, den native menu (Ctrl+S) og
+ * vinduestitlen. Køres via run-headless.ts på en virtuel skærm (Xvfb).
+ */
+
+const here = dirname(fileURLToPath(import.meta.url));
+const APP = resolve(here, '../src-tauri/target/debug/diagrammix-desktop');
+const PORT = 4444;
+// Appens fs-rettigheder gælder $HOME, så testfilerne skal ligge der (ikke i /tmp).
+const DIR = join(homedir(), '.cache', 'diagrammix-desktop-e2e', String(Date.now()));
+
+const missing = missingTools(APP);
+
+describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}` : false }, () => {
+  let driver: ChildProcess | undefined;
+  let session: Session;
+  let pid = 0;
+  let main = '';
+
+  /** Appens tilstand set fra editorens API i webview'et. */
+  const state = () =>
+    session.execute<{
+      title: string;
+      fileName: string | null;
+      nodes: { id: string; type: string; text: string; data: Record<string, unknown> }[];
+      edges: { id: string; data: Record<string, unknown> }[];
+    }>(
+      `const s = window.diagrammix.store.getState();
+       return JSON.parse(JSON.stringify({
+         title: s.doc.metadata.title, fileName: s.fileName, nodes: s.doc.nodes, edges: s.doc.edges,
+       }));`,
+    );
+  /** Starter en API-handling uden at vente på den (en fildialog blokerer den). */
+  const start = (call: string) => session.execute(`void window.diagrammix.${call}; return true;`);
+
+  before(async () => {
+    mkdirSync(DIR, { recursive: true });
+    driver = await startDriver(PORT);
+    session = await Session.create(`http://127.0.0.1:${PORT}`, APP);
+    await waitFor('editor-API', () =>
+      session.execute<boolean>('return Boolean(window.diagrammix)'),
+    );
+    pid = Number(execFileSync('pgrep', ['-n', '-f', APP], { encoding: 'utf8' }).trim());
+    main = await waitFor('hovedvindue', () => x11.windows(pid)[0]);
+  });
+
+  after(async () => {
+    await session?.close().catch(() => undefined);
+    driver?.kill();
+    rmSync(DIR, { recursive: true, force: true });
+  });
+
+  it('starter med editoren og sætter den native vinduestitel', async () => {
+    assert.match(await session.title(), /– Diagrammix$/);
+    await waitFor('vinduestitel', () => x11.name(main).endsWith('– Diagrammix'));
+    assert.ok(await session.find('.react-flow'));
+  });
+
+  it('importerer Mermaid (sekvens) via værktøjslinjen og tegner rammer og bjælker', async () => {
+    await session.click(await session.find('button', 'Importér'));
+    await session.click(await session.find('[role=menuitem]', 'Mermaid (sekvens)'));
+    const text = [
+      '---',
+      'title: Bestilling',
+      '---',
+      'sequenceDiagram',
+      'actor K as Kunde',
+      'participant W as Webshop',
+      'K->>W: bestil',
+      'alt paa lager',
+      'W-->>K: ok',
+      'else udsolgt',
+      'W-)K: beklager',
+      'end',
+    ].join('\n');
+    await session.type(await session.find('[role=dialog] textarea'), text);
+    await session.click(await session.find('[role=dialog] button', 'Importér'));
+    const doc = await waitFor('importeret dokument', async () => {
+      const s = await state();
+      return s.title === 'Bestilling' ? s : null;
+    });
+    assert.deepEqual(
+      doc.nodes.map((n) => [n.type, n.text]),
+      [
+        ['uml.seq-actor', 'Kunde'],
+        ['uml.participant', 'Webshop'],
+        ['uml.fragment', 'paa lager'],
+        ['uml.else', 'udsolgt'],
+      ],
+    );
+    assert.equal(
+      await waitFor('bjælke', () =>
+        session.execute<number>("return document.querySelectorAll('.seq-bar').length"),
+      ),
+      1,
+    );
+    assert.ok(await session.find('.seq-tab', 'alt'));
+  });
+
+  it('Gem som går gennem GTK-dialogen og skriver filen med fs-pluginnet', async () => {
+    const path = join(DIR, 'bestilling.diagrammix');
+    const known = x11.windows(pid);
+    await start('saveAs()');
+    await chooseFile(pid, known, path, 'save');
+    await waitFor('gemt fil', () => existsSync(path));
+    const saved = JSON.parse(readFileSync(path, 'utf8')) as {
+      format: string;
+      nodes: { text: string }[];
+    };
+    assert.equal(saved.format, 'diagrammix');
+    assert.ok(saved.nodes.some((n) => n.text === 'Webshop'));
+    assert.equal((await state()).fileName, 'bestilling.diagrammix');
+    await waitFor('titel uden ændringsmærke', () => {
+      const name = x11.name(main);
+      return !name.startsWith('•') && /bestilling/i.test(name);
+    });
+  });
+
+  it('Ctrl+S i den native menu gemmer ændringer til samme fil', async () => {
+    const path = join(DIR, 'bestilling.diagrammix');
+    await session.execute(
+      `const s = window.diagrammix.store.getState();
+       const id = s.doc.nodes.find((n) => n.text === 'Webshop').id;
+       s.dispatch({ command: s.type.editText(s.context(), id, 'Netbutik') });
+       return true;`,
+    );
+    await waitFor('ændringsmærke i titlen', () => x11.name(main).startsWith('•'));
+    x11.activate(main);
+    x11.key('ctrl+s');
+    await waitFor('filen er opdateret', () => readFileSync(path, 'utf8').includes('Netbutik'));
+    await waitFor('ændringsmærket forsvinder', () => !x11.name(main).startsWith('•'));
+  });
+
+  it('Åbn går gennem GTK-dialogen og læser filen', async () => {
+    const source = JSON.parse(readFileSync(join(DIR, 'bestilling.diagrammix'), 'utf8')) as {
+      metadata: { title: string };
+    };
+    source.metadata.title = 'Åbnet fra disk';
+    const path = join(DIR, 'andet.diagrammix');
+    writeFileSync(path, JSON.stringify(source));
+    const known = x11.windows(pid);
+    await start('open()');
+    await chooseFile(pid, known, path, 'open');
+    const opened = await waitFor('åbnet dokument', async () => {
+      const s = await state();
+      return s.title === 'Åbnet fra disk' ? s : null;
+    });
+    assert.equal(opened.fileName, 'andet.diagrammix');
+    assert.ok(opened.nodes.some((n) => n.text === 'Netbutik'));
+  });
+
+  it('eksporterer Mermaid som tekst og PNG som binær fil', async () => {
+    const mmd = join(DIR, 'bestilling.mmd');
+    let known = x11.windows(pid);
+    await start("exportAs('text:mermaid')");
+    await chooseFile(pid, known, mmd, 'save');
+    const text = await waitFor('Mermaid-fil', () => existsSync(mmd) && readFileSync(mmd, 'utf8'));
+    assert.match(text, /^---\ntitle: Åbnet fra disk\n---\nsequenceDiagram\n/);
+    assert.match(text, / {2}alt paa lager\n/);
+
+    const png = join(DIR, 'bestilling.png');
+    known = x11.windows(pid);
+    await start("exportAs('png')");
+    await chooseFile(pid, known, png, 'save');
+    const bytes = await waitFor('PNG-fil', () => existsSync(png) && readFileSync(png));
+    assert.deepEqual([...bytes.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  });
+});

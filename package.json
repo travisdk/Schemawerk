@@ -19,8 +19,9 @@
     "format:check": "prettier --check .",
     "test:unit": "vitest run",
     "test:e2e": "pnpm --filter @diagrammix/web test:e2e",
+    "test:desktop": "node apps/desktop/e2e/run-headless.ts",
     "test": "pnpm test:unit && pnpm test:e2e",
-    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:unit && pnpm test:e2e && pnpm build:desktop"
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:unit && pnpm test:e2e && pnpm build:desktop && pnpm test:desktop"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
