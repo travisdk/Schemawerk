@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { setMetadata, type DiagramDocument } from '@diagrammix/core';
-import { mermaidHeader, readMermaid } from '@diagrammix/uml-common';
+import { setMetadata, type DiagramDocument } from '@schemawerk/core';
+import { mermaidHeader, readMermaid } from '@schemawerk/uml-common';
 import { fromPlantUmlState, stateLines } from './plantuml';
 
 /**

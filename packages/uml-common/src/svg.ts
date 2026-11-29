@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { FONT_FAMILY, type Rect, type ThemeName } from '@diagrammix/core';
+import { FONT_FAMILY, type Rect, type ThemeName } from '@schemawerk/core';
 import { round2 } from './geometry';
 import type { EndShape, RelationGeometry } from './relations';
 

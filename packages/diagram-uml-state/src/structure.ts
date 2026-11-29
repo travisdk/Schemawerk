@@ -9,7 +9,7 @@ import {
   type Point,
   type Rect,
   type TextMeasurer,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   arrangeLayered,
   copyElements,
@@ -17,7 +17,7 @@ import {
   moveNodeTo,
   nodePosition,
   snap,
-} from '@diagrammix/uml-common';
+} from '@schemawerk/uml-common';
 import { STATE_NODE } from './constants';
 import { descendantsOf, hasChildren, PARENT_KEY, stateTree } from './hierarchy';
 import { COMPOSITE_STYLE, compositeHeader, layoutStateDiagram, measureStateNode } from './layout';

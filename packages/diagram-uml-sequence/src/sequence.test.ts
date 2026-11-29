@@ -10,7 +10,7 @@ import {
   type DiagramDocument,
   type EditorContext,
   type NodeLayout,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   addMessage,
   addParticipant,

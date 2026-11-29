@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { cssFont, type FontSpec } from '@diagrammix/core';
+import { cssFont, type FontSpec } from '@schemawerk/core';
 import { useEditor } from './context';
 
 export interface NodeTextEditorProps {

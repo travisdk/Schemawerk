@@ -10,14 +10,14 @@ import {
   type LayoutResult,
   type NodeLayout,
   type TextMeasurer,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   nodePosition,
   routeEdges,
   routingOf,
   unionRects,
   type RelationGeometry,
-} from '@diagrammix/uml-common';
+} from '@schemawerk/uml-common';
 import { classSpecOf, type ClassSpec } from './class-text';
 import { CLASS_NODE, NOTE_NODE, relationOf, STEREOTYPES } from './constants';
 

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramDocument, ValidationIssue } from '@diagrammix/core';
-import { isFiniteNumber } from '@diagrammix/uml-common';
+import type { DiagramDocument, ValidationIssue } from '@schemawerk/core';
+import { isFiniteNumber } from '@schemawerk/uml-common';
 import { resolveKind } from './commands';
 import { ACTOR_NODE, SYSTEM_NODE, USECASE_NODE, USECASE_RELATIONS } from './constants';
 

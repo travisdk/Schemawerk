@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { cssFont } from '@diagrammix/core';
-import type { DiagramNodeProps } from '@diagrammix/editor';
-import { FieldForm, useClickedField } from '@diagrammix/uml-common/react';
+import { cssFont } from '@schemawerk/core';
+import type { DiagramNodeProps } from '@schemawerk/editor';
+import { FieldForm, useClickedField } from '@schemawerk/uml-common/react';
 import { formatStateText } from '../commands';
 import { STATE_STYLE, stateNodeData } from '../layout';
 

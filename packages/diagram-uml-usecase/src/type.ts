@@ -7,14 +7,14 @@ import {
   type EditorContext,
   type EditorEffect,
   type Point,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   freeformClipboard,
   freeformKeyboard,
   freeformLineStyles,
   moveNodes,
   placementPoint,
-} from '@diagrammix/uml-common';
+} from '@schemawerk/uml-common';
 import { arrangeUseCases } from './arrange';
 import {
   addActor,

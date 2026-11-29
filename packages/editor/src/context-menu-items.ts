@@ -7,7 +7,7 @@ import {
   type EditorContext,
   type EditorEffect,
   type Point,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import type { MenuItem } from './Menu';
 import { selectedIds, type EditorActions, type EditorState } from './store';
 

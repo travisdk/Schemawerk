@@ -7,8 +7,8 @@ import {
   type Command,
   type DiagramDocument,
   type Point,
-} from '@diagrammix/core';
-import { addFreeNode, connectNodes, findFreeSpot } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { addFreeNode, connectNodes, findFreeSpot } from '@schemawerk/uml-common';
 import { FINAL_NODE, INITIAL_NODE, STATE_NODE, TRANSITION } from './constants';
 import { ancestorsOf, PARENT_KEY, stateTree } from './hierarchy';
 import { activitiesOf, layoutStateDiagram, measureStateNode } from './layout';

@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramEdgeProps } from '@diagrammix/editor';
+import type { DiagramEdgeProps } from '@schemawerk/editor';
 import { branchPath, mindMapEdgeData } from '../layout';
 import { edgeStrokeWidth } from '../svg';
 import { branchColorValue } from './MindMapNode';

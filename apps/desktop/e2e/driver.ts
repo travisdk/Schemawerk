@@ -142,7 +142,7 @@ export function missingTools(application: string): string[] {
     }
   };
   // Kun på den virtuelle skærm fra run-headless.ts, aldrig på brugerens skærm.
-  if (process.env.DIAGRAMMIX_HEADLESS !== '1')
+  if (process.env.SCHEMAWERK_HEADLESS !== '1')
     missing.push('en virtuel skærm (kør pnpm test:desktop)');
   if (!existsSync(application)) missing.push(`appen (${application}); kør pnpm build:desktop`);
   if (!existsSync(join(homedir(), '.cargo/bin/tauri-driver')))

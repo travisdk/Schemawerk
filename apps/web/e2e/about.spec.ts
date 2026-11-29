@@ -8,8 +8,8 @@ test('Om-dialogen fra værktøjslinjen viser version, copyright og tredjepartsli
   page,
 }) => {
   await openApp(page);
-  await page.getByRole('button', { name: 'Om Diagrammix' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Om Diagrammix' });
+  await page.getByRole('button', { name: 'Om Schemawerk' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Om Schemawerk' });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText(COPYRIGHT);
   await expect(dialog).toContainText(/Version \d+\.\d+\.\d+/);
@@ -29,8 +29,8 @@ test('Om-dialogen kan åbnes fra velkomstskærmen, og licensfilerne ligger i bui
 }) => {
   await page.goto('/');
   await expect(welcome(page)).toContainText(COPYRIGHT);
-  await welcome(page).getByRole('button', { name: 'Om Diagrammix' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Om Diagrammix' });
+  await welcome(page).getByRole('button', { name: 'Om Schemawerk' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Om Schemawerk' });
   await expect(dialog).toContainText(COPYRIGHT);
   await dialog.getByRole('button', { name: 'Luk' }).click();
   await expect(dialog).toHaveCount(0);

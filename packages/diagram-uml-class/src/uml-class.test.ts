@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { UML_THEME } from '@diagrammix/uml-common';
+import { UML_THEME } from '@schemawerk/uml-common';
 import { describe, expect, it } from 'vitest';
 import {
   applyEffect,
@@ -11,8 +11,8 @@ import {
   type DiagramDocument,
   type EditorContext,
   type NodeLayout,
-} from '@diagrammix/core';
-import { rectsOverlap } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { rectsOverlap } from '@schemawerk/uml-common';
 import { classSpecOf, formatClassText, parseClassText } from './class-text';
 import {
   addClass,

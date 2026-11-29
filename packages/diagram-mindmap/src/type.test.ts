@@ -8,7 +8,7 @@ import {
   createRegistry,
   type DiagramDocument,
   type EditorContext,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { ROOT_NODE } from './constants';
 import { layoutMindMap } from './layout';
 import { buildTree, childrenOf } from './tree';

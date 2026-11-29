@@ -21,7 +21,7 @@ export async function openApp(page: Page, typeLabel = 'Mind map') {
 }
 
 export const welcome = (page: Page) =>
-  page.getByRole('region', { name: 'Velkommen til Diagrammix' });
+  page.getByRole('region', { name: 'Velkommen til Schemawerk' });
 
 export const node = (page: Page, text: string) =>
   page.locator(`[data-testid="diagram-node"][data-node-text="${text}"]`);
@@ -39,7 +39,7 @@ export async function expectSelected(page: Page, text: string) {
 /** Dokumentets struktur som Markdown-outline, læst direkte fra editorens tilstand. */
 export function outline(page: Page): Promise<string> {
   return page.evaluate(() => {
-    const api = window.diagrammix;
+    const api = window.schemawerk;
     if (!api) throw new Error('Editor-API mangler');
     const state = api.store.getState();
     const exporter = state.type.textExports?.[0];
@@ -90,7 +90,7 @@ interface DocView {
 
 export function docState(page: Page): Promise<DocView> {
   return page.evaluate(() => {
-    const state = window.diagrammix?.store.getState();
+    const state = window.schemawerk?.store.getState();
     if (!state) throw new Error('Editor-API mangler');
     return JSON.parse(
       JSON.stringify({ nodes: state.doc.nodes, edges: state.doc.edges, styles: state.doc.styles }),

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { ConnectionKind } from '@diagrammix/core';
-import type { EdgeAppearance } from '@diagrammix/uml-common';
+import type { ConnectionKind } from '@schemawerk/core';
+import type { EdgeAppearance } from '@schemawerk/uml-common';
 
 export const UML_ACTIVITY_TYPE_ID = 'uml-activity';
 export const ACTION_NODE = 'uml.action';

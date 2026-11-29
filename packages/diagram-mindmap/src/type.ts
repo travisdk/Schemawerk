@@ -7,7 +7,7 @@ import {
   type EditorContext,
   type EditorEffect,
   type KeyBinding,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   addChild,
   addSibling,

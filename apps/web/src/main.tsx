@@ -1,26 +1,26 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { StrictMode, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createRegistry } from '@diagrammix/core';
-import { mindMapDiagramType } from '@diagrammix/diagram-mindmap/react';
-import { umlActivityDiagramType } from '@diagrammix/diagram-uml-activity/react';
-import { umlClassDiagramType } from '@diagrammix/diagram-uml-class/react';
-import { umlSequenceDiagramType } from '@diagrammix/diagram-uml-sequence/react';
-import { umlStateDiagramType } from '@diagrammix/diagram-uml-state/react';
-import { umlUseCaseDiagramType } from '@diagrammix/diagram-uml-usecase/react';
+import { createRegistry } from '@schemawerk/core';
+import { mindMapDiagramType } from '@schemawerk/diagram-mindmap/react';
+import { umlActivityDiagramType } from '@schemawerk/diagram-uml-activity/react';
+import { umlClassDiagramType } from '@schemawerk/diagram-uml-class/react';
+import { umlSequenceDiagramType } from '@schemawerk/diagram-uml-sequence/react';
+import { umlStateDiagramType } from '@schemawerk/diagram-uml-state/react';
+import { umlUseCaseDiagramType } from '@schemawerk/diagram-uml-usecase/react';
 import {
-  DiagrammixEditor,
+  SchemawerkEditor,
   loadEditorFonts,
   type EditorApi,
   type EditorStatus,
-} from '@diagrammix/editor';
+} from '@schemawerk/editor';
 import { createAutosaver, loadAutosave } from './autosave';
 import { createWebPlatform } from './web-platform';
 
 declare global {
   interface Window {
     /** Editorens API; bruges af end-to-end-tests og til fejlsøgning i konsollen. */
-    diagrammix?: EditorApi;
+    schemawerk?: EditorApi;
   }
 }
 
@@ -46,19 +46,19 @@ function App() {
     if (status.welcome) {
       // Velkomstskærmen har intet dokument at gemme. Ved opstart bevares et tidligere
       // autosave; er dokumentet lukket via Startside, glemmes det.
-      document.title = 'Diagrammix';
+      document.title = 'Schemawerk';
       if (hadDocument) autosaver.clear();
       return;
     }
     hadDocument = true;
-    document.title = `${status.dirty ? '• ' : ''}${status.title} – Diagrammix`;
+    document.title = `${status.dirty ? '• ' : ''}${status.title} – Schemawerk`;
     autosaver.schedule(status.doc, status.fileName, status.dirty);
   }, []);
   const onReady = useCallback((api: EditorApi) => {
-    window.diagrammix = api;
+    window.schemawerk = api;
   }, []);
   return (
-    <DiagrammixEditor
+    <SchemawerkEditor
       registry={registry}
       platform={platform}
       about={ABOUT}

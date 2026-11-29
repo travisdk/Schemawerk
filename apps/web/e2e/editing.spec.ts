@@ -208,7 +208,7 @@ test('ændrer farven på en gren', async ({ page }) => {
   await page.getByRole('button', { name: 'Farve: Rose' }).click();
   await expect(page.getByRole('button', { name: 'Farve: Rose' })).toHaveCount(0);
   const styles = await page.evaluate(() => {
-    const state = window.diagrammix?.store.getState();
+    const state = window.schemawerk?.store.getState();
     const a = state?.doc.nodes.find((n) => n.text === 'A');
     return a ? state?.doc.styles[a.id] : null;
   });
@@ -224,7 +224,7 @@ test('ændrer farven på en gren', async ({ page }) => {
   await node(page, 'A').click();
   await colorButton.click();
   await page.getByRole('button', { name: 'Automatisk farve' }).click();
-  const after = await page.evaluate(() => window.diagrammix?.store.getState().doc.styles);
+  const after = await page.evaluate(() => window.schemawerk?.store.getState().doc.styles);
   expect(after).toEqual({});
 });
 

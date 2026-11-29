@@ -4,7 +4,7 @@ import {
   type DiagramDocument,
   type LayoutResult,
   type SvgRenderOptions,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { paletteColor, THEME_COLORS } from './constants';
 import { branchPath, mindMapEdgeData, mindMapNodeData } from './layout';
 

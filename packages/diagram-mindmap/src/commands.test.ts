@@ -7,7 +7,7 @@ import {
   undo,
   type Command,
   type DiagramDocument,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   addChild,
   addSibling,

@@ -1,16 +1,24 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
   FILE_EXTENSION,
+  isLegacyFileName,
+  OPENABLE_EXTENSIONS,
   parseDocument,
   serializeDocument,
   type DiagramDocument,
   type ThemeName,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import type { FileFilter, PlatformServices } from './platform';
 import { isDirty, type EditorStore } from './store';
 
+/** Gem: kun det nye format. */
 export const DOCUMENT_FILTERS: readonly FileFilter[] = [
-  { name: 'Diagrammix-dokument', extensions: [FILE_EXTENSION] },
+  { name: 'Schemawerk-dokument', extensions: [FILE_EXTENSION] },
+];
+
+/** Åbn: det nye format og filer fra før omdøbningen. */
+export const OPEN_DOCUMENT_FILTERS: readonly FileFilter[] = [
+  { name: 'Schemawerk-dokument', extensions: [...OPENABLE_EXTENSIONS] },
 ];
 
 export type ExportKind = 'svg' | 'png' | `text:${string}`;
@@ -98,7 +106,7 @@ export async function openDocument(
 ): Promise<boolean> {
   if (!(await confirmDiscard(store, platform))) return false;
   try {
-    const file = await platform.openTextFile(DOCUMENT_FILTERS);
+    const file = await platform.openTextFile(OPEN_DOCUMENT_FILTERS);
     if (!file) return false;
     return loadFromText(store, file.text, file.name, file.ref);
   } catch (error) {
@@ -115,6 +123,8 @@ export async function saveDocument(
   const state = store.getState();
   if (state.editing) state.cancelEdit();
   const { doc, fileName, fileRef } = store.getState();
+  // En fil i det gamle format overskrives ikke: den gemmes som en ny .swerk-fil.
+  const legacy = isLegacyFileName(fileName);
   const stamped: DiagramDocument = {
     ...doc,
     metadata: { ...doc.metadata, modifiedAt: new Date().toISOString() },
@@ -124,7 +134,8 @@ export async function saveDocument(
       text: serializeDocument(stamped),
       suggestedName: `${baseFileName(fileName, doc)}.${FILE_EXTENSION}`,
       filters: DOCUMENT_FILTERS,
-      ref: saveAs ? null : fileRef,
+      ref: saveAs || legacy ? null : fileRef,
+      ...(legacy && fileRef !== null ? { near: fileRef } : {}),
     });
     if (!saved) return false;
     // Dokumentet kan være ændret mens dialogen var åben; behold i så fald ændringerne.
@@ -132,7 +143,14 @@ export async function saveDocument(
     const next = latest === doc ? stamped : latest;
     store.getState().markSaved(next, saved.name, saved.ref);
     if (latest !== doc) store.setState({ savedDoc: stamped });
-    store.getState().notify('info', `Gemt som ${saved.name}`);
+    store
+      .getState()
+      .notify(
+        'info',
+        legacy
+          ? `Gemt i det nye format som ${saved.name}; den gamle fil ${fileName ?? ''} er uændret.`
+          : `Gemt som ${saved.name}`,
+      );
     return true;
   } catch (error) {
     store.getState().notify('error', `Kunne ikke gemme: ${(error as Error).message}`);

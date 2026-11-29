@@ -11,8 +11,8 @@ import {
   setNodeText,
   type Command,
   type DiagramDocument,
-} from '@diagrammix/core';
-import { reorderNode } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { reorderNode } from '@schemawerk/uml-common';
 import { ACTIVATIONS_KEY, MESSAGES, PARTICIPANT_NODE, REF_EDGE, SYNC_MESSAGE } from './constants';
 import { moveMessage } from './fragments';
 import { layoutSequenceDiagram } from './layout';

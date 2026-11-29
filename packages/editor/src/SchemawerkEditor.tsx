@@ -15,7 +15,7 @@ import {
   type KeyInput,
   type Point,
   type TextImport,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { Canvas, type CanvasHandle, type ContextTarget } from './Canvas';
 import { ContextMenu } from './ContextMenu';
 import { canvasMenuItems, elementMenuItems, fragmentOrigin } from './context-menu-items';
@@ -68,7 +68,7 @@ export interface EditorStatus {
   readonly welcome: boolean;
 }
 
-export interface DiagrammixEditorProps {
+export interface SchemawerkEditorProps {
   readonly registry: EditorRegistry;
   readonly platform: PlatformServices;
   readonly initialDocument?: DiagramDocument;
@@ -96,7 +96,7 @@ const MOD = isMac ? '⌘' : 'Ctrl+';
  * så den kan indsættes i et andet vindue.
  */
 let clipboard: { fragment: DiagramFragment; text: string; pastes: number } | null = null;
-const FRAGMENT_MARKER = 'diagrammixFragment';
+const FRAGMENT_MARKER = 'schemawerkFragment';
 /** Forskydning pr. indsættelse, så kopier ikke lægges oven i hinanden. */
 const PASTE_OFFSET = 20;
 
@@ -134,7 +134,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
   );
 }
 
-export function DiagrammixEditor(props: DiagrammixEditorProps) {
+export function SchemawerkEditor(props: SchemawerkEditorProps) {
   const { registry, initialDocument, initialFileName, initialDirty, welcome } = props;
   const [store] = useState(() =>
     createEditorStore({
@@ -162,7 +162,7 @@ function EditorShell({
   onReady,
   onStatusChange,
   store,
-}: DiagrammixEditorProps & { store: EditorStore }) {
+}: SchemawerkEditorProps & { store: EditorStore }) {
   const canvas = useRef<CanvasHandle>(null);
   const [importer, setImporter] = useState<TextImport | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -665,7 +665,7 @@ function EditorShell({
               <circle cx="9" cy="12" r="2.6" />
               <path d="M11.4 10.9 C13.6 9 14.6 7.8 17.4 7.8 M11.4 13.1 C13.6 15 14.6 16.2 17.4 16.2" />
             </svg>
-            <span>Diagrammix</span>
+            <span>Schemawerk</span>
           </div>
           <div className="dmx-group">
             <ToolButton
@@ -762,10 +762,10 @@ function EditorShell({
             )}
           </div>
           <ToolButton
-            label="Om Diagrammix"
+            label="Om Schemawerk"
             icon="info"
             iconOnly
-            title="Om Diagrammix (version, copyright og licenser)"
+            title="Om Schemawerk (version, copyright og licenser)"
             onClick={() => api.openAbout()}
           />
         </div>

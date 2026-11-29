@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramEdge } from '@diagrammix/core';
+import type { DiagramEdge } from '@schemawerk/core';
 import { ASYNC_MESSAGE, SYNC_MESSAGE } from './constants';
 
 /**

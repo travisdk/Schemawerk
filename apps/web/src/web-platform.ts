@@ -6,7 +6,7 @@ import type {
   PlatformServices,
   SavedFile,
   SaveRequest,
-} from '@diagrammix/editor';
+} from '@schemawerk/editor';
 
 interface PickerType {
   description: string;
@@ -21,10 +21,13 @@ interface FileSystemAccessWindow {
   showSaveFilePicker?: (options?: {
     types?: PickerType[];
     suggestedName?: string;
+    startIn?: FileSystemHandle;
   }) => Promise<FileSystemFileHandle>;
 }
 
 const MIME_BY_EXTENSION: Record<string, string> = {
+  swerk: 'application/json',
+  // Filer fra før omdøbningen.
   diagrammix: 'application/json',
   json: 'application/json',
   md: 'text/markdown',
@@ -133,6 +136,10 @@ export function createWebPlatform(win: Window & FileSystemAccessWindow = window)
               : await win.showSaveFilePicker({
                   suggestedName: request.suggestedName,
                   types: pickerTypes(request.filters),
+                  // Ved en fil fra før omdøbningen: start i dens mappe.
+                  ...(request.near instanceof Object && 'kind' in request.near
+                    ? { startIn: request.near as FileSystemHandle }
+                    : {}),
                 });
           await writeHandle(handle, blob);
           return { name: handle.name, ref: handle };

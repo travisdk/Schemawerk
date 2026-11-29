@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useId } from 'react';
-import type { TextImport } from '@diagrammix/core';
+import type { TextImport } from '@schemawerk/core';
 import { COPYRIGHT } from './AboutDialog';
 import { Icon } from './icons';
 import { Menu } from './Menu';
@@ -38,7 +38,7 @@ export function Welcome({
             <path d="M11.4 10.9 C13.6 9 14.6 7.8 17.4 7.8 M11.4 13.1 C13.6 15 14.6 16.2 17.4 16.2" />
           </svg>
           <div>
-            <h1 id={headingId}>Velkommen til Diagrammix</h1>
+            <h1 id={headingId}>Velkommen til Schemawerk</h1>
             <p>Vælg hvilken slags diagram du vil tegne, eller fortsæt med et eksisterende.</p>
           </div>
         </div>
@@ -93,7 +93,7 @@ export function Welcome({
           <span>{COPYRIGHT}</span>
           {onAbout && (
             <button type="button" className="dmx-link-button" onClick={onAbout}>
-              Om Diagrammix
+              Om Schemawerk
             </button>
           )}
         </footer>

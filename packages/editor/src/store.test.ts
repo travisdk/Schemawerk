@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
-import { createRegistry, handleKey, removeNode, serializeDocument } from '@diagrammix/core';
+import { createRegistry, handleKey, removeNode, serializeDocument } from '@schemawerk/core';
 import {
   exportDocument,
   goHome,
@@ -9,7 +9,7 @@ import {
   openDocument,
   saveDocument,
 } from './file-actions';
-import type { ExportRequest, PlatformServices, SaveRequest } from './platform';
+import type { ExportRequest, FileFilter, PlatformServices, SaveRequest } from './platform';
 import { createEditorStore, isDirty, selectedIds } from './store';
 import { listType } from './test-type';
 import type { EditorRegistry } from './types';
@@ -100,9 +100,9 @@ describe('editor-store', () => {
     press(store, 'Enter');
     store.getState().commitEdit('Anden');
     const fresh = listType.createEmptyDocument({ id: 'ny' });
-    store.getState().loadDocument(fresh, { name: 'a.diagrammix', ref: 'ref' });
+    store.getState().loadDocument(fresh, { name: 'a.swerk', ref: 'ref' });
     expect(store.getState().history.past).toHaveLength(0);
-    expect(store.getState().fileName).toBe('a.diagrammix');
+    expect(store.getState().fileName).toBe('a.swerk');
     expect(isDirty(store.getState())).toBe(false);
     expect(store.getState().loadCount).toBe(1);
   });
@@ -114,6 +114,7 @@ interface FakePlatform extends PlatformServices {
   nextOpen: { name: string; text: string } | null;
   confirmAnswer: boolean;
   confirms: number;
+  openFilters: (readonly FileFilter[])[];
 }
 
 function fakePlatform(): FakePlatform {
@@ -124,14 +125,16 @@ function fakePlatform(): FakePlatform {
     nextOpen: null,
     confirmAnswer: true,
     confirms: 0,
-    async openTextFile() {
+    openFilters: [],
+    async openTextFile(filters) {
+      platform.openFilters.push(filters);
       return platform.nextOpen
         ? { ...platform.nextOpen, ref: `path/${platform.nextOpen.name}` }
         : null;
     },
     async saveTextFile(request) {
       platform.saved.push(request);
-      return { name: request.ref ? 'samme.diagrammix' : request.suggestedName, ref: 'path/x' };
+      return { name: request.ref ? 'samme.swerk' : request.suggestedName, ref: 'path/x' };
     },
     async exportFile(request) {
       platform.exported.push(request);
@@ -151,12 +154,12 @@ describe('filhandlinger via PlatformServices', () => {
     const platform = fakePlatform();
     expect(await saveDocument(store, platform, false)).toBe(true);
     expect(platform.saved[0]?.ref).toBeNull();
-    expect(platform.saved[0]?.suggestedName).toBe('Liste.diagrammix');
+    expect(platform.saved[0]?.suggestedName).toBe('Liste.swerk');
     expect(await saveDocument(store, platform, false)).toBe(true);
     expect(platform.saved[1]?.ref).toBe('path/x');
     expect(await saveDocument(store, platform, true)).toBe(true);
     expect(platform.saved[2]?.ref).toBeNull();
-    expect(JSON.parse(platform.saved[0]?.text ?? '{}').format).toBe('diagrammix');
+    expect(JSON.parse(platform.saved[0]?.text ?? '{}').format).toBe('schemawerk');
     expect(isDirty(store.getState())).toBe(false);
   });
 
@@ -167,18 +170,52 @@ describe('filhandlinger via PlatformServices', () => {
       ...listType.createEmptyDocument({ id: 'x' }),
       nodes: [{ id: 'a', type: 'item', text: 'Fra fil', data: {} }],
     };
-    platform.nextOpen = { name: 'fil.diagrammix', text: serializeDocument(doc) };
+    platform.nextOpen = { name: 'fil.swerk', text: serializeDocument(doc) };
     expect(await openDocument(store, platform)).toBe(true);
     expect(texts(store)).toEqual(['Fra fil']);
-    expect(store.getState().fileName).toBe('fil.diagrammix');
+    expect(store.getState().fileName).toBe('fil.swerk');
 
     platform.nextOpen = {
-      name: 'dårlig.diagrammix',
+      name: 'dårlig.swerk',
       text: serializeDocument({ ...doc, nodes: [{ id: 'a', type: 'andet', text: '', data: {} }] }),
     };
     expect(await openDocument(store, platform)).toBe(false);
     expect(store.getState().notices.at(-1)?.message).toMatch(/Kun items/);
     expect(texts(store)).toEqual(['Fra fil']);
+  });
+
+  it('en .diagrammix-fil fra før omdøbningen åbnes og gemmes som ny .swerk-fil', async () => {
+    const store = createEditorStore({ registry });
+    const platform = fakePlatform();
+    const doc = {
+      ...listType.createEmptyDocument({ id: 'x' }),
+      nodes: [{ id: 'a', type: 'item', text: 'Gammel', data: {} }],
+    };
+    const old = JSON.parse(serializeDocument(doc));
+    old.format = 'diagrammix';
+    old.schemaVersion = 1;
+    platform.nextOpen = { name: 'plan.diagrammix', text: JSON.stringify(old) };
+    expect(await openDocument(store, platform)).toBe(true);
+    expect(platform.openFilters.at(-1)?.[0]?.extensions).toEqual(['swerk', 'diagrammix']);
+    expect(texts(store)).toEqual(['Gammel']);
+    expect(store.getState().fileName).toBe('plan.diagrammix');
+
+    // Gem overskriver ikke den gamle fil: dialog med .swerk og det nye format.
+    expect(await saveDocument(store, platform, false)).toBe(true);
+    const saved = platform.saved.at(-1);
+    expect(saved?.ref).toBeNull();
+    expect(saved?.near).toBe('path/plan.diagrammix');
+    expect(saved?.suggestedName).toBe('plan.swerk');
+    expect(saved?.filters[0]?.extensions).toEqual(['swerk']);
+    expect(JSON.parse(saved?.text ?? '{}')).toMatchObject({
+      format: 'schemawerk',
+      schemaVersion: 2,
+    });
+    expect(store.getState().fileName).toBe('plan.swerk');
+    expect(store.getState().notices.at(-1)?.message).toMatch(/nye format som plan\.swerk/);
+    // Derefter gemmes der direkte i den nye fil.
+    expect(await saveDocument(store, platform, false)).toBe(true);
+    expect(platform.saved.at(-1)?.ref).toBe('path/x');
   });
 
   it('spørger før ugemte ændringer kasseres og respekterer svaret', async () => {

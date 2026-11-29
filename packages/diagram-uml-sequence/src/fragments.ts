@@ -10,8 +10,8 @@ import {
   setStyle,
   type Command,
   type DiagramDocument,
-} from '@diagrammix/core';
-import { deleteElement, reorderEdge } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { deleteElement, reorderEdge } from '@schemawerk/uml-common';
 import { ELSE_NODE, FRAGMENT_NODE, FRAGMENT_OPERATORS } from './constants';
 import {
   callReplies,

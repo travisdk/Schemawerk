@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Icon } from '@diagrammix/editor';
+import { Icon } from '@schemawerk/editor';
 
 /** Et enkelt felt øverst i formularen (fx stereotype eller navn). */
 export interface FormField {

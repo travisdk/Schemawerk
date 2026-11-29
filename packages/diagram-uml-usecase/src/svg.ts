@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramDocument, LayoutResult, SvgRenderOptions } from '@diagrammix/core';
-import { escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@diagrammix/uml-common';
+import type { DiagramDocument, LayoutResult, SvgRenderOptions } from '@schemawerk/core';
+import { escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@schemawerk/uml-common';
 import { ACTOR_STYLE, relationData, SYSTEM_STYLE, USECASE_STYLE, useCaseNodeData } from './layout';
 
 /** Stregfiguren for en aktør, centreret over (cx, top). Bruges af både SVG og React. */

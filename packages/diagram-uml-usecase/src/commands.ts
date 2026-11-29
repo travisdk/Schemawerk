@@ -9,7 +9,7 @@ import {
   type DiagramDocument,
   type Point,
   type Rect,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   addFreeNode,
   connectNodes,
@@ -17,7 +17,7 @@ import {
   findFreeSpot,
   moveNodeTo,
   snap,
-} from '@diagrammix/uml-common';
+} from '@schemawerk/uml-common';
 import {
   ACTOR_NODE,
   ASSOCIATION,

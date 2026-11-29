@@ -8,7 +8,7 @@ import {
   type EditorContext,
   type EditorEffect,
   type Point,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   freeformKeyboard,
   moveNodes,
@@ -17,7 +17,7 @@ import {
   selectedNode,
   freeformLineStyles,
   type MoveHandler,
-} from '@diagrammix/uml-common';
+} from '@schemawerk/uml-common';
 import { addStateNode, connectStates, setStateText, setTransitionLabel } from './commands';
 import {
   CHOICE_NODE,

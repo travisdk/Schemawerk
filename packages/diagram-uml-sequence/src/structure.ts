@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramDocument, DiagramEdge, DiagramNode } from '@diagrammix/core';
+import type { DiagramDocument, DiagramEdge, DiagramNode } from '@schemawerk/core';
 import {
   ELSE_NODE,
   FRAGMENT_NODE,

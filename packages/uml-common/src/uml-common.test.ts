@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createDocument, type DiagramDocument } from '@diagrammix/core';
+import { createDocument, type DiagramDocument } from '@schemawerk/core';
 import { arrangeLayered } from './arrange';
 import {
   addFreeNode,

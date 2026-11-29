@@ -367,7 +367,7 @@ test.describe('filer', () => {
     const savePending = page.waitForEvent('download');
     await page.keyboard.press('Control+s');
     const saved = await savePending;
-    expect(saved.suggestedFilename()).toBe('Butik.diagrammix');
+    expect(saved.suggestedFilename()).toBe('Butik.swerk');
     const savedText = await readFile(await saved.path(), 'utf8');
     expect(JSON.parse(savedText).diagramType).toBe('uml-class');
 
@@ -378,7 +378,7 @@ test.describe('filer', () => {
     await (
       await chooser
     ).setFiles({
-      name: 'Butik.diagrammix',
+      name: 'Butik.swerk',
       mimeType: 'application/json',
       buffer: Buffer.from(savedText),
     });

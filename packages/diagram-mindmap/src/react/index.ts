@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { EditorDiagramType } from '@diagrammix/editor';
+import type { EditorDiagramType } from '@schemawerk/editor';
 import { BRANCH_EDGE, ROOT_NODE, TOPIC_NODE } from '../constants';
 import { createMindMapType } from '../type';
 import { MindMapEdge } from './MindMapEdge';

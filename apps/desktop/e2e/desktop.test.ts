@@ -17,10 +17,10 @@ import { chooseFile, missingTools, Session, startDriver, waitFor, x11 } from './
  */
 
 const here = dirname(fileURLToPath(import.meta.url));
-const APP = resolve(here, '../src-tauri/target/debug/diagrammix-desktop');
+const APP = resolve(here, '../src-tauri/target/debug/schemawerk-desktop');
 const PORT = 4444;
 // Appens fs-rettigheder gælder $HOME, så testfilerne skal ligge der (ikke i /tmp).
-const DIR = join(homedir(), '.cache', 'diagrammix-desktop-e2e', String(Date.now()));
+const DIR = join(homedir(), '.cache', 'schemawerk-desktop-e2e', String(Date.now()));
 
 const missing = missingTools(APP);
 
@@ -38,20 +38,20 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       nodes: { id: string; type: string; text: string; data: Record<string, unknown> }[];
       edges: { id: string; data: Record<string, unknown> }[];
     }>(
-      `const s = window.diagrammix.store.getState();
+      `const s = window.schemawerk.store.getState();
        return JSON.parse(JSON.stringify({
          title: s.doc.metadata.title, fileName: s.fileName, nodes: s.doc.nodes, edges: s.doc.edges,
        }));`,
     );
   /** Starter en API-handling uden at vente på den (en fildialog blokerer den). */
-  const start = (call: string) => session.execute(`void window.diagrammix.${call}; return true;`);
+  const start = (call: string) => session.execute(`void window.schemawerk.${call}; return true;`);
 
   before(async () => {
     mkdirSync(DIR, { recursive: true });
     driver = await startDriver(PORT);
     session = await Session.create(`http://127.0.0.1:${PORT}`, APP);
     await waitFor('editor-API', () =>
-      session.execute<boolean>('return Boolean(window.diagrammix)'),
+      session.execute<boolean>('return Boolean(window.schemawerk)'),
     );
     pid = Number(execFileSync('pgrep', ['-n', '-f', APP], { encoding: 'utf8' }).trim());
     main = await waitFor('hovedvindue', () => x11.windows(pid)[0]);
@@ -64,17 +64,17 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
   });
 
   it('starter på velkomstskærmen og åbner editoren ved valg af diagramtype', async () => {
-    assert.equal(await session.title(), 'Diagrammix');
-    await waitFor('vinduestitel', () => x11.name(main) === 'Diagrammix');
+    assert.equal(await session.title(), 'Schemawerk');
+    await waitFor('vinduestitel', () => x11.name(main) === 'Schemawerk');
     await session.click(await session.find('.dmx-welcome-card', 'UML-klassediagram'));
     assert.ok(await session.find('.react-flow'));
-    await waitFor('vinduestitel', () => x11.name(main).endsWith('– Diagrammix'));
-    assert.match(await session.title(), /– Diagrammix$/);
+    await waitFor('vinduestitel', () => x11.name(main).endsWith('– Schemawerk'));
+    assert.match(await session.title(), /– Schemawerk$/);
   });
 
   it('Om-dialogen viser copyright og tredjepartslicenserne fra det indlejrede build', async () => {
-    await session.click(await session.find('button[aria-label="Om Diagrammix"]'));
-    const dialog = await session.find('[role=dialog]', 'Om Diagrammix');
+    await session.click(await session.find('button[aria-label="Om Schemawerk"]'));
+    const dialog = await session.find('[role=dialog]', 'Om Schemawerk');
     assert.ok(dialog);
     const text = () =>
       session.execute<string>("return document.querySelector('[role=dialog]')?.textContent ?? ''");
@@ -143,7 +143,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
   });
 
   it('Gem som går gennem GTK-dialogen og skriver filen med fs-pluginnet', async () => {
-    const path = join(DIR, 'bestilling.diagrammix');
+    const path = join(DIR, 'bestilling.swerk');
     const known = x11.windows(pid);
     await start('saveAs()');
     await chooseFile(pid, known, path, 'save');
@@ -152,9 +152,9 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       format: string;
       nodes: { text: string }[];
     };
-    assert.equal(saved.format, 'diagrammix');
+    assert.equal(saved.format, 'schemawerk');
     assert.ok(saved.nodes.some((n) => n.text === 'Webshop'));
-    assert.equal((await state()).fileName, 'bestilling.diagrammix');
+    assert.equal((await state()).fileName, 'bestilling.swerk');
     await waitFor('titel uden ændringsmærke', () => {
       const name = x11.name(main);
       return !name.startsWith('•') && /bestilling/i.test(name);
@@ -162,9 +162,9 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
   });
 
   it('Ctrl+S gemmer ændringer til samme fil (genvej i appen, ingen GTK-menulinje)', async () => {
-    const path = join(DIR, 'bestilling.diagrammix');
+    const path = join(DIR, 'bestilling.swerk');
     await session.execute(
-      `const s = window.diagrammix.store.getState();
+      `const s = window.schemawerk.store.getState();
        const id = s.doc.nodes.find((n) => n.text === 'Webshop').id;
        s.dispatch({ command: s.type.editText(s.context(), id, 'Netbutik') });
        return true;`,
@@ -177,11 +177,11 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
   });
 
   it('Åbn går gennem GTK-dialogen og læser filen', async () => {
-    const source = JSON.parse(readFileSync(join(DIR, 'bestilling.diagrammix'), 'utf8')) as {
+    const source = JSON.parse(readFileSync(join(DIR, 'bestilling.swerk'), 'utf8')) as {
       metadata: { title: string };
     };
     source.metadata.title = 'Åbnet fra disk';
-    const path = join(DIR, 'andet.diagrammix');
+    const path = join(DIR, 'andet.swerk');
     writeFileSync(path, JSON.stringify(source));
     const known = x11.windows(pid);
     await start('open()');
@@ -190,7 +190,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       const s = await state();
       return s.title === 'Åbnet fra disk' ? s : null;
     });
-    assert.equal(opened.fileName, 'andet.diagrammix');
+    assert.equal(opened.fileName, 'andet.swerk');
     assert.ok(opened.nodes.some((n) => n.text === 'Netbutik'));
   });
 
@@ -209,5 +209,42 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     await chooseFile(pid, known, png, 'save');
     const bytes = await waitFor('PNG-fil', () => existsSync(png) && readFileSync(png));
     assert.deepEqual([...bytes.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  });
+  it('en .diagrammix-fil fra før omdøbningen åbnes, og Gem skriver en ny .swerk-fil', async () => {
+    const current = JSON.parse(readFileSync(join(DIR, 'andet.swerk'), 'utf8')) as Record<
+      string,
+      unknown
+    > & { metadata: { title: string } };
+    const old = {
+      ...current,
+      format: 'diagrammix',
+      schemaVersion: 1,
+      metadata: { ...current.metadata, title: 'Fra gammel fil' },
+    };
+    const legacyPath = join(DIR, 'gammel.diagrammix');
+    const legacyText = JSON.stringify(old);
+    writeFileSync(legacyPath, legacyText);
+    let known = x11.windows(pid);
+    await start('open()');
+    await chooseFile(pid, known, legacyPath, 'open');
+    await waitFor('åbnet gammel fil', async () => {
+      const s = await state();
+      return s.title === 'Fra gammel fil' && s.fileName === 'gammel.diagrammix';
+    });
+
+    // Gem viser en gem-dialog (den gamle fil overskrives ikke).
+    const newPath = join(DIR, 'gammel.swerk');
+    known = x11.windows(pid);
+    await start('save()');
+    await chooseFile(pid, known, newPath, 'save');
+    await waitFor('ny .swerk-fil', () => existsSync(newPath));
+    const saved = JSON.parse(readFileSync(newPath, 'utf8')) as {
+      format: string;
+      schemaVersion: number;
+    };
+    assert.equal(saved.format, 'schemawerk');
+    assert.equal(saved.schemaVersion, 2);
+    assert.equal(readFileSync(legacyPath, 'utf8'), legacyText);
+    await waitFor('filnavn .swerk', async () => (await state()).fileName === 'gammel.swerk');
   });
 });

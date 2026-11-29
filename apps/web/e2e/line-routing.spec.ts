@@ -38,7 +38,7 @@ test('linjer med rette vinkler for hele diagrammet og for én relation', async (
   expect(bent.axisAligned).toBe(true);
 
   // Relationens egen menu (markér den og åbn menuen med tastaturet): kun den bliver lige igen.
-  await page.evaluate((id) => window.diagrammix?.store.getState().select(id), toVare);
+  await page.evaluate((id) => window.schemawerk?.store.getState().select(id), toVare);
   await page.keyboard.press('Shift+F10');
   const menu = page.getByRole('menu', { name: 'Element' });
   await expect(menu.getByRole('menuitemradio', { name: 'Rette vinkler' })).toHaveAttribute(

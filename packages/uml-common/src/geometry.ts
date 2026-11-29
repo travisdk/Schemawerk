@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { Point, Rect } from '@diagrammix/core';
+import type { Point, Rect } from '@schemawerk/core';
 
 export const GRID = 8;
 

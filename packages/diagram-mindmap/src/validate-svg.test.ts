@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
-import type { DiagramDocument } from '@diagrammix/core';
+import type { DiagramDocument } from '@schemawerk/core';
 import { toggleCollapse } from './commands';
 import { layoutMindMap } from './layout';
 import { renderMindMapSvg } from './svg';

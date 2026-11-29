@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramDocument, DiagramNode, Point } from '@diagrammix/core';
-import { snap } from '@diagrammix/uml-common';
+import type { DiagramDocument, DiagramNode, Point } from '@schemawerk/core';
+import { snap } from '@schemawerk/uml-common';
 import { ACTOR_NODE, ASSOCIATION, SYSTEM_NODE, USECASE_NODE } from './constants';
 import { measureUseCaseNode, SYSTEM_STYLE, systemOf } from './layout';
 

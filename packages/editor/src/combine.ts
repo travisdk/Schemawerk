@@ -7,7 +7,7 @@ import {
   type EditorEffect,
   type LayoutResult,
   type Rect,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 
 export interface CombineBase {
   readonly doc: DiagramDocument;

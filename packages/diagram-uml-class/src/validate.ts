@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramDocument, ValidationIssue } from '@diagrammix/core';
-import { isFiniteNumber } from '@diagrammix/uml-common';
+import type { DiagramDocument, ValidationIssue } from '@schemawerk/core';
+import { isFiniteNumber } from '@schemawerk/uml-common';
 import { CLASS_NODE, NOTE_LINK, NOTE_NODE, relationOf } from './constants';
 
 const isStringArray = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === 'string');

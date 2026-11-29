@@ -21,7 +21,7 @@ const xvfb = spawn('Xvfb', [display, '-screen', '0', '1600x1000x24', '-nolisten'
 await new Promise((resolve) => setTimeout(resolve, 800));
 const result = spawnSync(process.execPath, ['--test', join(here, 'desktop.test.ts')], {
   stdio: 'inherit',
-  env: { ...process.env, DISPLAY: display, WAYLAND_DISPLAY: '', DIAGRAMMIX_HEADLESS: '1' },
+  env: { ...process.env, DISPLAY: display, WAYLAND_DISPLAY: '', SCHEMAWERK_HEADLESS: '1' },
 });
 xvfb.kill();
 process.exit(result.status ?? 1);

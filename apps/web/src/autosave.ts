@@ -4,9 +4,27 @@ import {
   serializeDocument,
   type DiagramDocument,
   type DiagramTypeRegistry,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 
-export const AUTOSAVE_KEY = 'diagrammix.autosave.v1';
+export const AUTOSAVE_KEY = 'schemawerk.autosave.v1';
+/** Nøglen fra før omdøbningen; et dokument dér flyttes til den nye nøgle. */
+export const LEGACY_AUTOSAVE_KEY = 'diagrammix.autosave.v1';
+
+/**
+ * Flytter et autosave fra den gamle nøgle til den nye, så intet går tabt ved
+ * omdøbningen. Findes der allerede et under den nye nøgle, vinder det, og det
+ * gamle fjernes.
+ */
+export function migrateLegacyAutosave(storage: Storage = localStorage): void {
+  try {
+    const legacy = storage.getItem(LEGACY_AUTOSAVE_KEY);
+    if (legacy === null) return;
+    if (storage.getItem(AUTOSAVE_KEY) === null) storage.setItem(AUTOSAVE_KEY, legacy);
+    storage.removeItem(LEGACY_AUTOSAVE_KEY);
+  } catch {
+    // Blokeret lager: intet at flytte.
+  }
+}
 
 interface AutosaveRecord {
   readonly document: string;
@@ -25,6 +43,7 @@ export function loadAutosave(
   registry: DiagramTypeRegistry<unknown, unknown>,
   storage: Storage = localStorage,
 ): Restored | null {
+  migrateLegacyAutosave(storage);
   try {
     const raw = storage.getItem(AUTOSAVE_KEY);
     if (!raw) return null;

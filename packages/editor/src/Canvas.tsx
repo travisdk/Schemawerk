@@ -20,7 +20,7 @@ import {
   type OnNodeDrag,
   type Viewport,
 } from '@xyflow/react';
-import type { DiagramDocument, LayoutResult, Point, Rect } from '@diagrammix/core';
+import type { DiagramDocument, LayoutResult, Point, Rect } from '@schemawerk/core';
 import { combineEffects, independentIds } from './combine';
 import { findConnectTarget, type ConnectTarget } from './connect-target';
 import { useEditor, useEditorStore } from './context';

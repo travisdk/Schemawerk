@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CSSProperties } from 'react';
-import { cssFont } from '@diagrammix/core';
-import { NodeTextEditor, type DiagramNodeProps } from '@diagrammix/editor';
+import { cssFont } from '@schemawerk/core';
+import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
 import { paletteColor } from '../constants';
 import { mindMapNodeData } from '../layout';
 

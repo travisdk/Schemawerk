@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { ColorChoice } from '@diagrammix/core';
+import type { ColorChoice } from '@schemawerk/core';
 
 export const MINDMAP_TYPE_ID = 'mindmap';
 export const ROOT_NODE = 'mindmap.root';
@@ -9,7 +9,7 @@ export const BRANCH_EDGE = 'mindmap.branch';
 export type Side = 'left' | 'right';
 
 /**
- * Grenpaletten. Afdæmpede, jordnære toner valgt til Diagrammix; hver har en
+ * Grenpaletten. Afdæmpede, jordnære toner valgt til Schemawerk; hver har en
  * lys og en mørk variant, så kontrasten holder i begge temaer.
  */
 export const BRANCH_PALETTE: readonly ColorChoice[] = [

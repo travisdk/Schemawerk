@@ -5,7 +5,7 @@ import {
   type DiagramDocument,
   type DiagramEdge,
   type DiagramNode,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { arrangeUseCases } from './arrange';
 import {
   ACTOR_NODE,

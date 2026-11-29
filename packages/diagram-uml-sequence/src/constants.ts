@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { ConnectionKind } from '@diagrammix/core';
-import type { RelationStyle } from '@diagrammix/uml-common';
+import type { ConnectionKind } from '@schemawerk/core';
+import type { RelationStyle } from '@schemawerk/uml-common';
 
 export const UML_SEQUENCE_TYPE_ID = 'uml-sequence';
 export const PARTICIPANT_NODE = 'uml.participant';

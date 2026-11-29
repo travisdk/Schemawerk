@@ -10,8 +10,8 @@ import {
   type DiagramDocument,
   type EditorContext,
   type NodeLayout,
-} from '@diagrammix/core';
-import { rectsOverlap, snap } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { rectsOverlap, snap } from '@schemawerk/uml-common';
 import { arrangeUseCases } from './arrange';
 import {
   addActor,

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { cssFont } from '@diagrammix/core';
-import type { DiagramNodeProps } from '@diagrammix/editor';
-import { FieldForm, useClickedField, type FormValues } from '@diagrammix/uml-common/react';
+import { cssFont } from '@schemawerk/core';
+import type { DiagramNodeProps } from '@schemawerk/editor';
+import { FieldForm, useClickedField, type FormValues } from '@schemawerk/uml-common/react';
 import { classSpecOf, formatClassText, type ClassSpec } from '../class-text';
 import { CLASS_STYLE, umlNodeData } from '../layout';
 

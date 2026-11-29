@@ -5,7 +5,7 @@ import {
   type DiagramDocument,
   type DiagramEdge,
   type DiagramNode,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { arrangeActivity } from './arrange';
 import {
   ACTION_NODE,

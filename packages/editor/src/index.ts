@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-export { DiagrammixEditor } from './DiagrammixEditor';
-export type { DiagrammixEditorProps, EditorApi, EditorStatus } from './DiagrammixEditor';
+export { SchemawerkEditor } from './SchemawerkEditor';
+export type { SchemawerkEditorProps, EditorApi, EditorStatus } from './SchemawerkEditor';
 export { NodeTextEditor } from './NodeTextEditor';
 export { AboutDialog, COPYRIGHT } from './AboutDialog';
 export type { AboutInfo } from './AboutDialog';
@@ -14,6 +14,7 @@ export { createEditorStore, isDirty, selectedIds } from './store';
 export type { EditorStore, EditorState, EditorActions, EditingState, Notice } from './store';
 export {
   DOCUMENT_FILTERS,
+  OPEN_DOCUMENT_FILTERS,
   baseFileName,
   currentTheme,
   displayName,

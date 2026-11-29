@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramDocument, LayoutResult, SvgRenderOptions } from '@diagrammix/core';
-import { DASH, escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@diagrammix/uml-common';
+import type { DiagramDocument, LayoutResult, SvgRenderOptions } from '@schemawerk/core';
+import { DASH, escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@schemawerk/uml-common';
 import { fragmentData, messageGeometry, participantData, refGeometry, SEQ_STYLE } from './layout';
 
 /** Stregfigur for en aktør med hovedets top i (cx, top). Bruges af SVG og React. */

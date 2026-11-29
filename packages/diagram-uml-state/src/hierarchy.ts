@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramDocument, DiagramNode } from '@diagrammix/core';
+import type { DiagramDocument, DiagramNode } from '@schemawerk/core';
 import { STATE_NODE } from './constants';
 
 /**

@@ -5,8 +5,8 @@ import {
   type DiagramDocument,
   type DiagramEdge,
   type DiagramNode,
-} from '@diagrammix/core';
-import { mermaidEscape, mermaidHeader, mermaidUnescape, readMermaid } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { mermaidEscape, mermaidHeader, mermaidUnescape, readMermaid } from '@schemawerk/uml-common';
 import {
   ASYNC_MESSAGE,
   ELSE_NODE,

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useEffect, useId, useRef, useState } from 'react';
-import type { TextImport } from '@diagrammix/core';
+import type { TextImport } from '@schemawerk/core';
 
 interface ImportDialogProps {
   readonly importer: TextImport;

@@ -1,5 +1,5 @@
 {
-  "name": "@diagrammix/uml-common",
+  "name": "@schemawerk/uml-common",
   "version": "0.1.0",
   "private": true,
   "license": "UNLICENSED",
@@ -15,15 +15,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@diagrammix/core": "workspace:*"
+    "@schemawerk/core": "workspace:*"
   },
   "peerDependencies": {
-    "@diagrammix/editor": "workspace:*",
+    "@schemawerk/editor": "workspace:*",
     "@xyflow/react": "12.12.1",
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@diagrammix/editor": {
+    "@schemawerk/editor": {
       "optional": true
     },
     "@xyflow/react": {
@@ -34,7 +34,7 @@
     }
   },
   "devDependencies": {
-    "@diagrammix/editor": "workspace:*",
+    "@schemawerk/editor": "workspace:*",
     "@types/react": "19.3.3",
     "@xyflow/react": "12.12.1",
     "react": "19.3.1",

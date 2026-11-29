@@ -5,8 +5,8 @@ import {
   type DiagramDocument,
   type DiagramEdge,
   type DiagramNode,
-} from '@diagrammix/core';
-import { arrangeLayered } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { arrangeLayered } from '@schemawerk/uml-common';
 import { classSpecOf, normalizeStereotype } from './class-text';
 import {
   arrangeDirection,
@@ -113,7 +113,7 @@ const RELATION = new RegExp(
 const unquote = (s: string) => (s.startsWith('"') && s.endsWith('"') ? s.slice(1, -1) : s);
 
 /**
- * Læser den del af PlantUML som Diagrammix' klassediagrammer bruger:
+ * Læser den del af PlantUML som Schemawerk' klassediagrammer bruger:
  * class/abstract class/interface/enum med indhold, noter og relationer.
  * Elementerne placeres automatisk.
  */

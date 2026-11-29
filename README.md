@@ -1,6 +1,6 @@
-# Diagrammix
+# Schemawerk
 
-Diagrammix er et diagramværktøj, der kører både som webapp og som desktop-app ud fra den samme
+Schemawerk er et diagramværktøj, der kører både som webapp og som desktop-app ud fra den samme
 kodebase. Diagramtyperne er **mind map** og UML-diagrammerne **klasse**, **use case**,
 **tilstand**, **aktivitet** og **sekvens**. Arkitekturen er lavet, så nye diagramtyper kan
 tilføjes uden at ændre kernen eller editoren.
@@ -29,10 +29,15 @@ tilføjes uden at ændre kernen eller editoren.
 - Hver hovedgren får sin egen farve fra en palet, som efterkommerne arver. Farven kan ændres for en
   gren i værktøjslinjen («Auto» nulstiller).
 - Kanter tegnes som bløde kurver, tykkest tæt på centrum.
-- Filformatet er `.diagrammix` (JSON med `schemaVersion`). Eksport til SVG, PNG og
+- Filformatet er `.swerk` (JSON med `format: "schemawerk"` og `schemaVersion`). Eksport til SVG, PNG og
   Markdown-outline; import fra Markdown-outline (Importér-dialogen eller indsæt).
+- Produktet hed tidligere Diagrammix. Filer fra dengang (`.diagrammix`, `format: "diagrammix"`,
+  `schemaVersion` 0–1) kan stadig åbnes og migreres til `schemaVersion` 2. Gem skriver aldrig
+  oven i en sådan fil: der vises en gem-dialog med en ny `.swerk`-fil i det nye format.
 - Lyst og mørkt tema følger systemet.
-- Webappen gemmer løbende det åbne dokument i `localStorage` og gendanner det ved genindlæsning.
+- Webappen gemmer løbende det åbne dokument i `localStorage` (`schemawerk.autosave.v1`) og
+  gendanner det ved genindlæsning. Et autosave under den gamle nøgle `diagrammix.autosave.v1`
+  flyttes automatisk til den nye.
 
 ## Funktioner i UML-klassediagram
 
@@ -220,7 +225,7 @@ pnpm dev:desktop    # desktop-appen (Tauri) med hot reload
 | `pnpm typecheck`       | TypeScript strict på alle pakker                                                  |
 | `pnpm lint` / `format` | ESLint / Prettier                                                                 |
 
-Første gang Playwright bruges: `pnpm --filter @diagrammix/web exec playwright install chromium webkit`.
+Første gang Playwright bruges: `pnpm --filter @schemawerk/web exec playwright install chromium webkit`.
 
 ### Desktop
 
@@ -232,14 +237,14 @@ sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-Debug-buildet ligger bagefter i `apps/desktop/src-tauri/target/debug/diagrammix-desktop`.
-Installationspakker bygges med `pnpm --filter @diagrammix/desktop tauri build`:
+Debug-buildet ligger bagefter i `apps/desktop/src-tauri/target/debug/schemawerk-desktop`.
+Installationspakker bygges med `pnpm --filter @schemawerk/desktop tauri build`:
 
 - **Linux:** kun `deb` og `rpm` (sat i `src-tauri/tauri.linux.conf.json`, som Tauri fletter oven i
   `tauri.conf.json`). Pakkerne bruger systemets egne GTK-, WebKitGTK- og øvrige biblioteker, som
   installeres af pakkehåndteringen som afhængigheder. AppImage er fravalgt, fordi den pakker
   disse biblioteker (bl.a. GTK og WebKitGTK under LGPL) med appen; uden AppImage distribuerer
-  Diagrammix ingen LGPL-biblioteker.
+  Schemawerk ingen LGPL-biblioteker.
 - **Windows og macOS:** standardmålene (msi/nsis hhv. app/dmg).
 
 Tauri er låst til 2.12-serien (`tauri ~2.12.7`, `tauri-build ~2.7.6`, `@tauri-apps/api 2.12.5`),
@@ -248,10 +253,10 @@ fordi `tauri-plugin-dialog` 2.8.4 endnu bygger mod gtk 0.18, mens Tauri 2.13 er 
 
 ## Tilføj en ny diagramtype
 
-En diagramtype er en pakke der implementerer `DiagramType` fra `@diagrammix/core`. Hverken kernen
+En diagramtype er en pakke der implementerer `DiagramType` fra `@schemawerk/core`. Hverken kernen
 eller editoren skal ændres.
 
-Nye UML-agtige typer kan genbruge det meste fra `@diagrammix/uml-common`:
+Nye UML-agtige typer kan genbruge det meste fra `@schemawerk/uml-common`:
 `freeformKeyboard()` (med egen flyt/slet), `moveNodeTo`, `connectNodes` (evt. med løkker og
 dubletter), `deleteElement`, `routeEdges` (kanter klippet til rektangel, ellipse eller rombe,
 parallelle kanter side om side, løkker, faste tekster), `arrangeLayered` (med cyklusbrydning) og
@@ -329,12 +334,12 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
 
 Copyright (c) 2026 Henrik Juhl. All rights reserved.
 
-Diagrammix er proprietær software med alle rettigheder forbeholdt. Ingen må bruge, kopiere,
+Schemawerk er proprietær software med alle rettigheder forbeholdt. Ingen må bruge, kopiere,
 ændre, flette, publicere, distribuere, underlicensere eller sælge koden eller dele af den uden
 forudgående skriftlig tilladelse fra ophavsmanden. Se [LICENSE](LICENSE).
 
 Linux-udgaven distribueres kun som deb og rpm og bruger systemets egne biblioteker (GTK,
-WebKitGTK m.fl.); de følger ikke med Diagrammix og er derfor ikke med i listen nedenfor. AppImage
+WebKitGTK m.fl.); de følger ikke med Schemawerk og er derfor ikke med i listen nedenfor. AppImage
 er fravalgt, fordi den ville pakke disse LGPL-biblioteker med appen.
 
 Tredjepartskomponenter, der følger med appen (fx React, React Flow, d3, Zustand, Lucide-ikoner,

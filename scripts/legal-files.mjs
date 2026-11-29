@@ -16,7 +16,7 @@ const FILES = {
 
 export function legalFiles() {
   return {
-    name: 'diagrammix-legal-files',
+    name: 'schemawerk-legal-files',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const name = req.url?.split('?')[0]?.replace(/^\//, '');

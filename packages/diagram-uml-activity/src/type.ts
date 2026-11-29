@@ -8,7 +8,7 @@ import {
   type EditorContext,
   type EditorEffect,
   type Point,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   freeformClipboard,
   freeformKeyboard,
@@ -16,7 +16,7 @@ import {
   moveNodes,
   placementPoint,
   selectedNode,
-} from '@diagrammix/uml-common';
+} from '@schemawerk/uml-common';
 import { arrangeActivity } from './arrange';
 import {
   addActivityNode,

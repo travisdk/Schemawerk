@@ -6,7 +6,7 @@ import {
   type DiagramType,
   type EditorContext,
   type EditorEffect,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   arrangeLayered,
   deleteSelection,
@@ -17,7 +17,7 @@ import {
   selectedNode,
   freeformClipboard,
   freeformLineStyles,
-} from '@diagrammix/uml-common';
+} from '@schemawerk/uml-common';
 import {
   addClass,
   addNote,

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { EdgeLabelRenderer } from '@xyflow/react';
-import { Icon, type DiagramEdgeProps } from '@diagrammix/editor';
-import type { Point } from '@diagrammix/core';
+import { Icon, type DiagramEdgeProps } from '@schemawerk/editor';
+import type { Point } from '@schemawerk/core';
 import { DASH } from '../svg';
 import type { EndShape, RelationGeometry, RelationLabels } from '../relations';
 

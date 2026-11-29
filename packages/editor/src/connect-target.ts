@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { NodeLayout, Point } from '@diagrammix/core';
+import type { NodeLayout, Point } from '@schemawerk/core';
 
 export type ConnectorSide = 'top' | 'right' | 'bottom' | 'left';
 

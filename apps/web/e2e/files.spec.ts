@@ -32,12 +32,12 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     await page.keyboard.press(' ');
 
     const saved = await downloadVia(page, () => page.keyboard.press('Control+s'));
-    expect(saved.name).toBe('Projekt.diagrammix');
+    expect(saved.name).toBe('Projekt.swerk');
     const json = JSON.parse(saved.content.toString('utf8'));
-    expect(json.format).toBe('diagrammix');
-    expect(json.schemaVersion).toBe(1);
+    expect(json.format).toBe('schemawerk');
+    expect(json.schemaVersion).toBe(2);
     expect(json.diagramType).toBe('mindmap');
-    await expect(page.getByTestId('document-title')).toHaveText('Projekt.diagrammix');
+    await expect(page.getByTestId('document-title')).toHaveText('Projekt.swerk');
     await expect(page.getByLabel('Ugemte ændringer')).toHaveCount(0);
 
     await newDocument(page, 'Mind map');
@@ -54,7 +54,7 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     });
     await expectOutline(page, SAMPLE);
     await expect(node(page, 'A1')).toHaveCount(0); // foldet tilstand er bevaret
-    await expect(page.getByTestId('document-title')).toHaveText('Projekt.diagrammix');
+    await expect(page.getByTestId('document-title')).toHaveText('Projekt.swerk');
   });
 
   test('viser en fejl for en ugyldig fil og beholder dokumentet', async ({ page }) => {
@@ -64,12 +64,44 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     await (
       await chooser
     ).setFiles({
-      name: 'forkert.diagrammix',
+      name: 'forkert.swerk',
       mimeType: 'application/json',
-      buffer: Buffer.from('{"format":"diagrammix","schemaVersion":99}'),
+      buffer: Buffer.from('{"format":"schemawerk","schemaVersion":99}'),
     });
     await expect(page.getByRole('status')).toContainText('nyere version');
     await expectOutline(page, SAMPLE);
+  });
+
+  test('åbner en .diagrammix-fil fra før omdøbningen og gemmer den som .swerk', async ({
+    page,
+  }) => {
+    await importOutline(page, SAMPLE);
+    const current = await downloadVia(page, () => page.keyboard.press('Control+s'));
+    // Samme dokument i det gamle format (format "diagrammix", schemaVersion 1).
+    const old = JSON.parse(current.content.toString('utf8'));
+    old.format = 'diagrammix';
+    old.schemaVersion = 1;
+    await newDocument(page, 'Mind map');
+
+    const chooser = page.waitForEvent('filechooser');
+    await page.keyboard.press('Control+o');
+    const picker = await chooser;
+    // Filvælgeren tilbyder både den nye og den gamle endelse.
+    expect(await picker.element().getAttribute('accept')).toBe('.swerk,.diagrammix');
+    await picker.setFiles({
+      name: 'gammel-plan.diagrammix',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(old)),
+    });
+    await expectOutline(page, SAMPLE);
+    await expect(page.getByTestId('document-title')).toHaveText('gammel-plan.diagrammix');
+
+    const saved = await downloadVia(page, () => page.keyboard.press('Control+s'));
+    expect(saved.name).toBe('gammel-plan.swerk');
+    const json = JSON.parse(saved.content.toString('utf8'));
+    expect(json).toMatchObject({ format: 'schemawerk', schemaVersion: 2, diagramType: 'mindmap' });
+    await expect(page.getByTestId('document-title')).toHaveText('gammel-plan.swerk');
+    await expect(page.getByRole('status')).toContainText('nye format som gammel-plan.swerk');
   });
 
   test('eksporterer til Markdown-outline', async ({ page }) => {
@@ -128,7 +160,7 @@ test.describe('med File System Access API', () => {
         __fsa: { files, calls },
         showSaveFilePicker: async (options: { suggestedName?: string }) => {
           calls.save++;
-          return handle(options.suggestedName ?? 'x.diagrammix');
+          return handle(options.suggestedName ?? 'x.swerk');
         },
         showOpenFilePicker: async () => {
           calls.open++;
@@ -139,7 +171,7 @@ test.describe('med File System Access API', () => {
     await openApp(page);
     await importOutline(page, SAMPLE);
     await page.keyboard.press('Control+s');
-    await expect(page.getByTestId('document-title')).toHaveText('Projekt.diagrammix');
+    await expect(page.getByTestId('document-title')).toHaveText('Projekt.swerk');
 
     await node(page, 'D').click();
     await page.keyboard.press('Tab');
@@ -153,7 +185,7 @@ test.describe('med File System Access API', () => {
       const fsa = (
         window as unknown as { __fsa: { files: Map<string, string>; calls: { save: number } } }
       ).__fsa;
-      return { saves: fsa.calls.save, text: fsa.files.get('Projekt.diagrammix') ?? '' };
+      return { saves: fsa.calls.save, text: fsa.files.get('Projekt.swerk') ?? '' };
     });
     expect(state.saves).toBe(1);
     expect(JSON.parse(state.text).nodes.some((n: { text: string }) => n.text === 'D1')).toBe(true);

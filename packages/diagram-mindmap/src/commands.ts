@@ -12,7 +12,7 @@ import {
   type Command,
   type DiagramDocument,
   type DiagramEdge,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { BRANCH_EDGE, paletteColor, TOPIC_NODE, type Side } from './constants';
 import {
   assignSides,

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
-import type { Point, Rect } from '@diagrammix/core';
+import type { Point, Rect } from '@schemawerk/core';
 import { routeOrthogonalEdges, simplify } from './ortho-router';
 
 const box = (x: number, y: number, width = 100, height = 60): Rect => ({ x, y, width, height });

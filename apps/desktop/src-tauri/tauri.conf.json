@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Diagrammix",
+  "productName": "Schemawerk",
   "version": "0.1.0",
-  "identifier": "dk.diagrammix.desktop",
+  "identifier": "dk.schemawerk.desktop",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Diagrammix",
+        "title": "Schemawerk",
         "width": 1280,
         "height": 820,
         "minWidth": 720,

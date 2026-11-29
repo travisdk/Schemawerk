@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
-import type { NodeLayout } from '@diagrammix/core';
+import type { NodeLayout } from '@schemawerk/core';
 import { distanceToRect, findConnectTarget } from './connect-target';
 
 const box = (id: string, x: number, y: number, width: number, height: number, extra = {}) =>

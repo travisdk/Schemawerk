@@ -14,7 +14,7 @@ import {
   type EdgeLayout,
   type NodeLayout,
   type Rect,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { useEditor, useEditorStore } from './context';
 import { NodeTextEditor } from './NodeTextEditor';
 import type { DiagramNodeProps } from './types';

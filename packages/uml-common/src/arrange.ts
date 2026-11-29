@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { Point } from '@diagrammix/core';
+import type { Point } from '@schemawerk/core';
 import { snap } from './geometry';
 
 export interface ArrangeNode {

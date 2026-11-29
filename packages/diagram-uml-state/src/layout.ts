@@ -9,7 +9,7 @@ import {
   type LayoutResult,
   type NodeLayout,
   type TextMeasurer,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { ancestorsOf, stateTree, type StateTree } from './hierarchy';
 import {
   GRID,
@@ -19,7 +19,7 @@ import {
   unionRects,
   type Outline,
   type RelationGeometry,
-} from '@diagrammix/uml-common';
+} from '@schemawerk/uml-common';
 import {
   CHOICE_NODE,
   FINAL_NODE,

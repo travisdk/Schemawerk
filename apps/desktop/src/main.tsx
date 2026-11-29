@@ -5,25 +5,25 @@ import { isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { ask } from '@tauri-apps/plugin-dialog';
-import { createRegistry } from '@diagrammix/core';
-import { mindMapDiagramType } from '@diagrammix/diagram-mindmap/react';
-import { umlActivityDiagramType } from '@diagrammix/diagram-uml-activity/react';
-import { umlClassDiagramType } from '@diagrammix/diagram-uml-class/react';
-import { umlSequenceDiagramType } from '@diagrammix/diagram-uml-sequence/react';
-import { umlStateDiagramType } from '@diagrammix/diagram-uml-state/react';
-import { umlUseCaseDiagramType } from '@diagrammix/diagram-uml-usecase/react';
+import { createRegistry } from '@schemawerk/core';
+import { mindMapDiagramType } from '@schemawerk/diagram-mindmap/react';
+import { umlActivityDiagramType } from '@schemawerk/diagram-uml-activity/react';
+import { umlClassDiagramType } from '@schemawerk/diagram-uml-class/react';
+import { umlSequenceDiagramType } from '@schemawerk/diagram-uml-sequence/react';
+import { umlStateDiagramType } from '@schemawerk/diagram-uml-state/react';
+import { umlUseCaseDiagramType } from '@schemawerk/diagram-uml-usecase/react';
 import {
-  DiagrammixEditor,
+  SchemawerkEditor,
   loadEditorFonts,
   type EditorApi,
   type EditorStatus,
-} from '@diagrammix/editor';
+} from '@schemawerk/editor';
 import { createTauriPlatform } from './tauri-platform';
 
 declare global {
   interface Window {
     /** Editorens API; bruges af desktop-testene (WebDriver) og til fejlsøgning. */
-    diagrammix?: EditorApi;
+    schemawerk?: EditorApi;
   }
 }
 
@@ -45,7 +45,7 @@ const platform = createTauriPlatform();
 const nativeMenu = navigator.userAgent.includes('Mac');
 
 /** Kommandoer fra den native menu (se src-tauri/src/main.rs). */
-const MENU_EVENT = 'diagrammix://menu';
+const MENU_EVENT = 'schemawerk://menu';
 
 function runMenuCommand(api: EditorApi, id: string): void {
   switch (id) {
@@ -154,7 +154,7 @@ function App() {
       const discard = await ask(
         'Dokumentet har ændringer der ikke er gemt. Vil du lukke alligevel?',
         {
-          title: 'Diagrammix',
+          title: 'Schemawerk',
           kind: 'warning',
           okLabel: 'Luk uden at gemme',
           cancelLabel: 'Annullér',
@@ -170,21 +170,21 @@ function App() {
 
   const onReady = useCallback((editor: EditorApi) => {
     api.current = editor;
-    window.diagrammix = editor;
+    window.schemawerk = editor;
   }, []);
 
   const onStatusChange = useCallback((status: EditorStatus) => {
     dirty.current = status.dirty;
     const title = status.welcome
-      ? 'Diagrammix'
-      : `${status.dirty ? '• ' : ''}${status.title} – Diagrammix`;
+      ? 'Schemawerk'
+      : `${status.dirty ? '• ' : ''}${status.title} – Schemawerk`;
     document.title = title;
     if (isTauri()) void getCurrentWindow().setTitle(title);
   }, []);
 
   // Med en native menu (macOS) håndterer den fil-genvejene, ellers gør editoren.
   return (
-    <DiagrammixEditor
+    <SchemawerkEditor
       registry={registry}
       platform={platform}
       about={ABOUT}

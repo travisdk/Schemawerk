@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useStore } from '@xyflow/react';
-import { cssFont } from '@diagrammix/core';
-import { NodeTextEditor, type DiagramNodeProps } from '@diagrammix/editor';
+import { cssFont } from '@schemawerk/core';
+import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
 import { ACTION_STYLE, activityNodeData, LANE_STYLE } from '../layout';
 
 function NameEditor(props: DiagramNodeProps & { readonly font: { size: number; weight: number } }) {

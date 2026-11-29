@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramDocument, ValidationIssue } from '@diagrammix/core';
+import type { DiagramDocument, ValidationIssue } from '@schemawerk/core';
 import { BRANCH_EDGE, paletteColor, ROOT_NODE, TOPIC_NODE } from './constants';
 
 /** Mind map-regler: præcis én rod, et sammenhængende træ og gyldige data. */

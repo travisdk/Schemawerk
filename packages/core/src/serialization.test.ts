@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 import type { DiagramType } from './diagram-type';
 import { createDocument, CURRENT_SCHEMA_VERSION, type DiagramDocument } from './model';
 import { createRegistry } from './registry';
-import { parseDocument, serializeDocument } from './serialization';
+import {
+  FILE_EXTENSION,
+  isLegacyFileName,
+  OPENABLE_EXTENSIONS,
+  parseDocument,
+  serializeDocument,
+} from './serialization';
 
 function sampleDoc(): DiagramDocument {
   return {
@@ -37,7 +43,7 @@ describe('serialisering', () => {
     const text = serializeDocument(doc);
     const parsed = parseDocument(text);
     expect(parsed).toEqual({ ok: true, document: doc });
-    expect(JSON.parse(text).format).toBe('diagrammix');
+    expect(JSON.parse(text).format).toBe('schemawerk');
     expect(JSON.parse(text).schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
   });
 
@@ -56,7 +62,7 @@ describe('serialisering', () => {
     if (!result.ok) expect(result.errors[0]?.message).toMatch(/nyere version/);
   });
 
-  it('migrerer version 0 (uden styles og data)', () => {
+  it('migrerer version 0 (uden styles og data) fra før omdøbningen', () => {
     const raw = {
       format: 'diagrammix',
       schemaVersion: 0,
@@ -74,6 +80,38 @@ describe('serialisering', () => {
       expect(result.document.nodes[0]?.data).toEqual({});
       expect(result.document.styles).toEqual({});
     }
+  });
+
+  it('læser en fil fra før omdøbningen (format "diagrammix", schemaVersion 1) og migrerer den', () => {
+    const raw = JSON.parse(serializeDocument(sampleDoc()));
+    raw.format = 'diagrammix';
+    raw.schemaVersion = 1;
+    const result = parseRaw(raw);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.migratedFrom).toBe(1);
+    expect(result.document.schemaVersion).toBe(2);
+    expect(result.document.nodes).toEqual(sampleDoc().nodes);
+    // Gemmes i det nye format.
+    const saved = JSON.parse(serializeDocument(result.document));
+    expect(saved).toMatchObject({ format: 'schemawerk', schemaVersion: 2 });
+  });
+
+  it('det gamle format-felt accepteres kun i de gamle versioner', () => {
+    const raw = JSON.parse(serializeDocument(sampleDoc()));
+    raw.format = 'diagrammix';
+    raw.schemaVersion = 2;
+    const result = parseRaw(raw);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors[0]?.message).toBe('Ikke en Schemawerk-fil');
+  });
+
+  it('endelser: .swerk gemmes, .diagrammix kan stadig åbnes', () => {
+    expect(FILE_EXTENSION).toBe('swerk');
+    expect(OPENABLE_EXTENSIONS).toEqual(['swerk', 'diagrammix']);
+    expect(isLegacyFileName('Plan.DIAGRAMMIX')).toBe(true);
+    expect(isLegacyFileName('Plan.swerk')).toBe(false);
+    expect(isLegacyFileName(null)).toBe(false);
   });
 
   it('rapporterer forkerte felttyper med sti', () => {

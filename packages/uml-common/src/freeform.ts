@@ -15,7 +15,7 @@ import {
   type JsonObject,
   type Point,
   type Rect,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { rectsOverlap, snap } from './geometry';
 
 /** Fri placering gemmes i node.data.x / node.data.y (øverste venstre hjørne). */

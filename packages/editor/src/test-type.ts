@@ -8,7 +8,7 @@ import {
   type DiagramDocument,
   type EdgeLayout,
   type NodeLayout,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import type { EditorDiagramType } from './types';
 
 /**

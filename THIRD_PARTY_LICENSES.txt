@@ -1,8 +1,8 @@
-Diagrammix – Third-party software notices and licenses
+Schemawerk – Third-party software notices and licenses
 
-Diagrammix is proprietary software. Copyright (c) 2026 Henrik Juhl. All rights reserved.
+Schemawerk is proprietary software. Copyright (c) 2026 Henrik Juhl. All rights reserved.
 It includes the third-party components listed below, each licensed under its own terms.
-Nothing in the Diagrammix license limits the rights granted by these licenses.
+Nothing in the Schemawerk license limits the rights granted by these licenses.
 
 Components: 24 npm packages and 376 Rust crates.
 Source code for components under MPL-2.0 is available unmodified from the listed source.

@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramDocument, DiagramEdge, EdgeLayout, Point } from '@diagrammix/core';
+import type { DiagramDocument, DiagramEdge, EdgeLayout, Point } from '@schemawerk/core';
 import { routeOrthogonalEdges } from './ortho-router';
 import {
   parallelOffsets,

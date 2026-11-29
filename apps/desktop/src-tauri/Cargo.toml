@@ -1,7 +1,7 @@
 [package]
-name = "diagrammix-desktop"
+name = "schemawerk-desktop"
 version = "0.1.0"
-description = "Diagrammix – diagramværktøj (desktop)"
+description = "Schemawerk – diagramværktøj (desktop)"
 edition = "2021"
 authors = ["Henrik Juhl"]
 license-file = "../../../LICENSE"

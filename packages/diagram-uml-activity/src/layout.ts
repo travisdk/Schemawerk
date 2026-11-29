@@ -11,7 +11,7 @@ import {
   type NodeLayout,
   type Rect,
   type TextMeasurer,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   nodePosition,
   routeEdges,
@@ -19,7 +19,7 @@ import {
   unionRects,
   type Outline,
   type RelationGeometry,
-} from '@diagrammix/uml-common';
+} from '@schemawerk/uml-common';
 import {
   ACTION_NODE,
   BAR_NODE,

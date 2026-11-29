@@ -4,8 +4,8 @@ import {
   type DiagramDocument,
   type DiagramEdge,
   type DiagramNode,
-} from '@diagrammix/core';
-import { mermaidHeader, readMermaid } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { mermaidHeader, readMermaid } from '@schemawerk/uml-common';
 import { classSpecOf, normalizeStereotype } from './class-text';
 import { CLASS_NODE, NOTE_LINK, NOTE_NODE, relationOf } from './constants';
 import { ARROW_PATTERN, ARROWS, buildClassDocument, importedRelation } from './plantuml';

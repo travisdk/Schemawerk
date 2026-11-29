@@ -19,7 +19,7 @@ import {
   type LayoutResult,
   type Rect,
   type TextMeasurer,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { combineEffects } from './combine';
 import type { FileRef } from './platform';
 import type { EditorDiagramType, EditorRegistry } from './types';

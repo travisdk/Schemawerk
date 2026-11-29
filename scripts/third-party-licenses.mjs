@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 //
 // Genererer THIRD_PARTY_LICENSES.txt for alle tredjepartskomponenter der
-// distribueres med Diagrammix: npm-produktionsafhængigheder (også transitive,
+// distribueres med Schemawerk: npm-produktionsafhængigheder (også transitive,
 // også gennem workspace-pakkerne) i web- og desktop-buildet, og Rust-crates
 // der linkes ind i Tauri-binæren (alle platforme).
 //
@@ -326,11 +326,11 @@ function render(items) {
   }
   const npmCount = items.filter((i) => i.ecosystem === 'npm').length;
   const header = [
-    'Diagrammix – Third-party software notices and licenses',
+    'Schemawerk – Third-party software notices and licenses',
     '',
-    'Diagrammix is proprietary software. Copyright (c) 2026 Henrik Juhl. All rights reserved.',
+    'Schemawerk is proprietary software. Copyright (c) 2026 Henrik Juhl. All rights reserved.',
     'It includes the third-party components listed below, each licensed under its own terms.',
-    'Nothing in the Diagrammix license limits the rights granted by these licenses.',
+    'Nothing in the Schemawerk license limits the rights granted by these licenses.',
     '',
     `Components: ${npmCount} npm packages and ${items.length - npmCount} Rust crates.`,
     'Source code for components under MPL-2.0 is available unmodified from the listed source.',

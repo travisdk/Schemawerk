@@ -6,7 +6,7 @@ import {
   type Command,
   type DiagramDocument,
   type EditorContext,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { addMessage, addParticipant, encodeRefForm } from './commands';
 import {
   ASYNC_MESSAGE,

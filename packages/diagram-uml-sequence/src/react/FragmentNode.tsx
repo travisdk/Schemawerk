@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { cssFont } from '@diagrammix/core';
-import { NodeTextEditor, type DiagramNodeProps } from '@diagrammix/editor';
+import { cssFont } from '@schemawerk/core';
+import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
 import { fragmentData, SEQ_STYLE } from '../layout';
 import { fragmentTabPath } from '../svg';
 

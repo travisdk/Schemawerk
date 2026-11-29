@@ -5,7 +5,7 @@ import {
   type DiagramDocument,
   type DiagramEdge,
   type DiagramNode,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import {
   CHOICE_NODE,
   FINAL_NODE,

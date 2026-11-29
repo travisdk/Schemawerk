@@ -19,7 +19,7 @@ type Licenses =
   | { state: 'error' }
   | { state: 'shown'; text: string };
 
-/** Om Diagrammix: navn, version, copyright og tredjepartslicenserne. */
+/** Om Schemawerk: navn, version, copyright og tredjepartslicenserne. */
 export function AboutDialog({ info, onClose }: AboutDialogProps) {
   const titleId = useId();
   const close = useRef<HTMLButtonElement>(null);
@@ -76,13 +76,13 @@ export function AboutDialog({ info, onClose }: AboutDialogProps) {
             <path d="M11.4 10.9 C13.6 9 14.6 7.8 17.4 7.8 M11.4 13.1 C13.6 15 14.6 16.2 17.4 16.2" />
           </svg>
           <div>
-            <h2 id={titleId}>Om Diagrammix</h2>
+            <h2 id={titleId}>Om Schemawerk</h2>
             <p className="dmx-about-version">Version {info.version}</p>
           </div>
         </div>
         <p className="dmx-about-copyright">{COPYRIGHT}</p>
         <p className="dmx-dialog-text">
-          Diagrammix er proprietær software. Tredjepartskomponenter er omfattet af deres egne
+          Schemawerk er proprietær software. Tredjepartskomponenter er omfattet af deres egne
           licenser.
         </p>
         {licenses.state === 'shown' && (

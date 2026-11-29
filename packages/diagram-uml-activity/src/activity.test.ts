@@ -10,8 +10,8 @@ import {
   type DiagramDocument,
   type EditorContext,
   type NodeLayout,
-} from '@diagrammix/core';
-import { rectsOverlap } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { rectsOverlap } from '@schemawerk/uml-common';
 import { arrangeActivity } from './arrange';
 import {
   addActivityNode,

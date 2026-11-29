@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramNode } from '@diagrammix/core';
+import type { DiagramNode } from '@schemawerk/core';
 
 /** En klasses indhold. Navnet ligger i node.text, resten i node.data. */
 export interface ClassSpec {

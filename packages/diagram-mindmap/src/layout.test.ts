@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
-import type { LayoutResult, NodeLayout } from '@diagrammix/core';
+import type { LayoutResult, NodeLayout } from '@schemawerk/core';
 import { addChild, setBranchColor, toggleCollapse } from './commands';
 import { BRANCH_PALETTE } from './constants';
 import { layoutMindMap, mindMapEdgeData, mindMapNodeData } from './layout';

@@ -41,7 +41,7 @@ export interface DiagramDocument {
 }
 
 /** Nuværende version af filformatet. Hæves ved inkompatible ændringer, med en migrering. */
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export function findNode(doc: DiagramDocument, id: string): DiagramNode | undefined {
   return doc.nodes.find((n) => n.id === id);

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { EdgeLabelRenderer } from '@xyflow/react';
-import { cssFont } from '@diagrammix/core';
-import { Icon, type DiagramEdgeProps } from '@diagrammix/editor';
+import { cssFont } from '@schemawerk/core';
+import { Icon, type DiagramEdgeProps } from '@schemawerk/editor';
 import { encodeRefForm } from '../commands';
 import { refGeometry, SEQ_STYLE, type RefGeometry } from '../layout';
 import { isParticipant } from '../structure';

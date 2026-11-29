@@ -15,7 +15,7 @@ import {
   type JsonValue,
   type KeyBinding,
   type Point,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { deleteElement, isFiniteNumber, moveNodeTo, nodePosition } from './freeform';
 import { DOCUMENT_STYLE, routingOf } from './route-edges';
 import { GRID, snap } from './geometry';

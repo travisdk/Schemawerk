@@ -35,28 +35,28 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@diagrammix/core':
+      '@schemawerk/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@diagrammix/diagram-mindmap':
+      '@schemawerk/diagram-mindmap':
         specifier: workspace:*
         version: link:../../packages/diagram-mindmap
-      '@diagrammix/diagram-uml-activity':
+      '@schemawerk/diagram-uml-activity':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-activity
-      '@diagrammix/diagram-uml-class':
+      '@schemawerk/diagram-uml-class':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-class
-      '@diagrammix/diagram-uml-sequence':
+      '@schemawerk/diagram-uml-sequence':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-sequence
-      '@diagrammix/diagram-uml-state':
+      '@schemawerk/diagram-uml-state':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-state
-      '@diagrammix/diagram-uml-usecase':
+      '@schemawerk/diagram-uml-usecase':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-usecase
-      '@diagrammix/editor':
+      '@schemawerk/editor':
         specifier: workspace:*
         version: link:../../packages/editor
       '@tauri-apps/api':
@@ -99,28 +99,28 @@ importers:
 
   apps/web:
     dependencies:
-      '@diagrammix/core':
+      '@schemawerk/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@diagrammix/diagram-mindmap':
+      '@schemawerk/diagram-mindmap':
         specifier: workspace:*
         version: link:../../packages/diagram-mindmap
-      '@diagrammix/diagram-uml-activity':
+      '@schemawerk/diagram-uml-activity':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-activity
-      '@diagrammix/diagram-uml-class':
+      '@schemawerk/diagram-uml-class':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-class
-      '@diagrammix/diagram-uml-sequence':
+      '@schemawerk/diagram-uml-sequence':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-sequence
-      '@diagrammix/diagram-uml-state':
+      '@schemawerk/diagram-uml-state':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-state
-      '@diagrammix/diagram-uml-usecase':
+      '@schemawerk/diagram-uml-usecase':
         specifier: workspace:*
         version: link:../../packages/diagram-uml-usecase
-      '@diagrammix/editor':
+      '@schemawerk/editor':
         specifier: workspace:*
         version: link:../../packages/editor
       react:
@@ -163,14 +163,14 @@ importers:
 
   packages/diagram-mindmap:
     dependencies:
-      '@diagrammix/core':
+      '@schemawerk/core':
         specifier: workspace:*
         version: link:../core
       d3-hierarchy:
         specifier: 3.1.3
         version: 3.1.3
     devDependencies:
-      '@diagrammix/editor':
+      '@schemawerk/editor':
         specifier: workspace:*
         version: link:../editor
       '@types/d3-hierarchy':
@@ -191,14 +191,14 @@ importers:
 
   packages/diagram-uml-activity:
     dependencies:
-      '@diagrammix/core':
+      '@schemawerk/core':
         specifier: workspace:*
         version: link:../core
-      '@diagrammix/uml-common':
+      '@schemawerk/uml-common':
         specifier: workspace:*
         version: link:../uml-common
     devDependencies:
-      '@diagrammix/editor':
+      '@schemawerk/editor':
         specifier: workspace:*
         version: link:../editor
       '@types/react':
@@ -219,14 +219,14 @@ importers:
 
   packages/diagram-uml-class:
     dependencies:
-      '@diagrammix/core':
+      '@schemawerk/core':
         specifier: workspace:*
         version: link:../core
-      '@diagrammix/uml-common':
+      '@schemawerk/uml-common':
         specifier: workspace:*
         version: link:../uml-common
     devDependencies:
-      '@diagrammix/editor':
+      '@schemawerk/editor':
         specifier: workspace:*
         version: link:../editor
       '@types/react':
@@ -247,14 +247,14 @@ importers:
 
   packages/diagram-uml-sequence:
     dependencies:
-      '@diagrammix/core':
+      '@schemawerk/core':
         specifier: workspace:*
         version: link:../core
-      '@diagrammix/uml-common':
+      '@schemawerk/uml-common':
         specifier: workspace:*
         version: link:../uml-common
     devDependencies:
-      '@diagrammix/editor':
+      '@schemawerk/editor':
         specifier: workspace:*
         version: link:../editor
       '@types/react':
@@ -275,14 +275,14 @@ importers:
 
   packages/diagram-uml-state:
     dependencies:
-      '@diagrammix/core':
+      '@schemawerk/core':
         specifier: workspace:*
         version: link:../core
-      '@diagrammix/uml-common':
+      '@schemawerk/uml-common':
         specifier: workspace:*
         version: link:../uml-common
     devDependencies:
-      '@diagrammix/editor':
+      '@schemawerk/editor':
         specifier: workspace:*
         version: link:../editor
       '@types/react':
@@ -303,14 +303,14 @@ importers:
 
   packages/diagram-uml-usecase:
     dependencies:
-      '@diagrammix/core':
+      '@schemawerk/core':
         specifier: workspace:*
         version: link:../core
-      '@diagrammix/uml-common':
+      '@schemawerk/uml-common':
         specifier: workspace:*
         version: link:../uml-common
     devDependencies:
-      '@diagrammix/editor':
+      '@schemawerk/editor':
         specifier: workspace:*
         version: link:../editor
       '@types/react':
@@ -331,17 +331,17 @@ importers:
 
   packages/editor:
     dependencies:
-      '@diagrammix/core':
+      '@fontsource-variable/inter':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@schemawerk/core':
         specifier: workspace:*
         version: link:../core
-      '@fontsource-variable/inter':
-        specifier: ^5.3.0
-        version: 5.3.0
       '@xyflow/react':
         specifier: 12.12.1
         version: 12.12.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react:
-        specifier: ^1.84.0
+        specifier: 1.84.0
         version: 1.84.0(@types/react@19.3.3)(react@19.3.1)
       zustand:
         specifier: 5.1.0
@@ -368,11 +368,11 @@ importers:
 
   packages/uml-common:
     dependencies:
-      '@diagrammix/core':
+      '@schemawerk/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@diagrammix/editor':
+      '@schemawerk/editor':
         specifier: workspace:*
         version: link:../editor
       '@types/react':

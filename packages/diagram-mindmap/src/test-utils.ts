@@ -4,7 +4,7 @@ import {
   type DiagramDocument,
   type DiagramEdge,
   type DiagramNode,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { BRANCH_EDGE, MINDMAP_TYPE_ID, ROOT_NODE, TOPIC_NODE } from './constants';
 import type { OutlineNode } from './commands';
 

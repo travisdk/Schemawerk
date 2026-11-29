@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { ask, open, save } from '@tauri-apps/plugin-dialog';
 import { readTextFile, writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
-import type { FileFilter, PlatformServices } from '@diagrammix/editor';
+import type { FileFilter, PlatformServices } from '@schemawerk/editor';
 
 function fileName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
@@ -39,7 +39,11 @@ export function createTauriPlatform(): PlatformServices {
         typeof request.ref === 'string'
           ? request.ref
           : await save({
-              defaultPath: request.suggestedName,
+              // Ved en fil fra før omdøbningen: start i dens mappe.
+              defaultPath:
+                typeof request.near === 'string'
+                  ? request.near.replace(/[^\\/]*$/, request.suggestedName)
+                  : request.suggestedName,
               filters: dialogFilters(request.filters),
             });
       if (!chosen) return null;
@@ -62,7 +66,7 @@ export function createTauriPlatform(): PlatformServices {
 
     confirm(message) {
       return ask(message, {
-        title: 'Diagrammix',
+        title: 'Schemawerk',
         kind: 'warning',
         okLabel: 'Kassér',
         cancelLabel: 'Annullér',

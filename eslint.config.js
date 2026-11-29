@@ -49,7 +49,7 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: ['react', 'react-dom', '@xyflow/*', '@diagrammix/editor'] },
+        { patterns: ['react', 'react-dom', '@xyflow/*', '@schemawerk/editor'] },
       ],
     },
   },

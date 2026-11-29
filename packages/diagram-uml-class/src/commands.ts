@@ -8,8 +8,8 @@ import {
   type Command,
   type DiagramDocument,
   type Point,
-} from '@diagrammix/core';
-import { addFreeNode, connectNodes, findFreeSpot } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { addFreeNode, connectNodes, findFreeSpot } from '@schemawerk/uml-common';
 import { classSpecOf, parseClassText, type ClassSpec } from './class-text';
 import { CLASS_NODE, NOTE_LINK, NOTE_NODE, relationOf } from './constants';
 import { layoutClassDiagram, measureClass, measureNote } from './layout';

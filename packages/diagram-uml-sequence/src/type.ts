@@ -8,8 +8,8 @@ import {
   type EditorContext,
   type EditorEffect,
   type KeyBinding,
-} from '@diagrammix/core';
-import { editSelection } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { editSelection } from '@schemawerk/uml-common';
 import {
   addMessage,
   addParticipant,

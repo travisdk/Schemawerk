@@ -19,6 +19,8 @@ export interface SaveRequest {
   readonly filters: readonly FileFilter[];
   /** Er der en reference, gemmes direkte uden dialog (almindelig "Gem"). */
   readonly ref: FileRef | null;
+  /** En eksisterende fil, hvis mappe gem-dialogen bør starte i (fx en fil fra før omdøbningen). */
+  readonly near?: FileRef;
 }
 
 export interface SavedFile {

@@ -36,7 +36,7 @@ test('starter på velkomstskærmen med alle diagramtyper og uden lærred', async
   await expect(screen.getByRole('button', { name: 'Importér' })).toBeVisible();
   await expect(page.locator('.react-flow')).toHaveCount(0);
   await expect(page.getByRole('toolbar')).toHaveCount(0);
-  await expect(page).toHaveTitle('Diagrammix');
+  await expect(page).toHaveTitle('Schemawerk');
 });
 
 test('valg af diagramtype åbner et tomt diagram med fokus på lærredet', async ({ page }) => {
@@ -45,9 +45,9 @@ test('valg af diagramtype åbner et tomt diagram med fokus på lærredet', async
   await expect(welcome(page)).toHaveCount(0);
   await expect(page.getByRole('toolbar')).toBeVisible();
   await expect
-    .poll(() => page.evaluate(() => window.diagrammix?.store.getState().doc.diagramType))
+    .poll(() => page.evaluate(() => window.schemawerk?.store.getState().doc.diagramType))
     .toBe('uml-class');
-  await expect(page).toHaveTitle(/– Diagrammix$/);
+  await expect(page).toHaveTitle(/– Schemawerk$/);
   // Tastaturet virker straks: Insert opretter en klasse og starter redigering af navnet.
   await page.keyboard.press('Insert');
   await expect(page.getByRole('textbox', { name: 'Klassenavn' })).toBeFocused();
@@ -70,15 +70,15 @@ for (const how of ['knap', 'genvej'] as const) {
     await page.goto('/');
     await expect(welcome(page)).toBeVisible();
     const file = {
-      name: 'gemt.diagrammix',
+      name: 'gemt.swerk',
       mimeType: 'application/json',
       buffer: Buffer.from(
         await page.evaluate((md) => {
-          const api = window.diagrammix;
+          const api = window.schemawerk;
           if (!api) throw new Error('Editor-API mangler');
           const mindmap = api.store.getState().registry.get('mindmap');
           const doc = mindmap?.textImports?.[0]?.import(md);
-          return JSON.stringify({ format: 'diagrammix', ...doc });
+          return JSON.stringify({ format: 'schemawerk', ...doc });
         }, SAMPLE),
       ),
     };
@@ -92,7 +92,7 @@ for (const how of ['knap', 'genvej'] as const) {
     await (await chooser).setFiles(file);
     await expect(welcome(page)).toHaveCount(0);
     await expect(node(page, 'A')).toBeVisible();
-    await expect(page.getByTestId('document-title')).toHaveText('gemt.diagrammix');
+    await expect(page.getByTestId('document-title')).toHaveText('gemt.swerk');
   });
 }
 
@@ -102,7 +102,7 @@ test('autosave gemmer ikke velkomstskærmens pladsholder', async ({ page }) => {
   await page.waitForTimeout(600);
   await page.reload();
   await expect(welcome(page)).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('diagrammix.autosave.v1'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('schemawerk.autosave.v1'))).toBeNull();
   // Ctrl+N og indsæt gør intet på velkomstskærmen.
   await page.keyboard.press('Control+n');
   await expect(welcome(page)).toBeVisible();
@@ -122,7 +122,7 @@ test('velkomstpanelet er centreret, og toppen er synlig i et lavt vindue', async
   await page.setViewportSize({ width: 900, height: 360 });
   const low = await panel.boundingBox();
   expect(low?.y).toBeGreaterThanOrEqual(0);
-  await expect(page.getByRole('heading', { name: 'Velkommen til Diagrammix' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Velkommen til Schemawerk' })).toBeInViewport();
 });
 
 test('Startside-knappen vender tilbage til velkomstskærmen', async ({ page }) => {
@@ -132,7 +132,7 @@ test('Startside-knappen vender tilbage til velkomstskærmen', async ({ page }) =
   await page.getByRole('button', { name: 'Startside' }).click();
   await expect(welcome(page)).toBeVisible();
   await expect(page.getByRole('toolbar')).toHaveCount(0);
-  await expect(page).toHaveTitle('Diagrammix');
+  await expect(page).toHaveTitle('Schemawerk');
   await welcome(page).getByRole('button', { name: 'Mind map', exact: true }).click();
   await expect(node(page, 'Central idé')).toBeVisible();
 });
@@ -145,7 +145,7 @@ test('Startside med ugemte ændringer spørger først og glemmer autosave', asyn
   await typeAndCommit(page, 'Ny gren');
   await expect(page.getByLabel('Ugemte ændringer')).toBeVisible();
   await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('diagrammix.autosave.v1')))
+    .poll(() => page.evaluate(() => localStorage.getItem('schemawerk.autosave.v1')))
     .not.toBeNull();
 
   // Fortryd: dokumentet bliver.
@@ -158,8 +158,53 @@ test('Startside med ugemte ændringer spørger først og glemmer autosave', asyn
   confirmAnswer = true;
   await page.getByRole('button', { name: 'Startside' }).click();
   await expect(welcome(page)).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('diagrammix.autosave.v1'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('schemawerk.autosave.v1'))).toBeNull();
   await page.waitForTimeout(600);
   await page.reload();
   await expect(welcome(page)).toBeVisible();
+});
+
+test('autosave fra før omdøbningen flyttes til den nye nøgle og gendannes', async ({ page }) => {
+  // Et autosave-dokument i det gamle format under den gamle nøgle.
+  await page.goto('/');
+  const old = await page.evaluate(() => {
+    const api = window.schemawerk;
+    if (!api) throw new Error('Editor-API mangler');
+    const mindmap = api.store.getState().registry.get('mindmap');
+    const doc = mindmap?.textImports?.[0]?.import('# Fra gammel autosave\n- Gren\n');
+    return JSON.stringify({
+      document: JSON.stringify({ ...doc, format: 'diagrammix', schemaVersion: 1 }),
+      fileName: 'gammel.diagrammix',
+      dirty: true,
+      savedAt: '2026-11-01T00:00:00.000Z',
+    });
+  });
+  await page.evaluate((value) => {
+    localStorage.clear();
+    localStorage.setItem('diagrammix.autosave.v1', value);
+  }, old);
+  await page.reload();
+  await expect(welcome(page)).toHaveCount(0);
+  await expect(node(page, 'Fra gammel autosave')).toBeVisible();
+  await expect(page.getByTestId('document-title')).toHaveText('gammel.diagrammix');
+  const keys = await page.evaluate(() => ({
+    old: localStorage.getItem('diagrammix.autosave.v1'),
+    next: localStorage.getItem('schemawerk.autosave.v1'),
+  }));
+  expect(keys.old).toBeNull();
+  expect(keys.next).not.toBeNull();
+  // Ved næste autosave skrives det nye format.
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Ny gren');
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const record = JSON.parse(localStorage.getItem('schemawerk.autosave.v1') ?? '{}') as {
+          document?: string;
+        };
+        return (JSON.parse(record.document ?? '{}') as { format?: string }).format;
+      }),
+    )
+    .toBe('schemawerk');
 });

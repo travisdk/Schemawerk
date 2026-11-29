@@ -10,8 +10,26 @@ import {
 } from './model';
 import { isJsonValue, isPlainObject, validateStructure, type ValidationIssue } from './validation';
 
-export const FILE_FORMAT = 'diagrammix';
-export const FILE_EXTENSION = 'diagrammix';
+export const FILE_FORMAT = 'schemawerk';
+export const FILE_EXTENSION = 'swerk';
+
+/**
+ * Produktet hed tidligere Diagrammix. Filer fra den tid har format-feltet
+ * "diagrammix" (schemaVersion 0 og 1) og endelsen .diagrammix; de kan stadig
+ * åbnes og migreres til det nye format (schemaVersion 2).
+ */
+export const LEGACY_FILE_FORMAT = 'diagrammix';
+export const LEGACY_FILE_EXTENSION = 'diagrammix';
+/** Sidste schemaVersion der brugte det gamle format-felt. */
+const LEGACY_LAST_VERSION = 1;
+
+/** Endelser der kan åbnes som dokumenter (den nye først). */
+export const OPENABLE_EXTENSIONS: readonly string[] = [FILE_EXTENSION, LEGACY_FILE_EXTENSION];
+
+/** Er filnavnet et dokument i det gamle format (skal gemmes som .swerk)? */
+export function isLegacyFileName(name: string | null | undefined): boolean {
+  return Boolean(name?.toLowerCase().endsWith(`.${LEGACY_FILE_EXTENSION}`));
+}
 
 export type ParseResult =
   | { readonly ok: true; readonly document: DiagramDocument; readonly migratedFrom?: number }
@@ -35,6 +53,8 @@ export const migrations: Readonly<Record<number, (raw: RawDocument) => RawDocume
       ? raw.edges.map((e: unknown) => (isPlainObject(e) ? { data: {}, ...e } : e))
       : raw.edges,
   }),
+  // Omdøbningen: format-feltet skifter fra det gamle produktnavn til schemawerk.
+  1: (raw) => ({ ...raw, schemaVersion: 2, format: FILE_FORMAT }),
 };
 
 export function serializeDocument(doc: DiagramDocument): string {
@@ -109,7 +129,7 @@ function parseEdge(raw: unknown, i: number, issues: ValidationIssue[]): DiagramE
   };
 }
 
-/** Læser en .diagrammix-fil: JSON-parsing, migrering, typekontrol og validering. */
+/** Læser en .swerk-fil: JSON-parsing, migrering, typekontrol og validering. */
 export function parseDocument(
   text: string,
   options: { readonly registry?: DiagramTypeRegistry } = {},
@@ -126,10 +146,15 @@ export function parseDocument(
   if (!isPlainObject(raw)) {
     return { ok: false, errors: [{ path: '', message: 'Filen skal indeholde et JSON-objekt' }] };
   }
-  if (raw.format !== FILE_FORMAT) {
-    return { ok: false, errors: [{ path: 'format', message: 'Ikke en Diagrammix-fil' }] };
-  }
   const version = raw.schemaVersion;
+  // Det gamle format-felt er kun gyldigt i de versioner, der brugte det.
+  const legacy =
+    raw.format === LEGACY_FILE_FORMAT &&
+    typeof version === 'number' &&
+    version <= LEGACY_LAST_VERSION;
+  if (raw.format !== FILE_FORMAT && !legacy) {
+    return { ok: false, errors: [{ path: 'format', message: 'Ikke en Schemawerk-fil' }] };
+  }
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 0) {
     return {
       ok: false,
@@ -142,7 +167,7 @@ export function parseDocument(
       errors: [
         {
           path: 'schemaVersion',
-          message: `Filen er lavet med en nyere version af Diagrammix (schema ${version}); denne version understøtter op til ${CURRENT_SCHEMA_VERSION}`,
+          message: `Filen er lavet med en nyere version af Schemawerk (schema ${version}); denne version understøtter op til ${CURRENT_SCHEMA_VERSION}`,
         },
       ],
     };

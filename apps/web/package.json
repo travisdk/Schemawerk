@@ -1,5 +1,5 @@
 {
-  "name": "@diagrammix/web",
+  "name": "@schemawerk/web",
   "version": "0.1.0",
   "private": true,
   "license": "UNLICENSED",
@@ -13,14 +13,14 @@
     "test:e2e": "pnpm build && playwright test"
   },
   "dependencies": {
-    "@diagrammix/core": "workspace:*",
-    "@diagrammix/diagram-mindmap": "workspace:*",
-    "@diagrammix/diagram-uml-activity": "workspace:*",
-    "@diagrammix/diagram-uml-class": "workspace:*",
-    "@diagrammix/diagram-uml-sequence": "workspace:*",
-    "@diagrammix/diagram-uml-state": "workspace:*",
-    "@diagrammix/diagram-uml-usecase": "workspace:*",
-    "@diagrammix/editor": "workspace:*",
+    "@schemawerk/core": "workspace:*",
+    "@schemawerk/diagram-mindmap": "workspace:*",
+    "@schemawerk/diagram-uml-activity": "workspace:*",
+    "@schemawerk/diagram-uml-class": "workspace:*",
+    "@schemawerk/diagram-uml-sequence": "workspace:*",
+    "@schemawerk/diagram-uml-state": "workspace:*",
+    "@schemawerk/diagram-uml-usecase": "workspace:*",
+    "@schemawerk/editor": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

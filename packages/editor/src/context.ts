@@ -7,7 +7,7 @@ export const EditorStoreContext = createContext<EditorStore | null>(null);
 
 export function useEditorStore(): EditorStore {
   const store = useContext(EditorStoreContext);
-  if (!store) throw new Error('useEditor skal bruges inde i <DiagrammixEditor>');
+  if (!store) throw new Error('useEditor skal bruges inde i <SchemawerkEditor>');
   return store;
 }
 

@@ -11,8 +11,8 @@ import {
   type NodeLayout,
   type Point,
   type TextMeasurer,
-} from '@diagrammix/core';
-import { endShape, round2, unionRects, type RelationGeometry } from '@diagrammix/uml-common';
+} from '@schemawerk/core';
+import { endShape, round2, unionRects, type RelationGeometry } from '@schemawerk/uml-common';
 import {
   ACTIVATIONS_KEY,
   ELSE_NODE,

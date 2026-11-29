@@ -6,7 +6,7 @@ use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, PredefinedMenuItem, Submen
 use tauri::{AppHandle, Emitter, Runtime};
 
 /// Hændelsen frontend lytter på; payload er kommando-id'et uden "dmx:"-præfiks.
-const MENU_EVENT: &str = "diagrammix://menu";
+const MENU_EVENT: &str = "schemawerk://menu";
 const PREFIX: &str = "dmx:";
 
 fn item<R: Runtime>(
@@ -78,8 +78,8 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     #[cfg(target_os = "macos")]
     {
         // Egen Om-dialog (version, copyright og tredjepartslicenser) i stedet for systemets.
-        let app_menu = SubmenuBuilder::new(app, "Diagrammix")
-            .item(&item(app, "about", "Om Diagrammix", None)?)
+        let app_menu = SubmenuBuilder::new(app, "Schemawerk")
+            .item(&item(app, "about", "Om Schemawerk", None)?)
             .separator()
             .services()
             .separator()
@@ -114,5 +114,5 @@ fn main() {
             }
         })
         .run(tauri::generate_context!())
-        .expect("Diagrammix kunne ikke starte");
+        .expect("Schemawerk kunne ikke starte");
 }

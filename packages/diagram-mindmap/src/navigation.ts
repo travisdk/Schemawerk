@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { EditorContext, LayoutResult, NodeLayout } from '@diagrammix/core';
+import type { EditorContext, LayoutResult, NodeLayout } from '@schemawerk/core';
 import { mindMapNodeData } from './layout';
 import { buildTree, childrenOf, findRootId } from './tree';
 

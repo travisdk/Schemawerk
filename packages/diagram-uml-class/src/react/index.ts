@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { EditorDiagramType } from '@diagrammix/editor';
-import { RelationEdge } from '@diagrammix/uml-common/react';
+import type { EditorDiagramType } from '@schemawerk/editor';
+import { RelationEdge } from '@schemawerk/uml-common/react';
 import { CLASS_NODE, NOTE_NODE, RELATIONS } from '../constants';
 import { createUmlClassType } from '../type';
 import { ClassNode } from './ClassNode';

@@ -10,7 +10,7 @@ import {
   type LayoutResult,
   type NodeLayout,
   type Point,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 import { BRANCH_PALETTE, paletteColor, type Side } from './constants';
 import {
   assignSides,

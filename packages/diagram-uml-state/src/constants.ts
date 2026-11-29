@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { ConnectionKind } from '@diagrammix/core';
-import type { EdgeAppearance } from '@diagrammix/uml-common';
+import type { ConnectionKind } from '@schemawerk/core';
+import type { EdgeAppearance } from '@schemawerk/uml-common';
 
 export const UML_STATE_TYPE_ID = 'uml-state';
 export const STATE_NODE = 'uml.state';

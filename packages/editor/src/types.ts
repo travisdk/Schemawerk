@@ -8,7 +8,7 @@ import type {
   EdgeLayout,
   NodeLayout,
   Rect,
-} from '@diagrammix/core';
+} from '@schemawerk/core';
 
 /** Det en diagramtypes nodekomponent får fra editoren. */
 export interface DiagramNodeProps {
