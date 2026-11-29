@@ -1,9 +1,14 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { legalFiles } from '../../scripts/legal-files.mjs';
+import pkg from './package.json' with { type: 'json' };
 
 // Tauri forventer en fast port og skal ikke have skærmen ryddet.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), legalFiles()],
+  // Versionen vises i Om-dialogen.
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   clearScreen: false,
   server: {
     port: 1420,
