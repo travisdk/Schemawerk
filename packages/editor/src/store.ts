@@ -54,6 +54,8 @@ export interface EditorState {
   readonly viewport: Rect | null;
   /** Den relationstype nye forbindelser får (frit placerede diagrammer). */
   readonly connectionKind: string | null;
+  /** Velkomstskærmen vises (intet dokument valgt endnu); forsvinder når et dokument indlæses. */
+  readonly welcome: boolean;
 }
 
 export interface EditorActions {
@@ -84,6 +86,8 @@ export interface EditorStoreOptions {
   readonly initialDocument?: DiagramDocument;
   readonly initialFileName?: string | null;
   readonly initialDirty?: boolean;
+  /** Start på velkomstskærmen i stedet for direkte i et tomt dokument. */
+  readonly welcome?: boolean;
   readonly measure?: TextMeasurer;
 }
 
@@ -148,6 +152,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
       notices: [],
       viewport: null,
       connectionKind: initialType.connectionKinds?.[0]?.id ?? null,
+      welcome: options.welcome ?? false,
 
       context() {
         const { doc, layout, selection, viewport, connectionKind } = get();
@@ -283,6 +288,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
           fileName: file?.name ?? null,
           fileRef: file?.ref ?? null,
           loadCount: get().loadCount + 1,
+          welcome: false,
           connectionKind:
             type === get().type ? get().connectionKind : (type.connectionKinds?.[0]?.id ?? null),
         });

@@ -169,7 +169,9 @@ function App() {
 
   const onStatusChange = useCallback((status: EditorStatus) => {
     dirty.current = status.dirty;
-    const title = `${status.dirty ? '• ' : ''}${status.title} – Diagrammix`;
+    const title = status.welcome
+      ? 'Diagrammix'
+      : `${status.dirty ? '• ' : ''}${status.title} – Diagrammix`;
     document.title = title;
     if (isTauri()) void getCurrentWindow().setTitle(title);
   }, []);

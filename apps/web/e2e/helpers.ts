@@ -11,11 +11,16 @@ export async function useFallbackFileApi(page: Page) {
   });
 }
 
-export async function openApp(page: Page) {
+/** Åbner appen og vælger en diagramtype på velkomstskærmen (standard: mind map). */
+export async function openApp(page: Page, typeLabel = 'Mind map') {
   page.on('dialog', (dialog) => void dialog.accept());
   await page.goto('/');
+  await welcome(page).getByRole('button', { name: typeLabel, exact: true }).click();
   await expect(page.locator('[data-testid="diagram-node"]').first()).toBeVisible();
 }
+
+export const welcome = (page: Page) =>
+  page.getByRole('region', { name: 'Velkommen til Diagrammix' });
 
 export const node = (page: Page, text: string) =>
   page.locator(`[data-testid="diagram-node"][data-node-text="${text}"]`);

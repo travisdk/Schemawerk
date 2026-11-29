@@ -27,6 +27,7 @@ import { ImportDialog } from './ImportDialog';
 import { createCanvasMeasurer } from './measure';
 import { Icon } from './icons';
 import { Dropdown, Menu, MenuEntry, type MenuItem } from './Menu';
+import { Welcome } from './Welcome';
 import type { PlatformServices } from './platform';
 import { createEditorStore, isDirty, type EditorStore } from './store';
 import type { EditorRegistry } from './types';
@@ -50,6 +51,8 @@ export interface EditorStatus {
   readonly fileName: string | null;
   readonly dirty: boolean;
   readonly doc: DiagramDocument;
+  /** Velkomstskærmen vises; doc er da kun en pladsholder. */
+  readonly welcome: boolean;
 }
 
 export interface DiagrammixEditorProps {
@@ -58,6 +61,11 @@ export interface DiagrammixEditorProps {
   readonly initialDocument?: DiagramDocument;
   readonly initialFileName?: string | null;
   readonly initialDirty?: boolean;
+  /**
+   * Start på velkomstskærmen (vælg diagramtype eller åbn en fil).
+   * Standard: ja, når der ikke er et startdokument.
+   */
+  readonly welcome?: boolean;
   /** Håndtér Ctrl/Cmd+N/O/S i editoren. Slås fra når værten har native menu-genveje. */
   readonly fileShortcuts?: boolean;
   onReady?(api: EditorApi): void;
@@ -79,7 +87,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
 }
 
 export function DiagrammixEditor(props: DiagrammixEditorProps) {
-  const { registry, initialDocument, initialFileName, initialDirty } = props;
+  const { registry, initialDocument, initialFileName, initialDirty, welcome } = props;
   const [store] = useState(() =>
     createEditorStore({
       registry,
@@ -87,6 +95,7 @@ export function DiagrammixEditor(props: DiagrammixEditorProps) {
       ...(initialDocument ? { initialDocument } : {}),
       ...(initialFileName !== undefined ? { initialFileName } : {}),
       ...(initialDirty !== undefined ? { initialDirty } : {}),
+      welcome: welcome ?? !initialDocument,
     }),
   );
   return (
@@ -116,8 +125,9 @@ function EditorShell({
   const selection = useEditor((s) => s.selection);
   const layout = useEditor((s) => s.layout);
   const notices = useEditor((s) => s.notices);
+  const welcome = useEditor((s) => s.welcome);
   const dirty = useMemo(() => isDirty({ doc, savedDoc }), [doc, savedDoc]);
-  const title = displayName(fileName, doc);
+  const title = welcome ? 'Velkommen' : displayName(fileName, doc);
 
   const refocus = useCallback(() => canvas.current?.focus(), []);
   const after = useCallback(
@@ -158,8 +168,17 @@ function EditorShell({
   }, [api, onReady]);
 
   useEffect(() => {
-    onStatusChange?.({ title, fileName, dirty, doc });
-  }, [title, fileName, dirty, doc, onStatusChange]);
+    onStatusChange?.({ title, fileName, dirty: !welcome && dirty, doc, welcome });
+  }, [title, fileName, dirty, doc, welcome, onStatusChange]);
+
+  // Når velkomstskærmen forlades, monteres lærredet; giv det fokus så tastaturet virker straks.
+  useEffect(() => {
+    if (welcome) return;
+    const id = requestAnimationFrame(() => {
+      if (!document.querySelector('[role="dialog"]')) refocus();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [welcome, refocus]);
 
   // Tastatur: globale genveje først, derefter diagramtypens taster, til sidst "skriv for at redigere".
   useEffect(() => {
@@ -169,6 +188,14 @@ function EditorShell({
       if (state.editing) return;
       const mod = isMac ? e.metaKey : e.ctrlKey;
       const key = e.key.toLowerCase();
+      if (state.welcome) {
+        // Intet dokument endnu: kun "Åbn" giver mening (Ny vælges på skærmen).
+        if (fileShortcuts && mod && !e.altKey && !e.shiftKey && key === 'o') {
+          e.preventDefault();
+          void api.open();
+        }
+        return;
+      }
       if (mod && !e.altKey) {
         if (key === 'z' && !e.shiftKey) {
           e.preventDefault();
@@ -217,7 +244,7 @@ function EditorShell({
       if (isEditableTarget(e.target)) return;
       const state = store.getState();
       const text = e.clipboardData?.getData('text/plain');
-      if (!text || state.editing || !state.type.pasteText) return;
+      if (!text || state.welcome || state.editing || !state.type.pasteText) return;
       e.preventDefault();
       state.dispatch(state.type.pasteText(state.context(), text));
     };
@@ -282,6 +309,47 @@ function EditorShell({
     if (!store.getState().editing) refocus();
   };
   const actionEntries = groupActions(type.actions ?? []);
+
+  const importDialog = importer && (
+    <ImportDialog
+      importer={importer}
+      onClose={() => {
+        setImporter(null);
+        refocus();
+      }}
+      onPickFile={async () => {
+        const file = await platform.openTextFile([
+          { name: importer.label, extensions: importer.extensions },
+        ]);
+        return file?.text ?? null;
+      }}
+      onImport={(text) => {
+        setImporter(null);
+        void after(importText(store, platform, text, importer.id));
+      }}
+    />
+  );
+
+  if (welcome) {
+    return (
+      <div className="dmx-app">
+        <Welcome
+          types={registry.types}
+          importers={allImporters}
+          {...(fileShortcuts ? { openShortcut: `${MOD}O` } : {})}
+          onNew={(typeId) => void api.newDocument(typeId)}
+          onOpen={() => void api.open()}
+          onImport={(id) => api.openImport(id)}
+        />
+        <div className="dmx-notices" role="status" aria-live="polite">
+          {notices.map((n) => (
+            <NoticeView key={n.id} id={n.id} kind={n.kind} message={n.message} />
+          ))}
+        </div>
+        {importDialog}
+      </div>
+    );
+  }
 
   return (
     <div className="dmx-app">
@@ -583,25 +651,7 @@ function EditorShell({
           ))}
         </div>
       </main>
-      {importer && (
-        <ImportDialog
-          importer={importer}
-          onClose={() => {
-            setImporter(null);
-            refocus();
-          }}
-          onPickFile={async () => {
-            const file = await platform.openTextFile([
-              { name: importer.label, extensions: importer.extensions },
-            ]);
-            return file?.text ?? null;
-          }}
-          onImport={(text) => {
-            setImporter(null);
-            void after(importText(store, platform, text, importer.id));
-          }}
-        />
-      )}
+      {importDialog}
     </div>
   );
 }

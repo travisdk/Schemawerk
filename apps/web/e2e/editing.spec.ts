@@ -230,7 +230,16 @@ test('ændrer farven på en gren', async ({ page }) => {
 test('zoom, panorering og tilpas til skærm', async ({ page }) => {
   await importOutline(page, SAMPLE);
   const viewport = page.locator('.react-flow__viewport');
-  const before = await viewport.getAttribute('style');
+  // Vent til lærredet har tilpasset sig det importerede dokument (sker i næste frame).
+  let before: string | null = null;
+  await expect
+    .poll(async () => {
+      const previous = before;
+      await page.waitForTimeout(150);
+      before = await viewport.getAttribute('style');
+      return before === previous;
+    })
+    .toBe(true);
   await page.getByRole('button', { name: 'Zoom ind' }).click();
   await expect.poll(() => viewport.getAttribute('style')).not.toBe(before);
   await page.getByRole('button', { name: 'Tilpas' }).click();

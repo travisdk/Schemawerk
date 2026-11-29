@@ -38,6 +38,11 @@ window.addEventListener('pagehide', () => autosaver.flush());
 
 function App() {
   const onStatusChange = useCallback((status: EditorStatus) => {
+    if (status.welcome) {
+      // Velkomstskærmen har intet dokument at gemme; et tidligere autosave bevares.
+      document.title = 'Diagrammix';
+      return;
+    }
     document.title = `${status.dirty ? '• ' : ''}${status.title} – Diagrammix`;
     autosaver.schedule(status.doc, status.fileName, status.dirty);
   }, []);

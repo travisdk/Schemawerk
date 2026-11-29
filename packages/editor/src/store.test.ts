@@ -32,6 +32,14 @@ describe('editor-store', () => {
     expect(isDirty(store.getState())).toBe(false);
   });
 
+  it('velkomstskærmen er slået fra som standard og forsvinder når et dokument indlæses', () => {
+    expect(createEditorStore({ registry }).getState().welcome).toBe(false);
+    const store = createEditorStore({ registry, welcome: true });
+    expect(store.getState().welcome).toBe(true);
+    store.getState().loadDocument(listType.createEmptyDocument());
+    expect(store.getState().welcome).toBe(false);
+  });
+
   it('en ny node der redigeres og bekræftes er ét undo-trin', () => {
     const store = createEditorStore({ registry });
     press(store, 'Enter');

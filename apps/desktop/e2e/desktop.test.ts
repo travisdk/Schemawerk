@@ -62,10 +62,13 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     rmSync(DIR, { recursive: true, force: true });
   });
 
-  it('starter med editoren og sætter den native vinduestitel', async () => {
-    assert.match(await session.title(), /– Diagrammix$/);
-    await waitFor('vinduestitel', () => x11.name(main).endsWith('– Diagrammix'));
+  it('starter på velkomstskærmen og åbner editoren ved valg af diagramtype', async () => {
+    assert.equal(await session.title(), 'Diagrammix');
+    await waitFor('vinduestitel', () => x11.name(main) === 'Diagrammix');
+    await session.click(await session.find('.dmx-welcome-card', 'UML-klassediagram'));
     assert.ok(await session.find('.react-flow'));
+    await waitFor('vinduestitel', () => x11.name(main).endsWith('– Diagrammix'));
+    assert.match(await session.title(), /– Diagrammix$/);
   });
 
   it('importerer Mermaid (sekvens) via værktøjslinjen og tegner rammer og bjælker', async () => {
