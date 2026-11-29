@@ -233,8 +233,14 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
 Debug-buildet ligger bagefter i `apps/desktop/src-tauri/target/debug/diagrammix-desktop`.
-Installationspakker (deb, AppImage, msi, dmg) bygges med
-`pnpm --filter @diagrammix/desktop tauri build`.
+Installationspakker bygges med `pnpm --filter @diagrammix/desktop tauri build`:
+
+- **Linux:** kun `deb` og `rpm` (sat i `src-tauri/tauri.linux.conf.json`, som Tauri fletter oven i
+  `tauri.conf.json`). Pakkerne bruger systemets egne GTK-, WebKitGTK- og øvrige biblioteker, som
+  installeres af pakkehåndteringen som afhængigheder. AppImage er fravalgt, fordi den pakker
+  disse biblioteker (bl.a. GTK og WebKitGTK under LGPL) med appen; uden AppImage distribuerer
+  Diagrammix ingen LGPL-biblioteker.
+- **Windows og macOS:** standardmålene (msi/nsis hhv. app/dmg).
 
 Tauri er låst til 2.12-serien (`tauri ~2.12.7`, `tauri-build ~2.7.6`, `@tauri-apps/api 2.12.5`),
 fordi `tauri-plugin-dialog` 2.8.4 endnu bygger mod gtk 0.18, mens Tauri 2.13 er gået til gtk
@@ -326,6 +332,10 @@ Copyright (c) 2026 Henrik Juhl. All rights reserved.
 Diagrammix er proprietær software med alle rettigheder forbeholdt. Ingen må bruge, kopiere,
 ændre, flette, publicere, distribuere, underlicensere eller sælge koden eller dele af den uden
 forudgående skriftlig tilladelse fra ophavsmanden. Se [LICENSE](LICENSE).
+
+Linux-udgaven distribueres kun som deb og rpm og bruger systemets egne biblioteker (GTK,
+WebKitGTK m.fl.); de følger ikke med Diagrammix og er derfor ikke med i listen nedenfor. AppImage
+er fravalgt, fordi den ville pakke disse LGPL-biblioteker med appen.
 
 Tredjepartskomponenter, der følger med appen (fx React, React Flow, d3, Zustand, Lucide-ikoner,
 skriften Inter og Tauri med tilhørende Rust-crates), er omfattet af deres egne licenser som listet
