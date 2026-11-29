@@ -287,6 +287,8 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
       doc.nodes.some((n) => n.id === id) || doc.edges.some((e) => e.id === id),
     defaultSelection: (doc) => doc.nodes[0]?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id && isParticipant(n)),
+    // Rækkefølge-styret: ét element ad gangen.
+    multiSelect: false,
     moveNode(ctx, id, position) {
       const rect = ctx.layout.nodes.get(id);
       const command = rect ? moveParticipantTo(ctx.doc, id, position.x + rect.width / 2) : null;

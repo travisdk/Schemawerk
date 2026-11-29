@@ -8,7 +8,13 @@ import {
   type EditorEffect,
   type Point,
 } from '@diagrammix/core';
-import { freeformKeyboard, moveNodes, placementPoint, selectedNode } from '@diagrammix/uml-common';
+import {
+  freeformClipboard,
+  freeformKeyboard,
+  moveNodes,
+  placementPoint,
+  selectedNode,
+} from '@diagrammix/uml-common';
 import { arrangeActivity } from './arrange';
 import {
   addActivityNode,
@@ -224,6 +230,7 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
     defaultSelection: (doc) =>
       doc.nodes.find((n) => n.type === ACTION_NODE)?.id ?? doc.nodes[0]?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
+    ...freeformClipboard,
     moveNode: moveEffect,
     connectionKinds: ACTIVITY_CONNECTION_KINDS,
     connect(ctx, sourceId, targetId) {

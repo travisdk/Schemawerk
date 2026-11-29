@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRegistry, handleKey, serializeDocument } from '@diagrammix/core';
+import { createRegistry, handleKey, removeNode, serializeDocument } from '@diagrammix/core';
 import {
   exportDocument,
   importText,
@@ -8,7 +8,7 @@ import {
   saveDocument,
 } from './file-actions';
 import type { ExportRequest, PlatformServices, SaveRequest } from './platform';
-import { createEditorStore, isDirty } from './store';
+import { createEditorStore, isDirty, selectedIds } from './store';
 import { listType } from './test-type';
 import type { EditorRegistry } from './types';
 
@@ -205,5 +205,63 @@ describe('filhandlinger via PlatformServices', () => {
     expect(await importText(store, platform, 'en\nto', 'plain')).toBe(true);
     expect(texts(store)).toEqual(['en', 'to']);
     expect(isDirty(store.getState())).toBe(true);
+  });
+
+  describe('flere markerede elementer', () => {
+    const withThree = () => {
+      const store = createEditorStore({ registry });
+      for (const text of ['Anden', 'Tredje']) {
+        press(store, 'Enter');
+        store.getState().commitEdit(text);
+      }
+      const [a, b, c] = store.getState().doc.nodes.map((n) => n.id);
+      return { store, a: a ?? '', b: b ?? '', c: c ?? '' };
+    };
+
+    it('Shift/Ctrl-klik tilføjer og fjerner; et almindeligt valg nulstiller', () => {
+      const { store, a, b, c } = withThree();
+      store.getState().select(a);
+      store.getState().toggleSelect(c);
+      expect(selectedIds(store.getState())).toEqual([a, c]);
+      expect(store.getState().selection).toBe(c);
+      store.getState().toggleSelect(b);
+      expect(selectedIds(store.getState())).toEqual([a, c, b]);
+      store.getState().toggleSelect(c);
+      expect(selectedIds(store.getState())).toEqual([a, b]);
+      store.getState().toggleSelect(a);
+      expect(store.getState().multi).toEqual([]);
+      expect(selectedIds(store.getState())).toEqual([b]);
+      store.getState().selectMany([a, b, c]);
+      store.getState().select(b);
+      expect(selectedIds(store.getState())).toEqual([b]);
+    });
+
+    it('applyToEach udfører effekten for hvert element som ét undo-trin', () => {
+      const { store, a, c } = withThree();
+      store.getState().selectMany([a, c]);
+      const before = store.getState().history.past.length;
+      const ok = store
+        .getState()
+        .applyToEach([a, c], (ctx) => listType.keyboard[1]?.run(ctx) ?? null, 'Slet', {
+          select: null,
+        });
+      expect(ok).toBe(true);
+      expect(texts(store)).toEqual(['Anden']);
+      expect(store.getState().history.past.length).toBe(before + 1);
+      expect(store.getState().multi).toEqual([]);
+      store.getState().undo();
+      expect(texts(store)).toEqual(['Første', 'Anden', 'Tredje']);
+    });
+
+    it('effekter kan markere flere (selectAlso), og slettede elementer forsvinder fra markeringen', () => {
+      const { store, a, b, c } = withThree();
+      store.getState().dispatch({ select: a, selectAlso: [b, c] });
+      expect(selectedIds(store.getState())).toEqual([a, b, c]);
+      store.getState().dispatch({ command: removeNode(c) });
+      expect(selectedIds(store.getState())).toEqual([a, b]);
+      store.getState().dispatch({ command: removeNode(b) });
+      expect(store.getState().multi).toEqual([]);
+      expect(store.getState().selection).toBe(a);
+    });
   });
 });

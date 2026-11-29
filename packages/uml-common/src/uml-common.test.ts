@@ -12,6 +12,7 @@ import {
 } from './freeform';
 import { clipToRect, rectsOverlap, snap } from './geometry';
 import { endShape, routeRelation } from './relations';
+import { copyElements, pasteElements } from './type-kit';
 
 function doc(): DiagramDocument {
   return {
@@ -208,5 +209,72 @@ describe('Mermaid-hjælpere', () => {
     const { mermaidEscape, mermaidUnescape } = await import('./mermaid');
     expect(mermaidEscape('a; b #1')).toBe('a#59; b #35;1');
     expect(mermaidUnescape(mermaidEscape('a; b #1 #59;'))).toBe('a; b #1 #59;');
+  });
+});
+
+describe('kopiér og indsæt (frit placerede typer)', () => {
+  const doc: DiagramDocument = {
+    ...createDocument({ id: 'doc', diagramType: 'uml-test', title: 'T' }),
+    nodes: [
+      { id: 'n_sys', type: 'sys', text: 'System', data: { x: 0, y: 0 } },
+      { id: 'n_a', type: 'uc', text: 'A', data: { x: 40, y: 40, system: 'n_sys' } },
+      { id: 'n_b', type: 'uc', text: 'B', data: { x: 200, y: 40, system: 'n_sys' } },
+      { id: 'n_c', type: 'uc', text: 'C', data: { x: 400, y: 40 } },
+    ],
+    edges: [
+      { id: 'e_ab', type: 'rel', source: 'n_a', target: 'n_b', data: { label: 'x' } },
+      { id: 'e_bc', type: 'rel', source: 'n_b', target: 'n_c', data: {} },
+    ],
+    styles: { n_a: { color: 'red' } },
+  };
+  const ctx = (d: DiagramDocument) => ({
+    doc: d,
+    layout: { nodes: new Map(), edges: new Map(), bounds: { x: 0, y: 0, width: 0, height: 0 } },
+    selection: null,
+    connectionKind: null,
+  });
+
+  it('kopierer noder, kanterne mellem dem og deres stil', () => {
+    const fragment = copyElements(doc, ['n_a', 'n_b', 'e_bc']);
+    expect(fragment?.nodes.map((n) => n.id)).toEqual(['n_a', 'n_b']);
+    expect(fragment?.edges.map((e) => e.id)).toEqual(['e_ab']);
+    expect(fragment?.styles).toEqual({ n_a: { color: 'red' } });
+    expect(copyElements(doc, ['e_ab'])).toBeNull();
+  });
+
+  it('indsætter med nye id’er, forskudt, med referencer til det eksisterende system', () => {
+    const fragment = copyElements(doc, ['n_a', 'n_b']);
+    if (!fragment) throw new Error('intet udsnit');
+    const effect = pasteElements(ctx(doc), fragment, { x: 20, y: 20 });
+    if (!effect?.command) throw new Error('ingen indsættelse');
+    const next = effect.command.apply(doc).doc;
+    const added = next.nodes.slice(4);
+    expect(added.map((n) => n.text)).toEqual(['A', 'B']);
+    expect(added.every((n) => !['n_a', 'n_b'].includes(n.id))).toBe(true);
+    expect(added[0]?.data).toEqual({ x: 64, y: 64, system: 'n_sys' });
+    const edge = next.edges.at(-1);
+    expect(edge).toMatchObject({
+      source: added[0]?.id,
+      target: added[1]?.id,
+      data: { label: 'x' },
+    });
+    expect(next.styles[added[0]?.id ?? '']).toEqual({ color: 'red' });
+    expect([effect.select, ...(effect.selectAlso ?? [])]).toEqual(added.map((n) => n.id));
+  });
+
+  it('kopieres systemet med, peger kopierne på det nye system; manglende referencer fjernes', () => {
+    const withSystem = copyElements(doc, ['n_sys', 'n_a']);
+    if (!withSystem) throw new Error('intet udsnit');
+    const next = pasteElements(ctx(doc), withSystem, { x: 0, y: 200 })?.command?.apply(doc).doc;
+    const [sys, a] = next?.nodes.slice(4) ?? [];
+    expect(a?.data.system).toBe(sys?.id);
+
+    const empty = { ...doc, nodes: [], edges: [], styles: {} };
+    const alone = copyElements(doc, ['n_a']);
+    if (!alone) throw new Error('intet udsnit');
+    const pasted = pasteElements(ctx(empty), alone, { x: 0, y: 0 })?.command?.apply(empty).doc;
+    expect(pasted?.nodes[0]?.data).toEqual({ x: 40, y: 40 });
+    // Andre diagramtyper afvises.
+    expect(pasteElements(ctx({ ...doc, diagramType: 'andet' }), alone, { x: 0, y: 0 })).toBeNull();
   });
 });

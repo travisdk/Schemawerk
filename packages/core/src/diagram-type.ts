@@ -1,5 +1,5 @@
 import type { Command } from './commands';
-import type { DiagramDocument } from './model';
+import type { DiagramDocument, DiagramEdge, DiagramNode, ElementStyle } from './model';
 import type { TextMeasurer } from './text';
 import type { ValidationIssue } from './validation';
 
@@ -70,12 +70,22 @@ export interface EditorContext {
 export interface EditorEffect {
   readonly command?: Command;
   readonly select?: string | null;
+  /** Yderligere elementer der markeres sammen med `select` (fx alt der lige er indsat). */
+  readonly selectAlso?: readonly string[];
   readonly edit?: {
     readonly nodeId: string;
     readonly initialText?: string;
     /** Noden er netop oprettet: afbrydes redigeringen, fjernes den igen. */
     readonly fresh?: boolean;
   };
+}
+
+/** Et kopieret udsnit af et diagram (udklipsholderens indhold mellem diagrammer). */
+export interface DiagramFragment {
+  readonly diagramType: string;
+  readonly nodes: readonly DiagramNode[];
+  readonly edges: readonly DiagramEdge[];
+  readonly styles?: Readonly<Record<string, ElementStyle>>;
 }
 
 export interface KeyInput {
@@ -191,6 +201,16 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   renderSvg?(doc: DiagramDocument, layout: LayoutResult, options: SvgRenderOptions): string;
 
   // --- Frit placerede diagrammer (UML m.fl.) ---
+
+  /**
+   * Flere elementer kan markeres (Shift/Ctrl-klik, markeringsfirkant, Ctrl+A) og
+   * slettes/flyttes samlet. Standard: ja for typer med moveNode.
+   */
+  readonly multiSelect?: boolean;
+  /** Kopiér elementerne (og forbindelserne mellem dem) til udklipsholderen. */
+  copy?(doc: DiagramDocument, ids: readonly string[]): DiagramFragment | null;
+  /** Indsæt et kopieret udsnit, forskudt med `offset`; nye elementer markeres. */
+  paste?(ctx: EditorContext, fragment: DiagramFragment, offset: Point): EditorEffect | null;
 
   /** Om man kan begynde at redigere en node ved bare at skrive (standard: ja). */
   readonly editOnType?: boolean;

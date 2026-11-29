@@ -1,0 +1,81 @@
+{
+  "format": "diagrammix",
+  "schemaVersion": 1,
+  "id": "doc_mx1xz57c0051h6kwz2",
+  "diagramType": "uml-usecase",
+  "metadata": {
+    "title": "Unavngivet use case-diagram",
+    "createdAt": "2026-11-29T14:36:00.408Z",
+    "modifiedAt": "2026-11-29T14:40:08.054Z"
+  },
+  "nodes": [
+    {
+      "id": "n_mx1xz57c0061d1seei",
+      "type": "uml.system",
+      "text": "Doogie Shop",
+      "data": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "n_mx1xz57c00707ju8uu",
+      "type": "uml.usecase",
+      "text": "Køb",
+      "data": {
+        "system": "n_mx1xz57c0061d1seei",
+        "x": 0,
+        "y": 64
+      }
+    },
+    {
+      "id": "n_mx1xz57d0081h0v6kr",
+      "type": "uml.actor",
+      "text": "Kunde",
+      "data": {
+        "x": -216,
+        "y": 56
+      }
+    },
+    {
+      "id": "n_mx1y363p00a0gvpwhp",
+      "type": "uml.actor",
+      "text": "Leverandør",
+      "data": {
+        "x": 392,
+        "y": -168
+      }
+    },
+    {
+      "id": "n_mx1y3vxg00b114wh4r",
+      "type": "uml.usecase",
+      "text": "Lager",
+      "data": {
+        "system": "n_mx1xz57c0061d1seei",
+        "x": 72,
+        "y": -16
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_mx1xz57d0090wm5xmj",
+      "type": "uml.uc-association",
+      "source": "n_mx1xz57d0081h0v6kr",
+      "target": "n_mx1xz57c00707ju8uu",
+      "data": {
+        "label": "køber vare"
+      }
+    },
+    {
+      "id": "e_mx1y47bx0181r0mazw",
+      "type": "uml.uc-association",
+      "source": "n_mx1y363p00a0gvpwhp",
+      "target": "n_mx1y3vxg00b114wh4r",
+      "data": {
+        "label": "leverer vare"
+      }
+    }
+  ],
+  "styles": {}
+}

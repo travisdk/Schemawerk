@@ -7,7 +7,12 @@ import {
   type EditorEffect,
   type Point,
 } from '@diagrammix/core';
-import { freeformKeyboard, moveNodes, placementPoint } from '@diagrammix/uml-common';
+import {
+  freeformClipboard,
+  freeformKeyboard,
+  moveNodes,
+  placementPoint,
+} from '@diagrammix/uml-common';
 import { arrangeUseCases } from './arrange';
 import {
   addActor,
@@ -198,6 +203,7 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
     },
     defaultSelection: (doc) => doc.nodes.find((n) => n.type !== SYSTEM_NODE)?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
+    ...freeformClipboard,
     moveNode: moveEffect,
     connectionKinds: USECASE_CONNECTION_KINDS,
     connect(ctx, sourceId, targetId, kind) {

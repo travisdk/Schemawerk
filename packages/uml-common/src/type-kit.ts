@@ -1,6 +1,22 @@
-import type { EditorContext, EditorEffect, KeyBinding, Point } from '@diagrammix/core';
-import { deleteElement, moveNodeTo, nodePosition } from './freeform';
-import { GRID } from './geometry';
+import {
+  composite,
+  createId,
+  insertEdge,
+  insertNode,
+  setStyle,
+  type Command,
+  type DiagramDocument,
+  type DiagramFragment,
+  type EditorContext,
+  type EditorEffect,
+  type ElementStyle,
+  type JsonObject,
+  type JsonValue,
+  type KeyBinding,
+  type Point,
+} from '@diagrammix/core';
+import { deleteElement, isFiniteNumber, moveNodeTo, nodePosition } from './freeform';
+import { GRID, snap } from './geometry';
 
 /** Er markeringen en node (og ikke en kant)? */
 export function selectedNode(ctx: EditorContext) {
@@ -103,3 +119,80 @@ export function placementPoint(ctx: EditorContext, size: { width: number; height
     ? { x: v.x + v.width / 2 - size.width / 2, y: v.y + v.height / 2 - size.height / 2 }
     : { x: 0, y: 0 };
 }
+
+/** Hvor meget et indsat udsnit forskydes pr. gang (diagramkoordinater). */
+export const PASTE_STEP = GRID * 2;
+
+/**
+ * Kopiér: de valgte noder og forbindelserne mellem dem (kanter med begge
+ * ender i udsnittet), plus deres stilarter.
+ */
+export function copyElements(doc: DiagramDocument, ids: readonly string[]): DiagramFragment | null {
+  const wanted = new Set(ids);
+  const nodes = doc.nodes.filter((n) => wanted.has(n.id));
+  if (nodes.length === 0) return null;
+  const inside = new Set(nodes.map((n) => n.id));
+  const edges = doc.edges.filter((e) => inside.has(e.source) && inside.has(e.target));
+  const styles: Record<string, ElementStyle> = {};
+  for (const id of [...inside, ...edges.map((e) => e.id)]) {
+    const style = doc.styles[id];
+    if (style) styles[id] = style;
+  }
+  return { diagramType: doc.diagramType, nodes, edges, styles };
+}
+
+/**
+ * Indsæt: nye id'er, positioner forskudt med `offset`. Referencer i data til
+ * kopierede noder (fx en use cases system) peger på kopierne; referencer til
+ * noder der ikke findes i dokumentet fjernes, andre bevares.
+ */
+export function pasteElements(
+  ctx: EditorContext,
+  fragment: DiagramFragment,
+  offset: Point,
+): EditorEffect | null {
+  if (fragment.diagramType !== ctx.doc.diagramType || fragment.nodes.length === 0) return null;
+  const existing = new Set(ctx.doc.nodes.map((n) => n.id));
+  const ids = new Map<string, string>();
+  for (const n of fragment.nodes) ids.set(n.id, createId('n'));
+  for (const e of fragment.edges) ids.set(e.id, createId('e'));
+  const remap = (data: JsonObject): JsonObject => {
+    const result: Record<string, JsonValue> = {};
+    for (const [key, value] of Object.entries(data)) {
+      if (typeof value === 'string' && ids.has(value)) result[key] = ids.get(value) ?? value;
+      else if (typeof value === 'string' && /^n_/.test(value) && !existing.has(value)) continue;
+      else result[key] = value;
+    }
+    // Forskydningen snappes for sig, så gentagne indsættelser rykker lige langt hver gang.
+    if (isFiniteNumber(result.x)) result.x = snap(result.x + snap(offset.x));
+    if (isFiniteNumber(result.y)) result.y = snap(result.y + snap(offset.y));
+    return result;
+  };
+  const commands: Command[] = [];
+  for (const n of fragment.nodes) {
+    commands.push(
+      insertNode({ ...n, id: ids.get(n.id) ?? n.id, data: remap(n.data) }, undefined, 'Indsæt'),
+    );
+  }
+  for (const e of fragment.edges) {
+    const source = ids.get(e.source);
+    const target = ids.get(e.target);
+    if (!source || !target) continue;
+    commands.push(
+      insertEdge({ ...e, id: ids.get(e.id) ?? e.id, source, target }, undefined, 'Indsæt'),
+    );
+  }
+  for (const [id, style] of Object.entries(fragment.styles ?? {})) {
+    const newId = ids.get(id);
+    if (newId) commands.push(setStyle(newId, style, 'Indsæt'));
+  }
+  const pasted = fragment.nodes.map((n) => ids.get(n.id) ?? n.id);
+  const [first, ...rest] = pasted;
+  return { command: composite('Indsæt', commands), select: first ?? null, selectAlso: rest };
+}
+
+/** Kopiér/indsæt for frit placerede typer: `...freeformClipboard` i typen. */
+export const freeformClipboard = {
+  copy: copyElements,
+  paste: pasteElements,
+} as const;

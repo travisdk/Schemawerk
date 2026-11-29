@@ -9,6 +9,8 @@ import {
   type DiagramDocument,
   type ColorChoice,
   type DiagramAction,
+  type DiagramFragment,
+  type EditorContext,
   type KeyInput,
   type TextImport,
 } from '@diagrammix/core';
@@ -29,7 +31,7 @@ import { Icon } from './icons';
 import { Dropdown, Menu, MenuEntry, type MenuItem } from './Menu';
 import { Welcome } from './Welcome';
 import type { PlatformServices } from './platform';
-import { createEditorStore, isDirty, type EditorStore } from './store';
+import { createEditorStore, isDirty, selectedIds, type EditorStore } from './store';
 import type { EditorRegistry } from './types';
 
 /** Handlinger værten (fx desktop-appens native menu) kan udløse. */
@@ -74,6 +76,39 @@ export interface DiagrammixEditorProps {
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 const MOD = isMac ? '⌘' : 'Ctrl+';
+
+/**
+ * Udklipsholder for diagramelementer, delt mellem editorer i samme vindue.
+ * Kopien skrives også (som JSON) til systemets udklipsholder når det tillades,
+ * så den kan indsættes i et andet vindue.
+ */
+let clipboard: { fragment: DiagramFragment; text: string; pastes: number } | null = null;
+const FRAGMENT_MARKER = 'diagrammixFragment';
+/** Forskydning pr. indsættelse, så kopier ikke lægges oven i hinanden. */
+const PASTE_OFFSET = 20;
+
+function parseFragment(text: string): DiagramFragment | null {
+  if (!text.includes(FRAGMENT_MARKER)) return null;
+  try {
+    const value = JSON.parse(text) as { [FRAGMENT_MARKER]?: DiagramFragment };
+    const fragment = value[FRAGMENT_MARKER];
+    return fragment && Array.isArray(fragment.nodes) && Array.isArray(fragment.edges)
+      ? fragment
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Taster der ved flere markerede elementer anvendes på dem alle. */
+const GROUP_KEYS = new Set([
+  'Delete',
+  'Backspace',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+]);
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -180,6 +215,48 @@ function EditorShell({
     return () => cancelAnimationFrame(id);
   }, [welcome, refocus]);
 
+  const pendingPaste = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** Sletter flere elementer via diagramtypens Delete-tast, som ét undo-trin. */
+  const deleteElements = useCallback(
+    (ids: readonly string[], label: string) => {
+      const state = store.getState();
+      const binding = state.type.keyboard.find((b) =>
+        matchesKey(b, { key: 'Delete', shift: false, mod: false, alt: false }),
+      );
+      if (!binding) return;
+      // Kanter først; en kant der allerede er væk med sin node springes over.
+      const edgesFirst = [...ids].sort(
+        (a, b) =>
+          Number(state.doc.nodes.some((n) => n.id === a)) -
+          Number(state.doc.nodes.some((n) => n.id === b)),
+      );
+      state.applyToEach(edgesFirst, (ctx: EditorContext) => binding.run(ctx), label, {
+        select: null,
+      });
+    },
+    [store],
+  );
+
+  /** Indsætter et kopieret udsnit lidt forskudt; det indsatte markeres. */
+  const pasteFragment = useCallback(
+    (fragment: DiagramFragment) => {
+      const state = store.getState();
+      if (!state.type.paste || state.editing || state.welcome) return;
+      const step = clipboard && clipboard.fragment === fragment ? ++clipboard.pastes : 1;
+      const effect = state.type.paste(state.context(), fragment, {
+        x: PASTE_OFFSET * step,
+        y: PASTE_OFFSET * step,
+      });
+      if (!effect) {
+        state.notify('error', 'Elementerne kan ikke indsættes i denne diagramtype.');
+        return;
+      }
+      state.dispatch(effect);
+    },
+    [store],
+  );
+
   // Tastatur: globale genveje først, derefter diagramtypens taster, til sidst "skriv for at redigere".
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -225,6 +302,61 @@ function EditorShell({
           }
         }
       }
+      const multiEnabled = state.type.multiSelect ?? Boolean(state.type.moveNode);
+      const ids = selectedIds(state);
+      if (mod && !e.altKey && !e.shiftKey && multiEnabled) {
+        if (key === 'a') {
+          e.preventDefault();
+          state.selectMany(state.doc.nodes.map((n) => n.id));
+          return;
+        }
+        if ((key === 'c' || key === 'x') && state.type.copy && ids.length > 0) {
+          const fragment = state.type.copy(state.doc, ids);
+          if (fragment) {
+            e.preventDefault();
+            const text = JSON.stringify({ [FRAGMENT_MARKER]: fragment });
+            clipboard = { fragment, text, pastes: 0 };
+            void navigator.clipboard?.writeText(text).catch(() => undefined);
+            if (key === 'x') deleteElements(ids, 'Klip');
+            else
+              state.notify(
+                'info',
+                ids.length > 1 ? `${ids.length} elementer kopieret` : 'Kopieret',
+              );
+            return;
+          }
+        }
+        if (key === 'v' && state.type.paste && clipboard) {
+          // Systemets indsæt-hændelse kommer normalt lige efter; ellers bruges editorens egen kopi.
+          if (pendingPaste.current) clearTimeout(pendingPaste.current);
+          pendingPaste.current = setTimeout(() => {
+            pendingPaste.current = null;
+            if (clipboard) pasteFragment(clipboard.fragment);
+          }, 80);
+          return;
+        }
+      }
+      if (state.multi.length > 1) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          state.select(null);
+          return;
+        }
+        const groupInput: KeyInput = { key: e.key, shift: e.shiftKey, mod, alt: e.altKey };
+        const groupBinding = GROUP_KEYS.has(e.key)
+          ? state.type.keyboard.find((b) => matchesKey(b, groupInput))
+          : undefined;
+        if (groupBinding) {
+          e.preventDefault();
+          if (e.key === 'Delete' || e.key === 'Backspace') {
+            deleteElements(ids, 'Slet');
+          } else {
+            const nodeIds = ids.filter((id) => state.doc.nodes.some((n) => n.id === id));
+            state.applyToEach(nodeIds, (ctx) => groupBinding.run(ctx), 'Flyt');
+          }
+          return;
+        }
+      }
       if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) return;
       const input: KeyInput = { key: e.key, shift: e.shiftKey, mod, alt: e.altKey };
       const binding = state.type.keyboard.find((b) => matchesKey(b, input));
@@ -244,7 +376,17 @@ function EditorShell({
       if (isEditableTarget(e.target)) return;
       const state = store.getState();
       const text = e.clipboardData?.getData('text/plain');
-      if (!text || state.welcome || state.editing || !state.type.pasteText) return;
+      if (!text || state.welcome || state.editing) return;
+      // Tekst fra systemet: annullér editorens reserve-indsæt.
+      if (pendingPaste.current) clearTimeout(pendingPaste.current);
+      pendingPaste.current = null;
+      const fragment = parseFragment(text);
+      if (fragment && state.type.paste) {
+        e.preventDefault();
+        pasteFragment(clipboard?.text === text ? clipboard.fragment : fragment);
+        return;
+      }
+      if (!state.type.pasteText) return;
       e.preventDefault();
       state.dispatch(state.type.pasteText(state.context(), text));
     };
@@ -254,7 +396,7 @@ function EditorShell({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('paste', onPaste);
     };
-  }, [api, fileShortcuts, store]);
+  }, [api, deleteElements, fileShortcuts, pasteFragment, store]);
 
   const connectionKind = useEditor((s) => s.connectionKind);
   const ctx = { doc, layout, selection };
@@ -305,6 +447,11 @@ function EditorShell({
 
   const runAction = (action: DiagramAction) => {
     const state = store.getState();
+    if (state.multi.length > 1 && action.shortcut === 'Delete') {
+      deleteElements(state.multi, action.label);
+      refocus();
+      return;
+    }
     state.dispatch(action.run(state.context()));
     if (!store.getState().editing) refocus();
   };
@@ -629,6 +776,16 @@ function EditorShell({
             .filter((a) => a.shortcut)
             .map((a) => `${a.shortcut}: ${a.label.toLowerCase()}`)
             .concat(type.hints ?? [])
+            .concat(
+              (type.multiSelect ?? Boolean(type.moveNode))
+                ? [
+                    'Shift+klik: markér flere',
+                    'Træk på tom flade: markér område',
+                    ...(type.copy ? [`${MOD}C/V: kopiér/indsæt`] : []),
+                    'Højre-/midterknap eller hjul: panorér',
+                  ]
+                : [],
+            )
             .map((hint) => {
               const split = hint.indexOf(': ');
               const key = split > 0 ? hint.slice(0, split) : '';

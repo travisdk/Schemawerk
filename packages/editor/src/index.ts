@@ -7,7 +7,7 @@ export { loadEditorFonts } from './fonts';
 export { Icon } from './icons';
 export type { NodeTextEditorProps } from './NodeTextEditor';
 export { useEditor, useEditorStore } from './context';
-export { createEditorStore, isDirty } from './store';
+export { createEditorStore, isDirty, selectedIds } from './store';
 export type { EditorStore, EditorState, EditorActions, EditingState, Notice } from './store';
 export {
   DOCUMENT_FILTERS,

@@ -1,0 +1,55 @@
+import {
+  composite,
+  type Command,
+  type DiagramDocument,
+  type EditorContext,
+  type EditorEffect,
+  type LayoutResult,
+  type Rect,
+} from '@diagrammix/core';
+
+export interface CombineBase {
+  readonly doc: DiagramDocument;
+  readonly layout: LayoutResult;
+  readonly connectionKind: string | null;
+  readonly viewport?: Rect | null;
+}
+
+const existsIn = (doc: DiagramDocument, id: string) =>
+  doc.nodes.some((n) => n.id === id) || doc.edges.some((e) => e.id === id);
+
+/**
+ * Kører en effekt for hvert element, hver gang på resultatet af den forrige
+ * (med elementet som markering), og samler kommandoerne til ét undo-trin.
+ */
+export function combineEffects(
+  base: CombineBase,
+  relayout: (doc: DiagramDocument) => LayoutResult,
+  ids: readonly string[],
+  run: (ctx: EditorContext, id: string) => EditorEffect | null,
+  label: string,
+): { command: Command; doc: DiagramDocument } | null {
+  let doc = base.doc;
+  let layout = base.layout;
+  const commands: Command[] = [];
+  for (const id of ids) {
+    if (!existsIn(doc, id)) continue; // fx en kant der forsvandt med sin node
+    const ctx: EditorContext = {
+      doc,
+      layout,
+      selection: id,
+      connectionKind: base.connectionKind,
+      ...(base.viewport ? { viewport: base.viewport } : {}),
+    };
+    const effect = run(ctx, id);
+    if (!effect?.command) continue;
+    try {
+      doc = effect.command.apply(doc).doc;
+      layout = relayout(doc);
+      commands.push(effect.command);
+    } catch {
+      // Elementet kunne ikke behandles; de øvrige fortsætter.
+    }
+  }
+  return commands.length > 0 ? { command: composite(label, commands), doc } : null;
+}

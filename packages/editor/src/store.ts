@@ -19,6 +19,7 @@ import {
   type Rect,
   type TextMeasurer,
 } from '@diagrammix/core';
+import { combineEffects } from './combine';
 import type { FileRef } from './platform';
 import type { EditorDiagramType, EditorRegistry } from './types';
 
@@ -42,6 +43,11 @@ export interface EditorState {
   readonly layout: LayoutResult;
   readonly history: History;
   readonly selection: string | null;
+  /**
+   * Alle markerede elementer når der er markeret mere end ét (ellers tom);
+   * `selection` er det primære (senest valgte) af dem.
+   */
+  readonly multi: readonly string[];
   readonly editing: EditingState | null;
   /** Det senest gemte/indlæste dokument; bruges til at afgøre om der er ugemte ændringer. */
   readonly savedDoc: DiagramDocument | null;
@@ -65,6 +71,21 @@ export interface EditorActions {
   undo(): void;
   redo(): void;
   select(id: string | null): void;
+  /** Shift/Ctrl-klik: tilføj eller fjern et element fra markeringen. */
+  toggleSelect(id: string): void;
+  /** Markér flere elementer på én gang (markeringsfirkant, Ctrl+A). */
+  selectMany(ids: readonly string[]): void;
+  /**
+   * Udfører en effekt for hvert element (fx slet eller flyt), hver gang på
+   * resultatet af den forrige, samlet som ét undo-trin. Markeringen bevares,
+   * medmindre `select` angives.
+   */
+  applyToEach(
+    ids: readonly string[],
+    run: (ctx: EditorContext, id: string) => EditorEffect | null,
+    label: string,
+    options?: { readonly select?: string | null },
+  ): boolean;
   startEdit(nodeId: string, initialText?: string): void;
   commitEdit(text: string): void;
   cancelEdit(): void;
@@ -92,6 +113,15 @@ export interface EditorStoreOptions {
 }
 
 let noticeCounter = 0;
+
+/** De markerede elementer (ét eller flere). */
+export function selectedIds(state: Pick<EditorState, 'selection' | 'multi'>): readonly string[] {
+  if (state.multi.length > 0) return state.multi;
+  return state.selection ? [state.selection] : [];
+}
+
+const existsIn = (doc: DiagramDocument, id: string) =>
+  doc.nodes.some((n) => n.id === id) || doc.edges.some((e) => e.id === id);
 
 export function isDirty(state: Pick<EditorState, 'doc' | 'savedDoc'>): boolean {
   if (state.savedDoc === null) return true;
@@ -132,6 +162,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
         history: step.history,
         layout: layoutFor(type, step.doc),
         selection: validSelection(type, step.doc, selection),
+        multi: [],
         editing: null,
       });
     };
@@ -144,6 +175,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
       layout: layoutFor(initialType, initialDoc),
       history: createHistory(),
       selection: initialType.defaultSelection(initialDoc),
+      multi: [],
       editing: null,
       savedDoc: options.initialDirty ? null : initialDoc,
       fileName: options.initialFileName ?? null,
@@ -182,11 +214,24 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
             return false;
           }
         }
+        // Ny markering fra effekten erstatter en flervalgsmarkering; ellers fjernes
+        // elementer der ikke længere findes.
+        let multi: readonly string[];
+        if (effect.edit) multi = [];
+        else if (effect.select !== undefined)
+          multi =
+            effect.select && effect.selectAlso?.length ? [effect.select, ...effect.selectAlso] : [];
+        else
+          multi = doc === state.doc ? state.multi : state.multi.filter((id) => existsIn(doc, id));
+        if (multi.length < 2) multi = [];
+        if (multi.length > 0 && selection && !multi.includes(selection))
+          selection = multi[0] ?? null;
         set({
           doc,
           history,
           layout: doc === state.doc ? state.layout : layoutFor(state.type, doc),
           selection,
+          multi,
           editing: effect.edit
             ? {
                 nodeId: effect.edit.nodeId,
@@ -220,7 +265,43 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
 
       select(id) {
         if (get().editing) return;
-        set({ selection: id });
+        set({ selection: id, multi: [] });
+      },
+
+      toggleSelect(id) {
+        const state = get();
+        if (state.editing) return;
+        const current = selectedIds(state);
+        if (current.includes(id)) {
+          const rest = current.filter((x) => x !== id);
+          set({ selection: rest.at(-1) ?? null, multi: rest.length > 1 ? rest : [] });
+        } else {
+          const next = [...current, id];
+          set({ selection: id, multi: next.length > 1 ? next : [] });
+        }
+      },
+
+      selectMany(ids) {
+        if (get().editing) return;
+        set({ selection: ids.at(-1) ?? null, multi: ids.length > 1 ? [...ids] : [] });
+      },
+
+      applyToEach(ids, run, label, options) {
+        const state = get();
+        if (state.editing) state.cancelEdit();
+        const start = get();
+        const combined = combineEffects(
+          start,
+          (doc) => layoutFor(start.type, doc),
+          ids,
+          run,
+          label,
+        );
+        if (!combined) return false;
+        return get().dispatch({
+          command: combined.command,
+          ...(options && 'select' in options ? { select: options.select ?? null } : {}),
+        });
       },
 
       startEdit(nodeId, initialText) {
@@ -228,6 +309,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
         if (type.canEditText && !type.canEditText(doc, nodeId)) return;
         set({
           selection: nodeId,
+          multi: [],
           editing: { nodeId, fresh: false, ...(initialText !== undefined ? { initialText } : {}) },
         });
       },
@@ -283,6 +365,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
           layout: layoutFor(type, doc),
           history: createHistory(),
           selection: type.defaultSelection(doc),
+          multi: [],
           editing: null,
           savedDoc: file?.dirty ? null : doc,
           fileName: file?.name ?? null,

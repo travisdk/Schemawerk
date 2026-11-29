@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import {
   Background,
@@ -18,7 +19,8 @@ import {
   type OnNodeDrag,
   type Viewport,
 } from '@xyflow/react';
-import type { DiagramDocument, LayoutResult, Rect } from '@diagrammix/core';
+import type { DiagramDocument, LayoutResult, Point, Rect } from '@diagrammix/core';
+import { combineEffects } from './combine';
 import { findConnectTarget, type ConnectTarget } from './connect-target';
 import { useEditor, useEditorStore } from './context';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './flow-elements';
@@ -43,7 +45,7 @@ function editingFor(id: string, editing: EditingState | null) {
 function buildNodes(
   layout: LayoutResult,
   doc: DiagramDocument,
-  selection: string | null,
+  selected: (id: string) => boolean,
   editing: EditingState | null,
   dropTarget: string | null,
   canDrag: (id: string) => boolean,
@@ -71,7 +73,7 @@ function buildNodes(
       data: {
         node,
         layout: item,
-        isSelected: selection === item.id,
+        isSelected: selected(item.id),
         editing: editingFor(item.id, editing),
         dropTarget: dropTarget === item.id,
         connectable: nodeConnectable,
@@ -89,6 +91,30 @@ function clientPoint(event: MouseEvent | TouchEvent): { clientX: number; clientY
     return { clientX: touch?.clientX ?? 0, clientY: touch?.clientY ?? 0 };
   }
   return event;
+}
+
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+
+function MarqueeBox({
+  marquee,
+  wrapper,
+}: {
+  marquee: { x0: number; y0: number; x1: number; y1: number };
+  wrapper: HTMLElement | null;
+}) {
+  const origin = wrapper?.getBoundingClientRect() ?? { left: 0, top: 0 };
+  return (
+    <div
+      className="dmx-marquee"
+      data-testid="marquee"
+      style={{
+        left: Math.min(marquee.x0, marquee.x1) - origin.left,
+        top: Math.min(marquee.y0, marquee.y1) - origin.top,
+        width: Math.abs(marquee.x1 - marquee.x0),
+        height: Math.abs(marquee.y1 - marquee.y0),
+      }}
+    />
+  );
 }
 
 /** Afstand (skærmpixel) fra en node hvor den stadig fanger en ny forbindelse. */
@@ -117,6 +143,7 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
   const type = useEditor((s) => s.type);
   const measure = useEditor((s) => s.measure);
   const selection = useEditor((s) => s.selection);
+  const multi = useEditor((s) => s.multi);
   const editing = useEditor((s) => s.editing);
   const loadCount = useEditor((s) => s.loadCount);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
@@ -128,6 +155,21 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
   const [ConnectionLine] = useState(() => makeConnectionLine(connectTargetRef));
   const dragging = useRef<string | null>(null);
   const freeform = Boolean(type.moveNode);
+  // Flere elementer kan markeres og flyttes samlet (frit placerede diagrammer).
+  const multiEnabled = type.multiSelect ?? freeform;
+  const isSelected = useCallback(
+    (id: string) => selection === id || multi.includes(id),
+    [selection, multi],
+  );
+  // Flere markerede noder der trækkes samlet: deres startpositioner.
+  const [groupDrag, setGroupDrag] = useState<{
+    readonly ids: readonly string[];
+    readonly origin: ReadonlyMap<string, Point>;
+  } | null>(null);
+  // Markeringsfirkant (klientkoordinater) mens der trækkes på den tomme flade.
+  const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(
+    null,
+  );
   const connectable = Boolean(type.connect);
   const edgesSelectable = Boolean(type.connectionKinds);
 
@@ -140,6 +182,29 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
   // kanter følger med og noden snapper til gitteret undervejs.
   const shownLayout = useMemo(() => {
     if (!dragPosition || !type.moveNode) return layout;
+    const moveNode = type.moveNode.bind(type);
+    if (groupDrag) {
+      const start = groupDrag.origin.get(dragPosition.id);
+      if (!start) return layout;
+      const dx = dragPosition.x - start.x;
+      const dy = dragPosition.y - start.y;
+      const combined = combineEffects(
+        { doc, layout, connectionKind: null },
+        (d) => type.layout(d, { measureText: measure }),
+        groupDrag.ids,
+        (ctx, id) => {
+          const p = groupDrag.origin.get(id);
+          return p ? moveNode(ctx, id, { x: p.x + dx, y: p.y + dy }) : null;
+        },
+        'Flyt',
+      );
+      if (!combined) return layout;
+      try {
+        return type.layout(combined.doc, { measureText: measure });
+      } catch {
+        return layout;
+      }
+    }
     const ctx = { doc, layout, selection };
     const effect = type.moveNode(ctx, dragPosition.id, { x: dragPosition.x, y: dragPosition.y });
     if (!effect?.command) return layout;
@@ -148,7 +213,7 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
     } catch {
       return layout;
     }
-  }, [dragPosition, type, doc, layout, selection, measure]);
+  }, [dragPosition, groupDrag, type, doc, layout, selection, measure]);
 
   const canDrag = useCallback((id: string) => type.canDrag?.(doc, id) ?? false, [type, doc]);
   const built = useMemo(
@@ -156,14 +221,14 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
       buildNodes(
         shownLayout,
         doc,
-        selection,
+        isSelected,
         editing,
         dropTarget,
         canDrag,
         connectable,
         connectTarget,
       ),
-    [shownLayout, doc, selection, editing, dropTarget, canDrag, connectable, connectTarget],
+    [shownLayout, doc, isSelected, editing, dropTarget, canDrag, connectable, connectTarget],
   );
 
   // React Flows noder afledes direkte af layoutet under render (ingen ekstra
@@ -205,11 +270,11 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
         data: {
           edge,
           edgeType: edgeTypeById.get(edge.id) ?? '',
-          isSelected: selection === edge.id,
+          isSelected: isSelected(edge.id),
           editing: editingFor(edge.id, editing),
         },
       })),
-    [shownLayout, edgeTypeById, selection, editing],
+    [shownLayout, edgeTypeById, isSelected, editing],
   );
 
   const onNodesChange = useCallback((changes: NodeChange<FlowNode>[]) => {
@@ -334,25 +399,58 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
   const onNodeDragStart = useCallback<OnNodeDrag<FlowNode>>(
     (_event, node) => {
       dragging.current = node.id;
-      store.getState().select(node.id);
+      const state = store.getState();
+      if (multiEnabled && state.multi.includes(node.id)) {
+        // Hele markeringen flyttes med (kun noder; kanter følger deres ender).
+        const origin = new Map<string, Point>();
+        for (const id of state.multi) {
+          const item = state.layout.nodes.get(id);
+          if (item && (state.type.canDrag?.(state.doc, id) ?? false))
+            origin.set(id, { x: item.x, y: item.y });
+        }
+        setGroupDrag({ ids: [...origin.keys()], origin });
+      } else {
+        setGroupDrag(null);
+        state.select(node.id);
+      }
     },
-    [store],
+    [multiEnabled, store],
   );
 
   const onNodeDrag = useCallback<OnNodeDrag<FlowNode>>(
     (event, node) => {
+      if (groupDrag) return;
       const target = findDropTarget(clientPoint(event), node.id);
       setDropTarget((current) => (current === target ? current : target));
     },
-    [findDropTarget],
+    [findDropTarget, groupDrag],
   );
 
   const onNodeDragStop = useCallback<OnNodeDrag<FlowNode>>(
     (event, node) => {
-      const target = findDropTarget(clientPoint(event), node.id);
       dragging.current = null;
       setDropTarget(null);
       const state = store.getState();
+      if (groupDrag) {
+        const start = groupDrag.origin.get(node.id);
+        const moveNode = state.type.moveNode?.bind(state.type);
+        if (start && moveNode) {
+          const dx = node.position.x - start.x;
+          const dy = node.position.y - start.y;
+          state.applyToEach(
+            groupDrag.ids,
+            (ctx, id) => {
+              const p = groupDrag.origin.get(id);
+              return p ? moveNode(ctx, id, { x: p.x + dx, y: p.y + dy }) : null;
+            },
+            'Flyt',
+          );
+        }
+        setGroupDrag(null);
+        setDragPosition(null);
+        return;
+      }
+      const target = findDropTarget(clientPoint(event), node.id);
       if (target && state.type.dropNode) {
         state.dispatch(state.type.dropNode(state.context(), node.id, target));
       } else if (state.type.moveNode) {
@@ -361,7 +459,63 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
       // Uden moveNode kan noder ikke placeres frit: de falder tilbage til layoutet.
       setDragPosition(null);
     },
-    [findDropTarget, store],
+    [findDropTarget, groupDrag, store],
+  );
+
+  // Markeringsfirkant: træk på den tomme flade markerer de noder der ligger helt inden for.
+  const onPointerDown = useCallback(
+    (event: ReactPointerEvent) => {
+      if (!multiEnabled || event.button !== 0) return;
+      // Kun selve den tomme flade (noder og kanter ligger også inde i .react-flow__pane).
+      if (
+        !(event.target instanceof Element) ||
+        !event.target.classList.contains('react-flow__pane')
+      )
+        return;
+      if (store.getState().editing) return;
+      const additive = event.shiftKey || event.ctrlKey || event.metaKey;
+      const x0 = event.clientX;
+      const y0 = event.clientY;
+      let moved = false;
+      const onMove = (e: PointerEvent) => {
+        if (!moved && Math.hypot(e.clientX - x0, e.clientY - y0) < 4) return;
+        moved = true;
+        setMarquee({ x0, y0, x1: e.clientX, y1: e.clientY });
+      };
+      const onUp = (e: PointerEvent) => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        setMarquee(null);
+        if (!moved) {
+          // Klik på den tomme flade (React Flow melder det ikke, når venstre træk ikke panorerer).
+          if (!additive) store.getState().select(null);
+          return;
+        }
+        const a = flow.screenToFlowPosition({
+          x: Math.min(x0, e.clientX),
+          y: Math.min(y0, e.clientY),
+        });
+        const b = flow.screenToFlowPosition({
+          x: Math.max(x0, e.clientX),
+          y: Math.max(y0, e.clientY),
+        });
+        const state = store.getState();
+        const inside = [...state.layout.nodes.values()]
+          .filter((n) => n.x >= a.x && n.y >= a.y && n.x + n.width <= b.x && n.y + n.height <= b.y)
+          .map((n) => n.id);
+        const base = additive
+          ? state.multi.length > 0
+            ? state.multi
+            : state.selection
+              ? [state.selection]
+              : []
+          : [];
+        state.selectMany([...new Set([...base, ...inside])]);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    },
+    [flow, multiEnabled, store],
   );
 
   /** Finder målet ud fra musens position (klientkoordinater) og den valgte relationstype. */
@@ -434,6 +588,7 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
       tabIndex={-1}
       data-testid="canvas"
       onDoubleClick={onDoubleClick}
+      onPointerDown={onPointerDown}
     >
       <ReactFlow<FlowNode, FlowEdge>
         nodes={nodes}
@@ -441,13 +596,26 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
-        onNodeClick={(_e, node) => store.getState().select(node.id)}
+        onNodeClick={(e, node) => {
+          const state = store.getState();
+          if (multiEnabled && (e.shiftKey || e.ctrlKey || e.metaKey)) state.toggleSelect(node.id);
+          else state.select(node.id);
+        }}
         onNodeDoubleClick={(_e, node) => store.getState().startEdit(node.id)}
-        onEdgeClick={edgesSelectable ? (_e, edge) => store.getState().select(edge.id) : undefined}
+        onEdgeClick={
+          edgesSelectable
+            ? (e, edge) => {
+                const state = store.getState();
+                if (multiEnabled && (e.shiftKey || e.ctrlKey || e.metaKey))
+                  state.toggleSelect(edge.id);
+                else state.select(edge.id);
+              }
+            : undefined
+        }
         onEdgeDoubleClick={
           edgesSelectable ? (_e, edge) => store.getState().startEdit(edge.id) : undefined
         }
-        onPaneClick={() => store.getState().select(null)}
+        onPaneClick={multiEnabled ? undefined : () => store.getState().select(null)}
         onNodeDragStart={onNodeDragStart}
         onNodeDrag={onNodeDrag}
         onNodeDragStop={onNodeDragStop}
@@ -469,8 +637,12 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
         deleteKeyCode={null}
         selectionKeyCode={null}
         multiSelectionKeyCode={null}
-        zoomActivationKeyCode={null}
+        zoomActivationKeyCode={multiEnabled ? (isMac ? 'Meta' : 'Control') : null}
         panActivationKeyCode={null}
+        // Med flervalg: venstre træk på tom flade markerer; panorér med højre/midterknap eller hjul.
+        panOnDrag={multiEnabled ? [1, 2] : true}
+        panOnScroll={multiEnabled}
+        zoomOnScroll={!multiEnabled}
         disableKeyboardA11y
         zoomOnDoubleClick={false}
         minZoom={MIN_ZOOM}
@@ -481,6 +653,7 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
         {/* Diskret prikgitter, der følger med ved panorering og zoom. */}
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="var(--dmx-grid)" />
       </ReactFlow>
+      {marquee && <MarqueeBox marquee={marquee} wrapper={wrapper.current} />}
     </div>
   );
 });
