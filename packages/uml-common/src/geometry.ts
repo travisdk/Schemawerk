@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { Point, Rect } from '@diagrammix/core';
 
 export const GRID = 8;

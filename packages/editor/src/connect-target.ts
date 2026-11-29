@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { NodeLayout, Point } from '@diagrammix/core';
 
 export type ConnectorSide = 'top' | 'right' | 'bottom' | 'left';

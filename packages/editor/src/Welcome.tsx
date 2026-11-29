@@ -1,5 +1,7 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useId } from 'react';
 import type { TextImport } from '@diagrammix/core';
+import { COPYRIGHT } from './AboutDialog';
 import { Icon } from './icons';
 import { Menu } from './Menu';
 import type { EditorDiagramType } from './types';
@@ -12,10 +14,19 @@ export interface WelcomeProps {
   onNew(typeId: string): void;
   onOpen(): void;
   onImport(importerId: string): void;
+  onAbout?(): void;
 }
 
 /** Startskærm: vælg en diagramtype, åbn en fil eller importér fra tekst. */
-export function Welcome({ types, importers, openShortcut, onNew, onOpen, onImport }: WelcomeProps) {
+export function Welcome({
+  types,
+  importers,
+  openShortcut,
+  onNew,
+  onOpen,
+  onImport,
+  onAbout,
+}: WelcomeProps) {
   const headingId = useId();
   return (
     <div className="dmx-welcome" role="region" aria-labelledby={headingId}>
@@ -78,6 +89,14 @@ export function Welcome({ types, importers, openShortcut, onNew, onOpen, onImpor
             />
           )}
         </div>
+        <footer className="dmx-welcome-footer">
+          <span>{COPYRIGHT}</span>
+          {onAbout && (
+            <button type="button" className="dmx-link-button" onClick={onAbout}>
+              Om Diagrammix
+            </button>
+          )}
+        </footer>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 /** JSON-kompatible værdier, så dokumenter altid kan serialiseres tabsfrit. */
 export type JsonValue =
   string | number | boolean | null | readonly JsonValue[] | { readonly [key: string]: JsonValue };

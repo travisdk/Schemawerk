@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 export interface FileFilter {
   readonly name: string;
   readonly extensions: readonly string[];

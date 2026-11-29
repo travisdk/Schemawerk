@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { cssFont, estimateTextWidth, type TextMeasurer } from '@diagrammix/core';
 
 /**

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Fjerner File System Access API, så appen bruger download/filvælger-fallback. */

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import type { DiagramEdge } from '@diagrammix/core';
 import { connectNodes } from './freeform';

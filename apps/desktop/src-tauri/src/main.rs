@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 // Skjul konsolvinduet på Windows i release-builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -76,8 +77,9 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let mut menu = MenuBuilder::new(app);
     #[cfg(target_os = "macos")]
     {
+        // Egen Om-dialog (version, copyright og tredjepartslicenser) i stedet for systemets.
         let app_menu = SubmenuBuilder::new(app, "Diagrammix")
-            .about(None)
+            .item(&item(app, "about", "Om Diagrammix", None)?)
             .separator()
             .services()
             .separator()

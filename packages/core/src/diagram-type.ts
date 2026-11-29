@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { Command } from './commands';
 import type { DiagramDocument, DiagramEdge, DiagramNode, ElementStyle } from './model';
 import type { TextMeasurer } from './text';

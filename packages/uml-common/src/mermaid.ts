@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 /** Mermaid-titlen skrives som front matter øverst i teksten. */
 export function mermaidHeader(keyword: string, title: string): string[] {
   if (!title) return [keyword];

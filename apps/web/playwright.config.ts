@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4317;

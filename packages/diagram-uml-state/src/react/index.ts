@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { EditorDiagramType } from '@diagrammix/editor';
 import { RelationEdge } from '@diagrammix/uml-common/react';
 import { CHOICE_NODE, FINAL_NODE, INITIAL_NODE, STATE_NODE, TRANSITION } from '../constants';

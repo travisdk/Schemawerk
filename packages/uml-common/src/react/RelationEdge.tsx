@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { EdgeLabelRenderer } from '@xyflow/react';
 import { Icon, type DiagramEdgeProps } from '@diagrammix/editor';

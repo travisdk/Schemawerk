@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramType } from './diagram-type';
 
 export interface DiagramTypeRegistry<TNodeComponent = unknown, TEdgeComponent = unknown> {

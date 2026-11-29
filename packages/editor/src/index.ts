@@ -1,6 +1,9 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 export { DiagrammixEditor } from './DiagrammixEditor';
 export type { DiagrammixEditorProps, EditorApi, EditorStatus } from './DiagrammixEditor';
 export { NodeTextEditor } from './NodeTextEditor';
+export { AboutDialog, COPYRIGHT } from './AboutDialog';
+export type { AboutInfo } from './AboutDialog';
 export { Welcome } from './Welcome';
 export type { WelcomeProps } from './Welcome';
 export { loadEditorFonts } from './fonts';

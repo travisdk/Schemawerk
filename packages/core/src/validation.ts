@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, JsonValue } from './model';
 
 export interface ValidationIssue {

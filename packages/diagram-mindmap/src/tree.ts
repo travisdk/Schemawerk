@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramNode } from '@diagrammix/core';
 import { BRANCH_EDGE, ROOT_NODE, type Side } from './constants';
 

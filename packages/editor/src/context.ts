@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { createContext, useContext } from 'react';
 import { useStore } from 'zustand';
 import type { EditorActions, EditorState, EditorStore } from './store';

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { StrictMode, useCallback, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { isTauri } from '@tauri-apps/api/core';
@@ -25,6 +26,8 @@ declare global {
     diagrammix?: EditorApi;
   }
 }
+
+const ABOUT = { version: __APP_VERSION__ };
 
 const registry = createRegistry([
   mindMapDiagramType,
@@ -130,6 +133,9 @@ function runMenuCommand(api: EditorApi, id: string): void {
     case 'fit':
       api.fitToScreen();
       break;
+    case 'about':
+      api.openAbout();
+      break;
   }
 }
 
@@ -181,6 +187,7 @@ function App() {
     <DiagrammixEditor
       registry={registry}
       platform={platform}
+      about={ABOUT}
       fileShortcuts={!isTauri() || !nativeMenu}
       onReady={onReady}
       onStatusChange={onStatusChange}

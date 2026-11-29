@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { expect, test } from '@playwright/test';
 import {
   SAMPLE,

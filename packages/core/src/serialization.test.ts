@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import type { DiagramType } from './diagram-type';
 import { createDocument, CURRENT_SCHEMA_VERSION, type DiagramDocument } from './model';

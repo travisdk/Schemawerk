@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
 /* Diagrammix – rolig, moderne arbejdsflade. Temaet følger systemet. */
 :root {
   color-scheme: light dark;
@@ -956,4 +957,76 @@ textarea.dmx-text-input {
   border: 1px solid var(--dmx-focus);
   background: color-mix(in srgb, var(--dmx-focus) 10%, transparent);
   border-radius: 2px;
+}
+
+/* Om-dialog */
+.dmx-about-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.dmx-about-head h2 {
+  margin: 0;
+}
+
+.dmx-about-version {
+  margin: 2px 0 0;
+  color: var(--dmx-muted);
+}
+
+.dmx-about-copyright {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.dmx-about-wide {
+  width: min(820px, calc(100vw - 32px));
+}
+
+.dmx-about-licenses {
+  max-height: min(55vh, 520px);
+  overflow: auto;
+  margin: 10px 0 0;
+  padding: 12px;
+  background: var(--dmx-bg);
+  border: 1px solid var(--dmx-line);
+  border-radius: 8px;
+  font:
+    11.5px/1.45 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dmx-about-error {
+  color: var(--dmx-danger);
+}
+
+.dmx-welcome-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--dmx-line);
+  color: var(--dmx-muted);
+  font-size: 12px;
+}
+
+.dmx-link-button {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--dmx-accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

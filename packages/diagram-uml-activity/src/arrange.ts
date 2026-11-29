@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, Point } from '@diagrammix/core';
 import { arrangeLayered, snap } from '@diagrammix/uml-common';
 import { LANE_NODE } from './constants';

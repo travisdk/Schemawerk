@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ColorChoice } from '@diagrammix/core';
 
 export const MINDMAP_TYPE_ID = 'mindmap';

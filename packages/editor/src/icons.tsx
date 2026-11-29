@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
   ArrowDown,
   ArrowRightLeft,
@@ -12,6 +13,7 @@ import {
   Download,
   FilePlus,
   FolderOpen,
+  Info,
   Frame,
   LayoutGrid,
   ListTree,
@@ -57,6 +59,7 @@ const ICONS: Readonly<Record<string, LucideIcon>> = {
   'file-plus': FilePlus,
   fold: ChevronsDownUp,
   'folder-open': FolderOpen,
+  info: Info,
   frame: Frame,
   layout: LayoutGrid,
   'list-tree': ListTree,

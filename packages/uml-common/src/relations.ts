@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { estimateTextWidth, type Point, type Rect } from '@diagrammix/core';
 import { add, center, direction, distance, normal, round2 } from './geometry';
 

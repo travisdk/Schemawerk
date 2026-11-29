@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ComponentType } from 'react';
 import type {
   DiagramDocument,

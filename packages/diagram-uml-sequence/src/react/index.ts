@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { EditorDiagramType } from '@diagrammix/editor';
 import { RelationEdge } from '@diagrammix/uml-common/react';
 import { ELSE_NODE, FRAGMENT_NODE, MESSAGES, PARTICIPANT_NODE, SEQ_ACTOR_NODE } from '../constants';

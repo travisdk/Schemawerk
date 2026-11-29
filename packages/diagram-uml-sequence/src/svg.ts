@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, LayoutResult, SvgRenderOptions } from '@diagrammix/core';
 import { DASH, escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@diagrammix/uml-common';
 import { fragmentData, messageGeometry, participantData, SEQ_STYLE } from './layout';

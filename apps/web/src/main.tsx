@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { StrictMode, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createRegistry } from '@diagrammix/core';
@@ -22,6 +23,8 @@ declare global {
     diagrammix?: EditorApi;
   }
 }
+
+const ABOUT = { version: __APP_VERSION__ };
 
 const registry = createRegistry([
   mindMapDiagramType,
@@ -53,6 +56,7 @@ function App() {
     <DiagrammixEditor
       registry={registry}
       platform={platform}
+      about={ABOUT}
       {...(restored
         ? {
             initialDocument: restored.doc,

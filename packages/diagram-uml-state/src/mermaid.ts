@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { setMetadata, type DiagramDocument } from '@diagrammix/core';
 import { mermaidHeader, readMermaid } from '@diagrammix/uml-common';
 import { CHOICE_NODE, FINAL_NODE, INITIAL_NODE, STATE_NODE, TRANSITION } from './constants';

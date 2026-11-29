@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramNode } from '@diagrammix/core';
 
 /** En klasses indhold. Navnet ligger i node.text, resten i node.data. */

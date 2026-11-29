@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import {
   amendLast,

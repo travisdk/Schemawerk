@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { cssFont } from '@diagrammix/core';
 import { NodeTextEditor, type DiagramNodeProps } from '@diagrammix/editor';
 import { ACTOR_STYLE, SYSTEM_STYLE, USECASE_STYLE, useCaseNodeData } from '../layout';

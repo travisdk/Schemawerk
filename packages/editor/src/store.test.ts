@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import { createRegistry, handleKey, removeNode, serializeDocument } from '@diagrammix/core';
 import {

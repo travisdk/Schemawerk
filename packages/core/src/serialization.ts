@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramTypeRegistry } from './registry';
 import {
   CURRENT_SCHEMA_VERSION,

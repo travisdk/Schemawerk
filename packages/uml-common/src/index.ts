@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 export * from './geometry';
 export * from './relations';
 export * from './route-edges';

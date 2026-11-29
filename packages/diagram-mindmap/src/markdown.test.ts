@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import { fromMarkdownOutline, parseOutline, toMarkdownOutline, toOutline } from './markdown';
 import { validateMindMap } from './validate';

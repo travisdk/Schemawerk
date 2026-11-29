@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import '@xyflow/react/dist/base.css';
@@ -25,6 +26,7 @@ import {
   saveDocument,
   type ExportKind,
 } from './file-actions';
+import { AboutDialog, type AboutInfo } from './AboutDialog';
 import { ImportDialog } from './ImportDialog';
 import { createCanvasMeasurer } from './measure';
 import { Icon } from './icons';
@@ -45,6 +47,8 @@ export interface EditorApi {
   undo(): void;
   redo(): void;
   fitToScreen(): void;
+  /** Åbner Om-dialogen (navn, version, copyright, tredjepartslicenser). */
+  openAbout(): void;
   readonly store: EditorStore;
 }
 
@@ -68,6 +72,8 @@ export interface DiagrammixEditorProps {
    * Standard: ja, når der ikke er et startdokument.
    */
   readonly welcome?: boolean;
+  /** Versionen m.m. til Om-dialogen. */
+  readonly about?: AboutInfo;
   /** Håndtér Ctrl/Cmd+N/O/S i editoren. Slås fra når værten har native menu-genveje. */
   readonly fileShortcuts?: boolean;
   onReady?(api: EditorApi): void;
@@ -144,6 +150,7 @@ export function DiagrammixEditor(props: DiagrammixEditorProps) {
 
 function EditorShell({
   platform,
+  about = { version: '' },
   fileShortcuts = true,
   onReady,
   onStatusChange,
@@ -151,6 +158,7 @@ function EditorShell({
 }: DiagrammixEditorProps & { store: EditorStore }) {
   const canvas = useRef<CanvasHandle>(null);
   const [importer, setImporter] = useState<TextImport | null>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const doc = useEditor((s) => s.doc);
   const savedDoc = useEditor((s) => s.savedDoc);
   const fileName = useEditor((s) => s.fileName);
@@ -193,6 +201,7 @@ function EditorShell({
       undo: () => store.getState().undo(),
       redo: () => store.getState().redo(),
       fitToScreen: () => canvas.current?.fit(),
+      openAbout: () => setAboutOpen(true),
       store,
     }),
     [after, allImporters, platform, store],
@@ -477,6 +486,16 @@ function EditorShell({
     />
   );
 
+  const aboutDialog = aboutOpen && (
+    <AboutDialog
+      info={about}
+      onClose={() => {
+        setAboutOpen(false);
+        refocus();
+      }}
+    />
+  );
+
   if (welcome) {
     return (
       <div className="dmx-app">
@@ -487,6 +506,7 @@ function EditorShell({
           onNew={(typeId) => void api.newDocument(typeId)}
           onOpen={() => void api.open()}
           onImport={(id) => api.openImport(id)}
+          onAbout={() => api.openAbout()}
         />
         <div className="dmx-notices" role="status" aria-live="polite">
           {notices.map((n) => (
@@ -494,6 +514,7 @@ function EditorShell({
           ))}
         </div>
         {importDialog}
+        {aboutDialog}
       </div>
     );
   }
@@ -595,6 +616,13 @@ function EditorShell({
               <span className="dmx-dirty" aria-label="Ugemte ændringer" title="Ugemte ændringer" />
             )}
           </div>
+          <ToolButton
+            label="Om Diagrammix"
+            icon="info"
+            iconOnly
+            title="Om Diagrammix (version, copyright og licenser)"
+            onClick={() => api.openAbout()}
+          />
         </div>
         {/* Anden række: værktøjer for den aktuelle diagramtype. */}
         <div className="dmx-toolbar-row dmx-toolbar-tools">
@@ -809,6 +837,7 @@ function EditorShell({
         </div>
       </main>
       {importDialog}
+      {aboutDialog}
     </div>
   );
 }

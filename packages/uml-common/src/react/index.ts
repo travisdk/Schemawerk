@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import './uml.css';
 
 export { RelationEdge, relationGeometry, encodeRelationLabels } from './RelationEdge';

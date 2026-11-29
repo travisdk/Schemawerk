@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { memo, useCallback } from 'react';
 import {
   Handle,

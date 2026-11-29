@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { expect, test, type Page } from '@playwright/test';
 import { docState, importOutline, node, openApp, stableBox } from './helpers';
 
