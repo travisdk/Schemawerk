@@ -12,6 +12,11 @@ import type { FileFilter, PlatformServices } from './platform';
 import { isDirty, type EditorStore } from './store';
 
 /** Gem: kun det nye format. */
+/** Fejltekst; platforme (fx Tauri) afviser også med en ren tekst i stedet for en Error. */
+export function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 export const DOCUMENT_FILTERS: readonly FileFilter[] = [
   { name: 'Schemawerk-dokument', extensions: [FILE_EXTENSION] },
 ];
@@ -110,7 +115,7 @@ export async function openDocument(
     if (!file) return false;
     return loadFromText(store, file.text, file.name, file.ref);
   } catch (error) {
-    store.getState().notify('error', `Filen kunne ikke åbnes: ${(error as Error).message}`);
+    store.getState().notify('error', `Filen kunne ikke åbnes: ${errorText(error)}`);
     return false;
   }
 }
@@ -153,7 +158,7 @@ export async function saveDocument(
       );
     return true;
   } catch (error) {
-    store.getState().notify('error', `Kunne ikke gemme: ${(error as Error).message}`);
+    store.getState().notify('error', `Kunne ikke gemme: ${errorText(error)}`);
     return false;
   }
 }
@@ -229,7 +234,7 @@ export async function exportDocument(
     if (ok) state.notify('info', `Eksporteret som ${exporter.label}`);
     return ok;
   } catch (error) {
-    state.notify('error', `Eksport mislykkedes: ${(error as Error).message}`);
+    state.notify('error', `Eksport mislykkedes: ${errorText(error)}`);
     return false;
   }
 }
@@ -250,7 +255,7 @@ export async function importText(
       state.loadDocument(importer.import(text), { name: null, ref: null, dirty: true });
       return true;
     } catch (error) {
-      state.notify('error', `Import mislykkedes: ${(error as Error).message}`);
+      state.notify('error', `Import mislykkedes: ${errorText(error)}`);
       return false;
     }
   }

@@ -218,6 +218,14 @@ describe('filhandlinger via PlatformServices', () => {
     expect(platform.saved.at(-1)?.ref).toBe('path/x');
   });
 
+  it('en fejl fra platformen som ren tekst vises med teksten', async () => {
+    const store = createEditorStore({ registry });
+    const platform = fakePlatform();
+    platform.saveTextFile = () => Promise.reject('forbidden path: /x');
+    expect(await saveDocument(store, platform, true)).toBe(false);
+    expect(store.getState().notices.at(-1)?.message).toBe('Kunne ikke gemme: forbidden path: /x');
+  });
+
   it('spørger før ugemte ændringer kasseres og respekterer svaret', async () => {
     const store = createEditorStore({ registry });
     const platform = fakePlatform();
