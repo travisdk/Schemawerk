@@ -153,6 +153,13 @@ export interface DiagramAction {
   readonly icon?: string;
   /** Handlinger med samme gruppe vises samlet i en menu med gruppens navn. */
   readonly group?: string;
+  /**
+   * Hvor handlingen også vises i højreklikmenuen: på et element, på den tomme
+   * flade eller begge. Udeladt: kun i værktøjslinjen.
+   */
+  readonly menu?: 'element' | 'canvas' | 'both';
+  /** Opretter én node, som fra lærredets menu placeres der, hvor der blev klikket. */
+  readonly placeable?: boolean;
   isEnabled(ctx: EditorContext): boolean;
   run(ctx: EditorContext): EditorEffect | null;
 }

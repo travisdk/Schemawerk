@@ -77,13 +77,23 @@ const selectedEdge = (ctx: EditorContext) =>
 const actions: readonly DiagramAction[] = [
   {
     id: 'add-class',
+    menu: 'canvas',
+    placeable: true,
     label: 'Ny klasse',
     icon: 'square-plus',
     shortcut: 'Insert',
     isEnabled: () => true,
     run: newClassEffect,
   },
-  { id: 'add-note', label: 'Ny note', icon: 'note', isEnabled: () => true, run: newNoteEffect },
+  {
+    id: 'add-note',
+    menu: 'canvas',
+    placeable: true,
+    label: 'Ny note',
+    icon: 'note',
+    isEnabled: () => true,
+    run: newNoteEffect,
+  },
   {
     id: 'delete',
     label: 'Slet',
@@ -94,6 +104,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'arrange',
+    menu: 'canvas',
     label: 'Arrangér',
     icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,

@@ -27,7 +27,25 @@ import { useEditor, useEditorStore } from './context';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './flow-elements';
 import type { EditingState } from './store';
 
+/** Hvad der blev højreklikket på, og hvor. */
+export interface ContextTarget {
+  readonly kind: 'node' | 'edge' | 'pane';
+  readonly id: string | null;
+  readonly clientX: number;
+  readonly clientY: number;
+  /** Punktet i diagramkoordinater. */
+  readonly point: Point;
+}
+
+export interface CanvasProps {
+  onContextMenu?(target: ContextTarget): void;
+}
+
 export interface CanvasHandle {
+  /** Et elements midte i klientkoordinater (fx til at åbne en menu med tastaturet). */
+  clientPointOf(id: string): { x: number; y: number } | null;
+  /** Lærredets midte i klientkoordinater og diagramkoordinater. */
+  center(): { client: { x: number; y: number }; point: Point } | null;
   fit(animate?: boolean): void;
   zoomIn(): void;
   zoomOut(): void;
@@ -135,7 +153,8 @@ function contains(rect: Rect, x: number, y: number): boolean {
   return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
 }
 
-export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
+export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref) {
+  const { onContextMenu } = props;
   const store = useEditorStore();
   const flow = useReactFlow<FlowNode, FlowEdge>();
   const wrapper = useRef<HTMLDivElement>(null);
@@ -348,12 +367,32 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
   useImperativeHandle(
     ref,
     () => ({
+      clientPointOf: (id: string) => {
+        const state = store.getState();
+        const node = state.layout.nodes.get(id);
+        const edge = state.layout.edges.get(id);
+        const p = node
+          ? { x: node.x + node.width / 2, y: node.y + node.height / 2 }
+          : edge
+            ? {
+                x: (edge.sourcePoint.x + edge.targetPoint.x) / 2,
+                y: (edge.sourcePoint.y + edge.targetPoint.y) / 2,
+              }
+            : null;
+        return p ? flow.flowToScreenPosition(p) : null;
+      },
+      center: () => {
+        const el = wrapper.current?.getBoundingClientRect();
+        if (!el) return null;
+        const client = { x: el.left + el.width / 2, y: el.top + el.height / 2 };
+        return { client, point: flow.screenToFlowPosition(client) };
+      },
       fit,
       zoomIn: () => void flow.zoomIn({ duration: 150 }),
       zoomOut: () => void flow.zoomOut({ duration: 150 }),
       focus: () => wrapper.current?.focus({ preventScroll: true }),
     }),
-    [fit, flow],
+    [fit, flow, store],
   );
 
   // Tilpas til skærm når et nyt dokument indlæses.
@@ -461,6 +500,29 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
       setDragPosition(null);
     },
     [findDropTarget, groupDrag, store],
+  );
+
+  /** Højreklik: elementet markeres (en flervalgsmarkering bevares), og menuen åbnes. */
+  const openContextMenu = useCallback(
+    (event: ReactMouseEvent, kind: ContextTarget['kind'], id: string | null) => {
+      event.preventDefault();
+      if (!onContextMenu) return;
+      const state = store.getState();
+      if (state.editing) return;
+      if (id) {
+        if (!state.multi.includes(id) && state.selection !== id) state.select(id);
+      } else {
+        state.select(null);
+      }
+      onContextMenu({
+        kind,
+        id,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        point: flow.screenToFlowPosition({ x: event.clientX, y: event.clientY }),
+      });
+    },
+    [flow, onContextMenu, store],
   );
 
   // Markeringsfirkant: træk på den tomme flade markerer de noder der ligger helt inden for.
@@ -590,6 +652,8 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
       data-testid="canvas"
       onDoubleClick={onDoubleClick}
       onPointerDown={onPointerDown}
+      // Ingen browser-kontekstmenu på lærredet (fx på forbindelsesprikkerne).
+      onContextMenu={(e) => e.preventDefault()}
     >
       <ReactFlow<FlowNode, FlowEdge>
         nodes={nodes}
@@ -616,6 +680,11 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
         onEdgeDoubleClick={
           edgesSelectable ? (_e, edge) => store.getState().startEdit(edge.id) : undefined
         }
+        onNodeContextMenu={(e, node) => openContextMenu(e, 'node', node.id)}
+        onEdgeContextMenu={
+          edgesSelectable ? (e, edge) => openContextMenu(e, 'edge', edge.id) : undefined
+        }
+        onPaneContextMenu={(e) => openContextMenu(e as ReactMouseEvent, 'pane', null)}
         onPaneClick={multiEnabled ? undefined : () => store.getState().select(null)}
         onNodeDragStart={onNodeDragStart}
         onNodeDrag={onNodeDrag}
@@ -640,8 +709,9 @@ export const Canvas = forwardRef<CanvasHandle>(function Canvas(_props, ref) {
         multiSelectionKeyCode={null}
         zoomActivationKeyCode={multiEnabled ? (isMac ? 'Meta' : 'Control') : null}
         panActivationKeyCode={null}
-        // Med flervalg: venstre træk på tom flade markerer; panorér med højre/midterknap eller hjul.
-        panOnDrag={multiEnabled ? [1, 2] : true}
+        // Med flervalg: venstre træk på tom flade markerer; panorér med midterknap eller hjul
+        // (højreklik åbner menuen).
+        panOnDrag={multiEnabled ? [1] : true}
         panOnScroll={multiEnabled}
         zoomOnScroll={!multiEnabled}
         disableKeyboardA11y

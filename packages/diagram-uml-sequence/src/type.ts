@@ -188,6 +188,7 @@ const keyboard: readonly KeyBinding[] = [
 const actions: readonly DiagramAction[] = [
   {
     id: 'add-participant',
+    menu: 'canvas',
     label: 'Ny deltager',
     icon: 'square-plus',
     shortcut: 'Insert',
@@ -196,6 +197,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-actor',
+    menu: 'canvas',
     label: 'Ny aktør',
     icon: 'user-plus',
     isEnabled: () => true,
@@ -203,6 +205,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'earlier',
+    menu: 'element',
     label: 'Tidligere',
     icon: 'arrow-up',
     shortcut: 'Alt+↑',
@@ -211,6 +214,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'later',
+    menu: 'element',
     label: 'Senere',
     icon: 'arrow-down',
     shortcut: 'Alt+↓',
@@ -229,6 +233,7 @@ const actions: readonly DiagramAction[] = [
   ...Object.keys(FRAGMENT_OPERATORS).map(frameAction),
   {
     id: 'add-else',
+    menu: 'element',
     label: 'Ny else-gren (fra valgt besked)',
     icon: 'plus',
     group: 'Ramme',

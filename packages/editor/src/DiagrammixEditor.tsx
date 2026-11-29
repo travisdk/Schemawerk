@@ -13,9 +13,12 @@ import {
   type DiagramFragment,
   type EditorContext,
   type KeyInput,
+  type Point,
   type TextImport,
 } from '@diagrammix/core';
-import { Canvas, type CanvasHandle } from './Canvas';
+import { Canvas, type CanvasHandle, type ContextTarget } from './Canvas';
+import { ContextMenu } from './ContextMenu';
+import { canvasMenuItems, elementMenuItems, fragmentOrigin } from './context-menu-items';
 import { EditorStoreContext, useEditor } from './context';
 import {
   displayName,
@@ -247,16 +250,23 @@ function EditorShell({
     [store],
   );
 
-  /** Indsætter et kopieret udsnit lidt forskudt; det indsatte markeres. */
+  /**
+   * Indsætter et kopieret udsnit lidt forskudt (eller med øverste venstre
+   * hjørne ved `at`); det indsatte markeres.
+   */
   const pasteFragment = useCallback(
-    (fragment: DiagramFragment) => {
+    (fragment: DiagramFragment, at?: Point) => {
       const state = store.getState();
       if (!state.type.paste || state.editing || state.welcome) return;
-      const step = clipboard && clipboard.fragment === fragment ? ++clipboard.pastes : 1;
-      const effect = state.type.paste(state.context(), fragment, {
-        x: PASTE_OFFSET * step,
-        y: PASTE_OFFSET * step,
-      });
+      let offset: Point;
+      const origin = at ? fragmentOrigin(fragment) : null;
+      if (at && origin) {
+        offset = { x: at.x - origin.x, y: at.y - origin.y };
+      } else {
+        const step = clipboard && clipboard.fragment === fragment ? ++clipboard.pastes : 1;
+        offset = { x: PASTE_OFFSET * step, y: PASTE_OFFSET * step };
+      }
+      const effect = state.type.paste(state.context(), fragment, offset);
       if (!effect) {
         state.notify('error', 'Elementerne kan ikke indsættes i denne diagramtype.');
         return;
@@ -265,6 +275,109 @@ function EditorShell({
     },
     [store],
   );
+
+  /** Kopiér (eller klip) elementerne til udklipsholderen. */
+  const copyElements = useCallback(
+    (ids: readonly string[], cut: boolean): boolean => {
+      const state = store.getState();
+      const fragment = state.type.copy?.(state.doc, ids);
+      if (!fragment) return false;
+      const text = JSON.stringify({ [FRAGMENT_MARKER]: fragment });
+      clipboard = { fragment, text, pastes: 0 };
+      void navigator.clipboard?.writeText(text).catch(() => undefined);
+      if (cut) deleteElements(ids, 'Klip');
+      else state.notify('info', ids.length > 1 ? `${ids.length} elementer kopieret` : 'Kopieret');
+      return true;
+    },
+    [deleteElements, store],
+  );
+
+  /** Dupliker: en forskudt kopi, uden at røre udklipsholderen. */
+  const duplicateElements = useCallback(
+    (ids: readonly string[]): boolean => {
+      const state = store.getState();
+      const fragment = state.type.copy?.(state.doc, ids);
+      if (!fragment) return false;
+      pasteFragment(fragment);
+      return true;
+    },
+    [pasteFragment, store],
+  );
+
+  const [contextMenu, setContextMenu] = useState<{
+    readonly x: number;
+    readonly y: number;
+    readonly label: string;
+    readonly items: readonly MenuItem[];
+  } | null>(null);
+
+  const closeContextMenu = useCallback(() => {
+    setContextMenu(null);
+    // Fokus tilbage til lærredet, medmindre menupunktet åbnede en dialog eller redigering.
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active && active !== document.body && active.closest('.dmx-context-menu') === null)
+        return;
+      canvas.current?.focus();
+    });
+  }, []);
+
+  /** Bygger og åbner højreklikmenuen for et element (den aktuelle markering) eller for lærredet. */
+  const openContextMenu = useCallback(
+    (target: ContextTarget) => {
+      const state = store.getState();
+      const items =
+        target.kind === 'pane'
+          ? canvasMenuItems(state, target.point, {
+              paste: (at) => clipboard && pasteFragment(clipboard.fragment, at),
+              canPaste: Boolean(clipboard && state.type.paste),
+              fit: () => canvas.current?.fit(),
+            })
+          : elementMenuItems(state, {
+              startEdit: (id) => store.getState().startEdit(id),
+              copy: (ids, cut) => copyElements(ids, cut),
+              duplicate: (ids) => duplicateElements(ids),
+              paste: () => clipboard && pasteFragment(clipboard.fragment),
+              canPaste: Boolean(clipboard && state.type.paste),
+              remove: (ids) => deleteElements(ids, 'Slet'),
+            });
+      if (items.length === 0) return;
+      setContextMenu({
+        x: target.clientX,
+        y: target.clientY,
+        label: target.kind === 'pane' ? 'Lærred' : 'Element',
+        items,
+      });
+    },
+    [copyElements, deleteElements, duplicateElements, pasteFragment, store],
+  );
+
+  /** Menutasten eller Shift+F10: menuen for markeringen (eller lærredet). */
+  const openContextMenuFromKeyboard = useCallback(() => {
+    const state = store.getState();
+    const id = state.selection;
+    const at = id ? canvas.current?.clientPointOf(id) : null;
+    if (id && at) {
+      const center = canvas.current?.center();
+      openContextMenu({
+        kind: state.doc.edges.some((e) => e.id === id) ? 'edge' : 'node',
+        id,
+        clientX: at.x,
+        clientY: at.y,
+        point: center?.point ?? { x: 0, y: 0 },
+      });
+      return;
+    }
+    const center = canvas.current?.center();
+    if (center)
+      openContextMenu({
+        kind: 'pane',
+        id: null,
+        clientX: center.client.x,
+        clientY: center.client.y,
+        point: center.point,
+      });
+  }, [openContextMenu, store]);
 
   // Tastatur: globale genveje først, derefter diagramtypens taster, til sidst "skriv for at redigere".
   useEffect(() => {
@@ -311,6 +424,11 @@ function EditorShell({
           }
         }
       }
+      if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+        e.preventDefault();
+        openContextMenuFromKeyboard();
+        return;
+      }
       const multiEnabled = state.type.multiSelect ?? Boolean(state.type.moveNode);
       const ids = selectedIds(state);
       if (mod && !e.altKey && !e.shiftKey && multiEnabled) {
@@ -320,20 +438,15 @@ function EditorShell({
           return;
         }
         if ((key === 'c' || key === 'x') && state.type.copy && ids.length > 0) {
-          const fragment = state.type.copy(state.doc, ids);
-          if (fragment) {
+          if (copyElements(ids, key === 'x')) {
             e.preventDefault();
-            const text = JSON.stringify({ [FRAGMENT_MARKER]: fragment });
-            clipboard = { fragment, text, pastes: 0 };
-            void navigator.clipboard?.writeText(text).catch(() => undefined);
-            if (key === 'x') deleteElements(ids, 'Klip');
-            else
-              state.notify(
-                'info',
-                ids.length > 1 ? `${ids.length} elementer kopieret` : 'Kopieret',
-              );
             return;
           }
+        }
+        if (key === 'd' && state.type.copy && ids.length > 0) {
+          e.preventDefault();
+          duplicateElements(ids);
+          return;
         }
         if (key === 'v' && state.type.paste && clipboard) {
           // Systemets indsæt-hændelse kommer normalt lige efter; ellers bruges editorens egen kopi.
@@ -405,7 +518,16 @@ function EditorShell({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('paste', onPaste);
     };
-  }, [api, deleteElements, fileShortcuts, pasteFragment, store]);
+  }, [
+    api,
+    copyElements,
+    deleteElements,
+    duplicateElements,
+    fileShortcuts,
+    openContextMenuFromKeyboard,
+    pasteFragment,
+    store,
+  ]);
 
   const connectionKind = useEditor((s) => s.connectionKind);
   const ctx = { doc, layout, selection };
@@ -766,7 +888,7 @@ function EditorShell({
         </div>
       </header>
       <main className="dmx-stage">
-        <Canvas ref={canvas} />
+        <Canvas ref={canvas} onContextMenu={openContextMenu} />
         <div className="dmx-view-controls" role="group" aria-label="Visning">
           <button
             type="button"
@@ -809,8 +931,9 @@ function EditorShell({
                 ? [
                     'Shift+klik: markér flere',
                     'Træk på tom flade: markér område',
-                    ...(type.copy ? [`${MOD}C/V: kopiér/indsæt`] : []),
-                    'Højre-/midterknap eller hjul: panorér',
+                    ...(type.copy ? [`${MOD}C/V/D: kopiér/indsæt/dupliker`] : []),
+                    'Højreklik: menu',
+                    'Midterknap eller hjul: panorér',
                   ]
                 : [],
             )
@@ -838,6 +961,15 @@ function EditorShell({
       </main>
       {importDialog}
       {aboutDialog}
+      {contextMenu && (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          label={contextMenu.label}
+          items={contextMenu.items}
+          onClose={closeContextMenu}
+        />
+      )}
     </div>
   );
 }

@@ -76,6 +76,8 @@ function arrangeEffect(ctx: EditorContext): EditorEffect | null {
 const actions: readonly DiagramAction[] = [
   {
     id: 'add-state',
+    menu: 'both',
+    placeable: true,
     label: 'Ny tilstand',
     icon: 'square-plus',
     shortcut: 'Insert',
@@ -84,6 +86,8 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-initial',
+    menu: 'canvas',
+    placeable: true,
     label: 'Start',
     icon: 'circle',
     isEnabled: () => true,
@@ -91,6 +95,8 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-final',
+    menu: 'both',
+    placeable: true,
     label: 'Slut',
     icon: 'circle-dot',
     isEnabled: () => true,
@@ -98,6 +104,8 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-choice',
+    menu: 'both',
+    placeable: true,
     label: 'Valg',
     icon: 'diamond',
     isEnabled: () => true,
@@ -116,6 +124,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'arrange',
+    menu: 'canvas',
     label: 'Arrangér',
     icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,

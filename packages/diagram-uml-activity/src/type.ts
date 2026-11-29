@@ -112,6 +112,8 @@ const newAction = addEffect(ACTION_NODE);
 const actions: readonly DiagramAction[] = [
   {
     id: 'add-action',
+    menu: 'both',
+    placeable: true,
     label: 'Ny handling',
     icon: 'square-plus',
     shortcut: 'Insert',
@@ -120,6 +122,8 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-decision',
+    menu: 'both',
+    placeable: true,
     icon: 'diamond',
     group: 'Kontrolelement',
     label: 'Beslutning',
@@ -128,6 +132,8 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-bar',
+    menu: 'both',
+    placeable: true,
     icon: 'columns',
     group: 'Kontrolelement',
     label: 'Fork/join',
@@ -136,6 +142,8 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-start',
+    menu: 'canvas',
+    placeable: true,
     icon: 'circle',
     group: 'Kontrolelement',
     label: 'Start',
@@ -144,6 +152,8 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-end',
+    menu: 'both',
+    placeable: true,
     icon: 'circle-dot',
     group: 'Kontrolelement',
     label: 'Slut',
@@ -152,13 +162,22 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-flow-end',
+    menu: 'both',
+    placeable: true,
     icon: 'circle',
     group: 'Kontrolelement',
     label: 'Flowslut',
     isEnabled: () => true,
     run: addEffect(FLOW_END_NODE),
   },
-  { id: 'add-lane', label: 'Ny bane', icon: 'columns', isEnabled: () => true, run: newLaneEffect },
+  {
+    id: 'add-lane',
+    menu: 'canvas',
+    label: 'Ny bane',
+    icon: 'columns',
+    isEnabled: () => true,
+    run: newLaneEffect,
+  },
   {
     id: 'delete',
     label: 'Slet',
@@ -172,6 +191,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'arrange',
+    menu: 'canvas',
     label: 'Arrangér',
     icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,

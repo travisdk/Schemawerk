@@ -99,6 +99,8 @@ export interface MenuItem {
   readonly checked?: boolean;
   /** Overskrift over punktet, der starter en ny sektion. */
   readonly section?: string;
+  /** Skillelinje over punktet (en ny gruppe uden overskrift). */
+  readonly separator?: boolean;
   onSelect(): void;
 }
 
@@ -122,6 +124,7 @@ export function MenuEntry(props: {
   const { item, radio } = props;
   return (
     <>
+      {item.separator && !item.section && <div className="dmx-menu-separator" role="separator" />}
       {item.section && (
         <div className="dmx-menu-section" role="presentation">
           {item.section}

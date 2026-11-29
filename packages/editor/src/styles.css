@@ -1030,3 +1030,16 @@ textarea.dmx-text-input {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Højreklikmenu */
+.dmx-context-menu {
+  position: fixed;
+  top: auto;
+  z-index: 60;
+}
+
+.dmx-menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--dmx-line);
+}

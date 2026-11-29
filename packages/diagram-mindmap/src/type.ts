@@ -100,6 +100,7 @@ const isTopicSelected = (ctx: EditorContext) =>
 const actions: readonly DiagramAction[] = [
   {
     id: 'add-child',
+    menu: 'element',
     label: 'Underemne',
     icon: 'corner-down-right',
     shortcut: 'Tab',
@@ -108,6 +109,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-sibling',
+    menu: 'element',
     label: 'Søskende',
     icon: 'arrow-down',
     shortcut: 'Enter',
@@ -116,6 +118,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'toggle-fold',
+    menu: 'element',
     label: 'Fold',
     icon: 'fold',
     shortcut: 'Mellemrum',

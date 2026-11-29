@@ -103,6 +103,8 @@ function moveEffect(ctx: EditorContext, id: string, to: Point): EditorEffect | n
 const actions: readonly DiagramAction[] = [
   {
     id: 'add-actor',
+    menu: 'canvas',
+    placeable: true,
     label: 'Ny aktør',
     icon: 'user-plus',
     isEnabled: () => true,
@@ -110,6 +112,8 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-usecase',
+    menu: 'canvas',
+    placeable: true,
     label: 'Ny use case',
     icon: 'plus',
     shortcut: 'Insert',
@@ -118,6 +122,8 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'add-system',
+    menu: 'canvas',
+    placeable: true,
     label: 'Ny systemgrænse',
     icon: 'frame',
     isEnabled: () => true,
@@ -136,6 +142,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'arrange',
+    menu: 'canvas',
     label: 'Arrangér',
     icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,
