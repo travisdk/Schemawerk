@@ -3,6 +3,8 @@ name = "diagrammix-desktop"
 version = "0.1.0"
 description = "Diagrammix – diagramværktøj (desktop)"
 edition = "2021"
+authors = ["Henrik Juhl"]
+license-file = "../../../LICENSE"
 publish = false
 
 [build-dependencies]

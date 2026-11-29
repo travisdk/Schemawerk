@@ -2,6 +2,8 @@
   "name": "@diagrammix/editor",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
+  "author": "Henrik Juhl",
   "type": "module",
   "description": "React-editoren: lærred, værktøjslinje, tastatur og PlatformServices-interfacet.",
   "exports": {

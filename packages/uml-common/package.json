@@ -2,6 +2,8 @@
   "name": "@diagrammix/uml-common",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
+  "author": "Henrik Juhl",
   "type": "module",
   "description": "Fælles grundlag for UML-diagramtyper: geometri, relationer, fri placering, auto-arrangering og kantkomponent.",
   "exports": {

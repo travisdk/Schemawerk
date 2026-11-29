@@ -30,6 +30,14 @@
     "active": true,
     "targets": "all",
     "category": "Productivity",
+    "publisher": "Henrik Juhl",
+    "copyright": "Copyright (c) 2026 Henrik Juhl. All rights reserved.",
+    "license": "Proprietary",
+    "licenseFile": "../../../LICENSE",
+    "resources": {
+      "../../../LICENSE": "LICENSE.txt",
+      "../../../THIRD_PARTY_LICENSES.txt": "THIRD_PARTY_LICENSES.txt"
+    },
     "shortDescription": "Diagramværktøj",
     "icon": [
       "icons/32x32.png",

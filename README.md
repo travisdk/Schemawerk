@@ -319,8 +319,23 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
   fortryd), aktiveringsbjælker samt PlantUML. Mermaid-import og -eksport for klasse, tilstand
   og sekvens.
 
-## Licenser
+## Licens og ophavsret
 
-Bygget med React, React Flow (`@xyflow/react`, MIT), d3-hierarchy, Zustand, Vite og Tauri.
-Ikoner fra Lucide (`lucide-react`, ISC). Skriften Inter (`@fontsource-variable/inter`, SIL Open
-Font License 1.1) følger med appen. Logo, farvepalet og udseende er lavet til Diagrammix.
+Copyright (c) 2026 Henrik Juhl. All rights reserved.
+
+Diagrammix er proprietær software med alle rettigheder forbeholdt. Ingen må bruge, kopiere,
+ændre, flette, publicere, distribuere, underlicensere eller sælge koden eller dele af den uden
+forudgående skriftlig tilladelse fra ophavsmanden. Se [LICENSE](LICENSE).
+
+Tredjepartskomponenter, der følger med appen (fx React, React Flow, d3, Zustand, Lucide-ikoner,
+skriften Inter og Tauri med tilhørende Rust-crates), er omfattet af deres egne licenser som listet
+i [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt). Filen kommer med i web-buildet og i
+desktop-appen og kan ses i appens Om-dialog.
+
+- `pnpm licenses:generate` opdaterer THIRD_PARTY_LICENSES.txt ud fra de aktuelle afhængigheder
+  (npm-produktionsafhængigheder i web og desktop samt Rust-crates i Tauri-binæren).
+- `pnpm licenses:check` (del af `pnpm verify`) fejler, hvis en distribueret afhængighed har en
+  copyleft- eller ukendt licens, mangler licenstekst, eller hvis filen er forældet. Godkendte
+  undtagelser (MPL-2.0-crates fra Tauris CSS-parser) står i `scripts/third-party-licenses.mjs`.
+- `pnpm headers:check` (del af `pnpm verify`) fejler, hvis en kildefil mangler copyright-linjen;
+  `pnpm headers:fix` tilføjer den.

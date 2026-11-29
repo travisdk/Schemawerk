@@ -2,6 +2,8 @@
   "name": "@diagrammix/diagram-uml-sequence",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
+  "author": "Henrik Juhl",
   "type": "module",
   "description": "UML-sekvensdiagrammer: deltagere, livslinjer, beskeder i tidsorden, PlantUML og React-komponenter.",
   "exports": {

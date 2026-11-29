@@ -2,6 +2,8 @@
   "name": "@diagrammix/diagram-mindmap",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
+  "author": "Henrik Juhl",
   "type": "module",
   "description": "Mind map-diagramtypen: træmodel, layout, kommandoer, Markdown og React-nodekomponenter.",
   "exports": {

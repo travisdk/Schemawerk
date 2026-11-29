@@ -2,6 +2,8 @@
   "name": "@diagrammix/web",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
+  "author": "Henrik Juhl",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -1,7 +1,9 @@
 {
   "name": "diagrammix",
-  "private": true,
   "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Henrik Juhl",
   "description": "Diagrammix – diagramværktøj til web og desktop",
   "packageManager": "pnpm@10.22.0",
   "type": "module",
@@ -21,7 +23,11 @@
     "test:e2e": "pnpm --filter @diagrammix/web test:e2e",
     "test:desktop": "node apps/desktop/e2e/run-headless.ts",
     "test": "pnpm test:unit && pnpm test:e2e",
-    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:unit && pnpm test:e2e && pnpm build:desktop && pnpm test:desktop"
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm headers:check && pnpm licenses:check && pnpm test:unit && pnpm test:e2e && pnpm build:desktop && pnpm test:desktop",
+    "licenses:generate": "node scripts/third-party-licenses.mjs",
+    "licenses:check": "node scripts/third-party-licenses.mjs --check",
+    "headers:fix": "node scripts/copyright-headers.mjs --fix",
+    "headers:check": "node scripts/copyright-headers.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

@@ -2,6 +2,8 @@
   "name": "@diagrammix/core",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
+  "author": "Henrik Juhl",
   "type": "module",
   "description": "Ren TypeScript-kerne: dokumentmodel, kommandoer, undo/redo, serialisering og DiagramType-interfacet.",
   "exports": {
