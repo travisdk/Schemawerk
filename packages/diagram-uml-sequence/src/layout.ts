@@ -13,7 +13,15 @@ import {
   type TextMeasurer,
 } from '@diagrammix/core';
 import { endShape, round2, unionRects, type RelationGeometry } from '@diagrammix/uml-common';
-import { ELSE_NODE, FRAGMENT_NODE, MESSAGES, SEQ_ACTOR_NODE } from './constants';
+import {
+  ACTIVATIONS_KEY,
+  ELSE_NODE,
+  FRAGMENT_NODE,
+  FRAGMENT_OPERATORS,
+  MESSAGES,
+  REF_EDGE,
+  SEQ_ACTOR_NODE,
+} from './constants';
 import {
   computeActivations,
   operatorOf,
@@ -50,7 +58,32 @@ export const SEQ_STYLE = {
   frameBelow: 16,
   frameClose: 10,
   frameMargin: 16,
+  /** ref-rammer: højde, ekstra plads i rækken og luft ud over de dækkede livslinjer. */
+  refHeight: 44,
+  refExtra: 24,
+  refOverhang: 28,
 } as const;
+
+/** Er aktiveringsbjælkerne slået fra for hele diagrammet? */
+export function activationsOff(doc: DiagramDocument): boolean {
+  return doc.styles['@document']?.[ACTIVATIONS_KEY] === 'off';
+}
+
+/** Geometrien for en ref-ramme (kantens data). */
+export interface RefGeometry {
+  readonly kind: 'ref';
+  readonly label: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly tabWidth: number;
+}
+
+export function refGeometry(layout: EdgeLayout): RefGeometry | null {
+  const data = layout.data as unknown as RefGeometry;
+  return data.kind === 'ref' ? data : null;
+}
 
 export interface ParticipantData {
   readonly kind: 'participant' | 'actor';
@@ -67,6 +100,8 @@ export interface FragmentData {
   readonly guard: string;
   /** Fanens bredde (kun for fragmenter). */
   readonly tabWidth: number;
+  /** Teksten er et navn (group), ikke en betingelse: vises uden [ ]. */
+  readonly named?: boolean;
 }
 
 export function fragmentData(layout: NodeLayout): FragmentData {
@@ -160,6 +195,7 @@ export function layoutSequenceDiagram(
   // Mindsteafstand mellem nabo-livslinjer: plads til hovederne og beskeder imellem dem.
   const need = participants.map(() => 0);
   for (const m of messages) {
+    if (m.type === REF_EDGE) continue;
     const a = index.get(m.source) ?? 0;
     const b = index.get(m.target) ?? 0;
     const w = textWidth(labelOf(m.data));
@@ -185,6 +221,7 @@ export function layoutSequenceDiagram(
   const headerHeight = Math.max(SEQ_STYLE.boxHeight, ...headers.map((h) => h.height));
   const selfExtra = (row: number) => {
     const m = messages[row];
+    if (m?.type === REF_EDGE) return SEQ_STYLE.refExtra;
     return m && m.source === m.target ? SEQ_STYLE.selfHeight : 0;
   };
 
@@ -213,11 +250,13 @@ export function layoutSequenceDiagram(
   // Aktiveringsbjælker i diagramkoordinater.
   const lastY = new Map<string, number>();
   messages.forEach((m, row) => {
+    if (m.type === REF_EDGE) return;
     const y = rowY(row) + selfExtra(row);
     lastY.set(m.source, y);
     lastY.set(m.target, y);
   });
-  const bars: Bar[] = computeActivations(messages).map((a) => {
+  const activations = activationsOff(doc) ? [] : computeActivations(messages);
+  const bars: Bar[] = activations.map((a) => {
     const y = rowY(a.startRow);
     if (a.self) {
       const top = y + SEQ_STYLE.selfHeight - 4;
@@ -275,6 +314,42 @@ export function layoutSequenceDiagram(
   const edges = new Map<string, EdgeLayout>();
   const spans: { lo: number; hi: number }[] = [];
   messages.forEach((m, row) => {
+    if (m.type === REF_EDGE) {
+      // ref: en ramme hen over de dækkede livslinjer, med mærket «ref» i en fane.
+      const [a, b] = [centerOf(m.source), centerOf(m.target)].sort((p, q) => p - q) as [
+        number,
+        number,
+      ];
+      const label = labelOf(m.data);
+      const tabWidth = textWidth('ref', SEQ_STYLE.frameFont) + 18;
+      const width = Math.max(
+        b - a + 2 * SEQ_STYLE.refOverhang,
+        tabWidth + textWidth(label || ' ', SEQ_STYLE.participantFont) + 40,
+      );
+      const x = (a + b) / 2 - width / 2;
+      const top = rowY(row) - 16;
+      const ref: RefGeometry = {
+        kind: 'ref',
+        label,
+        x,
+        y: top,
+        width,
+        height: SEQ_STYLE.refHeight,
+        tabWidth,
+      };
+      spans[row] = { lo: x, hi: x + width };
+      edges.set(m.id, {
+        id: m.id,
+        source: m.source,
+        target: m.target,
+        sourcePoint: { x, y: top + SEQ_STYLE.refHeight / 2 },
+        targetPoint: { x: x + width, y: top + SEQ_STYLE.refHeight / 2 },
+        // Over livslinjerne (som i UML), under rammerne.
+        zIndex: 1,
+        data: ref as unknown as Record<string, unknown>,
+      });
+      return;
+    }
     const kind = MESSAGES[m.type];
     if (!kind) return;
     const sx = centerOf(m.source);
@@ -383,6 +458,7 @@ export function layoutSequenceDiagram(
         operator,
         guard: f.text,
         tabWidth,
+        ...(FRAGMENT_OPERATORS[operator]?.named ? { named: true } : {}),
       } satisfies FragmentData as unknown as Record<string, unknown>,
     });
     for (const o of operands.slice(1)) {
@@ -406,6 +482,8 @@ export function layoutSequenceDiagram(
   }
 
   const labelBoxes = [...edges.values()].map((e) => {
+    const ref = refGeometry(e);
+    if (ref) return { x: ref.x, y: ref.y, width: ref.width, height: ref.height };
     const g = messageGeometry(e);
     const w = textWidth(g.label);
     return { x: g.labelPoint.x - w / 2, y: g.labelPoint.y - 8, width: w, height: 16 };

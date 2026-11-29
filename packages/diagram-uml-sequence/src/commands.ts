@@ -1,7 +1,10 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
+  composite,
   createId,
   insertEdge,
+  removeEdge,
+  setStyle,
   insertNode,
   setEdgeData,
   setEdgeType,
@@ -10,10 +13,10 @@ import {
   type DiagramDocument,
 } from '@diagrammix/core';
 import { reorderNode } from '@diagrammix/uml-common';
-import { MESSAGES, PARTICIPANT_NODE } from './constants';
+import { ACTIVATIONS_KEY, MESSAGES, PARTICIPANT_NODE, REF_EDGE, SYNC_MESSAGE } from './constants';
 import { moveMessage } from './fragments';
 import { layoutSequenceDiagram } from './layout';
-import { isParticipant } from './structure';
+import { activates, canActivate, isParticipant } from './structure';
 
 export function nextParticipantName(doc: DiagramDocument, base = 'Deltager'): string {
   const names = new Set(doc.nodes.map((n) => n.text));
@@ -144,4 +147,120 @@ export function setMessageLabel(doc: DiagramDocument, id: string, text: string):
   return wanted === current
     ? null
     : setEdgeData(id, 'label', wanted || undefined, 'Redigér besked');
+}
+
+/**
+ * Ny ref-ramme (reference til et andet forløb) hen over deltagerne fra
+ * `from` til `to`, lige efter `after` (eller sidst) og i rammegrenen `container`.
+ */
+export function addRef(
+  doc: DiagramDocument,
+  from: string,
+  to: string,
+  options: {
+    readonly id?: string;
+    readonly label?: string;
+    readonly after?: string | null;
+    readonly container?: string | null;
+  } = {},
+): { command: Command; edgeId: string } | null {
+  const ids = new Set(doc.nodes.filter(isParticipant).map((n) => n.id));
+  if (!ids.has(from) || !ids.has(to)) return null;
+  const edgeId = options.id ?? createId('e');
+  const afterIndex = options.after ? doc.edges.findIndex((e) => e.id === options.after) : -1;
+  return {
+    command: insertEdge(
+      {
+        id: edgeId,
+        type: REF_EDGE,
+        source: from,
+        target: to,
+        data: {
+          ...(options.label ? { label: options.label } : {}),
+          ...(options.container ? { in: options.container } : {}),
+        },
+      },
+      afterIndex >= 0 ? afterIndex + 1 : undefined,
+      'Ny ref',
+    ),
+    edgeId,
+  };
+}
+
+/** Tekst fra ref-formularen: JSON med navn og dækkede deltagere (eller ren tekst = navnet). */
+export interface RefForm {
+  readonly label: string;
+  readonly from?: string;
+  readonly to?: string;
+}
+
+export function encodeRefForm(form: RefForm): string {
+  return JSON.stringify(form);
+}
+
+/** Sætter en ref-rammes navn og (valgfrit) hvilke deltagere den dækker. */
+export function setRefText(doc: DiagramDocument, id: string, text: string): Command | null {
+  const index = doc.edges.findIndex((e) => e.id === id && e.type === REF_EDGE);
+  const edge = doc.edges[index];
+  if (!edge) return null;
+  let form: RefForm = { label: text };
+  try {
+    const parsed = JSON.parse(text) as Partial<RefForm>;
+    if (parsed && typeof parsed === 'object' && typeof parsed.label === 'string')
+      form = {
+        label: parsed.label,
+        ...(typeof parsed.from === 'string' ? { from: parsed.from } : {}),
+        ...(typeof parsed.to === 'string' ? { to: parsed.to } : {}),
+      };
+  } catch {
+    // ren tekst
+  }
+  const participants = doc.nodes.filter(isParticipant).map((n) => n.id);
+  const known = (p: string | undefined) => (p && participants.includes(p) ? p : undefined);
+  // Dækningen gemmes fra venstre mod højre.
+  const ends = [known(form.from) ?? edge.source, known(form.to) ?? edge.target].sort(
+    (a, b) => participants.indexOf(a) - participants.indexOf(b),
+  );
+  const [source, target] = ends as [string, string];
+  const label = form.label.replace(/\s+/g, ' ').trim();
+  const current = typeof edge.data.label === 'string' ? edge.data.label : '';
+  const commands: Command[] = [];
+  if (source !== edge.source || target !== edge.target) {
+    commands.push(
+      removeEdge(id, 'Redigér ref'),
+      insertEdge({ ...edge, source, target }, index, 'Redigér ref'),
+    );
+  }
+  if (label !== current) commands.push(setEdgeData(id, 'label', label || undefined, 'Redigér ref'));
+  return commands.length > 0 ? composite('Redigér ref', commands) : null;
+}
+
+/** Slår aktiveringsbjælken for en besked til eller fra (standarden gemmes ikke). */
+export function setMessageActivation(
+  doc: DiagramDocument,
+  id: string,
+  on: boolean,
+): Command | null {
+  const edge = doc.edges.find((e) => e.id === id);
+  if (!edge || !canActivate(edge) || activates(edge) === on) return null;
+  const standard = edge.type === SYNC_MESSAGE;
+  return setEdgeData(
+    id,
+    'activate',
+    on === standard ? undefined : on,
+    on ? 'Aktivering til' : 'Aktivering fra',
+  );
+}
+
+/** Slår aktiveringsbjælker til eller fra for hele diagrammet. */
+export function setActivationsShown(doc: DiagramDocument, shown: boolean): Command | null {
+  const current = doc.styles['@document'] ?? {};
+  const off = current[ACTIVATIONS_KEY] === 'off';
+  if (off === !shown) return null;
+  const { [ACTIVATIONS_KEY]: _previous, ...rest } = current;
+  return setStyle(
+    '@document',
+    shown ? rest : { ...rest, [ACTIVATIONS_KEY]: 'off' },
+    shown ? 'Vis aktiveringer' : 'Skjul aktiveringer',
+  );
 }

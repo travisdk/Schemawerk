@@ -783,6 +783,7 @@ function EditorShell({
                     label: action.label,
                     ...(action.icon ? { icon: action.icon } : {}),
                     ...(action.shortcut ? { hint: action.shortcut } : {}),
+                    ...(action.checked ? { checked: action.checked(ctx) } : {}),
                     disabled: !action.isEnabled(ctx),
                     onSelect: () => runAction(action),
                   }))}
@@ -798,6 +799,7 @@ function EditorShell({
                       : entry.action.label
                   }
                   disabled={!entry.action.isEnabled(ctx)}
+                  {...(entry.action.checked ? { pressed: entry.action.checked(ctx) } : {})}
                   onClick={() => runAction(entry.action)}
                 />
               ),
@@ -1069,6 +1071,8 @@ function ToolButton(props: {
   /** Kun ikonet vises; navnet bliver det tilgængelige navn og står i værktøjstippet. */
   iconOnly?: boolean;
   disabled?: boolean;
+  /** Til/fra-knap: om den er slået til. */
+  pressed?: boolean;
   onClick(): void;
 }) {
   const iconOnly = Boolean(props.iconOnly && props.icon);
@@ -1079,6 +1083,7 @@ function ToolButton(props: {
       title={props.title}
       aria-label={iconOnly ? props.label : undefined}
       disabled={props.disabled}
+      aria-pressed={props.pressed}
       onClick={props.onClick}
     >
       <Icon name={props.icon} />

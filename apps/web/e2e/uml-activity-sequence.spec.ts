@@ -300,4 +300,92 @@ test.describe('sekvensdiagram', () => {
     expect(exported.text).toContain('else udsolgt');
     expect(exported.text).toContain('activate P3');
   });
+
+  test('group, ref og manuelt styrede aktiveringer', async ({ page }) => {
+    await importOutline(
+      page,
+      [
+        '@startuml',
+        'actor Kunde',
+        'participant Shop',
+        'participant Lager',
+        'Kunde -> Shop : bestil',
+        'Shop -> Lager : reserver',
+        'Lager --> Shop : ok',
+        'Shop --> Kunde : kvittering',
+        '@enduml',
+      ].join('\n'),
+      'PlantUML (sekvens)',
+    );
+    await expect(page.locator('.seq-bar')).toHaveCount(2);
+    const clickMessage = async (label: string) => {
+      const doc = await docState(page);
+      const id = doc.edges.find((e) => e.data.label === label)?.id ?? '';
+      const hit = await stableBox(page.locator(`[data-relation-id="${id}"] .uml-hit`));
+      await page.mouse.click(hit.x + hit.width / 2, hit.y + hit.height / 2);
+      return id;
+    };
+    const menu = async (button: string, item: string | RegExp) => {
+      await page.getByRole('button', { name: button }).click();
+      await page.getByRole('menuitem', { name: item }).click();
+    };
+
+    // group med navn om "reserver".
+    await clickMessage('reserver');
+    await menu('Ramme', /^group/);
+    await page.getByRole('textbox', { name: 'Navn' }).fill('Reservation');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.seq-guard', { hasText: 'Reservation' })).toBeVisible();
+    await expect(page.locator('.seq-guard', { hasText: '[Reservation]' })).toHaveCount(0);
+
+    // ref efter "bestil": dækker Kunde og Shop; navnet og dækningen redigeres i formularen.
+    await clickMessage('bestil');
+    await menu('Ramme', /^ref/);
+    const refName = page.getByRole('textbox', { name: 'Navn på forløbet' });
+    await expect(refName).toBeFocused();
+    await refName.fill('Log ind');
+    await page.getByRole('combobox', { name: 'Dækker til deltager' }).selectOption({
+      label: 'Lager',
+    });
+    await refName.press('Enter');
+    let doc = await docState(page);
+    const ref = doc.edges.find((e) => e.type === 'uml.ref');
+    expect(ref).toMatchObject({
+      source: await idOf(page, 'Kunde'),
+      target: await idOf(page, 'Lager'),
+      data: { label: 'Log ind' },
+    });
+    expect(doc.edges.indexOf(ref as never)).toBe(1);
+    const box = page.locator(`[data-relation-id="${ref?.id}"]`);
+    await expect(box.getByText('Log ind')).toBeVisible();
+
+    // Klik markerer ref'en; Alt+↓ flytter den senere i tiden – her ind i group-rammen.
+    const rect = await stableBox(box.locator('.seq-ref-box'));
+    await page.mouse.click(rect.x + 20, rect.y + rect.height - 8);
+    await page.keyboard.press('Alt+ArrowDown');
+    doc = await docState(page);
+    const group = doc.nodes.find((n) => n.data.operator === 'group');
+    expect(doc.edges.find((e) => e.id === ref?.id)?.data.in).toBe(group?.id);
+
+    // Aktivering: kaldet til Lager uden bjælke, derefter alle bjælker skjult.
+    await clickMessage('reserver');
+    await page.getByRole('button', { name: 'Aktivering' }).click();
+    const own = page.getByRole('menuitemcheckbox', {
+      name: 'Den valgte besked aktiverer modtageren',
+    });
+    await expect(own).toHaveAttribute('aria-checked', 'true');
+    await own.click();
+    await expect(page.locator('.seq-bar')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Aktivering' }).click();
+    await page.getByRole('menuitemcheckbox', { name: 'Vis aktiveringsbjælker' }).click();
+    await expect(page.locator('.seq-bar')).toHaveCount(0);
+    await page.keyboard.press('Control+z');
+    await expect(page.locator('.seq-bar')).toHaveCount(1);
+    await page.screenshot({ path: 'test-results/sekvens-group-ref.png' });
+
+    const exported = await exportText(page, /^PlantUML/);
+    expect(exported.text).toContain('group Reservation\n  ref over P1, P2, P3 : Log ind');
+    expect(exported.text).toContain('activate P2');
+    expect(exported.text).not.toContain('activate P3');
+  });
 });

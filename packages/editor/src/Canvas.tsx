@@ -286,7 +286,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         type: 'diagram',
         selectable: false,
         focusable: false,
-        zIndex: editing?.nodeId === edge.id ? 10 : undefined,
+        zIndex: editing?.nodeId === edge.id ? 10 : edge.zIndex,
         data: {
           edge,
           edgeType: edgeTypeById.get(edge.id) ?? '',

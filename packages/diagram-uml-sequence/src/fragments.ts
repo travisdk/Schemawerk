@@ -14,7 +14,7 @@ import {
 import { deleteElement, reorderEdge } from '@diagrammix/uml-common';
 import { ELSE_NODE, FRAGMENT_NODE, FRAGMENT_OPERATORS } from './constants';
 import {
-  computeActivations,
+  callReplies,
   containerChain,
   containerChildren,
   operatorOf,
@@ -40,8 +40,7 @@ function moveMembers(doc: DiagramDocument, from: string, to: string | null): Com
 
 /** Rækkefølgen [første, sidste] for en synkron besked og dens svar, hvis svaret findes. */
 function callRange(s: SequenceStructure, row: number): [number, number] {
-  const bar = computeActivations(s.messages).find((a) => a.startRow === row && !a.self);
-  return [row, bar?.endRow ?? row];
+  return [row, callReplies(s.messages).get(row) ?? row];
 }
 
 /** Kan rækkerne [first, last] rammes ind i beholderen uden at skære andre rammer over? */

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, LayoutResult, SvgRenderOptions } from '@diagrammix/core';
 import { DASH, escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@diagrammix/uml-common';
-import { fragmentData, messageGeometry, participantData, SEQ_STYLE } from './layout';
+import { fragmentData, messageGeometry, participantData, refGeometry, SEQ_STYLE } from './layout';
 
 /** Stregfigur for en aktør med hovedets top i (cx, top). Bruges af SVG og React. */
 export function sequenceActorPath(cx: number, top: number): string {
@@ -71,9 +71,9 @@ export function renderSequenceSvg(
     }
     out.push('</g>');
   }
-  const guardSvg = (x: number, y: number, guard: string) =>
+  const guardSvg = (x: number, y: number, guard: string, named = false) =>
     guard
-      ? `<text x="${r(x)}" y="${r(y)}" font-size="${SEQ_STYLE.guardFont.size}" dominant-baseline="central" fill="${c.ink}">${escapeXml(`[${guard}]`)}</text>`
+      ? `<text x="${r(x)}" y="${r(y)}" font-size="${SEQ_STYLE.guardFont.size}" dominant-baseline="central" fill="${c.ink}">${escapeXml(named ? guard : `[${guard}]`)}</text>`
       : '';
   for (const node of frames) {
     const d = fragmentData(node);
@@ -84,7 +84,7 @@ export function renderSequenceSvg(
         `<rect x="${r(node.x)}" y="${r(node.y)}" width="${r(node.width)}" height="${r(node.height)}" rx="4" fill="none" stroke="${c.border}" stroke-width="1.2"/>`,
         `<path d="${fragmentTabPath(node.x, node.y, d.tabWidth)}" fill="${c.header}" stroke="${c.border}" stroke-width="1.2"/>`,
         `<text x="${r(node.x + 8)}" y="${r(mid)}" font-size="${SEQ_STYLE.frameFont.size}" font-weight="700" dominant-baseline="central" fill="${c.ink}">${escapeXml(d.operator)}</text>`,
-        guardSvg(node.x + d.tabWidth + 8, mid, d.guard),
+        guardSvg(node.x + d.tabWidth + 8, mid, d.guard, d.named),
       );
     } else {
       out.push(
@@ -94,7 +94,22 @@ export function renderSequenceSvg(
     }
     out.push('</g>');
   }
-  for (const edge of layout.edges.values()) out.push(relationSvg(messageGeometry(edge), theme));
+  for (const edge of layout.edges.values()) {
+    const ref = refGeometry(edge);
+    if (!ref) {
+      out.push(relationSvg(messageGeometry(edge), theme));
+      continue;
+    }
+    // ref-ramme: dækker livslinjerne (udfyldt), fane med «ref» og navnet i midten.
+    out.push(
+      `<g data-edge="${escapeXml(edge.id)}">`,
+      `<rect x="${r(ref.x)}" y="${r(ref.y)}" width="${r(ref.width)}" height="${r(ref.height)}" rx="4" fill="${c.surface}" stroke="${c.border}" stroke-width="1.2"/>`,
+      `<path d="${fragmentTabPath(ref.x, ref.y, ref.tabWidth)}" fill="${c.header}" stroke="${c.border}" stroke-width="1.2"/>`,
+      `<text x="${r(ref.x + 8)}" y="${r(ref.y + SEQ_STYLE.tabHeight / 2)}" font-size="${SEQ_STYLE.frameFont.size}" font-weight="700" dominant-baseline="central" fill="${c.ink}">ref</text>`,
+      `<text x="${r(ref.x + ref.width / 2)}" y="${r(ref.y + ref.height / 2 + 4)}" font-size="${SEQ_STYLE.participantFont.size}" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="${c.ink}">${escapeXml(ref.label)}</text>`,
+      '</g>',
+    );
+  }
   out.push(close);
   return out.join('\n');
 }

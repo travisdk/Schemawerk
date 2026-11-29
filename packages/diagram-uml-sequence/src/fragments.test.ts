@@ -428,11 +428,13 @@ describe('PlantUML og SVG med rammer', () => {
     const frames = doc.nodes.filter((n) => n.type === FRAGMENT_NODE || n.type === ELSE_NODE);
     expect(frames.map((n) => [n.type, n.data.operator ?? null, n.text])).toEqual([
       [FRAGMENT_NODE, 'opt', 'kun nogle gange'],
+      [FRAGMENT_NODE, 'group', 'detaljer'],
       [FRAGMENT_NODE, 'par', ''],
       [ELSE_NODE, null, ''],
     ]);
-    const [opt, par, other] = frames.map((n) => n.id);
-    expect(doc.edges.map((e) => e.data.in)).toEqual([undefined, opt, par, other]);
+    const [opt, group, par, other] = frames.map((n) => n.id);
+    expect(doc.nodes.find((n) => n.id === group)?.data.in).toBe(opt);
+    expect(doc.edges.map((e) => e.data.in)).toEqual([undefined, group, par, other]);
     const restored = fromPlantUmlSequence(toPlantUmlSequence(framed()));
     expect(toPlantUmlSequence(restored)).toBe(toPlantUmlSequence(framed()));
   });
@@ -520,14 +522,16 @@ describe('PlantUML og SVG med rammer', () => {
       [REPLY_MESSAGE, 'ok'],
       [REPLY_MESSAGE, 'farvel'],
     ]);
-    const critical = doc.nodes.find((n) => n.type === FRAGMENT_NODE);
+    const group = doc.nodes.find((n) => n.data.operator === 'group');
+    expect(group).toMatchObject({ text: '' });
+    const critical = doc.nodes.find((n) => n.data.operator === 'critical');
     const option = doc.nodes.find((n) => n.type === ELSE_NODE);
     expect(critical).toMatchObject({ text: 'forbindelse', data: { operator: 'critical' } });
     expect(option).toMatchObject({ text: 'fejl', data: { fragment: critical?.id } });
     expect(doc.edges.map((e) => e.data.in ?? null)).toEqual([
       null,
-      null,
-      null,
+      group?.id,
+      group?.id,
       critical?.id,
       option?.id,
       null,

@@ -205,3 +205,50 @@
   z-index: 5;
   pointer-events: auto;
 }
+
+/* ref-ramme: reference til et andet forløb hen over livslinjerne. */
+.seq-ref {
+  cursor: pointer;
+}
+
+.seq-ref-box {
+  fill: var(--uml-surface);
+  stroke: var(--uml-border);
+  stroke-width: 1.2px;
+  pointer-events: all;
+}
+
+.seq-ref-tab {
+  fill: var(--uml-header);
+  stroke: var(--uml-border);
+  stroke-width: 1.2px;
+}
+
+.seq-ref-tag {
+  fill: var(--dmx-ink);
+  dominant-baseline: central;
+}
+
+.seq-ref-label {
+  fill: var(--dmx-ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.seq-ref-selected .seq-ref-box,
+.seq-ref:hover .seq-ref-box {
+  stroke: var(--dmx-focus);
+}
+
+.seq-ref-selected .seq-ref-box {
+  stroke-width: 2px;
+}
+
+.seq-ref-form select {
+  font: 12px var(--dmx-font);
+  padding: 3px 4px;
+  border: 1px solid var(--dmx-line);
+  border-radius: 5px;
+  background: var(--dmx-bg);
+  color: var(--dmx-ink);
+}

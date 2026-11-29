@@ -77,6 +77,7 @@ function actionItems(
       label: action.label,
       ...(action.icon ? { icon: action.icon } : {}),
       ...(action.shortcut && !place ? { hint: action.shortcut } : {}),
+      ...(action.checked ? { checked: action.checked(ctx) } : {}),
       ...(section ? { section } : {}),
       onSelect: () => {
         if (place && action.placeable) runPlaced(state, action, ctx, place);

@@ -6,6 +6,7 @@ import {
   FRAGMENT_OPERATORS,
   MESSAGES,
   PARTICIPANT_NODE,
+  REF_EDGE,
   SEQ_ACTOR_NODE,
 } from './constants';
 import { sequenceStructure } from './structure';
@@ -38,8 +39,11 @@ export function validateSequenceDiagram(doc: DiagramDocument): ValidationIssue[]
     }
   });
   doc.edges.forEach((edge, i) => {
-    if (!MESSAGES[edge.type]) {
+    if (!MESSAGES[edge.type] && edge.type !== REF_EDGE) {
       issues.push({ path: `edges[${i}].type`, message: `Ukendt beskedtype "${edge.type}"` });
+    }
+    if (edge.data.activate !== undefined && typeof edge.data.activate !== 'boolean') {
+      issues.push({ path: `edges[${i}].data.activate`, message: 'Skal være sand eller falsk' });
     }
     if (edge.data.label !== undefined && typeof edge.data.label !== 'string') {
       issues.push({ path: `edges[${i}].data.label`, message: 'Skal være en tekst' });

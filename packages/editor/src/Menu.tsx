@@ -95,7 +95,7 @@ export interface MenuItem {
   /** Forklarende linje under navnet (indgår ikke i det tilgængelige navn). */
   readonly description?: string;
   readonly disabled?: boolean;
-  /** Afkrydsning for valg (menuitemradio). */
+  /** Afkrydsning: valg (menuitemradio) eller, uden for radiomenuer, til/fra (menuitemcheckbox). */
   readonly checked?: boolean;
   /** Overskrift over punktet, der starter en ny sektion. */
   readonly section?: string;
@@ -122,6 +122,7 @@ export function MenuEntry(props: {
   onClick(): void;
 }) {
   const { item, radio } = props;
+  const toggle = !radio && item.checked !== undefined;
   return (
     <>
       {item.separator && !item.section && <div className="dmx-menu-separator" role="separator" />}
@@ -132,15 +133,15 @@ export function MenuEntry(props: {
       )}
       <button
         type="button"
-        role={radio ? 'menuitemradio' : 'menuitem'}
-        aria-checked={radio ? Boolean(item.checked) : undefined}
+        role={radio ? 'menuitemradio' : toggle ? 'menuitemcheckbox' : 'menuitem'}
+        aria-checked={radio || toggle ? Boolean(item.checked) : undefined}
         aria-label={item.description ? item.label : undefined}
         className="dmx-menu-item"
         disabled={item.disabled}
         onClick={props.onClick}
       >
         <span className="dmx-menu-icon" aria-hidden="true">
-          {radio ? (
+          {radio || toggle ? (
             item.checked && <Check size={15} strokeWidth={2.2} />
           ) : (
             <Icon name={item.icon} />

@@ -13,7 +13,11 @@ import { editSelection } from '@diagrammix/uml-common';
 import {
   addMessage,
   addParticipant,
+  addRef,
   changeMessageKind,
+  setActivationsShown,
+  setMessageActivation,
+  setRefText,
   moveParticipantTo,
   renameParticipant,
   setMessageLabel,
@@ -34,13 +38,14 @@ import {
   FRAGMENT_OPERATORS,
   MESSAGES,
   PARTICIPANT_NODE,
+  REF_EDGE,
   SEQ_ACTOR_NODE,
   SEQUENCE_CONNECTION_KINDS,
   SYNC_MESSAGE,
   UML_SEQUENCE_TYPE_ID,
 } from './constants';
-import { isFrame, layoutSequenceDiagram } from './layout';
-import { isParticipant, sequenceStructure } from './structure';
+import { activationsOff, isFrame, layoutSequenceDiagram } from './layout';
+import { activates, canActivate, isParticipant, sequenceStructure } from './structure';
 import { fromMermaidSequence, toMermaidSequence } from './mermaid';
 import { fromPlantUmlSequence, toPlantUmlSequence } from './plantuml';
 import { renderSequenceSvg } from './svg';
@@ -50,6 +55,13 @@ const selectedParticipant = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.nodes.find((n) => n.id === ctx.selection && isParticipant(n)) : undefined;
 const selectedMessage = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.edges.find((e) => e.id === ctx.selection && MESSAGES[e.type]) : undefined;
+/** En række i tiden: en besked eller en ref-ramme. */
+const selectedRow = (ctx: EditorContext) =>
+  ctx.selection
+    ? ctx.doc.edges.find(
+        (e) => e.id === ctx.selection && (MESSAGES[e.type] !== undefined || e.type === REF_EDGE),
+      )
+    : undefined;
 const selectedFrame = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.nodes.find((n) => n.id === ctx.selection && isFrame(n)) : undefined;
 const selectedFragment = (ctx: EditorContext) =>
@@ -74,7 +86,7 @@ function frameAction(operator: string): DiagramAction {
     isEnabled: (ctx) => {
       const fragment = selectedFragment(ctx);
       if (fragment) return setFragmentOperator(ctx.doc, fragment.id, operator) !== null;
-      return Boolean(selectedMessage(ctx));
+      return Boolean(selectedRow(ctx));
     },
     run(ctx) {
       const fragment = selectedFragment(ctx);
@@ -82,7 +94,7 @@ function frameAction(operator: string): DiagramAction {
         const command = setFragmentOperator(ctx.doc, fragment.id, operator);
         return command ? { command } : null;
       }
-      const message = selectedMessage(ctx);
+      const message = selectedRow(ctx);
       const result = message ? wrapInFragment(ctx.doc, message.id, operator) : null;
       if (!result) return null;
       return {
@@ -95,13 +107,37 @@ function frameAction(operator: string): DiagramAction {
 }
 
 function newElse(ctx: EditorContext): EditorEffect | null {
-  const message = selectedMessage(ctx);
+  const message = selectedRow(ctx);
   const result = message ? addElse(ctx.doc, message.id) : null;
   return result
     ? {
         command: result.command,
         select: result.elseId,
         edit: { nodeId: result.elseId, fresh: true },
+      }
+    : null;
+}
+
+/**
+ * Ny ref-ramme efter den valgte række (i dens ramme). Den dækker den valgte
+ * beskeds afsender og modtager, en valgt deltager, ellers alle deltagere.
+ */
+function newRef(ctx: EditorContext): EditorEffect | null {
+  const participants = ctx.doc.nodes.filter(isParticipant);
+  const row = selectedRow(ctx);
+  const single = selectedParticipant(ctx);
+  const from = row?.source ?? single?.id ?? participants[0]?.id;
+  const to = row?.target ?? single?.id ?? participants.at(-1)?.id;
+  if (!from || !to) return null;
+  const order = participants.map((p) => p.id);
+  const [a, b] = [from, to].sort((x, y) => order.indexOf(x) - order.indexOf(y)) as [string, string];
+  const { after, container } = insertionPoint(ctx.doc, ctx.selection);
+  const result = addRef(ctx.doc, a, b, { after, container });
+  return result
+    ? {
+        command: result.command,
+        select: result.edgeId,
+        edit: { nodeId: result.edgeId, fresh: true },
       }
     : null;
 }
@@ -120,7 +156,7 @@ function newParticipant(type: string) {
 function step(axis: 'x' | 'y', delta: -1 | 1, move: boolean) {
   return (ctx: EditorContext): EditorEffect | null => {
     const participant = selectedParticipant(ctx);
-    const message = selectedMessage(ctx);
+    const message = selectedRow(ctx);
     if (axis === 'x' && participant) {
       if (move) {
         const command = shiftParticipant(ctx.doc, participant.id, delta);
@@ -218,7 +254,7 @@ const actions: readonly DiagramAction[] = [
     label: 'Senere',
     icon: 'arrow-down',
     shortcut: 'Alt+↓',
-    isEnabled: (ctx) => Boolean(selectedMessage(ctx) && step('y', 1, true)(ctx)),
+    isEnabled: (ctx) => Boolean(selectedRow(ctx) && step('y', 1, true)(ctx)),
     run: step('y', 1, true),
   },
   {
@@ -226,11 +262,18 @@ const actions: readonly DiagramAction[] = [
     label: 'Slet',
     icon: 'trash',
     shortcut: 'Delete',
-    isEnabled: (ctx) =>
-      Boolean(selectedParticipant(ctx) ?? selectedMessage(ctx) ?? selectedFrame(ctx)),
+    isEnabled: (ctx) => Boolean(selectedParticipant(ctx) ?? selectedRow(ctx) ?? selectedFrame(ctx)),
     run: deleteSelected,
   },
   ...Object.keys(FRAGMENT_OPERATORS).map(frameAction),
+  {
+    id: 'add-ref',
+    label: 'ref – reference til andet forløb',
+    icon: 'frame',
+    group: 'Ramme',
+    isEnabled: (ctx) => ctx.doc.nodes.some(isParticipant),
+    run: newRef,
+  },
   {
     id: 'add-else',
     menu: 'element',
@@ -238,10 +281,41 @@ const actions: readonly DiagramAction[] = [
     icon: 'plus',
     group: 'Ramme',
     isEnabled: (ctx) => {
-      const m = selectedMessage(ctx);
+      const m = selectedRow(ctx);
       return Boolean(m && addElse(ctx.doc, m.id));
     },
     run: newElse,
+  },
+  {
+    id: 'activations-shown',
+    label: 'Vis aktiveringsbjælker',
+    icon: 'columns',
+    group: 'Aktivering',
+    checked: (ctx) => !activationsOff(ctx.doc),
+    isEnabled: () => true,
+    run(ctx) {
+      const command = setActivationsShown(ctx.doc, activationsOff(ctx.doc));
+      return command ? { command } : null;
+    },
+  },
+  {
+    id: 'message-activates',
+    label: 'Den valgte besked aktiverer modtageren',
+    icon: 'columns',
+    group: 'Aktivering',
+    checked: (ctx) => {
+      const m = selectedMessage(ctx);
+      return Boolean(m && activates(m));
+    },
+    isEnabled: (ctx) => {
+      const m = selectedMessage(ctx);
+      return Boolean(m && canActivate(m) && !activationsOff(ctx.doc));
+    },
+    run(ctx) {
+      const m = selectedMessage(ctx);
+      const command = m ? setMessageActivation(ctx.doc, m.id, !activates(m)) : null;
+      return command ? { command } : null;
+    },
   },
 ];
 
@@ -279,7 +353,8 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
     hints: [
       'Træk fra en prik til en livslinje: ny besked (også til sig selv)',
       'Træk en deltager sidelæns: ny rækkefølge',
-      'Ramme-menuen: alt/opt/loop om den valgte besked',
+      'Ramme-menuen: alt/opt/loop/group om den valgte besked, ref til et andet forløb',
+      'Aktivering-menuen: bjælker til/fra (for diagrammet eller den valgte besked)',
       'Alt+↑/↓: flyt besked, også ind og ud af rammer',
       'Enter/F2: redigér',
     ],
@@ -287,6 +362,8 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
       const node = ctx.doc.nodes.find((n) => n.id === id);
       if (node && isFrame(node)) return setGuard(ctx.doc, id, text);
       if (node) return renameParticipant(ctx.doc, id, text);
+      if (ctx.doc.edges.some((e) => e.id === id && e.type === REF_EDGE))
+        return setRefText(ctx.doc, id, text);
       return setMessageLabel(ctx.doc, id, text);
     },
     canEditText: (doc, id) =>

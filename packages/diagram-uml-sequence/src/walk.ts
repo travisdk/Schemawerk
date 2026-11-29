@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramEdge, DiagramNode } from '@diagrammix/core';
+import { REF_EDGE } from './constants';
+import { activationsOff } from './layout';
 import {
   computeActivations,
   containerChain,
@@ -14,6 +16,10 @@ export interface SequenceDialect {
   readonly base: string;
   participant(node: DiagramNode, ref: string): string;
   message(edge: DiagramEdge, source: string, target: string): string | null;
+  /** En ref-ramme hen over deltagerne (refs i rækkefølge). */
+  ref(label: string, participants: readonly string[]): string;
+  /** Nøgleord for en rammetype, hvis dialekten kalder den noget andet (fx Mermaid: group → rect). */
+  fragment?(operator: string, guard: string): string | null;
   /** Nøgleordet der starter en ekstra gren, fx `else` (Mermaid: `and` i par). */
   branch(operator: string): string;
   /** Tekst i betingelser. */
@@ -33,7 +39,17 @@ export function sequenceLines(doc: DiagramDocument, dialect: SequenceDialect): s
     ref.set(n.id, id);
     out.push(`${dialect.base}${dialect.participant(n, id)}`);
   });
-  const activations = computeActivations(s.messages);
+  const activations = activationsOff(doc) ? [] : computeActivations(s.messages);
+  const participantRefs = [...ref.values()];
+  const order = doc.nodes.filter(isParticipant).map((n) => n.id);
+  /** Deltagerne en ref dækker (fra den første til den sidste i rækken). */
+  const covered = (e: DiagramEdge) => {
+    const [a, b] = [order.indexOf(e.source), order.indexOf(e.target)].sort((p, q) => p - q) as [
+      number,
+      number,
+    ];
+    return participantRefs.slice(a, b + 1);
+  };
   const guard = (id: string) => {
     const text = s.nodeById.get(id)?.text ?? '';
     return text ? ` ${dialect.text(text)}` : '';
@@ -52,7 +68,12 @@ export function sequenceLines(doc: DiagramDocument, dialect: SequenceDialect): s
   s.messages.forEach((e, row) => {
     const src = ref.get(e.source);
     const tgt = ref.get(e.target);
-    const line = src && tgt ? dialect.message(e, src, tgt) : null;
+    const line =
+      src && tgt
+        ? e.type === REF_EDGE
+          ? dialect.ref(typeof e.data.label === 'string' ? e.data.label : '', covered(e))
+          : dialect.message(e, src, tgt)
+        : null;
     if (!line) return;
     const chain = containerChain(s, s.containerOf.get(e.id) ?? null);
     let same = 0;
@@ -69,7 +90,12 @@ export function sequenceLines(doc: DiagramDocument, dialect: SequenceDialect): s
     }
     for (const container of chain.slice(open.length)) {
       const owner = s.fragmentOf.get(container) as string;
-      out.push(`${at(open.length)}${operator(owner)}${guard(owner)}`);
+      out.push(
+        `${at(open.length)}${
+          dialect.fragment?.(operator(owner), s.nodeById.get(owner)?.text ?? '') ??
+          `${operator(owner)}${guard(owner)}`
+        }`,
+      );
       if (container !== owner)
         out.push(`${at(open.length)}${dialect.branch(operator(owner))}${guard(container)}`);
       open.push(container);

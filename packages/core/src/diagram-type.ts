@@ -38,6 +38,8 @@ export interface EdgeLayout {
   readonly target: string;
   readonly sourcePoint: Point;
   readonly targetPoint: Point;
+  /** Lag i forhold til noderne (fx en ramme der skal dække livslinjer). */
+  readonly zIndex?: number;
   readonly data: Readonly<Record<string, unknown>>;
 }
 
@@ -160,6 +162,8 @@ export interface DiagramAction {
   readonly menu?: 'element' | 'canvas' | 'both';
   /** Opretter én node, som fra lærredets menu placeres der, hvor der blev klikket. */
   readonly placeable?: boolean;
+  /** En til/fra-handling: om den er slået til (vises med flueben i menuer). */
+  checked?(ctx: EditorContext): boolean;
   isEnabled(ctx: EditorContext): boolean;
   run(ctx: EditorContext): EditorEffect | null;
 }

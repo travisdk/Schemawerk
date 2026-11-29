@@ -58,6 +58,17 @@ export const MESSAGES: Readonly<Record<string, MessageKind>> = {
   },
 };
 
+/**
+ * Reference til et andet forløb (UML "interaction use"): en ramme med
+ * mærket «ref» hen over et udsnit af deltagerne. Den er en kant fra den
+ * første til den sidste dækkede deltager, så den har sin plads i tiden som
+ * en besked (kan flyttes, rammes ind og slettes på samme måde).
+ */
+export const REF_EDGE = 'uml.ref';
+
+/** Dokumentindstilling (stilnøglen '@document'): aktiveringsbjælker slået fra. */
+export const ACTIVATIONS_KEY = 'activations';
+
 export const SEQUENCE_CONNECTION_KINDS: readonly ConnectionKind[] = Object.entries(MESSAGES).map(
   ([id, m]) => ({ id, label: m.label, hint: m.hint }),
 );
@@ -73,6 +84,8 @@ export interface FragmentOperator {
   readonly branches: boolean;
   /** Om man straks skal skrive en betingelse, når rammen oprettes. */
   readonly guard: boolean;
+  /** Teksten er et navn (vises uden [ ]), ikke en betingelse. */
+  readonly named?: boolean;
 }
 
 export const FRAGMENT_OPERATORS: Readonly<Record<string, FragmentOperator>> = {
@@ -82,4 +95,5 @@ export const FRAGMENT_OPERATORS: Readonly<Record<string, FragmentOperator>> = {
   par: { label: 'par – parallelt', branches: true, guard: false },
   break: { label: 'break – afbryd', branches: false, guard: true },
   critical: { label: 'critical – kritisk region', branches: false, guard: false },
+  group: { label: 'group – gruppe med navn', branches: false, guard: true, named: true },
 };

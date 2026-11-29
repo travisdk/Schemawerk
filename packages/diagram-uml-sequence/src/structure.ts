@@ -5,7 +5,9 @@ import {
   FRAGMENT_NODE,
   FRAGMENT_OPERATORS,
   MESSAGES,
+  ASYNC_MESSAGE,
   PARTICIPANT_NODE,
+  REF_EDGE,
   REPLY_MESSAGE,
   SEQ_ACTOR_NODE,
   SYNC_MESSAGE,
@@ -50,8 +52,9 @@ const inOf = (data: Record<string, unknown>): string | null =>
 export function sequenceStructure(doc: DiagramDocument): SequenceStructure {
   const participants = doc.nodes.filter(isParticipant);
   const ids = new Set(participants.map((p) => p.id));
+  // Beskeder og ref-rammer: hver har sin række i tiden.
   const messages = doc.edges.filter(
-    (e) => MESSAGES[e.type] && ids.has(e.source) && ids.has(e.target),
+    (e) => (MESSAGES[e.type] || e.type === REF_EDGE) && ids.has(e.source) && ids.has(e.target),
   );
   const rowOf = new Map(messages.map((m, i) => [m.id, i]));
   const nodeById = new Map(doc.nodes.map((n) => [n.id, n]));
@@ -179,29 +182,85 @@ export interface Activation {
   readonly self: boolean;
 }
 
+/** Synkrone kald (række) → rækken for deres svar (uanset aktiveringsbjælker). */
+export function callReplies(messages: readonly DiagramEdge[]): Map<number, number> {
+  const open = new Map<string, number[]>();
+  const result = new Map<number, number>();
+  messages.forEach((m, row) => {
+    if (m.type === SYNC_MESSAGE && m.source !== m.target) {
+      open.set(m.target, [...(open.get(m.target) ?? []), row]);
+    } else if (m.type === REPLY_MESSAGE && m.source !== m.target) {
+      const start = open.get(m.source)?.pop();
+      if (start !== undefined) result.set(start, row);
+    }
+  });
+  return result;
+}
+
 /**
- * Aktiveringer udledes af beskederne: en synkron besked aktiverer modtageren,
- * og et svar fra den afslutter dens inderste aktivering. Et synkront kald til
- * sig selv giver en kort, indlejret bjælke.
+ * Om en besked aktiverer modtageren. Standard: synkrone kald ja, asynkrone
+ * nej; `data.activate` (true/false) ændrer det for den enkelte besked.
+ */
+export function activates(m: DiagramEdge): boolean {
+  if (m.type !== SYNC_MESSAGE && m.type !== ASYNC_MESSAGE) return false;
+  const own = m.data.activate;
+  return typeof own === 'boolean' ? own : m.type === SYNC_MESSAGE;
+}
+
+/** Kan beskeden have en aktiveringsbjælke (og dermed slås til og fra)? */
+export function canActivate(m: DiagramEdge): boolean {
+  return m.type === SYNC_MESSAGE || m.type === ASYNC_MESSAGE;
+}
+
+/**
+ * Aktiveringer udledes af beskederne: en aktiverende besked (normalt et
+ * synkront kald) aktiverer modtageren, og et svar fra den afslutter dens
+ * inderste aktivering. Et kald til sig selv giver en kort, indlejret bjælke.
+ * Et synkront kald uden aktivering parres stadig med sit svar, så svaret
+ * ikke afslutter en anden bjælke.
  */
 export function computeActivations(messages: readonly DiagramEdge[]): Activation[] {
-  const open = new Map<string, { startRow: number; depth: number }[]>();
+  const open = new Map<string, { startRow: number; depth: number; real: boolean }[]>();
   const result: Activation[] = [];
+  const depthOf = (id: string) => (open.get(id) ?? []).filter((b) => b.real).length;
   messages.forEach((m, row) => {
-    if (m.type === SYNC_MESSAGE && m.source === m.target) {
-      const depth = open.get(m.source)?.length ?? 0;
-      result.push({ participant: m.source, startRow: row, endRow: row, depth, self: true });
-    } else if (m.type === SYNC_MESSAGE) {
+    if (m.type === REF_EDGE) return;
+    if (canActivate(m) && m.source === m.target) {
+      if (activates(m))
+        result.push({
+          participant: m.source,
+          startRow: row,
+          endRow: row,
+          depth: depthOf(m.source),
+          self: true,
+        });
+    } else if (m.type === SYNC_MESSAGE || (m.type === ASYNC_MESSAGE && activates(m))) {
       const stack = open.get(m.target) ?? [];
-      stack.push({ startRow: row, depth: stack.length });
+      const real = activates(m);
+      stack.push({ startRow: row, depth: depthOf(m.target), real });
       open.set(m.target, stack);
     } else if (m.type === REPLY_MESSAGE && m.source !== m.target) {
       const bar = open.get(m.source)?.pop();
-      if (bar) result.push({ participant: m.source, ...bar, endRow: row, self: false });
+      if (bar?.real)
+        result.push({
+          participant: m.source,
+          startRow: bar.startRow,
+          depth: bar.depth,
+          endRow: row,
+          self: false,
+        });
     }
   });
   for (const [participant, stack] of open) {
-    for (const bar of stack) result.push({ participant, ...bar, endRow: null, self: false });
+    for (const bar of stack)
+      if (bar.real)
+        result.push({
+          participant,
+          startRow: bar.startRow,
+          depth: bar.depth,
+          endRow: null,
+          self: false,
+        });
   }
   return result.sort((a, b) => a.startRow - b.startRow || a.depth - b.depth);
 }

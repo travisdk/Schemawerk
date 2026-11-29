@@ -37,9 +37,9 @@ export function FragmentNode(props: DiagramNodeProps) {
       <div
         className={d.guard ? 'seq-guard dmx-hit' : 'seq-guard seq-guard-empty dmx-hit'}
         style={{ left: guardLeft, height: SEQ_STYLE.tabHeight, font: cssFont(SEQ_STYLE.guardFont) }}
-        title="Betingelse (Enter for at redigere)"
+        title={d.named ? 'Navn (Enter for at redigere)' : 'Betingelse (Enter for at redigere)'}
       >
-        {d.guard ? `[${d.guard}]` : fragment ? '' : '[else]'}
+        {d.guard ? (d.named ? d.guard : `[${d.guard}]`) : fragment ? '' : '[else]'}
       </div>
       {editing && (
         <div className="seq-frame-editor" style={{ left: guardLeft }}>
@@ -49,7 +49,7 @@ export function FragmentNode(props: DiagramNodeProps) {
             font={SEQ_STYLE.guardFont}
             minWidth={160}
             align="left"
-            label="Betingelse"
+            label={d.named ? 'Navn' : 'Betingelse'}
             onCommit={onCommitText}
             onCancel={onCancelEdit}
             onTab={onTabFromEdit}
