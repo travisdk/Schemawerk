@@ -187,13 +187,13 @@ describe('kommandoer og tastatur', () => {
   it('nyt dokument og indsættelse efter den valgte deltager', () => {
     const doc = type.createEmptyDocument();
     expect(doc.nodes.map((n) => [n.type, n.text])).toEqual([
-      [SEQ_ACTOR_NODE, 'Bruger'],
+      [SEQ_ACTOR_NODE, 'User'],
       [PARTICIPANT_NODE, 'System'],
     ]);
     expect(doc.edges).toHaveLength(1);
     const first = doc.nodes[0]?.id ?? '';
     const next = press(doc, first, 'Insert').doc;
-    expect(next.nodes[1]?.text).toBe('Deltager');
+    expect(next.nodes[1]?.text).toBe('Participant');
     expect(type.validate(next)).toEqual([]);
   });
 
@@ -211,7 +211,7 @@ describe('PlantUML', () => {
     expect(toPlantUmlSequence(sample())).toBe(
       [
         '@startuml',
-        'title Unavngivet sekvensdiagram',
+        'title Untitled sequence diagram',
         'actor "Kunde" as P1',
         'participant "Shop" as P2',
         'participant "Lager" as P3',

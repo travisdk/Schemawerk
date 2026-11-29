@@ -26,6 +26,8 @@ import { findConnectTarget, type ConnectTarget } from './connect-target';
 import { useEditor, useEditorStore } from './context';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './flow-elements';
 import type { EditingState } from './store';
+import { t } from './messages';
+import { usePreferences } from './preferences';
 
 /** Hvad der blev højreklikket på, og hvor. */
 export interface ContextTarget {
@@ -160,6 +162,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
   const wrapper = useRef<HTMLDivElement>(null);
   const layout = useEditor((s) => s.layout);
   const doc = useEditor((s) => s.doc);
+  const preferences = usePreferences();
   const type = useEditor((s) => s.type);
   const measure = useEditor((s) => s.measure);
   const selection = useEditor((s) => s.selection);
@@ -216,7 +219,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
           const p = groupDrag.origin.get(id);
           return p ? moveNode(ctx, id, { x: p.x + dx, y: p.y + dy }) : null;
         },
-        'Flyt',
+        t('command.move'),
       );
       if (!combined) return layout;
       try {
@@ -486,7 +489,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
               const p = groupDrag.origin.get(id);
               return p ? moveNode(ctx, id, { x: p.x + dx, y: p.y + dy }) : null;
             },
-            'Flyt',
+            t('command.move'),
           );
         }
         setGroupDrag(null);
@@ -721,7 +724,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         zoomOnDoubleClick={false}
         minZoom={MIN_ZOOM}
         maxZoom={MAX_ZOOM}
-        colorMode="system"
+        colorMode={preferences.theme}
         proOptions={{ hideAttribution: true }}
       >
         {/* Diskret prikgitter, der følger med ved panorering og zoom. */}

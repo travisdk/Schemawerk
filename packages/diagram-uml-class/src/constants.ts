@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ConnectionKind } from '@schemawerk/core';
 import type { RelationStyle } from '@schemawerk/uml-common';
+import { t } from './messages';
 
 export const UML_CLASS_TYPE_ID = 'uml-class';
 export const CLASS_NODE = 'uml.class';
@@ -23,7 +24,7 @@ export interface RelationDefinition extends RelationStyle {
  */
 export const RELATIONS = {
   'uml.association': {
-    label: 'Association',
+    label: t('relation.association'),
     line: 'solid',
     sourceEnd: 'none',
     targetEnd: 'none',
@@ -32,7 +33,7 @@ export const RELATIONS = {
     arrange: 'none',
   },
   'uml.directed-association': {
-    label: 'Rettet association',
+    label: t('relation.directedAssociation'),
     line: 'solid',
     sourceEnd: 'none',
     targetEnd: 'arrow',
@@ -41,8 +42,8 @@ export const RELATIONS = {
     arrange: 'none',
   },
   'uml.generalization': {
-    label: 'Generalisering',
-    hint: 'underklasse → overklasse',
+    label: t('relation.generalization'),
+    hint: t('relation.generalizationHint'),
     line: 'solid',
     sourceEnd: 'none',
     targetEnd: 'triangle',
@@ -51,8 +52,8 @@ export const RELATIONS = {
     arrange: 'up',
   },
   'uml.realization': {
-    label: 'Realisering',
-    hint: 'klasse → interface',
+    label: t('relation.realization'),
+    hint: t('relation.realizationHint'),
     line: 'dashed',
     sourceEnd: 'none',
     targetEnd: 'triangle',
@@ -61,7 +62,7 @@ export const RELATIONS = {
     arrange: 'up',
   },
   'uml.dependency': {
-    label: 'Afhængighed',
+    label: t('relation.dependency'),
     line: 'dashed',
     sourceEnd: 'none',
     targetEnd: 'arrow',
@@ -70,8 +71,8 @@ export const RELATIONS = {
     arrange: 'none',
   },
   'uml.aggregation': {
-    label: 'Aggregering',
-    hint: 'helhed → del',
+    label: t('relation.aggregation'),
+    hint: t('relation.compositionHint'),
     line: 'solid',
     sourceEnd: 'diamond',
     targetEnd: 'none',
@@ -80,8 +81,8 @@ export const RELATIONS = {
     arrange: 'down',
   },
   'uml.composition': {
-    label: 'Komposition',
-    hint: 'helhed → del',
+    label: t('relation.composition'),
+    hint: t('relation.compositionHint'),
     line: 'solid',
     sourceEnd: 'filled-diamond',
     targetEnd: 'none',
@@ -90,7 +91,7 @@ export const RELATIONS = {
     arrange: 'down',
   },
   [NOTE_LINK]: {
-    label: 'Note-forbindelse',
+    label: t('relation.noteLink'),
     line: 'dashed',
     sourceEnd: 'none',
     targetEnd: 'none',

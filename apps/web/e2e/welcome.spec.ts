@@ -24,16 +24,16 @@ test('starter på velkomstskærmen med alle diagramtyper og uden lærred', async
   await expect(screen).toBeVisible();
   for (const label of [
     'Mind map',
-    'UML-klassediagram',
-    'UML-use case-diagram',
-    'UML-tilstandsdiagram',
-    'UML-aktivitetsdiagram',
-    'UML-sekvensdiagram',
+    'UML class diagram',
+    'UML use case diagram',
+    'UML state diagram',
+    'UML activity diagram',
+    'UML sequence diagram',
   ]) {
     await expect(screen.getByRole('button', { name: label, exact: true })).toBeVisible();
   }
-  await expect(screen.getByRole('button', { name: /Åbn fil/ })).toBeVisible();
-  await expect(screen.getByRole('button', { name: 'Importér' })).toBeVisible();
+  await expect(screen.getByRole('button', { name: /Open file/ })).toBeVisible();
+  await expect(screen.getByRole('button', { name: 'Import' })).toBeVisible();
   await expect(page.locator('.react-flow')).toHaveCount(0);
   await expect(page.getByRole('toolbar')).toHaveCount(0);
   await expect(page).toHaveTitle('Schemawerk');
@@ -41,7 +41,7 @@ test('starter på velkomstskærmen med alle diagramtyper og uden lærred', async
 
 test('valg af diagramtype åbner et tomt diagram med fokus på lærredet', async ({ page }) => {
   await page.goto('/');
-  await welcome(page).getByRole('button', { name: 'UML-klassediagram', exact: true }).click();
+  await welcome(page).getByRole('button', { name: 'UML class diagram', exact: true }).click();
   await expect(welcome(page)).toHaveCount(0);
   await expect(page.getByRole('toolbar')).toBeVisible();
   await expect
@@ -50,16 +50,16 @@ test('valg af diagramtype åbner et tomt diagram med fokus på lærredet', async
   await expect(page).toHaveTitle(/– Schemawerk$/);
   // Tastaturet virker straks: Insert opretter en klasse og starter redigering af navnet.
   await page.keyboard.press('Insert');
-  await expect(page.getByRole('textbox', { name: 'Klassenavn' })).toBeFocused();
+  await expect(page.getByRole('textbox', { name: 'Class name' })).toBeFocused();
 });
 
 test('importér fra velkomstskærmen', async ({ page }) => {
   await page.goto('/');
-  await welcome(page).getByRole('button', { name: 'Importér' }).click();
-  await page.getByRole('menuitem', { name: /^Markdown-outline/ }).click();
+  await welcome(page).getByRole('button', { name: 'Import' }).click();
+  await page.getByRole('menuitem', { name: /^Markdown outline/ }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').fill(SAMPLE);
-  await dialog.getByRole('button', { name: 'Importér', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(welcome(page)).toHaveCount(0);
   await expectOutline(page, SAMPLE);
 });
@@ -86,7 +86,7 @@ for (const how of ['knap', 'genvej'] as const) {
     const chooser = page.waitForEvent('filechooser');
     if (how === 'knap')
       await welcome(page)
-        .getByRole('button', { name: /Åbn fil/ })
+        .getByRole('button', { name: /Open file/ })
         .click();
     else await page.keyboard.press('Control+o');
     await (await chooser).setFiles(file);
@@ -106,7 +106,7 @@ test('autosave gemmer ikke velkomstskærmens pladsholder', async ({ page }) => {
   // Ctrl+N og indsæt gør intet på velkomstskærmen.
   await page.keyboard.press('Control+n');
   await expect(welcome(page)).toBeVisible();
-  expect(await outline(page)).toBe('# Central idé\n');
+  expect(await outline(page)).toBe('# Central idea\n');
 });
 
 test('velkomstpanelet er centreret, og toppen er synlig i et lavt vindue', async ({ page }) => {
@@ -122,41 +122,41 @@ test('velkomstpanelet er centreret, og toppen er synlig i et lavt vindue', async
   await page.setViewportSize({ width: 900, height: 360 });
   const low = await panel.boundingBox();
   expect(low?.y).toBeGreaterThanOrEqual(0);
-  await expect(page.getByRole('heading', { name: 'Velkommen til Schemawerk' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Welcome to Schemawerk' })).toBeInViewport();
 });
 
 test('Startside-knappen vender tilbage til velkomstskærmen', async ({ page }) => {
   await page.goto('/');
-  await welcome(page).getByRole('button', { name: 'UML-klassediagram', exact: true }).click();
+  await welcome(page).getByRole('button', { name: 'UML class diagram', exact: true }).click();
   await expect(page.getByRole('toolbar')).toBeVisible();
-  await page.getByRole('button', { name: 'Startside' }).click();
+  await page.getByRole('button', { name: 'Start page' }).click();
   await expect(welcome(page)).toBeVisible();
   await expect(page.getByRole('toolbar')).toHaveCount(0);
   await expect(page).toHaveTitle('Schemawerk');
   await welcome(page).getByRole('button', { name: 'Mind map', exact: true }).click();
-  await expect(node(page, 'Central idé')).toBeVisible();
+  await expect(node(page, 'Central idea')).toBeVisible();
 });
 
 test('Startside med ugemte ændringer spørger først og glemmer autosave', async ({ page }) => {
   await page.goto('/');
   await welcome(page).getByRole('button', { name: 'Mind map', exact: true }).click();
-  await expect(node(page, 'Central idé')).toBeVisible();
+  await expect(node(page, 'Central idea')).toBeVisible();
   await page.keyboard.press('Tab');
   await typeAndCommit(page, 'Ny gren');
-  await expect(page.getByLabel('Ugemte ændringer')).toBeVisible();
+  await expect(page.getByLabel('Unsaved changes')).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('schemawerk.autosave.v1')))
     .not.toBeNull();
 
   // Fortryd: dokumentet bliver.
   confirmAnswer = false;
-  await page.getByRole('button', { name: 'Startside' }).click();
+  await page.getByRole('button', { name: 'Start page' }).click();
   await expect(page.getByRole('toolbar')).toBeVisible();
   await expect(welcome(page)).toHaveCount(0);
 
   // Kassér: velkomstskærmen, og en genindlæsning åbner ikke det lukkede dokument.
   confirmAnswer = true;
-  await page.getByRole('button', { name: 'Startside' }).click();
+  await page.getByRole('button', { name: 'Start page' }).click();
   await expect(welcome(page)).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('schemawerk.autosave.v1'))).toBeNull();
   await page.waitForTimeout(600);

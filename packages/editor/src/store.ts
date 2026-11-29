@@ -23,6 +23,7 @@ import {
 import { combineEffects } from './combine';
 import type { FileRef } from './platform';
 import type { EditorDiagramType, EditorRegistry } from './types';
+import { t } from './messages';
 
 export interface EditingState {
   readonly nodeId: string;
@@ -139,7 +140,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
   const measure = options.measure ?? estimateTextWidth;
   const resolveType = (doc: DiagramDocument): EditorDiagramType => {
     const type = registry.get(doc.diagramType);
-    if (!type) throw new Error(`Ukendt diagramtype "${doc.diagramType}"`);
+    if (!type) throw new Error(t('error.unknownDiagramType', { type: doc.diagramType }));
     return type;
   };
   const initialDoc = options.initialDocument ?? registry.defaultType.createEmptyDocument();
@@ -213,7 +214,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
               selectionAfter: selection,
             }));
           } catch (error) {
-            get().notify('error', `Handlingen kunne ikke udføres: ${(error as Error).message}`);
+            get().notify('error', t('notice.actionFailed', { message: (error as Error).message }));
             return false;
           }
         }

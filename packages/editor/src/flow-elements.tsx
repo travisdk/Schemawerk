@@ -18,6 +18,7 @@ import {
 import { useEditor, useEditorStore } from './context';
 import { NodeTextEditor } from './NodeTextEditor';
 import type { DiagramNodeProps } from './types';
+import { t } from './messages';
 
 export interface FlowNodeData extends Record<string, unknown> {
   readonly node: DiagramNode;
@@ -142,7 +143,7 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
               type="source"
               position={side.position}
               className={`dmx-connector dmx-connector-${side.id}`}
-              title="Træk for at forbinde"
+              title={t('node.dragToConnect')}
             />
           ))}
         </>

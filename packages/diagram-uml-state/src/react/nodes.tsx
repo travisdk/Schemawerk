@@ -4,6 +4,7 @@ import type { DiagramNodeProps } from '@schemawerk/editor';
 import { FieldForm, useClickedField } from '@schemawerk/uml-common/react';
 import { formatStateText } from '../commands';
 import { STATE_STYLE, stateNodeData } from '../layout';
+import { t } from '../messages';
 
 export function StateNode(props: DiagramNodeProps) {
   const { layout, selected, dropTarget, editing, onCommitText, onCancelEdit } = props;
@@ -54,15 +55,15 @@ export function StateNode(props: DiagramNodeProps) {
   );
   const form = editing && (
     <FieldForm
-      title="Tilstand"
-      fields={[{ id: 'name', label: 'Tilstandsnavn', value: d.name, primary: true }]}
+      title={t('form.title')}
+      fields={[{ id: 'name', label: t('form.name'), value: d.name, primary: true }]}
       lists={[
         {
           id: 'activities',
-          label: 'Aktiviteter',
-          itemLabel: 'Aktivitet',
+          label: t('form.activities'),
+          itemLabel: t('form.activity'),
           items: d.activities,
-          placeholder: 'entry / handling',
+          placeholder: t('form.activityPlaceholder'),
         },
       ]}
       {...(clicked.recent() ? { focus: clicked.recent() } : {})}
@@ -91,7 +92,7 @@ export function StateNode(props: DiagramNodeProps) {
       >
         <div
           className="st-composite-header dmx-hit"
-          title="Træk for at flytte tilstanden med indhold"
+          title={t('node.dragComposite')}
           style={{ height: d.header }}
         >
           {header}

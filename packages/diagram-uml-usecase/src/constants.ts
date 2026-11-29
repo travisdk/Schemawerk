@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ConnectionKind } from '@schemawerk/core';
 import type { EdgeAppearance } from '@schemawerk/uml-common';
+import { t } from './messages';
 
 export const UML_USECASE_TYPE_ID = 'uml-usecase';
 export const ACTOR_NODE = 'uml.actor';
@@ -19,25 +20,25 @@ export interface UseCaseRelation extends EdgeAppearance {
 
 export const USECASE_RELATIONS: Readonly<Record<string, UseCaseRelation>> = {
   [ASSOCIATION]: {
-    label: 'Association',
-    hint: 'aktør — use case',
+    label: t('relation.association'),
+    hint: t('relation.associationHint'),
     style: { line: 'solid', sourceEnd: 'none', targetEnd: 'none', labels: 'name' },
   },
   [INCLUDE]: {
-    label: 'Include',
-    hint: 'use case → inkluderet',
+    label: t('relation.include'),
+    hint: t('relation.includeHint'),
     style: { line: 'dashed', sourceEnd: 'none', targetEnd: 'arrow', labels: 'none' },
     fixedLabel: '«include»',
   },
   [EXTEND]: {
-    label: 'Extend',
-    hint: 'udvidelse → udvidet',
+    label: t('relation.extend'),
+    hint: t('relation.extendHint'),
     style: { line: 'dashed', sourceEnd: 'none', targetEnd: 'arrow', labels: 'none' },
     fixedLabel: '«extend»',
   },
   [GENERALIZATION]: {
-    label: 'Generalisering',
-    hint: 'specialisering → generel',
+    label: t('relation.generalization'),
+    hint: t('relation.generalizationHint'),
     style: { line: 'solid', sourceEnd: 'none', targetEnd: 'triangle', labels: 'none' },
   },
 };

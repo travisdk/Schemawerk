@@ -26,6 +26,7 @@ import {
   START_NODE,
 } from './constants';
 import { laneExtra, laneOf, layoutActivityDiagram, measureActivityNode } from './layout';
+import { t } from './messages';
 
 export interface AddOptions {
   readonly id?: string;
@@ -38,9 +39,9 @@ export interface AddOptions {
 export function addActivityNode(doc: DiagramDocument, type: string, options: AddOptions) {
   const text =
     type === ACTION_NODE
-      ? (options.text ?? 'Handling')
+      ? (options.text ?? t('default.action'))
       : type === LANE_NODE
-        ? (options.text ?? 'Bane')
+        ? (options.text ?? t('default.lane'))
         : '';
   const size = measureActivityNode({ id: '?', type, text, data: {} });
   const occupied = [...layoutActivityDiagram(doc).nodes.values()].filter(
@@ -98,7 +99,7 @@ export function moveActivityElement(doc: DiagramDocument, id: string, to: Point)
     // Den gemte position er banens venstre kant uden den ekstra bredde.
     const stored = { x: current.x + laneExtra(node).left, y: current.y };
     const self = moveNodeTo(doc, id, { x: stored.x + dx, y: stored.y + dy });
-    return composite('Flyt bane', [...(self ? [self] : []), ...moves]);
+    return composite(t('command.moveLane'), [...(self ? [self] : []), ...moves]);
   }
   const commands: Command[] = [];
   const moved = moveNodeTo(doc, id, to);
@@ -116,9 +117,9 @@ export function moveActivityElement(doc: DiagramDocument, id: string, to: Point)
       });
       if (keep) commands.push(keep);
     }
-    commands.push(setNodeData(id, 'lane', after ?? undefined, 'Flyt'));
+    commands.push(setNodeData(id, 'lane', after ?? undefined, t('command.move')));
   }
-  return commands.length > 0 ? composite('Flyt', commands) : null;
+  return commands.length > 0 ? composite(t('command.move'), commands) : null;
 }
 
 export function deleteActivityElement(doc: DiagramDocument, id: string): Command | null {
@@ -126,9 +127,9 @@ export function deleteActivityElement(doc: DiagramDocument, id: string): Command
   if (node?.type !== LANE_NODE) return deleteElement(doc, id);
   const release = doc.nodes
     .filter((n) => laneOf(n) === id)
-    .map((n) => setNodeData(n.id, 'lane', undefined, 'Slet bane'));
+    .map((n) => setNodeData(n.id, 'lane', undefined, t('command.deleteLane')));
   const remove = deleteElement(doc, id);
-  return remove ? composite('Slet bane', [...release, remove]) : null;
+  return remove ? composite(t('command.deleteLane'), [...release, remove]) : null;
 }
 
 export function canFlow(doc: DiagramDocument, sourceId: string, targetId: string): boolean {
@@ -186,7 +187,7 @@ export function setGuard(doc: DiagramDocument, edgeId: string, text: string): Co
   const current = typeof edge.data.label === 'string' ? edge.data.label : '';
   return wanted === current
     ? null
-    : setEdgeData(edgeId, 'label', wanted || undefined, 'Redigér vagt');
+    : setEdgeData(edgeId, 'label', wanted || undefined, t('command.editGuard'));
 }
 
 /**
@@ -205,8 +206,8 @@ export function resizeLane(doc: DiagramDocument, id: string, bounds: Rect): Comm
   const right = Math.max(0, snap(bounds.x + bounds.width - contentRight));
   const commands: Command[] = [];
   if (left !== extra.left)
-    commands.push(setNodeData(id, 'padLeft', left || undefined, 'Banens bredde'));
+    commands.push(setNodeData(id, 'padLeft', left || undefined, t('command.laneWidth')));
   if (right !== extra.right)
-    commands.push(setNodeData(id, 'padRight', right || undefined, 'Banens bredde'));
-  return commands.length > 0 ? composite('Banens bredde', commands) : null;
+    commands.push(setNodeData(id, 'padRight', right || undefined, t('command.laneWidth')));
+  return commands.length > 0 ? composite(t('command.laneWidth'), commands) : null;
 }

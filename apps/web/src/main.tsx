@@ -10,6 +10,9 @@ import { umlStateDiagramType } from '@schemawerk/diagram-uml-state/react';
 import { umlUseCaseDiagramType } from '@schemawerk/diagram-uml-usecase/react';
 import {
   SchemawerkEditor,
+  activeLanguage,
+  applyTheme,
+  getPreferences,
   loadEditorFonts,
   type EditorApi,
   type EditorStatus,
@@ -75,8 +78,12 @@ function App() {
   );
 }
 
+// Tema og sprog før første tegning, så der ikke blinker et forkert tema.
+applyTheme(getPreferences().theme);
+document.documentElement.lang = activeLanguage();
+
 const container = document.getElementById('root');
-if (!container) throw new Error('Mangler #root');
+if (!container) throw new Error('Missing #root');
 const root = createRoot(container);
 // Skriften indlæses først, så tekstmålingen (og dermed layoutet) passer fra start.
 void loadEditorFonts().then(() =>

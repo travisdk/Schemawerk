@@ -274,7 +274,7 @@ describe('PlantUML', () => {
       [
         '@startuml',
         'left to right direction',
-        'title Unavngivet use case-diagram',
+        'title Untitled use case diagram',
         'actor "Kunde" as A1',
         'actor "VIP" as A2',
         'rectangle "Webshop" {',
@@ -347,9 +347,9 @@ describe('validering og SVG', () => {
     const messages = validateUseCaseDiagram(bad)
       .map((i) => i.message)
       .join('\n');
-    expect(messages).toMatch(/Kun use cases/);
-    expect(messages).toMatch(/Peger ikke på en systemgrænse/);
-    expect(messages).toMatch(/kan ikke forbinde/);
+    expect(messages).toMatch(/Only use cases/);
+    expect(messages).toMatch(/Does not point to a system boundary/);
+    expect(messages).toMatch(/cannot connect/);
   });
 
   it('tegner system bagerst, ellipser, aktører og relationer', () => {

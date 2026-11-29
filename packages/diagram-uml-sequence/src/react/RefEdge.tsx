@@ -7,6 +7,7 @@ import { encodeRefForm } from '../commands';
 import { refGeometry, SEQ_STYLE, type RefGeometry } from '../layout';
 import { isParticipant } from '../structure';
 import { fragmentTabPath } from '../svg';
+import { t } from '../messages';
 
 function RefForm({ props, geometry: g }: { props: DiagramEdgeProps; geometry: RefGeometry }) {
   const participants = props.doc.nodes.filter(isParticipant);
@@ -67,22 +68,22 @@ function RefForm({ props, geometry: g }: { props: DiagramEdgeProps; geometry: Re
         onPointerDown={(e) => e.stopPropagation()}
       >
         <label>
-          <span>Forløb (ref)</span>
+          <span>{t('ref.caption')}</span>
           <input
-            aria-label="Navn på forløbet"
+            aria-label={t('ref.nameLabel')}
             value={label}
             size={22}
-            placeholder="fx Log ind"
+            placeholder={t('ref.namePlaceholder')}
             onChange={(e) => setLabel(e.target.value)}
           />
         </label>
         <label>
-          <span>Fra</span>
-          {choose(from, setFrom, 'Dækker fra deltager')}
+          <span>{t('ref.from')}</span>
+          {choose(from, setFrom, t('ref.coversFrom'))}
         </label>
         <label>
-          <span>Til</span>
-          {choose(to, setTo, 'Dækker til deltager')}
+          <span>{t('ref.to')}</span>
+          {choose(to, setTo, t('ref.coversTo'))}
         </label>
       </div>
     </EdgeLabelRenderer>
@@ -138,7 +139,7 @@ export function RefEdge(props: DiagramEdgeProps) {
           <div
             className="uml-edge-tools nodrag nopan"
             role="toolbar"
-            aria-label="ref"
+            aria-label={t('ref.toolbar')}
             style={{
               transform: `translate(-100%, -50%) translate(${g.x + g.width - 6}px, ${g.y}px)`,
             }}
@@ -149,8 +150,8 @@ export function RefEdge(props: DiagramEdgeProps) {
             <button
               type="button"
               className="uml-edge-tool"
-              aria-label="Redigér ref"
-              title="Navn og dækkede deltagere"
+              aria-label={t('ref.edit')}
+              title={t('ref.editTitle')}
               onMouseDown={keepFocus}
               onClick={() => {
                 setHovered(false);
@@ -162,8 +163,8 @@ export function RefEdge(props: DiagramEdgeProps) {
             <button
               type="button"
               className="uml-edge-tool uml-edge-tool-danger"
-              aria-label="Slet ref"
-              title="Slet (Delete)"
+              aria-label={t('ref.delete')}
+              title={t('ref.deleteTitle')}
               onMouseDown={keepFocus}
               onClick={() => {
                 setHovered(false);

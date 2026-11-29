@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { docState, importOutline, node, openApp, useFallbackFileApi } from './helpers';
 
 async function exportMermaid(page: Page) {
-  await page.getByRole('button', { name: 'Eksportér' }).click();
+  await page.getByRole('button', { name: 'Export' }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('menuitem', { name: /^Mermaid/ }).click();
   const download = await pending;
@@ -35,7 +35,7 @@ test('klassediagram: importerer og eksporterer Mermaid', async ({ page }) => {
       '  Kunde "1" --> "*" Ordre : afgiver',
       '  Ordre ..> Betaling',
     ].join('\n'),
-    'Mermaid (klasse)',
+    'Mermaid (class)',
   );
   await expect(node(page, 'Betaling')).toBeAttached();
   const doc = await docState(page);
@@ -52,11 +52,12 @@ test('tilstandsdiagram: importerer og eksporterer Mermaid', async ({ page }) => 
   await importOutline(
     page,
     'stateDiagram-v2\n  [*] --> Klar\n  Klar --> Kører : start\n  Kører : do / kør\n  Kører --> [*]',
-    'Mermaid (tilstand)',
+    'Mermaid (state)',
   );
   await expect(node(page, 'Kører')).toBeAttached();
   const exported = await exportMermaid(page);
-  expect(exported.name).toBe('Tilstandsdiagram.mmd');
+  // WebKit erstatter mellemrum i download-navne med _.
+  expect(exported.name).toMatch(/^State[ _]diagram\.mmd$/);
   expect(exported.text).toContain('stateDiagram-v2');
   expect(exported.text).toContain('  S2 : do / kør');
   expect(exported.text).toContain('  S1 --> S2 : start');
@@ -78,7 +79,7 @@ test('sekvensdiagram: importerer og eksporterer Mermaid med rammer og aktivering
       '    W-)K: beklager',
       '  end',
     ].join('\n'),
-    'Mermaid (sekvens)',
+    'Mermaid (sequence)',
   );
   await expect(node(page, 'Webshop')).toBeAttached();
   await expect(page.locator('.seq-tab')).toHaveText('alt');
@@ -87,7 +88,7 @@ test('sekvensdiagram: importerer og eksporterer Mermaid med rammer og aktivering
   expect(exported.text).toBe(
     [
       '---',
-      'title: Sekvensdiagram',
+      'title: Sequence diagram',
       '---',
       'sequenceDiagram',
       '  actor P1 as Kunde',

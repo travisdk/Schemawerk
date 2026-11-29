@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+
+/** Engelske tekster for @schemawerk/core (reference og fallback for andre sprog). */
+export const en = {
+  'command.insertNode': 'Insert node',
+  'command.removeNode': 'Delete node',
+  'command.insertEdge': 'Insert edge',
+  'command.removeEdge': 'Delete edge',
+  'command.setEdgeType': 'Change relation',
+  'command.updateEdge': 'Update edge',
+  'command.setNodeText': 'Edit text',
+  'command.updateNode': 'Update node',
+  'command.setStyle': 'Change style',
+  'command.setMetadata': 'Update document',
+  'error.nodeNotFound': 'Node does not exist: {id}',
+  'error.edgeNotFound': 'Edge does not exist: {id}',
+  'error.nodeIdExists': 'Node id already exists: {id}',
+  'error.edgeIdExists': 'Edge id already exists: {id}',
+  'error.unknownNode': 'Unknown node: {id}',
+  'error.unknownDiagramType': 'Unknown diagram type "{type}"',
+  'validation.duplicateNodeId': 'Duplicate node id "{id}"',
+  'validation.duplicateId': 'Duplicate id "{id}"',
+  'validation.unknownSource': 'Unknown source node "{id}"',
+  'validation.unknownTarget': 'Unknown target node "{id}"',
+  'validation.styleForUnknown': 'Style for unknown element "{id}"',
+  'validation.mustBeString': 'Must be a string',
+  'validation.mustBeJsonObject': 'Must be a JSON object',
+  'validation.mustBeObject': 'Must be an object',
+  'validation.mustBeList': 'Must be a list',
+  'file.invalidJson': 'Invalid JSON: {message}',
+  'file.mustBeObject': 'The file must contain a JSON object',
+  'file.notSchemawerk': 'Not a Schemawerk file',
+  'file.missingVersion': 'Missing valid schemaVersion',
+  'file.tooNew':
+    'The file was made with a newer version of Schemawerk (schema {version}); this version supports up to {supported}',
+  'file.noMigration': 'No migration from version {version}',
+};

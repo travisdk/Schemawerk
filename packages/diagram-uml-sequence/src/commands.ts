@@ -17,8 +17,9 @@ import { ACTIVATIONS_KEY, MESSAGES, PARTICIPANT_NODE, REF_EDGE, SYNC_MESSAGE } f
 import { moveMessage } from './fragments';
 import { layoutSequenceDiagram } from './layout';
 import { activates, canActivate, isParticipant } from './structure';
+import { t } from './messages';
 
-export function nextParticipantName(doc: DiagramDocument, base = 'Deltager'): string {
+export function nextParticipantName(doc: DiagramDocument, base = t('default.participant')): string {
   const names = new Set(doc.nodes.map((n) => n.text));
   if (!names.has(base)) return base;
   for (let i = 2; ; i++) if (!names.has(`${base} ${i}`)) return `${base} ${i}`;
@@ -32,9 +33,17 @@ export function addParticipant(
 ): { command: Command; nodeId: string } {
   const nodeId = options.id ?? createId('n');
   const text =
-    options.text ?? nextParticipantName(doc, type === PARTICIPANT_NODE ? 'Deltager' : 'Aktør');
+    options.text ??
+    nextParticipantName(
+      doc,
+      type === PARTICIPANT_NODE ? t('default.participant') : t('default.actor'),
+    );
   return {
-    command: insertNode({ id: nodeId, type, text, data: {} }, options.index, 'Ny deltager'),
+    command: insertNode(
+      { id: nodeId, type, text, data: {} },
+      options.index,
+      t('command.newParticipant'),
+    ),
     nodeId,
   };
 }
@@ -70,7 +79,7 @@ export function addMessage(
         },
       },
       afterIndex >= 0 ? afterIndex + 1 : undefined,
-      'Ny besked',
+      t('command.newMessage'),
     ),
     edgeId,
   };
@@ -106,7 +115,7 @@ export function reorderParticipant(
   const target = participants[to];
   if (from < 0 || from === to || !target) return null;
   const docIndex = doc.nodes.findIndex((n) => n.id === target.id);
-  return reorderNode(doc, id, docIndex, 'Flyt deltager');
+  return reorderNode(doc, id, docIndex, t('command.moveParticipant'));
 }
 
 export function shiftParticipant(doc: DiagramDocument, id: string, delta: -1 | 1): Command | null {
@@ -122,7 +131,7 @@ export function shiftMessage(doc: DiagramDocument, id: string, delta: -1 | 1): C
 export function changeMessageKind(doc: DiagramDocument, id: string, kind: string): Command | null {
   const edge = doc.edges.find((e) => e.id === id);
   if (!edge || edge.type === kind || !MESSAGES[kind]) return null;
-  return setEdgeType(id, kind, 'Skift beskedtype');
+  return setEdgeType(id, kind, t('command.changeMessageType'));
 }
 
 export function renameParticipant(doc: DiagramDocument, id: string, text: string): Command | null {
@@ -146,7 +155,7 @@ export function setMessageLabel(doc: DiagramDocument, id: string, text: string):
   const current = typeof edge.data.label === 'string' ? edge.data.label : '';
   return wanted === current
     ? null
-    : setEdgeData(id, 'label', wanted || undefined, 'Redigér besked');
+    : setEdgeData(id, 'label', wanted || undefined, t('command.editMessage'));
 }
 
 /**
@@ -181,7 +190,7 @@ export function addRef(
         },
       },
       afterIndex >= 0 ? afterIndex + 1 : undefined,
-      'Ny ref',
+      t('command.newRef'),
     ),
     edgeId,
   };
@@ -227,12 +236,13 @@ export function setRefText(doc: DiagramDocument, id: string, text: string): Comm
   const commands: Command[] = [];
   if (source !== edge.source || target !== edge.target) {
     commands.push(
-      removeEdge(id, 'Redigér ref'),
-      insertEdge({ ...edge, source, target }, index, 'Redigér ref'),
+      removeEdge(id, t('command.editRef')),
+      insertEdge({ ...edge, source, target }, index, t('command.editRef')),
     );
   }
-  if (label !== current) commands.push(setEdgeData(id, 'label', label || undefined, 'Redigér ref'));
-  return commands.length > 0 ? composite('Redigér ref', commands) : null;
+  if (label !== current)
+    commands.push(setEdgeData(id, 'label', label || undefined, t('command.editRef')));
+  return commands.length > 0 ? composite(t('command.editRef'), commands) : null;
 }
 
 /** Slår aktiveringsbjælken for en besked til eller fra (standarden gemmes ikke). */
@@ -248,7 +258,7 @@ export function setMessageActivation(
     id,
     'activate',
     on === standard ? undefined : on,
-    on ? 'Aktivering til' : 'Aktivering fra',
+    on ? t('command.activationOn') : t('command.activationOff'),
   );
 }
 
@@ -261,6 +271,6 @@ export function setActivationsShown(doc: DiagramDocument, shown: boolean): Comma
   return setStyle(
     '@document',
     shown ? rest : { ...rest, [ACTIVATIONS_KEY]: 'off' },
-    shown ? 'Vis aktiveringer' : 'Skjul aktiveringer',
+    shown ? t('command.showActivations') : t('command.hideActivations'),
   );
 }

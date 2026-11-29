@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, JsonValue } from './model';
+import { t } from './messages';
 
 export interface ValidationIssue {
   /** JSON-sti-agtig placering, fx "nodes[2].text". */
@@ -37,25 +38,37 @@ export function validateStructure(doc: DiagramDocument): ValidationIssue[] {
   const nodeIds = new Set<string>();
   doc.nodes.forEach((node, i) => {
     if (nodeIds.has(node.id))
-      issues.push({ path: `nodes[${i}].id`, message: `Dublet node-id "${node.id}"` });
+      issues.push({
+        path: `nodes[${i}].id`,
+        message: t('validation.duplicateNodeId', { id: node.id }),
+      });
     nodeIds.add(node.id);
   });
   const edgeIds = new Set<string>();
   doc.edges.forEach((edge, i) => {
     if (edgeIds.has(edge.id) || nodeIds.has(edge.id)) {
-      issues.push({ path: `edges[${i}].id`, message: `Dublet id "${edge.id}"` });
+      issues.push({
+        path: `edges[${i}].id`,
+        message: t('validation.duplicateId', { id: edge.id }),
+      });
     }
     edgeIds.add(edge.id);
     if (!nodeIds.has(edge.source)) {
-      issues.push({ path: `edges[${i}].source`, message: `Ukendt kilde-node "${edge.source}"` });
+      issues.push({
+        path: `edges[${i}].source`,
+        message: t('validation.unknownSource', { id: edge.source }),
+      });
     }
     if (!nodeIds.has(edge.target)) {
-      issues.push({ path: `edges[${i}].target`, message: `Ukendt mål-node "${edge.target}"` });
+      issues.push({
+        path: `edges[${i}].target`,
+        message: t('validation.unknownTarget', { id: edge.target }),
+      });
     }
   });
   for (const id of Object.keys(doc.styles)) {
     if (!nodeIds.has(id) && !edgeIds.has(id)) {
-      issues.push({ path: `styles.${id}`, message: `Stil for ukendt element "${id}"` });
+      issues.push({ path: `styles.${id}`, message: t('validation.styleForUnknown', { id }) });
     }
   }
   return issues;

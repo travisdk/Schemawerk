@@ -24,6 +24,7 @@ import {
   lighterSide,
   type MindMapTree,
 } from './tree';
+import { t } from './messages';
 
 export interface NewNodeOptions {
   readonly id?: string;
@@ -52,7 +53,7 @@ function endOfChildrenIndex(doc: DiagramDocument, parentId: string): number {
 
 function expandIfCollapsed(tree: MindMapTree, id: string): Command[] {
   return isCollapsed(tree.nodes.get(id))
-    ? [setNodeData(id, 'collapsed', undefined, 'Fold ud')]
+    ? [setNodeData(id, 'collapsed', undefined, t('command.expand'))]
     : [];
 }
 
@@ -66,11 +67,11 @@ export function addChild(
   options: NewNodeOptions = {},
 ): CreatedNode {
   const tree = buildTree(doc);
-  if (!tree.nodes.has(parentId)) throw new Error(`Ukendt node: ${parentId}`);
+  if (!tree.nodes.has(parentId)) throw new Error(t('error.unknownNode', { id: parentId }));
   const nodeId = options.id ?? createId('n');
   const edgeId = options.edgeId ?? createId('e');
   const data: Record<string, Side> = parentId === tree.rootId ? { side: lighterSide(tree) } : {};
-  const command = composite('Nyt emne', [
+  const command = composite(t('command.newTopic'), [
     ...expandIfCollapsed(tree, parentId),
     insertNode({ id: nodeId, type: TOPIC_NODE, text: normalizeText(options.text ?? ''), data }),
     insertEdge(newEdge(edgeId, parentId, nodeId), endOfChildrenIndex(doc, parentId)),
@@ -96,7 +97,7 @@ export function addSibling(
     const side = assignSides(tree).get(nodeId);
     if (side) data.side = side;
   }
-  const command = composite('Nyt emne', [
+  const command = composite(t('command.newTopic'), [
     insertNode({ id: newId, type: TOPIC_NODE, text: normalizeText(options.text ?? ''), data }),
     insertEdge(newEdge(edgeId, parentId, newId), index + 1),
   ]);
@@ -117,7 +118,7 @@ export function deleteSubtree(doc: DiagramDocument, nodeId: string): Command | n
     if (doc.styles[id]) commands.push(setStyle(id, undefined));
     commands.push(removeNode(id));
   }
-  return composite('Slet emne', commands);
+  return composite(t('command.deleteTopic'), commands);
 }
 
 export function canMoveSubtree(doc: DiagramDocument, nodeId: string, newParentId: string): boolean {
@@ -144,22 +145,22 @@ export function moveSubtree(
   if (!edgeId) return null;
   const edge = doc.edges.find((e) => e.id === edgeId);
   if (!edge) return null;
-  const detach = removeEdge(edgeId, 'Flyt emne');
+  const detach = removeEdge(edgeId, t('command.moveTopic'));
   const detached = detach.apply(doc).doc;
   const commands: Command[] = [detach, ...expandIfCollapsed(tree, newParentId)];
   commands.push(
     insertEdge(
       { ...edge, source: newParentId },
       endOfChildrenIndex(detached, newParentId),
-      'Flyt emne',
+      t('command.moveTopic'),
     ),
   );
   if (newParentId === tree.rootId) {
-    commands.push(setNodeData(nodeId, 'side', lighterSide(tree, nodeId), 'Flyt emne'));
+    commands.push(setNodeData(nodeId, 'side', lighterSide(tree, nodeId), t('command.moveTopic')));
   } else if (tree.nodes.get(nodeId)?.data.side !== undefined) {
-    commands.push(setNodeData(nodeId, 'side', undefined, 'Flyt emne'));
+    commands.push(setNodeData(nodeId, 'side', undefined, t('command.moveTopic')));
   }
-  return composite('Flyt emne', commands);
+  return composite(t('command.moveTopic'), commands);
 }
 
 export function toggleCollapse(doc: DiagramDocument, nodeId: string): Command | null {
@@ -170,7 +171,7 @@ export function toggleCollapse(doc: DiagramDocument, nodeId: string): Command | 
     nodeId,
     'collapsed',
     collapsed ? undefined : true,
-    collapsed ? 'Fold ud' : 'Fold ind',
+    collapsed ? t('command.expand') : t('command.collapse'),
   );
 }
 
@@ -194,7 +195,7 @@ export function setBranchColor(
   if ((current?.color ?? null) === colorId) return null;
   const { color: _old, ...rest } = current ?? {};
   const style = colorId === null ? rest : { ...rest, color: colorId };
-  return setStyle(nodeId, style, 'Skift farve');
+  return setStyle(nodeId, style, t('command.changeColor'));
 }
 
 export interface OutlineNode {
@@ -220,5 +221,5 @@ export function insertOutline(
     for (const child of item.children) add(created.nodeId, child, false);
   };
   for (const item of outline) add(parentId, item, true);
-  return { command: composite('Indsæt emner', commands), nodeIds: topIds };
+  return { command: composite(t('command.pasteTopics'), commands), nodeIds: topIds };
 }

@@ -3,6 +3,7 @@ import type { DiagramDocument, ValidationIssue } from '@schemawerk/core';
 import { isFiniteNumber } from '@schemawerk/uml-common';
 import { resolveKind } from './commands';
 import { ACTOR_NODE, SYSTEM_NODE, USECASE_NODE, USECASE_RELATIONS } from './constants';
+import { t } from './messages';
 
 export function validateUseCaseDiagram(doc: DiagramDocument): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
@@ -10,27 +11,33 @@ export function validateUseCaseDiagram(doc: DiagramDocument): ValidationIssue[] 
   doc.nodes.forEach((node, i) => {
     const path = `nodes[${i}]`;
     if (![ACTOR_NODE, USECASE_NODE, SYSTEM_NODE].includes(node.type)) {
-      issues.push({ path: `${path}.type`, message: `Ukendt elementtype "${node.type}"` });
+      issues.push({
+        path: `${path}.type`,
+        message: t('validation.unknownElementType', { type: node.type }),
+      });
     }
     if (!isFiniteNumber(node.data.x) || !isFiniteNumber(node.data.y)) {
-      issues.push({ path: `${path}.data`, message: 'Mangler gyldig position (x, y)' });
+      issues.push({ path: `${path}.data`, message: t('validation.missingPosition') });
     }
     const system = node.data.system;
     if (system !== undefined) {
       if (node.type !== USECASE_NODE) {
         issues.push({
           path: `${path}.data.system`,
-          message: 'Kun use cases kan ligge i et system',
+          message: t('validation.onlyUseCasesInSystem'),
         });
       } else if (typeof system !== 'string' || typeOf.get(system) !== SYSTEM_NODE) {
-        issues.push({ path: `${path}.data.system`, message: 'Peger ikke på en systemgrænse' });
+        issues.push({ path: `${path}.data.system`, message: t('validation.notASystem') });
       }
     }
   });
   doc.edges.forEach((edge, i) => {
     const path = `edges[${i}]`;
     if (!USECASE_RELATIONS[edge.type]) {
-      issues.push({ path: `${path}.type`, message: `Ukendt relation "${edge.type}"` });
+      issues.push({
+        path: `${path}.type`,
+        message: t('validation.unknownRelation', { type: edge.type }),
+      });
       return;
     }
     const allowed = resolveKind(
@@ -39,10 +46,10 @@ export function validateUseCaseDiagram(doc: DiagramDocument): ValidationIssue[] 
       edge.type,
     );
     if (allowed !== edge.type) {
-      issues.push({ path, message: `Relationen "${edge.type}" kan ikke forbinde disse elementer` });
+      issues.push({ path, message: t('validation.cannotConnect', { type: edge.type }) });
     }
     if (edge.data.label !== undefined && typeof edge.data.label !== 'string') {
-      issues.push({ path: `${path}.data.label`, message: 'Skal være en tekst' });
+      issues.push({ path: `${path}.data.label`, message: t('validation.mustBeText') });
     }
   });
   return issues;

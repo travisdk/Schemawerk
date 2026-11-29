@@ -5,6 +5,7 @@ import { COPYRIGHT } from './AboutDialog';
 import { Icon } from './icons';
 import { Menu } from './Menu';
 import type { EditorDiagramType } from './types';
+import { t } from './messages';
 
 export interface WelcomeProps {
   readonly types: readonly EditorDiagramType[];
@@ -15,6 +16,7 @@ export interface WelcomeProps {
   onOpen(): void;
   onImport(importerId: string): void;
   onAbout?(): void;
+  onPreferences?(): void;
 }
 
 /** Startskærm: vælg en diagramtype, åbn en fil eller importér fra tekst. */
@@ -26,6 +28,7 @@ export function Welcome({
   onOpen,
   onImport,
   onAbout,
+  onPreferences,
 }: WelcomeProps) {
   const headingId = useId();
   return (
@@ -38,47 +41,47 @@ export function Welcome({
             <path d="M11.4 10.9 C13.6 9 14.6 7.8 17.4 7.8 M11.4 13.1 C13.6 15 14.6 16.2 17.4 16.2" />
           </svg>
           <div>
-            <h1 id={headingId}>Velkommen til Schemawerk</h1>
-            <p>Vælg hvilken slags diagram du vil tegne, eller fortsæt med et eksisterende.</p>
+            <h1 id={headingId}>{t('welcome.heading')}</h1>
+            <p>{t('welcome.intro')}</p>
           </div>
         </div>
 
-        <h2 className="dmx-welcome-section">Nyt diagram</h2>
+        <h2 className="dmx-welcome-section">{t('welcome.new')}</h2>
         <div className="dmx-welcome-grid">
-          {types.map((t) => (
+          {types.map((type) => (
             <button
-              key={t.id}
+              key={type.id}
               type="button"
               className="dmx-welcome-card"
-              aria-label={t.displayName}
-              title={t.description}
-              onClick={() => onNew(t.id)}
+              aria-label={type.displayName}
+              title={type.description}
+              onClick={() => onNew(type.id)}
             >
               <span className="dmx-welcome-icon" aria-hidden="true">
-                <Icon name={t.icon} size={22} />
+                <Icon name={type.icon} size={22} />
               </span>
               <span className="dmx-welcome-card-text" aria-hidden="true">
-                <span className="dmx-welcome-card-title">{t.displayName}</span>
-                {t.description && (
-                  <span className="dmx-welcome-card-description">{t.description}</span>
+                <span className="dmx-welcome-card-title">{type.displayName}</span>
+                {type.description && (
+                  <span className="dmx-welcome-card-description">{type.description}</span>
                 )}
               </span>
             </button>
           ))}
         </div>
 
-        <h2 className="dmx-welcome-section">Eksisterende</h2>
+        <h2 className="dmx-welcome-section">{t('welcome.existing')}</h2>
         <div className="dmx-welcome-actions">
           <button type="button" className="dmx-button dmx-welcome-action" onClick={onOpen}>
             <Icon name="folder-open" />
-            Åbn fil…
+            {t('welcome.open')}
             {openShortcut && <kbd className="dmx-menu-hint">{openShortcut}</kbd>}
           </button>
           {importers.length > 0 && (
             <Menu
-              label="Importér"
+              label={t('welcome.import')}
               icon="upload"
-              title="Opret et diagram fra tekst (Markdown, PlantUML eller Mermaid)"
+              title={t('welcome.importTitle')}
               items={importers.map((imp) => ({
                 id: imp.id,
                 label: imp.label,
@@ -91,11 +94,18 @@ export function Welcome({
         </div>
         <footer className="dmx-welcome-footer">
           <span>{COPYRIGHT}</span>
-          {onAbout && (
-            <button type="button" className="dmx-link-button" onClick={onAbout}>
-              Om Schemawerk
-            </button>
-          )}
+          <span className="dmx-welcome-footer-links">
+            {onPreferences && (
+              <button type="button" className="dmx-link-button" onClick={onPreferences}>
+                {t('welcome.settings')}
+              </button>
+            )}
+            {onAbout && (
+              <button type="button" className="dmx-link-button" onClick={onAbout}>
+                {t('welcome.about')}
+              </button>
+            )}
+          </span>
         </footer>
       </div>
     </div>

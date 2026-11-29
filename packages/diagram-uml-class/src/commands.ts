@@ -13,9 +13,10 @@ import { addFreeNode, connectNodes, findFreeSpot } from '@schemawerk/uml-common'
 import { classSpecOf, parseClassText, type ClassSpec } from './class-text';
 import { CLASS_NODE, NOTE_LINK, NOTE_NODE, relationOf } from './constants';
 import { layoutClassDiagram, measureClass, measureNote } from './layout';
+import { t } from './messages';
 
 /** Et ledigt standardnavn: "Klasse", "Klasse 2", … */
-export function nextClassName(doc: DiagramDocument, base = 'Klasse'): string {
+export function nextClassName(doc: DiagramDocument, base = t('default.className')): string {
   const names = new Set(doc.nodes.filter((n) => n.type === CLASS_NODE).map((n) => n.text));
   if (!names.has(base)) return base;
   for (let i = 2; ; i++) if (!names.has(`${base} ${i}`)) return `${base} ${i}`;
@@ -68,7 +69,7 @@ export function addNote(
   doc: DiagramDocument,
   options: AddOptions & { readonly text?: string },
 ): { command: Command; nodeId: string } {
-  const text = options.text ?? 'Note';
+  const text = options.text ?? t('default.noteText');
   const size = measureNote({ id: '?', type: NOTE_NODE, text, data: {} });
   const position = options.exact ? options.at : findFreeSpot(occupied(doc), options.at, size);
   return addFreeNode({
@@ -102,7 +103,7 @@ export function setClassSpec(
   if (!same(next.operations, current.operations)) {
     commands.push(setNodeData(nodeId, 'operations', [...next.operations]));
   }
-  return commands.length > 0 ? composite('Redigér klasse', commands) : null;
+  return commands.length > 0 ? composite(t('command.editClass'), commands) : null;
 }
 
 export function setClassText(doc: DiagramDocument, nodeId: string, text: string): Command | null {
@@ -118,7 +119,7 @@ export function setNoteText(doc: DiagramDocument, nodeId: string, text: string):
     .join('\n')
     .trim();
   if (!node || normalized === node.text) return null;
-  return setNodeText(nodeId, normalized, 'Redigér note');
+  return setNodeText(nodeId, normalized, t('command.editNote'));
 }
 
 export interface RelationText {
@@ -140,9 +141,9 @@ export function setRelationText(
     const wanted = text[key]?.trim() ?? '';
     const current = typeof edge.data[key] === 'string' ? (edge.data[key] as string) : '';
     if (wanted !== current)
-      commands.push(setEdgeData(edgeId, key, wanted || undefined, 'Redigér relation'));
+      commands.push(setEdgeData(edgeId, key, wanted || undefined, t('command.editRelation')));
   }
-  return commands.length > 0 ? composite('Redigér relation', commands) : null;
+  return commands.length > 0 ? composite(t('command.editRelation'), commands) : null;
 }
 
 /**

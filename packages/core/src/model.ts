@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { t } from './messages';
 /** JSON-kompatible værdier, så dokumenter altid kan serialiseres tabsfrit. */
 export type JsonValue =
   string | number | boolean | null | readonly JsonValue[] | { readonly [key: string]: JsonValue };
@@ -49,7 +50,7 @@ export function findNode(doc: DiagramDocument, id: string): DiagramNode | undefi
 
 export function getNode(doc: DiagramDocument, id: string): DiagramNode {
   const node = findNode(doc, id);
-  if (!node) throw new Error(`Ukendt node: ${id}`);
+  if (!node) throw new Error(t('error.unknownNode', { id }));
   return node;
 }
 

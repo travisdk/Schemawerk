@@ -59,7 +59,7 @@ describe('serialisering', () => {
     raw.schemaVersion = CURRENT_SCHEMA_VERSION + 1;
     const result = parseRaw(raw);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.errors[0]?.message).toMatch(/nyere version/);
+    if (!result.ok) expect(result.errors[0]?.message).toMatch(/newer version/);
   });
 
   it('migrerer version 0 (uden styles og data) fra før omdøbningen', () => {
@@ -103,7 +103,7 @@ describe('serialisering', () => {
     raw.schemaVersion = 2;
     const result = parseRaw(raw);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.errors[0]?.message).toBe('Ikke en Schemawerk-fil');
+    if (!result.ok) expect(result.errors[0]?.message).toBe('Not a Schemawerk file');
   });
 
   it('endelser: .swerk gemmes, .diagrammix kan stadig åbnes', () => {
@@ -134,9 +134,9 @@ describe('serialisering', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       const messages = result.errors.map((e) => e.message).join('\n');
-      expect(messages).toMatch(/Dublet node-id/);
-      expect(messages).toMatch(/Ukendt mål-node/);
-      expect(messages).toMatch(/ukendt element/);
+      expect(messages).toMatch(/Duplicate node id/);
+      expect(messages).toMatch(/Unknown target node/);
+      expect(messages).toMatch(/unknown element/);
     }
   });
 

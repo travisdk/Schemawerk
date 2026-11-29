@@ -13,7 +13,7 @@ import {
   useFallbackFileApi,
 } from './helpers';
 
-const nameEditor = (page: Page) => page.getByRole('textbox', { name: 'Navn' });
+const nameEditor = (page: Page) => page.getByRole('textbox', { name: 'Name' });
 
 async function dragBy(page: Page, x: number, y: number, dx: number, dy: number) {
   await page.mouse.move(x, y);
@@ -24,7 +24,7 @@ async function dragBy(page: Page, x: number, y: number, dx: number, dy: number) 
 }
 
 async function exportText(page: Page, format: RegExp) {
-  await page.getByRole('button', { name: 'Eksportér' }).click();
+  await page.getByRole('button', { name: 'Export' }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('menuitem', { name: format }).click();
   const download = await pending;
@@ -38,8 +38,8 @@ test.describe('aktivitetsdiagram', () => {
   test.beforeEach(async ({ page }) => {
     await useFallbackFileApi(page);
     await openApp(page);
-    await newDocument(page, 'UML-aktivitetsdiagram');
-    await expect(node(page, 'Handling')).toBeVisible();
+    await newDocument(page, 'UML activity diagram');
+    await expect(node(page, 'Action')).toBeVisible();
   });
 
   test('bygger et forløb med tastatur og kontrolelementer, med vagter og baner', async ({
@@ -50,8 +50,8 @@ test.describe('aktivitetsdiagram', () => {
     await page.keyboard.press('Enter');
     await expect(node(page, 'Modtag ordre')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Kontrolelement' }).click();
-    await page.getByRole('menuitem', { name: 'Beslutning' }).click();
+    await page.getByRole('button', { name: 'Control node' }).click();
+    await page.getByRole('menuitem', { name: 'Decision' }).click();
     let doc = await docState(page);
     const decision = doc.nodes.find((n) => n.type === 'uml.decision');
     expect(doc.edges.at(-1)).toMatchObject({
@@ -75,12 +75,12 @@ test.describe('aktivitetsdiagram', () => {
     const hit = await page.locator(`[data-relation-id="${guardEdge?.id}"] .uml-hit`).boundingBox();
     if (!hit) throw new Error('mangler flow');
     await page.mouse.dblclick(hit.x + hit.width / 2, hit.y + hit.height / 2);
-    await page.getByLabel('Vagt, fx [på lager]').fill('[på lager]');
+    await page.getByLabel('Guard, e.g. [in stock]').fill('[på lager]');
     await page.keyboard.press('Enter');
     await expect(page.getByText('[på lager]')).toBeVisible();
 
     // En ny bane, og en handling trukket ind i den.
-    await page.getByRole('button', { name: 'Ny bane' }).click();
+    await page.getByRole('button', { name: 'New lane' }).click();
     await expect(nameEditor(page)).toBeFocused();
     await page.keyboard.type('Lager');
     await page.keyboard.press('Enter');
@@ -100,7 +100,7 @@ test.describe('aktivitetsdiagram', () => {
   });
 
   test('en svømmebane kan trækkes bredere end indholdet og smallere igen', async ({ page }) => {
-    await page.getByRole('button', { name: 'Ny bane' }).click();
+    await page.getByRole('button', { name: 'New lane' }).click();
     await expect(nameEditor(page)).toBeFocused();
     await page.keyboard.type('Lager');
     await page.keyboard.press('Enter');
@@ -133,7 +133,7 @@ test.describe('aktivitetsdiagram', () => {
 
     // Bredere via højreklikmenuen.
     await laneNode.locator('.act-lane-title').click({ button: 'right' });
-    await page.getByRole('menuitem', { name: 'Bredere bane' }).click();
+    await page.getByRole('menuitem', { name: 'Wider lane' }).click();
     await expect.poll(async () => (await laneData()).padRight).toBe(40);
   });
 
@@ -141,7 +141,7 @@ test.describe('aktivitetsdiagram', () => {
     await importOutline(
       page,
       '---\ntitle: Retur\n---\nflowchart TD\n  s@{ shape: sm-circ }\n  subgraph K ["Kunde"]\n    a("Send vare retur")\n  end\n  s --> a --> d{ }\n  d -->|godkendt| r("Refundér")\n  d -->|afvist| e@{ shape: fr-circ }\n  r --> e',
-      'Mermaid (aktivitet)',
+      'Mermaid (activity)',
     );
     await expect(node(page, 'Refundér')).toBeVisible();
     const exported = await exportText(page, /^Mermaid/);
@@ -157,13 +157,13 @@ test.describe('sekvensdiagram', () => {
   test.beforeEach(async ({ page }) => {
     await useFallbackFileApi(page);
     await openApp(page);
-    await newDocument(page, 'UML-sekvensdiagram');
+    await newDocument(page, 'UML sequence diagram');
     await expect(node(page, 'System')).toBeAttached();
   });
 
   test('deltagere, beskeder med tekst, nyt svar og rækkefølge', async ({ page }) => {
     let doc = await docState(page);
-    expect(doc.nodes.map((n) => n.text)).toEqual(['Bruger', 'System']);
+    expect(doc.nodes.map((n) => n.text)).toEqual(['User', 'System']);
 
     // Ny deltager efter System.
     await page.locator('[data-node-text="System"] .seq-header').click();
@@ -172,11 +172,11 @@ test.describe('sekvensdiagram', () => {
     await page.keyboard.type('Database');
     await page.keyboard.press('Enter');
     doc = await docState(page);
-    expect(doc.nodes.map((n) => n.text)).toEqual(['Bruger', 'System', 'Database']);
+    expect(doc.nodes.map((n) => n.text)).toEqual(['User', 'System', 'Database']);
 
     // Træk en besked fra System til Database og skriv teksten med det samme.
     await connect(page, 'System', 'Database');
-    await expect(page.getByLabel('Besked, fx bestil(vare)')).toBeFocused();
+    await expect(page.getByLabel('Message, e.g. order(item)')).toBeFocused();
     await page.keyboard.type('hent(id)');
     await page.keyboard.press('Enter');
     doc = await docState(page);
@@ -190,7 +190,7 @@ test.describe('sekvensdiagram', () => {
 
     // Svar: vælg type først, træk retur, og Escape fortryder en ny besked.
     await page.getByRole('button', { name: /^Relation:/ }).click();
-    await page.getByRole('menuitemradio', { name: /^Svar/ }).click();
+    await page.getByRole('menuitemradio', { name: /^Reply/ }).click();
     await page.mouse.click(5, 300);
     await connect(page, 'Database', 'System', 'left');
     await page.keyboard.type('række');
@@ -198,7 +198,7 @@ test.describe('sekvensdiagram', () => {
     doc = await docState(page);
     expect(doc.edges.at(-1)).toMatchObject({ type: 'uml.reply-message', data: { label: 'række' } });
     const count = doc.edges.length;
-    await connect(page, 'Bruger', 'System');
+    await connect(page, 'User', 'System');
     await page.keyboard.press('Escape');
     expect((await docState(page)).edges).toHaveLength(count);
 
@@ -210,11 +210,11 @@ test.describe('sekvensdiagram', () => {
     await page.keyboard.press('Alt+ArrowUp');
     doc = await docState(page);
     expect(doc.edges.map((e) => e.id).indexOf(reply)).toBe(doc.edges.length - 2);
-    await expect(page.getByRole('button', { name: /^Relation: Svar/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Relation: Reply/ })).toBeVisible();
   });
 
   test('træk en deltager sidelæns for at ændre rækkefølgen', async ({ page }) => {
-    const header = await stableBox(page.locator('[data-node-text="Bruger"] .seq-header'));
+    const header = await stableBox(page.locator('[data-node-text="User"] .seq-header'));
     const system = await stableBox(page.locator('[data-node-text="System"] .seq-header'));
     await dragBy(
       page,
@@ -224,16 +224,16 @@ test.describe('sekvensdiagram', () => {
       0,
     );
     const doc = await docState(page);
-    expect(doc.nodes.map((n) => n.text)).toEqual(['System', 'Bruger']);
+    expect(doc.nodes.map((n) => n.text)).toEqual(['System', 'User']);
     await page.keyboard.press('Control+z');
-    expect((await docState(page)).nodes.map((n) => n.text)).toEqual(['Bruger', 'System']);
+    expect((await docState(page)).nodes.map((n) => n.text)).toEqual(['User', 'System']);
   });
 
   test('importerer og eksporterer PlantUML', async ({ page }) => {
     await importOutline(
       page,
       '@startuml\ntitle Login\nactor Bruger\nparticipant App\nBruger -> App : log ind\nApp -> App : valider\nApp --> Bruger : velkommen\n@enduml',
-      'PlantUML (sekvens)',
+      'PlantUML (sequence)',
     );
     await expect(node(page, 'App')).toBeAttached();
     const exported = await exportText(page, /^PlantUML/);
@@ -258,7 +258,7 @@ test.describe('sekvensdiagram', () => {
         'Shop -> Kunde : beklager',
         '@enduml',
       ].join('\n'),
-      'PlantUML (sekvens)',
+      'PlantUML (sequence)',
     );
     await expect(node(page, 'Lager')).toBeAttached();
     // Kaldene aktiverer Shop, Lager og (til sidst) Kunde.
@@ -272,10 +272,10 @@ test.describe('sekvensdiagram', () => {
       return id;
     };
     const frameMenu = async (item: string | RegExp) => {
-      await page.getByRole('button', { name: 'Ramme' }).click();
+      await page.getByRole('button', { name: 'Frame' }).click();
       await page.getByRole('menuitem', { name: item }).click();
     };
-    const guardEditor = page.getByRole('textbox', { name: 'Betingelse' });
+    const guardEditor = page.getByRole('textbox', { name: 'Condition' });
 
     // alt om "bestil": hele kaldet til og med svaret "kvittering" kommer med.
     await clickMessage('bestil');
@@ -297,7 +297,7 @@ test.describe('sekvensdiagram', () => {
 
     // Else-gren fra "kvittering" (klik gennem rammen på beskeden).
     await clickMessage('kvittering');
-    await frameMenu(/^Ny else-gren/);
+    await frameMenu(/^New else branch/);
     await expect(guardEditor).toBeFocused();
     await page.keyboard.type('udsolgt');
     await page.keyboard.press('Enter');
@@ -353,7 +353,7 @@ test.describe('sekvensdiagram', () => {
         'Shop --> Kunde : kvittering',
         '@enduml',
       ].join('\n'),
-      'PlantUML (sekvens)',
+      'PlantUML (sequence)',
     );
     await expect(page.locator('.seq-bar')).toHaveCount(2);
     const clickMessage = async (label: string) => {
@@ -370,19 +370,19 @@ test.describe('sekvensdiagram', () => {
 
     // group med navn om "reserver".
     await clickMessage('reserver');
-    await menu('Ramme', /^group/);
-    await page.getByRole('textbox', { name: 'Navn' }).fill('Reservation');
+    await menu('Frame', /^group/);
+    await page.getByRole('textbox', { name: 'Name' }).fill('Reservation');
     await page.keyboard.press('Enter');
     await expect(page.locator('.seq-guard', { hasText: 'Reservation' })).toBeVisible();
     await expect(page.locator('.seq-guard', { hasText: '[Reservation]' })).toHaveCount(0);
 
     // ref efter "bestil": dækker Kunde og Shop; navnet og dækningen redigeres i formularen.
     await clickMessage('bestil');
-    await menu('Ramme', /^ref/);
-    const refName = page.getByRole('textbox', { name: 'Navn på forløbet' });
+    await menu('Frame', /^ref/);
+    const refName = page.getByRole('textbox', { name: 'Name of the interaction' });
     await expect(refName).toBeFocused();
     await refName.fill('Log ind');
-    await page.getByRole('combobox', { name: 'Dækker til deltager' }).selectOption({
+    await page.getByRole('combobox', { name: 'Covers to participant' }).selectOption({
       label: 'Lager',
     });
     await refName.press('Enter');
@@ -407,15 +407,15 @@ test.describe('sekvensdiagram', () => {
 
     // Aktivering: kaldet til Lager uden bjælke, derefter alle bjælker skjult.
     await clickMessage('reserver');
-    await page.getByRole('button', { name: 'Aktivering' }).click();
+    await page.getByRole('button', { name: 'Activation' }).click();
     const own = page.getByRole('menuitemcheckbox', {
-      name: 'Den valgte besked aktiverer modtageren',
+      name: 'The selected message activates the receiver',
     });
     await expect(own).toHaveAttribute('aria-checked', 'true');
     await own.click();
     await expect(page.locator('.seq-bar')).toHaveCount(1);
-    await page.getByRole('button', { name: 'Aktivering' }).click();
-    await page.getByRole('menuitemcheckbox', { name: 'Vis aktiveringsbjælker' }).click();
+    await page.getByRole('button', { name: 'Activation' }).click();
+    await page.getByRole('menuitemcheckbox', { name: 'Show activation bars' }).click();
     await expect(page.locator('.seq-bar')).toHaveCount(0);
     await page.keyboard.press('Control+z');
     await expect(page.locator('.seq-bar')).toHaveCount(1);

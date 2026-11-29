@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ConnectionKind } from '@schemawerk/core';
 import type { EdgeAppearance } from '@schemawerk/uml-common';
+import { t } from './messages';
 
 export const UML_ACTIVITY_TYPE_ID = 'uml-activity';
 export const ACTION_NODE = 'uml.action';
@@ -28,10 +29,10 @@ export const FLOW_APPEARANCE: EdgeAppearance = {
     sourceEnd: 'none',
     targetEnd: 'arrow',
     labels: 'name',
-    labelCaption: 'Vagt, fx [på lager]',
+    labelCaption: t('relation.guardCaption'),
   },
 };
 
 export const ACTIVITY_CONNECTION_KINDS: readonly ConnectionKind[] = [
-  { id: CONTROL_FLOW, label: 'Kontrolflow' },
+  { id: CONTROL_FLOW, label: t('relation.controlFlow') },
 ];

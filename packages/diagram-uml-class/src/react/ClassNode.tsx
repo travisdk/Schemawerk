@@ -4,6 +4,7 @@ import type { DiagramNodeProps } from '@schemawerk/editor';
 import { FieldForm, useClickedField, type FormValues } from '@schemawerk/uml-common/react';
 import { classSpecOf, formatClassText, type ClassSpec } from '../class-text';
 import { CLASS_STYLE, umlNodeData } from '../layout';
+import { t } from '../messages';
 
 /** Fjerner «» eller <<>> som brugeren selv har skrevet om stereotypen. */
 const bareStereotype = (value: string) =>
@@ -99,30 +100,30 @@ export function ClassNode(props: DiagramNodeProps) {
       </div>
       {editing && (
         <FieldForm
-          title="Klasse"
+          title={t('form.title')}
           fields={[
             {
               id: 'stereotype',
-              label: 'Stereotype',
+              label: t('form.stereotype'),
               value: spec.stereotype ?? '',
-              placeholder: '«stereotype» (valgfri)',
+              placeholder: t('form.stereotypePlaceholder'),
             },
-            { id: 'name', label: 'Klassenavn', value: spec.name, primary: true },
+            { id: 'name', label: t('form.name'), value: spec.name, primary: true },
           ]}
           lists={[
             {
               id: 'attributes',
-              label: 'Attributter',
-              itemLabel: 'Attribut',
+              label: t('form.attributes'),
+              itemLabel: t('form.attribute'),
               items: spec.attributes,
-              placeholder: '+ navn: Type',
+              placeholder: t('form.attributePlaceholder'),
             },
             {
               id: 'operations',
-              label: 'Operationer',
-              itemLabel: 'Operation',
+              label: t('form.operations'),
+              itemLabel: t('form.operation'),
               items: spec.operations,
-              placeholder: '+ metode(): Type',
+              placeholder: t('form.operationPlaceholder'),
             },
           ]}
           {...(clicked.recent() ? { focus: clicked.recent() } : {})}

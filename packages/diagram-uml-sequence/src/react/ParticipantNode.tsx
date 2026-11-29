@@ -3,6 +3,7 @@ import { cssFont } from '@schemawerk/core';
 import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
 import { participantData, SEQ_STYLE } from '../layout';
 import { sequenceActorPath } from '../svg';
+import { t } from '../messages';
 
 /**
  * Deltager med livslinje. Noden fylder hele højden, men kun hovedet og en
@@ -71,7 +72,7 @@ export function ParticipantNode(props: DiagramNodeProps) {
             font={font}
             minWidth={Math.max(140, layout.width)}
             align="center"
-            label="Navn"
+            label={t('node.name')}
             onCommit={onCommitText}
             onCancel={onCancelEdit}
             onTab={onTabFromEdit}

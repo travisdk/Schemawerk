@@ -50,6 +50,7 @@ import { fromMermaidSequence, toMermaidSequence } from './mermaid';
 import { fromPlantUmlSequence, toPlantUmlSequence } from './plantuml';
 import { renderSequenceSvg } from './svg';
 import { validateSequenceDiagram } from './validate';
+import { t } from './messages';
 
 const selectedParticipant = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.nodes.find((n) => n.id === ctx.selection && isParticipant(n)) : undefined;
@@ -82,7 +83,7 @@ function frameAction(operator: string): DiagramAction {
     id: `frame-${operator}`,
     label: info?.label ?? operator,
     icon: 'frame',
-    group: 'Ramme',
+    group: t('action.frameGroup'),
     isEnabled: (ctx) => {
       const fragment = selectedFragment(ctx);
       if (fragment) return setFragmentOperator(ctx.doc, fragment.id, operator) !== null;
@@ -201,31 +202,36 @@ function step(axis: 'x' | 'y', delta: -1 | 1, move: boolean) {
 }
 
 const keyboard: readonly KeyBinding[] = [
-  { key: 'Delete', description: 'Slet', run: deleteSelected },
-  { key: 'Backspace', description: 'Slet', run: deleteSelected },
-  { key: 'F2', description: 'Redigér', run: editSelection },
-  { key: 'Enter', description: 'Redigér', run: editSelection },
-  { key: 'Insert', description: 'Ny deltager', run: newParticipant(PARTICIPANT_NODE) },
-  { key: 'ArrowLeft', description: 'Forrige deltager', run: step('x', -1, false) },
-  { key: 'ArrowRight', description: 'Næste deltager', run: step('x', 1, false) },
-  { key: 'ArrowUp', description: 'Forrige besked', run: step('y', -1, false) },
-  { key: 'ArrowDown', description: 'Næste besked', run: step('y', 1, false) },
+  { key: 'Delete', description: t('key.delete'), run: deleteSelected },
+  { key: 'Backspace', description: t('key.delete'), run: deleteSelected },
+  { key: 'F2', description: t('key.edit'), run: editSelection },
+  { key: 'Enter', description: t('key.edit'), run: editSelection },
+  { key: 'Insert', description: t('key.newParticipant'), run: newParticipant(PARTICIPANT_NODE) },
+  { key: 'ArrowLeft', description: t('key.previousParticipant'), run: step('x', -1, false) },
+  { key: 'ArrowRight', description: t('key.nextParticipant'), run: step('x', 1, false) },
+  { key: 'ArrowUp', description: t('key.previousMessage'), run: step('y', -1, false) },
+  { key: 'ArrowDown', description: t('key.nextMessage'), run: step('y', 1, false) },
   {
     key: 'ArrowLeft',
     alt: true,
-    description: 'Flyt deltager til venstre',
+    description: t('key.moveParticipantLeft'),
     run: step('x', -1, true),
   },
-  { key: 'ArrowRight', alt: true, description: 'Flyt deltager til højre', run: step('x', 1, true) },
-  { key: 'ArrowUp', alt: true, description: 'Besked tidligere', run: step('y', -1, true) },
-  { key: 'ArrowDown', alt: true, description: 'Besked senere', run: step('y', 1, true) },
+  {
+    key: 'ArrowRight',
+    alt: true,
+    description: t('key.moveParticipantRight'),
+    run: step('x', 1, true),
+  },
+  { key: 'ArrowUp', alt: true, description: t('key.messageEarlier'), run: step('y', -1, true) },
+  { key: 'ArrowDown', alt: true, description: t('key.messageLater'), run: step('y', 1, true) },
 ];
 
 const actions: readonly DiagramAction[] = [
   {
     id: 'add-participant',
     menu: 'canvas',
-    label: 'Ny deltager',
+    label: t('action.newParticipant'),
     icon: 'square-plus',
     shortcut: 'Insert',
     isEnabled: () => true,
@@ -234,7 +240,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-actor',
     menu: 'canvas',
-    label: 'Ny aktør',
+    label: t('action.newActor'),
     icon: 'user-plus',
     isEnabled: () => true,
     run: newParticipant(SEQ_ACTOR_NODE),
@@ -242,7 +248,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'earlier',
     menu: 'element',
-    label: 'Tidligere',
+    label: t('action.earlier'),
     icon: 'arrow-up',
     shortcut: 'Alt+↑',
     isEnabled: (ctx) => Boolean(step('y', -1, true)(ctx)),
@@ -251,7 +257,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'later',
     menu: 'element',
-    label: 'Senere',
+    label: t('action.later'),
     icon: 'arrow-down',
     shortcut: 'Alt+↓',
     isEnabled: (ctx) => Boolean(selectedRow(ctx) && step('y', 1, true)(ctx)),
@@ -259,7 +265,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'delete',
-    label: 'Slet',
+    label: t('action.delete'),
     icon: 'trash',
     shortcut: 'Delete',
     isEnabled: (ctx) => Boolean(selectedParticipant(ctx) ?? selectedRow(ctx) ?? selectedFrame(ctx)),
@@ -268,18 +274,18 @@ const actions: readonly DiagramAction[] = [
   ...Object.keys(FRAGMENT_OPERATORS).map(frameAction),
   {
     id: 'add-ref',
-    label: 'ref – reference til andet forløb',
+    label: t('action.ref'),
     icon: 'frame',
-    group: 'Ramme',
+    group: t('action.frameGroup'),
     isEnabled: (ctx) => ctx.doc.nodes.some(isParticipant),
     run: newRef,
   },
   {
     id: 'add-else',
     menu: 'element',
-    label: 'Ny else-gren (fra valgt besked)',
+    label: t('action.elseBranch'),
     icon: 'plus',
-    group: 'Ramme',
+    group: t('action.frameGroup'),
     isEnabled: (ctx) => {
       const m = selectedRow(ctx);
       return Boolean(m && addElse(ctx.doc, m.id));
@@ -288,9 +294,9 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'activations-shown',
-    label: 'Vis aktiveringsbjælker',
+    label: t('action.showActivations'),
     icon: 'columns',
-    group: 'Aktivering',
+    group: t('action.activationGroup'),
     checked: (ctx) => !activationsOff(ctx.doc),
     isEnabled: () => true,
     run(ctx) {
@@ -300,9 +306,9 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'message-activates',
-    label: 'Den valgte besked aktiverer modtageren',
+    label: t('action.messageActivates'),
     icon: 'columns',
-    group: 'Aktivering',
+    group: t('action.activationGroup'),
     checked: (ctx) => {
       const m = selectedMessage(ctx);
       return Boolean(m && activates(m));
@@ -325,22 +331,22 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
 ): DiagramType<TNodeComponent, TEdgeComponent> {
   return {
     id: UML_SEQUENCE_TYPE_ID,
-    displayName: 'UML-sekvensdiagram',
-    description: 'Deltagere, beskeder i tid, aktiveringer og rammer',
+    displayName: t('type.name'),
+    description: t('type.description'),
     icon: 'sequence',
     createEmptyDocument(options = {}) {
       let doc = createDocument({
         id: options.id ?? createId('doc'),
         diagramType: UML_SEQUENCE_TYPE_ID,
-        title: options.title ?? 'Unavngivet sekvensdiagram',
+        title: options.title ?? t('type.untitled'),
         ...(options.now ? { now: options.now } : {}),
       });
-      const user = addParticipant(doc, SEQ_ACTOR_NODE, { text: 'Bruger' });
+      const user = addParticipant(doc, SEQ_ACTOR_NODE, { text: t('default.user') });
       doc = user.command.apply(doc).doc;
-      const system = addParticipant(doc, PARTICIPANT_NODE, { text: 'System' });
+      const system = addParticipant(doc, PARTICIPANT_NODE, { text: t('default.system') });
       doc = system.command.apply(doc).doc;
       const message = addMessage(doc, user.nodeId, system.nodeId, SYNC_MESSAGE, {
-        label: 'anmod()',
+        label: t('default.request'),
       });
       return message ? message.command.apply(doc).doc : doc;
     },
@@ -351,12 +357,12 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
     keyboard,
     actions,
     hints: [
-      'Træk fra en prik til en livslinje: ny besked (også til sig selv)',
-      'Træk en deltager sidelæns: ny rækkefølge',
-      'Ramme-menuen: alt/opt/loop/group om den valgte besked, ref til et andet forløb',
-      'Aktivering-menuen: bjælker til/fra (for diagrammet eller den valgte besked)',
-      'Alt+↑/↓: flyt besked, også ind og ud af rammer',
-      'Enter/F2: redigér',
+      t('hint.dragDot'),
+      t('hint.dragParticipant'),
+      t('hint.frameMenu'),
+      t('hint.activationMenu'),
+      t('hint.moveMessage'),
+      t('hint.edit'),
     ],
     editText(ctx, id, text) {
       const node = ctx.doc.nodes.find((n) => n.id === id);
@@ -403,7 +409,7 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
       const created = effect.command.apply(ctx.doc).doc;
       const reorder = moveParticipantTo(created, effect.edit.nodeId, point.x);
       return reorder
-        ? { ...effect, command: composite('Ny deltager', [effect.command, reorder]) }
+        ? { ...effect, command: composite(t('command.newParticipant'), [effect.command, reorder]) }
         : effect;
     },
     textExports: [
@@ -425,18 +431,16 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
     textImports: [
       {
         id: 'plantuml-sequence',
-        label: 'PlantUML (sekvens)',
+        label: t('import.plantuml'),
         extensions: ['puml', 'plantuml', 'txt'],
-        placeholder:
-          '@startuml\nactor Kunde\nparticipant Webshop\nKunde -> Webshop : bestil(vare)\nWebshop --> Kunde : ordrebekræftelse\n@enduml',
+        placeholder: t('import.plantumlPlaceholder'),
         import: fromPlantUmlSequence,
       },
       {
         id: 'mermaid-sequence',
-        label: 'Mermaid (sekvens)',
+        label: t('import.mermaid'),
         extensions: ['mmd', 'mermaid', 'md', 'txt'],
-        placeholder:
-          'sequenceDiagram\n  actor K as Kunde\n  participant W as Webshop\n  K->>W: bestil(vare)\n  activate W\n  W-->>K: ordrebekræftelse\n  deactivate W',
+        placeholder: t('import.mermaidPlaceholder'),
         import: fromMermaidSequence,
       },
     ],

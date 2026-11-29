@@ -47,6 +47,7 @@ import {
   layoutActivityDiagram,
   measureActivityNode,
 } from './layout';
+import { t } from './messages';
 
 /** Hvor meget Bredere/Smallere ændrer en bane. */
 const LANE_STEP = 40;
@@ -60,7 +61,7 @@ import { renderActivitySvg } from './svg';
 import { validateActivityDiagram } from './validate';
 
 function below(ctx: EditorContext, type: string): Point {
-  const size = measureActivityNode({ id: '?', type, text: 'Handling', data: {} });
+  const size = measureActivityNode({ id: '?', type, text: t('default.action'), data: {} });
   const rect = ctx.selection ? ctx.layout.nodes.get(ctx.selection) : undefined;
   if (rect && selectedNode(ctx)?.type !== LANE_NODE) {
     return { x: rect.x + rect.width / 2 - size.width / 2, y: rect.y + rect.height + 64 };
@@ -107,7 +108,7 @@ function newLaneEffect(ctx: EditorContext): EditorEffect {
       : placementPoint(ctx, { width: LANE_STYLE.emptyWidth, height: LANE_STYLE.emptyHeight });
   const { command, nodeId } = addActivityNode(ctx.doc, LANE_NODE, {
     at,
-    text: `Bane ${lanes.length + 1}`,
+    text: t('default.laneNumbered', { number: lanes.length + 1 }),
   });
   return { command, select: nodeId, edit: { nodeId, fresh: true } };
 }
@@ -130,7 +131,7 @@ const actions: readonly DiagramAction[] = [
     id: 'add-action',
     menu: 'both',
     placeable: true,
-    label: 'Ny handling',
+    label: t('action.newAction'),
     icon: 'square-plus',
     shortcut: 'Insert',
     isEnabled: () => true,
@@ -141,8 +142,8 @@ const actions: readonly DiagramAction[] = [
     menu: 'both',
     placeable: true,
     icon: 'diamond',
-    group: 'Kontrolelement',
-    label: 'Beslutning',
+    group: t('action.controlGroup'),
+    label: t('action.decision'),
     isEnabled: () => true,
     run: addEffect(DECISION_NODE),
   },
@@ -151,8 +152,8 @@ const actions: readonly DiagramAction[] = [
     menu: 'both',
     placeable: true,
     icon: 'columns',
-    group: 'Kontrolelement',
-    label: 'Fork/join',
+    group: t('action.controlGroup'),
+    label: t('action.forkJoin'),
     isEnabled: () => true,
     run: addEffect(BAR_NODE),
   },
@@ -161,8 +162,8 @@ const actions: readonly DiagramAction[] = [
     menu: 'canvas',
     placeable: true,
     icon: 'circle',
-    group: 'Kontrolelement',
-    label: 'Start',
+    group: t('action.controlGroup'),
+    label: t('action.initial'),
     isEnabled: () => true,
     run: addEffect(START_NODE),
   },
@@ -171,8 +172,8 @@ const actions: readonly DiagramAction[] = [
     menu: 'both',
     placeable: true,
     icon: 'circle-dot',
-    group: 'Kontrolelement',
-    label: 'Slut',
+    group: t('action.controlGroup'),
+    label: t('action.final'),
     isEnabled: () => true,
     run: addEffect(END_NODE),
   },
@@ -181,30 +182,30 @@ const actions: readonly DiagramAction[] = [
     menu: 'both',
     placeable: true,
     icon: 'circle',
-    group: 'Kontrolelement',
-    label: 'Flowslut',
+    group: t('action.controlGroup'),
+    label: t('action.flowFinal'),
     isEnabled: () => true,
     run: addEffect(FLOW_END_NODE),
   },
   {
     id: 'add-lane',
     menu: 'canvas',
-    label: 'Ny bane',
+    label: t('action.newLane'),
     icon: 'columns',
     isEnabled: () => true,
     run: newLaneEffect,
   },
   ...(
     [
-      ['lane-wider', 'Bredere bane', 'wider', 1],
-      ['lane-narrower', 'Smallere bane', 'narrower', -1],
+      ['lane-wider', t('action.laneWider'), 'wider', 1],
+      ['lane-narrower', t('action.laneNarrower'), 'narrower', -1],
     ] as const
   ).map(([id, label, icon, sign]): DiagramAction => ({
     id,
     menu: 'element',
     label,
     icon,
-    group: 'Bane',
+    group: t('action.laneGroup'),
     isEnabled: (ctx) => {
       const lane = selectedLane(ctx);
       return Boolean(lane && (sign > 0 || laneExtra(lane).right + laneExtra(lane).left > 0));
@@ -229,9 +230,9 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'lane-fit',
     menu: 'element',
-    label: 'Banen tilpasset indholdet',
+    label: t('action.laneFit'),
     icon: 'columns',
-    group: 'Bane',
+    group: t('action.laneGroup'),
     isEnabled: (ctx) => {
       const lane = selectedLane(ctx);
       return Boolean(lane && laneExtra(lane).left + laneExtra(lane).right > 0);
@@ -251,7 +252,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'delete',
-    label: 'Slet',
+    label: t('action.delete'),
     icon: 'trash',
     shortcut: 'Delete',
     isEnabled: (ctx) =>
@@ -263,7 +264,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'arrange',
     menu: 'canvas',
-    label: 'Arrangér',
+    label: t('action.arrange'),
     icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,
     run: (ctx) => {
@@ -279,14 +280,14 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
 ): DiagramType<TNodeComponent, TEdgeComponent> {
   return {
     id: UML_ACTIVITY_TYPE_ID,
-    displayName: 'UML-aktivitetsdiagram',
-    description: 'Handlinger, beslutninger, fork/join og svømmebaner',
+    displayName: t('type.name'),
+    description: t('type.description'),
     icon: 'workflow',
     createEmptyDocument(options = {}) {
       let doc = createDocument({
         id: options.id ?? createId('doc'),
         diagramType: UML_ACTIVITY_TYPE_ID,
-        title: options.title ?? 'Unavngivet aktivitetsdiagram',
+        title: options.title ?? t('type.untitled'),
         ...(options.now ? { now: options.now } : {}),
       });
       const start = addActivityNode(doc, START_NODE, { at: { x: 48, y: 0 }, exact: true });
@@ -302,14 +303,10 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
     ...(edgeComponents ? { edgeComponents } : {}),
     keyboard: [
       ...freeformKeyboard({ remove: removeEffect, move: moveEffect }),
-      { key: 'Insert', description: 'Ny handling', run: newAction },
+      { key: 'Insert', description: t('key.newAction'), run: newAction },
     ],
     actions,
-    hints: [
-      'Træk fra en prik: nyt flow',
-      'Træk ind i en bane: flyt til banen',
-      'Enter/F2: redigér',
-    ],
+    hints: [t('hint.dragDot'), t('hint.dragIntoLane'), t('hint.edit')],
     editText(ctx, id, text) {
       if (ctx.doc.nodes.some((n) => n.id === id)) return setActivityText(ctx.doc, id, text);
       return setGuard(ctx.doc, id, text);
@@ -335,7 +332,12 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
       return result ? { command: result.command, select: result.edgeId } : null;
     },
     createAt(ctx, point) {
-      const size = measureActivityNode({ id: '?', type: ACTION_NODE, text: 'Handling', data: {} });
+      const size = measureActivityNode({
+        id: '?',
+        type: ACTION_NODE,
+        text: t('default.action'),
+        data: {},
+      });
       const { command, nodeId } = addActivityNode(ctx.doc, ACTION_NODE, {
         at: { x: point.x - size.width / 2, y: point.y - size.height / 2 },
         exact: true,
@@ -355,10 +357,9 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
     textImports: [
       {
         id: 'mermaid-activity',
-        label: 'Mermaid (aktivitet)',
+        label: t('import.mermaid'),
         extensions: ['mmd', 'mermaid', 'md', 'txt'],
-        placeholder:
-          'flowchart TD\n  s@{ shape: sm-circ }\n  a("Modtag ordre")\n  d{ }\n  s --> a --> d\n  d -->|på lager| b("Pak")\n  d -->|ikke på lager| c("Bestil")',
+        placeholder: t('import.mermaidPlaceholder'),
         import: fromMermaidActivity,
       },
     ],

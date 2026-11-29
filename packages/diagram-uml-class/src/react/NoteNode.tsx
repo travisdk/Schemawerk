@@ -2,6 +2,7 @@
 import { cssFont } from '@schemawerk/core';
 import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
 import { NOTE_STYLE, umlNodeData } from '../layout';
+import { t } from '../messages';
 
 export function NoteNode(props: DiagramNodeProps) {
   const { node, layout, selected, editing, onCommitText, onCancelEdit, onTabFromEdit } = props;
@@ -34,14 +35,14 @@ export function NoteNode(props: DiagramNodeProps) {
             {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}
             multiline
             selectRange={[0, node.text.length]}
-            label="Note"
+            label={t('note.label')}
             font={NOTE_STYLE.font}
             minWidth={Math.max(200, layout.width)}
             onCommit={onCommitText}
             onCancel={onCancelEdit}
             onTab={onTabFromEdit}
           />
-          <div className="uml-editor-help">Ctrl+Enter gemmer · Escape fortryder</div>
+          <div className="uml-editor-help">{t('note.help')}</div>
         </div>
       )}
     </div>

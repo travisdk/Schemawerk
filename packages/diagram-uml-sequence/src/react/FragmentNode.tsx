@@ -3,6 +3,7 @@ import { cssFont } from '@schemawerk/core';
 import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
 import { fragmentData, SEQ_STYLE } from '../layout';
 import { fragmentTabPath } from '../svg';
+import { t } from '../messages';
 
 /**
  * Kombineret fragment (ramme) eller en else-gren i et. Rammen lader klik gå
@@ -22,7 +23,7 @@ export function FragmentNode(props: DiagramNodeProps) {
           className="seq-tab dmx-hit"
           width={d.tabWidth + 1}
           height={SEQ_STYLE.tabHeight + 1}
-          aria-label={`Ramme: ${d.operator}`}
+          aria-label={t('node.frameLabel', { operator: d.operator })}
         >
           <path d={fragmentTabPath(0.5, 0.5, d.tabWidth)} />
           <text
@@ -37,7 +38,7 @@ export function FragmentNode(props: DiagramNodeProps) {
       <div
         className={d.guard ? 'seq-guard dmx-hit' : 'seq-guard seq-guard-empty dmx-hit'}
         style={{ left: guardLeft, height: SEQ_STYLE.tabHeight, font: cssFont(SEQ_STYLE.guardFont) }}
-        title={d.named ? 'Navn (Enter for at redigere)' : 'Betingelse (Enter for at redigere)'}
+        title={d.named ? t('node.editNameTitle') : t('node.editConditionTitle')}
       >
         {d.guard ? (d.named ? d.guard : `[${d.guard}]`) : fragment ? '' : '[else]'}
       </div>
@@ -49,7 +50,7 @@ export function FragmentNode(props: DiagramNodeProps) {
             font={SEQ_STYLE.guardFont}
             minWidth={160}
             align="left"
-            label={d.named ? 'Navn' : 'Betingelse'}
+            label={d.named ? t('node.name') : t('node.condition')}
             onCommit={onCommitText}
             onCancel={onCancelEdit}
             onTab={onTabFromEdit}

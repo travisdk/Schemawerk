@@ -124,7 +124,7 @@ describe('transitioner', () => {
     const loop = relationData(layout.edges.get('t3') as never);
     expect(loop.linePath).toContain(' C ');
     expect(loop.label).toBe('tik / tæl');
-    expect(loop.labelCaption).toBe('Hændelse [vagt] / handling');
+    expect(loop.labelCaption).toBe('Event [guard] / action');
   });
 
   it('kanter til start/slut/valg rammer cirklen og romben', () => {
@@ -208,7 +208,7 @@ describe('PlantUML', () => {
     expect(toPlantUmlState(sample())).toBe(
       [
         '@startuml',
-        'title Unavngivet tilstandsdiagram',
+        'title Untitled state diagram',
         'state "Klar" as S1',
         'state "Kører" as S2',
         'S2 : entry / tænd motor',
@@ -260,7 +260,7 @@ describe('Mermaid', () => {
     expect(toMermaidState(sample())).toBe(
       [
         '---',
-        'title: Unavngivet tilstandsdiagram',
+        'title: Untitled state diagram',
         '---',
         'stateDiagram-v2',
         '  state "Klar" as S1',
@@ -294,7 +294,7 @@ describe('Mermaid', () => {
       ].join('\n'),
     );
     expect(type.validate(doc)).toEqual([]);
-    expect(doc.metadata.title).toBe('Tilstandsdiagram');
+    expect(doc.metadata.title).toBe('State diagram');
     expect(doc.nodes.map((n) => [n.type, n.text])).toEqual([
       ['uml.initial', ''],
       ['uml.state', 'Stille'],
@@ -306,7 +306,7 @@ describe('Mermaid', () => {
 
   it('frem og tilbage bevarer diagrammet', () => {
     const restored = fromMermaidState(toMermaidState(sample()));
-    expect(restored.metadata.title).toBe('Unavngivet tilstandsdiagram');
+    expect(restored.metadata.title).toBe('Untitled state diagram');
     expect(toMermaidState(restored)).toBe(toMermaidState(sample()));
   });
 });
@@ -326,9 +326,9 @@ describe('validering og SVG', () => {
     const messages = validateStateDiagram(bad)
       .map((i) => i.message)
       .join('\n');
-    expect(messages).toMatch(/startpunkt/);
-    expect(messages).toMatch(/slutpunkt/);
-    expect(messages).toMatch(/Kun tilstande/);
+    expect(messages).toMatch(/initial state/);
+    expect(messages).toMatch(/final state/);
+    expect(messages).toMatch(/Only states/);
   });
 
   it('tegner alle elementer og transitioner', () => {
@@ -579,8 +579,8 @@ describe('sammensatte tilstande', () => {
       ),
     };
     const messages = validateStateDiagram(bad).map((i) => i.message);
-    expect(messages).toContain('Tilstande kan ikke ligge i ring');
-    expect(messages).toContain('Skal være id på en tilstand');
+    expect(messages).toContain('States cannot be nested in a cycle');
+    expect(messages).toContain('Must be the id of a state');
     // Layoutet klarer det alligevel (ringen brydes).
     expect(() => layoutStateDiagram(bad)).not.toThrow();
   });

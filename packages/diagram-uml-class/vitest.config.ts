@@ -4,6 +4,7 @@ import { defineProject } from 'vitest/config';
 export default defineProject({
   test: {
     name: 'diagram-uml-class',
+    setupFiles: ['../../vitest.setup.ts'],
     environment: 'node',
     include: ['src/**/*.test.ts'],
   },

@@ -21,6 +21,7 @@ import {
   sequenceStructure,
   type SequenceStructure,
 } from './structure';
+import { t } from './messages';
 
 const removeWithStyle = (doc: DiagramDocument, id: string): Command[] => [
   ...(doc.styles[id] ? [setStyle(id, undefined)] : []),
@@ -89,7 +90,7 @@ export function wrapInFragment(
         data: container ? { operator, in: container } : { operator },
       },
       undefined,
-      'Ny ramme',
+      t('command.newFrame'),
     ),
     ...members.map((k) =>
       k.kind === 'message'
@@ -97,7 +98,7 @@ export function wrapInFragment(
         : setNodeData(k.id, 'in', fragmentId),
     ),
   ];
-  return { command: composite('Ny ramme', commands), fragmentId };
+  return { command: composite(t('command.newFrame'), commands), fragmentId };
 }
 
 /** Kan beskedens gren deles med en ny else-gren, der starter ved beskeden? */
@@ -123,11 +124,11 @@ export function addElse(
   const index = doc.nodes.findIndex((n) => n.id === container);
   const moved = kids.filter((k) => k.first >= row);
   return {
-    command: composite('Ny else-gren', [
+    command: composite(t('command.newElse'), [
       insertNode(
         { id: elseId, type: ELSE_NODE, text: options.guard ?? '', data: { fragment: fragment.id } },
         index + 1,
-        'Ny else-gren',
+        t('command.newElse'),
       ),
       ...moved.map((k) =>
         k.kind === 'message' ? setEdgeData(k.id, 'in', elseId) : setNodeData(k.id, 'in', elseId),
@@ -149,7 +150,7 @@ export function setFragmentOperator(
   if (operatorOf(fragment) === operator) return null;
   // En ramme med flere grene kan kun blive til en anden type med grene.
   if ((s.operands.get(fragmentId)?.length ?? 1) > 1 && !wanted.branches) return null;
-  return setNodeData(fragmentId, 'operator', operator, 'Skift rammetype');
+  return setNodeData(fragmentId, 'operator', operator, t('command.changeFrameType'));
 }
 
 /** Sætter en grens betingelse; klammer om teksten fjernes ([x > 0] → x > 0). */
@@ -158,7 +159,7 @@ export function setGuard(doc: DiagramDocument, id: string, text: string): Comman
   if (!node || (node.type !== FRAGMENT_NODE && node.type !== ELSE_NODE)) return null;
   let guard = text.replace(/\s+/g, ' ').trim();
   if (guard.startsWith('[') && guard.endsWith(']')) guard = guard.slice(1, -1).trim();
-  return guard === node.text ? null : setNodeText(id, guard, 'Redigér betingelse');
+  return guard === node.text ? null : setNodeText(id, guard, t('command.editCondition'));
 }
 
 /** Fjerner en ramme; indholdet bliver liggende i den omgivende gren. */
@@ -168,7 +169,7 @@ export function removeFragment(doc: DiagramDocument, fragmentId: string): Comman
   if (!fragment) return null;
   const parent = s.parentOf.get(fragmentId) ?? null;
   const operands = s.operands.get(fragmentId) ?? [fragmentId];
-  return composite('Fjern ramme', [
+  return composite(t('command.removeFrame'), [
     ...operands.flatMap((o) => moveMembers(doc, o, parent)),
     ...operands.flatMap((o) => removeWithStyle(doc, o)),
   ]);
@@ -181,7 +182,7 @@ export function removeElse(doc: DiagramDocument, elseId: string): Command | null
   const operands = owner ? (s.operands.get(owner) ?? []) : [];
   const previous = operands[operands.indexOf(elseId) - 1];
   if (!doc.nodes.some((n) => n.id === elseId && n.type === ELSE_NODE)) return null;
-  return composite('Fjern else-gren', [
+  return composite(t('command.removeElse'), [
     ...(previous ? moveMembers(doc, elseId, previous) : []),
     ...removeWithStyle(doc, elseId),
   ]);
@@ -233,7 +234,7 @@ export function deleteSequenceElement(doc: DiagramDocument, id: string): Command
   const node = doc.nodes.find((n) => n.id === id);
   if (node?.type === FRAGMENT_NODE) return removeFragment(doc, id);
   if (node?.type === ELSE_NODE) return removeElse(doc, id);
-  return withCleanup(doc, 'Slet', deleteElement(doc, id));
+  return withCleanup(doc, t('command.delete'), deleteElement(doc, id));
 }
 
 /**
@@ -244,7 +245,7 @@ export function deleteSequenceElement(doc: DiagramDocument, id: string): Command
 export function moveMessage(doc: DiagramDocument, id: string, delta: -1 | 1): Command | null {
   const s = sequenceStructure(doc);
   if (!s.rowOf.has(id)) return null;
-  const label = delta < 0 ? 'Tidligere' : 'Senere';
+  const label = delta < 0 ? t('command.earlier') : t('command.later');
   const container = s.containerOf.get(id) ?? null;
   const kids = containerChildren(s, container);
   const neighbour = kids[kids.findIndex((k) => k.id === id) + delta];

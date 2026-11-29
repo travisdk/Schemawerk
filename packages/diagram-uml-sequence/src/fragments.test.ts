@@ -377,7 +377,7 @@ describe('PlantUML og SVG med rammer', () => {
     expect(toPlantUmlSequence(framed())).toBe(
       [
         '@startuml',
-        'title Unavngivet sekvensdiagram',
+        'title Untitled sequence diagram',
         'actor "Kunde" as P1',
         'participant "Shop" as P2',
         'participant "Lager" as P3',
@@ -443,7 +443,7 @@ describe('PlantUML og SVG med rammer', () => {
     expect(toMermaidSequence(framed())).toBe(
       [
         '---',
-        'title: Unavngivet sekvensdiagram',
+        'title: Untitled sequence diagram',
         '---',
         'sequenceDiagram',
         '  actor P1 as Kunde',
@@ -543,8 +543,8 @@ describe('PlantUML og SVG med rammer', () => {
     const restored = fromMermaidSequence(toMermaidSequence(framed()));
     expect(toMermaidSequence(restored)).toBe(toMermaidSequence(framed()));
     expect(type.textImports?.map((i) => i.label)).toEqual([
-      'PlantUML (sekvens)',
-      'Mermaid (sekvens)',
+      'PlantUML (sequence)',
+      'Mermaid (sequence)',
     ]);
   });
 

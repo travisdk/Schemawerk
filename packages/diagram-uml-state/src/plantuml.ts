@@ -17,6 +17,7 @@ import {
 import { hasChildren, stateTree } from './hierarchy';
 import { activitiesOf } from './layout';
 import { arrangeStates } from './structure';
+import { t } from './messages';
 
 const quote = (text: string) => `"${text.replace(/"/g, "'")}"`;
 
@@ -187,7 +188,7 @@ export function fromPlantUmlState(text: string): DiagramDocument {
   const doc = createDocument({
     id: createId('doc'),
     diagramType: UML_STATE_TYPE_ID,
-    title: title || 'Tilstandsdiagram',
+    title: title || t('type.importedTitle'),
     nodes,
     edges,
   });

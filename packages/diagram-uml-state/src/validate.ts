@@ -2,6 +2,7 @@
 import type { DiagramDocument, ValidationIssue } from '@schemawerk/core';
 import { isFiniteNumber } from '@schemawerk/uml-common';
 import { CHOICE_NODE, FINAL_NODE, INITIAL_NODE, STATE_NODE, TRANSITION } from './constants';
+import { t } from './messages';
 
 export function validateStateDiagram(doc: DiagramDocument): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
@@ -10,22 +11,25 @@ export function validateStateDiagram(doc: DiagramDocument): ValidationIssue[] {
   doc.nodes.forEach((node, i) => {
     const path = `nodes[${i}]`;
     if (![STATE_NODE, INITIAL_NODE, FINAL_NODE, CHOICE_NODE].includes(node.type)) {
-      issues.push({ path: `${path}.type`, message: `Ukendt elementtype "${node.type}"` });
+      issues.push({
+        path: `${path}.type`,
+        message: t('validation.unknownElementType', { type: node.type }),
+      });
     }
     if (!isFiniteNumber(node.data.x) || !isFiniteNumber(node.data.y)) {
-      issues.push({ path: `${path}.data`, message: 'Mangler gyldig position (x, y)' });
+      issues.push({ path: `${path}.data`, message: t('validation.missingPosition') });
     }
     const activities = node.data.activities;
     if (
       activities !== undefined &&
       !(Array.isArray(activities) && activities.every((a) => typeof a === 'string'))
     ) {
-      issues.push({ path: `${path}.data.activities`, message: 'Skal være en liste af tekster' });
+      issues.push({ path: `${path}.data.activities`, message: t('validation.mustBeTextList') });
     }
     const parent = node.data.parent;
     if (parent !== undefined) {
       if (typeof parent !== 'string' || typeOf.get(parent) !== STATE_NODE) {
-        issues.push({ path: `${path}.data.parent`, message: 'Skal være id på en tilstand' });
+        issues.push({ path: `${path}.data.parent`, message: t('validation.notAState') });
       } else {
         // Ingen ringe: følg forældrene op og se om vi kommer tilbage hertil.
         const seen = new Set<string>([node.id]);
@@ -34,7 +38,7 @@ export function validateStateDiagram(doc: DiagramDocument): ValidationIssue[] {
           if (seen.has(p)) {
             issues.push({
               path: `${path}.data.parent`,
-              message: 'Tilstande kan ikke ligge i ring',
+              message: t('validation.cycle'),
             });
             break;
           }
@@ -47,19 +51,22 @@ export function validateStateDiagram(doc: DiagramDocument): ValidationIssue[] {
   doc.edges.forEach((edge, i) => {
     const path = `edges[${i}]`;
     if (edge.type !== TRANSITION) {
-      issues.push({ path: `${path}.type`, message: `Ukendt kanttype "${edge.type}"` });
+      issues.push({
+        path: `${path}.type`,
+        message: t('validation.unknownEdgeType', { type: edge.type }),
+      });
     }
     if (typeOf.get(edge.target) === INITIAL_NODE) {
-      issues.push({ path, message: 'Et startpunkt kan ikke have indgående transitioner' });
+      issues.push({ path, message: t('validation.initialIncoming') });
     }
     if (typeOf.get(edge.source) === FINAL_NODE) {
-      issues.push({ path, message: 'Et slutpunkt kan ikke have udgående transitioner' });
+      issues.push({ path, message: t('validation.finalOutgoing') });
     }
     if (edge.source === edge.target && typeOf.get(edge.source) !== STATE_NODE) {
-      issues.push({ path, message: 'Kun tilstande kan have en transition til sig selv' });
+      issues.push({ path, message: t('validation.selfTransition') });
     }
     if (edge.data.label !== undefined && typeof edge.data.label !== 'string') {
-      issues.push({ path: `${path}.data.label`, message: 'Skal være en tekst' });
+      issues.push({ path: `${path}.data.label`, message: t('validation.mustBeText') });
     }
   });
   return issues;

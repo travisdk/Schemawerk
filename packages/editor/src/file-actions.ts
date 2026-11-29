@@ -10,6 +10,7 @@ import {
 } from '@schemawerk/core';
 import type { FileFilter, PlatformServices } from './platform';
 import { isDirty, type EditorStore } from './store';
+import { t } from './messages';
 
 /** Gem: kun det nye format. */
 /** Fejltekst; platforme (fx Tauri) afviser også med en ren tekst i stedet for en Error. */
@@ -18,12 +19,12 @@ export function errorText(error: unknown): string {
 }
 
 export const DOCUMENT_FILTERS: readonly FileFilter[] = [
-  { name: 'Schemawerk-dokument', extensions: [FILE_EXTENSION] },
+  { name: t('file.documentFilter'), extensions: [FILE_EXTENSION] },
 ];
 
 /** Åbn: det nye format og filer fra før omdøbningen. */
 export const OPEN_DOCUMENT_FILTERS: readonly FileFilter[] = [
-  { name: 'Schemawerk-dokument', extensions: [...OPENABLE_EXTENSIONS] },
+  { name: t('file.documentFilter'), extensions: [...OPENABLE_EXTENSIONS] },
 ];
 
 export type ExportKind = 'svg' | 'png' | `text:${string}`;
@@ -61,7 +62,7 @@ async function confirmDiscard(store: EditorStore, platform: PlatformServices): P
   const state = store.getState();
   if (state.editing) state.cancelEdit();
   if (!isDirty(store.getState())) return true;
-  return platform.confirm('Dokumentet har ændringer der ikke er gemt. Vil du kassere dem?');
+  return platform.confirm(t('confirm.discard'));
 }
 
 export async function newDocument(
@@ -95,12 +96,17 @@ export function loadFromText(
   if (!result.ok) {
     const first = result.errors[0];
     const where = first?.path ? ` (${first.path})` : '';
-    state.notify('error', `Filen kunne ikke åbnes: ${first?.message ?? 'ukendt fejl'}${where}`);
+    state.notify(
+      'error',
+      t('notice.openFailed', {
+        message: `${first?.message ?? t('notice.unknownError')}${where}`,
+      }),
+    );
     return false;
   }
   state.loadDocument(result.document, { name, ref });
   if (result.migratedFrom !== undefined) {
-    state.notify('info', `Filen er opgraderet fra format-version ${result.migratedFrom}.`);
+    state.notify('info', t('notice.upgraded', { version: result.migratedFrom }));
   }
   return true;
 }
@@ -115,7 +121,7 @@ export async function openDocument(
     if (!file) return false;
     return loadFromText(store, file.text, file.name, file.ref);
   } catch (error) {
-    store.getState().notify('error', `Filen kunne ikke åbnes: ${errorText(error)}`);
+    store.getState().notify('error', t('notice.openFailed', { message: errorText(error) }));
     return false;
   }
 }
@@ -153,12 +159,12 @@ export async function saveDocument(
       .notify(
         'info',
         legacy
-          ? `Gemt i det nye format som ${saved.name}; den gamle fil ${fileName ?? ''} er uændret.`
-          : `Gemt som ${saved.name}`,
+          ? t('notice.savedNewFormat', { name: saved.name, oldName: fileName ?? '' })
+          : t('notice.savedAs', { name: saved.name }),
       );
     return true;
   } catch (error) {
-    store.getState().notify('error', `Kunne ikke gemme: ${errorText(error)}`);
+    store.getState().notify('error', t('notice.saveFailed', { message: errorText(error) }));
     return false;
   }
 }
@@ -171,18 +177,18 @@ export async function svgToPng(svg: string, scale = 2): Promise<Uint8Array> {
   const image = new Image();
   await new Promise<void>((resolve, reject) => {
     image.onload = () => resolve();
-    image.onerror = () => reject(new Error('SVG kunne ikke rasteriseres'));
+    image.onerror = () => reject(new Error(t('error.rasterize')));
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   });
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(width * scale);
   canvas.height = Math.ceil(height * scale);
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('Canvas er ikke tilgængeligt');
+  if (!context) throw new Error(t('error.noCanvas'));
   context.scale(scale, scale);
   context.drawImage(image, 0, 0, width, height);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-  if (!blob) throw new Error('PNG kunne ikke dannes');
+  if (!blob) throw new Error(t('error.png'));
   return new Uint8Array(await blob.arrayBuffer());
 }
 
@@ -202,7 +208,7 @@ export async function exportDocument(
     if (kind === 'svg' || kind === 'png') {
       const svg = renderSvg(store);
       if (!svg) {
-        state.notify('error', 'Denne diagramtype kan ikke eksporteres som billede.');
+        state.notify('error', t('notice.noImageExport'));
         return false;
       }
       const ok =
@@ -211,15 +217,15 @@ export async function exportDocument(
               data: svg,
               suggestedName: `${base}.svg`,
               mimeType: 'image/svg+xml',
-              filters: [{ name: 'SVG-billede', extensions: ['svg'] }],
+              filters: [{ name: t('export.svg'), extensions: ['svg'] }],
             })
           : await platform.exportFile({
               data: await svgToPng(svg),
               suggestedName: `${base}.png`,
               mimeType: 'image/png',
-              filters: [{ name: 'PNG-billede', extensions: ['png'] }],
+              filters: [{ name: t('export.png'), extensions: ['png'] }],
             });
-      if (ok) state.notify('info', `Eksporteret som ${kind.toUpperCase()}`);
+      if (ok) state.notify('info', t('notice.exportedAs', { format: kind.toUpperCase() }));
       return ok;
     }
     const id = kind.slice('text:'.length);
@@ -231,10 +237,10 @@ export async function exportDocument(
       mimeType: exporter.mimeType,
       filters: [{ name: exporter.label, extensions: [exporter.extension] }],
     });
-    if (ok) state.notify('info', `Eksporteret som ${exporter.label}`);
+    if (ok) state.notify('info', t('notice.exportedAs', { format: exporter.label }));
     return ok;
   } catch (error) {
-    state.notify('error', `Eksport mislykkedes: ${errorText(error)}`);
+    state.notify('error', t('notice.exportFailed', { message: errorText(error) }));
     return false;
   }
 }
@@ -255,7 +261,7 @@ export async function importText(
       state.loadDocument(importer.import(text), { name: null, ref: null, dirty: true });
       return true;
     } catch (error) {
-      state.notify('error', `Import mislykkedes: ${errorText(error)}`);
+      state.notify('error', t('notice.importFailed', { message: errorText(error) }));
       return false;
     }
   }

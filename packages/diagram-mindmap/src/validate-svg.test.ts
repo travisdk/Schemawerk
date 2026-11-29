@@ -20,13 +20,13 @@ describe('validering af mind maps', () => {
       ...doc,
       nodes: doc.nodes.map((n) => ({ ...n, type: 'mindmap.topic' })),
     };
-    expect(validateMindMap(noRoot).some((i) => /præcis én rod/.test(i.message))).toBe(true);
+    expect(validateMindMap(noRoot).some((i) => /exactly one root/.test(i.message))).toBe(true);
   });
 
   it('opdager noder uden forælder, flere forældre og løkker', () => {
     const doc = base();
     const orphan: DiagramDocument = { ...doc, edges: doc.edges.filter((e) => e.target !== 'r.1') };
-    expect(validateMindMap(orphan).some((i) => /præcis én forælder/.test(i.message))).toBe(true);
+    expect(validateMindMap(orphan).some((i) => /exactly one parent/.test(i.message))).toBe(true);
 
     const twoParents: DiagramDocument = {
       ...doc,
@@ -41,7 +41,7 @@ describe('validering af mind maps', () => {
       ...doc,
       edges: doc.edges.map((e) => (e.target === 'r.0' ? { ...e, source: 'r.0.0' } : e)),
     };
-    expect(validateMindMap(cycle).some((i) => /løkke/.test(i.message))).toBe(true);
+    expect(validateMindMap(cycle).some((i) => /loop/.test(i.message))).toBe(true);
   });
 
   it('afviser ugyldige data, typer og farver', () => {

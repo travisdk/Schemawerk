@@ -9,6 +9,7 @@ import {
 import { normalizeText, type OutlineNode } from './commands';
 import { BRANCH_EDGE, MINDMAP_TYPE_ID, ROOT_NODE, TOPIC_NODE } from './constants';
 import { buildTree, childrenOf } from './tree';
+import { t } from './messages';
 
 export type { OutlineNode };
 
@@ -101,7 +102,7 @@ export function fromMarkdownOutline(
   const root: OutlineNode =
     outline.length === 1 && outline[0]
       ? outline[0]
-      : { text: options.fallbackTitle ?? 'Mind map', children: outline };
+      : { text: options.fallbackTitle ?? t('type.fallbackTitle'), children: outline };
   const nodes: DiagramNode[] = [];
   const edges: DiagramEdge[] = [];
   const rootId = createId('n');
@@ -118,7 +119,7 @@ export function fromMarkdownOutline(
   return createDocument({
     id: options.id ?? createId('doc'),
     diagramType: MINDMAP_TYPE_ID,
-    title: root.text || 'Mind map',
+    title: root.text || t('type.fallbackTitle'),
     nodes,
     edges,
   });

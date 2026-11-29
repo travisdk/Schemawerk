@@ -16,8 +16,8 @@ test.beforeEach(async ({ page }) => {
 
 test('nyt dokument starter med én central rodnode', async ({ page }) => {
   await expect(page.locator('[data-testid="diagram-node"]')).toHaveCount(1);
-  await expectSelected(page, 'Central idé');
-  await expectOutline(page, '# Central idé\n');
+  await expectSelected(page, 'Central idea');
+  await expectOutline(page, '# Central idea\n');
 });
 
 test('opretter emner med Tab og Enter', async ({ page }) => {
@@ -31,17 +31,17 @@ test('opretter emner med Tab og Enter', async ({ page }) => {
   await typeAndCommit(page, 'Også under anden');
   await expectOutline(
     page,
-    '# Central idé\n- Første\n- Anden\n  - Under anden\n  - Også under anden\n',
+    '# Central idea\n- Første\n- Anden\n  - Under anden\n  - Også under anden\n',
   );
 
   // Enter på roden opretter et barn.
   await page.keyboard.press('Home');
-  await expectSelected(page, 'Central idé');
+  await expectSelected(page, 'Central idea');
   await page.keyboard.press('Enter');
   await typeAndCommit(page, 'Tredje');
   await expectOutline(
     page,
-    '# Central idé\n- Første\n- Anden\n  - Under anden\n  - Også under anden\n- Tredje\n',
+    '# Central idea\n- Første\n- Anden\n  - Under anden\n  - Også under anden\n- Tredje\n',
   );
 
   // Tab under redigering gemmer teksten og opretter et barn.
@@ -51,7 +51,7 @@ test('opretter emner med Tab og Enter', async ({ page }) => {
   await typeAndCommit(page, 'Y');
   await expectOutline(
     page,
-    '# Central idé\n- Første\n- Anden\n  - Under anden\n  - Også under anden\n- Tredje\n  - X\n    - Y\n',
+    '# Central idea\n- Første\n- Anden\n  - Under anden\n  - Også under anden\n- Tredje\n  - X\n    - Y\n',
   );
   await expect(node(page, 'Y')).toBeVisible();
 });
@@ -60,8 +60,8 @@ test('Escape på et nyt emne fjerner det igen', async ({ page }) => {
   await page.keyboard.press('Tab');
   await page.keyboard.type('Fortrudt');
   await page.keyboard.press('Escape');
-  await expectOutline(page, '# Central idé\n');
-  await expectSelected(page, 'Central idé');
+  await expectOutline(page, '# Central idea\n');
+  await expectSelected(page, 'Central idea');
 });
 
 test('navigerer med piletasterne ud fra layoutet', async ({ page }) => {
@@ -138,10 +138,10 @@ test('folder en gren ind og ud med indikator for skjulte emner', async ({ page }
   await node(page, 'A').click();
   await page.keyboard.press(' ');
   await expect(node(page, 'A1')).toHaveCount(0);
-  await expect(node(page, 'A').getByLabel('2 skjulte emner')).toBeVisible();
+  await expect(node(page, 'A').getByLabel('2 hidden topics')).toBeVisible();
   await page.keyboard.press(' ');
   await expect(node(page, 'A1')).toBeVisible();
-  await expect(node(page, 'A').getByLabel('2 skjulte emner')).toHaveCount(0);
+  await expect(node(page, 'A').getByLabel('2 hidden topics')).toHaveCount(0);
 });
 
 test('fortryd og gentag dækker tekst, oprettelse, sletning og fold', async ({ page }) => {
@@ -169,16 +169,16 @@ test('fortryd og gentag dækker tekst, oprettelse, sletning og fold', async ({ p
   await expectOutline(page, initial.replace('- C\n', '- C\n  - C1\n'));
   await page.keyboard.press('Control+z');
   await expectOutline(page, initial);
-  await expect(page.getByRole('button', { name: 'Fortryd' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
 
   await page.keyboard.press('Control+y');
   await expectOutline(page, initial.replace('- C\n', '- C\n  - C1\n'));
   await page.keyboard.press('Control+Shift+Z');
   await page.keyboard.press('Control+Shift+Z');
   await expect(node(page, 'A1')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Gentag' }).click();
+  await page.getByRole('button', { name: 'Redo' }).click();
   await expectOutline(page, final);
-  await expect(page.getByRole('button', { name: 'Gentag' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Redo' })).toBeDisabled();
 });
 
 test('trækker et emne over på et andet for at flytte det', async ({ page }) => {
@@ -201,12 +201,12 @@ test('trækker et emne over på et andet for at flytte det', async ({ page }) =>
 
 test('ændrer farven på en gren', async ({ page }) => {
   await importOutline(page, SAMPLE);
-  const colorButton = page.getByRole('button', { name: 'Farve', exact: true });
+  const colorButton = page.getByRole('button', { name: 'Color', exact: true });
   await expect(colorButton).toBeDisabled(); // roden har ingen grenfarve
   await node(page, 'A').click();
   await colorButton.click();
-  await page.getByRole('button', { name: 'Farve: Rose' }).click();
-  await expect(page.getByRole('button', { name: 'Farve: Rose' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Color: Rose' }).click();
+  await expect(page.getByRole('button', { name: 'Color: Rose' })).toHaveCount(0);
   const styles = await page.evaluate(() => {
     const state = window.schemawerk?.store.getState();
     const a = state?.doc.nodes.find((n) => n.text === 'A');
@@ -216,14 +216,14 @@ test('ændrer farven på en gren', async ({ page }) => {
   // Efterkommerne arver farven.
   await node(page, 'A1').click();
   await colorButton.click();
-  await expect(page.getByRole('button', { name: 'Farve: Rose' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'Color: Rose' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
   await page.keyboard.press('Escape');
   await node(page, 'A').click();
   await colorButton.click();
-  await page.getByRole('button', { name: 'Automatisk farve' }).click();
+  await page.getByRole('button', { name: 'Automatic color' }).click();
   const after = await page.evaluate(() => window.schemawerk?.store.getState().doc.styles);
   expect(after).toEqual({});
 });
@@ -241,9 +241,9 @@ test('zoom, panorering og tilpas til skærm', async ({ page }) => {
       return before === previous;
     })
     .toBe(true);
-  await page.getByRole('button', { name: 'Zoom ind' }).click();
+  await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect.poll(() => viewport.getAttribute('style')).not.toBe(before);
-  await page.getByRole('button', { name: 'Tilpas' }).click();
+  await page.getByRole('button', { name: 'Fit' }).click();
   await expect.poll(() => viewport.getAttribute('style')).toBe(before);
   await expect(node(page, 'Projekt')).toBeInViewport();
   await expect(node(page, 'B1')).toBeInViewport();

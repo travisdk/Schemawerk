@@ -5,6 +5,7 @@ import { Icon, type DiagramEdgeProps } from '@schemawerk/editor';
 import type { Point } from '@schemawerk/core';
 import { DASH } from '../svg';
 import type { EndShape, RelationGeometry, RelationLabels } from '../relations';
+import { t } from '../messages';
 
 export function relationGeometry(props: DiagramEdgeProps): RelationGeometry {
   return props.edge.data as unknown as RelationGeometry;
@@ -124,10 +125,10 @@ function LabelForm({
       >
         {all && (
           <label>
-            <span>Fra</span>
+            <span>{t('relation.from')}</span>
             <input
               data-field="source"
-              aria-label="Multiplicitet ved kilden"
+              aria-label={t('relation.sourceMultiplicity')}
               value={sourceLabel}
               size={5}
               placeholder="1"
@@ -136,10 +137,10 @@ function LabelForm({
           </label>
         )}
         <label>
-          <span>{geometry.labelCaption ?? 'Navn'}</span>
+          <span>{geometry.labelCaption ?? t('relation.name')}</span>
           <input
             data-field="label"
-            aria-label={geometry.labelCaption ?? 'Relationens navn'}
+            aria-label={geometry.labelCaption ?? t('relation.nameLabel')}
             value={label}
             size={all ? 12 : 26}
             onChange={(e) => setLabel(e.target.value)}
@@ -147,10 +148,10 @@ function LabelForm({
         </label>
         {all && (
           <label>
-            <span>Til</span>
+            <span>{t('relation.to')}</span>
             <input
               data-field="target"
-              aria-label="Multiplicitet ved målet"
+              aria-label={t('relation.targetMultiplicity')}
               value={targetLabel}
               size={5}
               placeholder="0..*"
@@ -268,7 +269,7 @@ export function RelationEdge(props: DiagramEdgeProps) {
           <div
             className="uml-edge-tools nodrag nopan"
             role="toolbar"
-            aria-label="Relation"
+            aria-label={t('relation.toolbar')}
             style={at(toolbarPoint(g))}
             {...hover}
             onPointerDown={(e) => e.stopPropagation()}
@@ -277,8 +278,10 @@ export function RelationEdge(props: DiagramEdgeProps) {
               <button
                 type="button"
                 className="uml-edge-tool"
-                aria-label={all ? 'Redigér navn og multipliciteter' : 'Redigér tekst'}
-                title={all ? 'Navn og multipliciteter' : (g.labelCaption ?? 'Redigér tekst')}
+                aria-label={all ? t('relation.editAll') : t('relation.editText')}
+                title={
+                  all ? t('relation.editAllTitle') : (g.labelCaption ?? t('relation.editText'))
+                }
                 onMouseDown={keepFocus}
                 onClick={() => edit('label')}
               >
@@ -288,8 +291,8 @@ export function RelationEdge(props: DiagramEdgeProps) {
             <button
               type="button"
               className="uml-edge-tool uml-edge-tool-danger"
-              aria-label="Slet relation"
-              title="Slet relation (Delete)"
+              aria-label={t('relation.delete')}
+              title={t('relation.deleteTitle')}
               onMouseDown={keepFocus}
               onClick={() => {
                 setHovered(false);
@@ -302,8 +305,8 @@ export function RelationEdge(props: DiagramEdgeProps) {
           {all &&
             (
               [
-                ['source', g.sourceLabel, g.sourceLabelPoint, 'Multiplicitet ved kilden'],
-                ['target', g.targetLabel, g.targetLabelPoint, 'Multiplicitet ved målet'],
+                ['source', g.sourceLabel, g.sourceLabelPoint, t('relation.sourceMultiplicity')],
+                ['target', g.targetLabel, g.targetLabelPoint, t('relation.targetMultiplicity')],
               ] as const
             )
               .filter(([, text]) => !text)
@@ -312,7 +315,7 @@ export function RelationEdge(props: DiagramEdgeProps) {
                   key={field}
                   type="button"
                   className="uml-mult-slot nodrag nopan"
-                  aria-label={`Tilføj ${label.toLowerCase()}`}
+                  aria-label={t('relation.addLabel', { label: label.toLowerCase() })}
                   title={label}
                   style={at(point)}
                   {...hover}

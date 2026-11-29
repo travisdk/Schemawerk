@@ -12,11 +12,11 @@ async function positions(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await openApp(page, 'UML-klassediagram');
+  await openApp(page, 'UML class diagram');
   await importOutline(
     page,
     '@startuml\nclass Kunde\nclass Ordre\nclass Vare\nKunde --> Ordre\n@enduml',
-    'PlantUML (klasse)',
+    'PlantUML (class)',
   );
   await expect(node(page, 'Vare')).toBeVisible();
 });

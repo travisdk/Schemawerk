@@ -18,6 +18,7 @@ import {
   USECASE_NODE,
 } from './constants';
 import { systemOf } from './layout';
+import { t } from './messages';
 
 const quote = (text: string) => `"${text.replace(/"/g, "'")}"`;
 
@@ -122,7 +123,7 @@ export function fromPlantUmlUseCase(text: string): DiagramDocument {
     }
     const boundary = BOUNDARY.exec(line);
     if (boundary) {
-      const name = boundary[1] ?? boundary[2] ?? 'System';
+      const name = boundary[1] ?? boundary[2] ?? t('default.system');
       currentSystem = createId('n');
       nodes.push({ id: currentSystem, type: SYSTEM_NODE, text: name, data: { x: 0, y: 0 } });
       continue;
@@ -175,7 +176,7 @@ export function fromPlantUmlUseCase(text: string): DiagramDocument {
   const draft = createDocument({
     id: createId('doc'),
     diagramType: UML_USECASE_TYPE_ID,
-    title: title || 'Use case-diagram',
+    title: title || t('type.importedTitle'),
     nodes,
     edges,
   });

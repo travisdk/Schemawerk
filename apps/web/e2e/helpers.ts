@@ -20,8 +20,7 @@ export async function openApp(page: Page, typeLabel = 'Mind map') {
   await expect(page.locator('[data-testid="diagram-node"]').first()).toBeVisible();
 }
 
-export const welcome = (page: Page) =>
-  page.getByRole('region', { name: 'Velkommen til Schemawerk' });
+export const welcome = (page: Page) => page.getByRole('region', { name: 'Welcome to Schemawerk' });
 
 export const node = (page: Page, text: string) =>
   page.locator(`[data-testid="diagram-node"][data-node-text="${text}"]`);
@@ -53,25 +52,25 @@ export async function expectOutline(page: Page, expected: string) {
 }
 
 export async function newDocument(page: Page, typeLabel: string) {
-  await page.getByRole('button', { name: 'Ny', exact: true }).click();
+  await page.getByRole('button', { name: 'New', exact: true }).click();
   await page.getByRole('menuitem', { name: typeLabel, exact: true }).click();
 }
 
-export async function importOutline(page: Page, markdown: string, format = 'Markdown-outline') {
-  await page.getByRole('button', { name: 'Importér', exact: true }).click();
+export async function importOutline(page: Page, markdown: string, format = 'Markdown outline') {
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
   const escaped = format.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await page.getByRole('menuitem', { name: new RegExp(`^${escaped}`) }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').fill(markdown);
-  await dialog.getByRole('button', { name: 'Importér', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(dialog).toBeHidden();
 }
 
 export async function typeAndCommit(page: Page, text: string) {
-  await expect(page.getByRole('textbox', { name: 'Emnetekst' })).toBeFocused();
+  await expect(page.getByRole('textbox', { name: 'Topic text' })).toBeFocused();
   await page.keyboard.type(text);
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('textbox', { name: 'Emnetekst' })).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Topic text' })).toHaveCount(0);
 }
 
 export const SAMPLE = '# Projekt\n- A\n  - A1\n  - A2\n- B\n  - B1\n- C\n- D\n';

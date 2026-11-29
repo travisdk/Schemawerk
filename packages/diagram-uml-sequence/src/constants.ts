@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ConnectionKind } from '@schemawerk/core';
 import type { RelationStyle } from '@schemawerk/uml-common';
+import { t } from './messages';
 
 export const UML_SEQUENCE_TYPE_ID = 'uml-sequence';
 export const PARTICIPANT_NODE = 'uml.participant';
@@ -17,12 +18,12 @@ export interface MessageKind {
   readonly plantuml: string;
 }
 
-const caption = 'Besked, fx bestil(vare)';
+const caption = t('message.caption');
 
 export const MESSAGES: Readonly<Record<string, MessageKind>> = {
   [SYNC_MESSAGE]: {
-    label: 'Synkron besked',
-    hint: 'kald, venter på svar',
+    label: t('message.sync'),
+    hint: t('message.syncHint'),
     style: {
       line: 'solid',
       sourceEnd: 'none',
@@ -33,8 +34,8 @@ export const MESSAGES: Readonly<Record<string, MessageKind>> = {
     plantuml: '->',
   },
   [ASYNC_MESSAGE]: {
-    label: 'Asynkron besked',
-    hint: 'sendes uden at vente',
+    label: t('message.async'),
+    hint: t('message.asyncHint'),
     style: {
       line: 'solid',
       sourceEnd: 'none',
@@ -45,8 +46,8 @@ export const MESSAGES: Readonly<Record<string, MessageKind>> = {
     plantuml: '->>',
   },
   [REPLY_MESSAGE]: {
-    label: 'Svar',
-    hint: 'returværdi',
+    label: t('message.reply'),
+    hint: t('message.replyHint'),
     style: {
       line: 'dashed',
       sourceEnd: 'none',
@@ -89,11 +90,11 @@ export interface FragmentOperator {
 }
 
 export const FRAGMENT_OPERATORS: Readonly<Record<string, FragmentOperator>> = {
-  alt: { label: 'alt – alternativer', branches: true, guard: true },
-  opt: { label: 'opt – valgfrit', branches: false, guard: true },
-  loop: { label: 'loop – gentagelse', branches: false, guard: true },
-  par: { label: 'par – parallelt', branches: true, guard: false },
-  break: { label: 'break – afbryd', branches: false, guard: true },
-  critical: { label: 'critical – kritisk region', branches: false, guard: false },
-  group: { label: 'group – gruppe med navn', branches: false, guard: true, named: true },
+  alt: { label: t('fragment.alt'), branches: true, guard: true },
+  opt: { label: t('fragment.opt'), branches: false, guard: true },
+  loop: { label: t('fragment.loop'), branches: false, guard: true },
+  par: { label: t('fragment.par'), branches: true, guard: false },
+  break: { label: t('fragment.break'), branches: false, guard: true },
+  critical: { label: t('fragment.critical'), branches: false, guard: false },
+  group: { label: t('fragment.group'), branches: false, guard: true, named: true },
 };

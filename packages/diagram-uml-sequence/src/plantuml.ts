@@ -22,6 +22,7 @@ import {
 import { cleanupFragments } from './fragments';
 import { ManualActivations } from './import-activations';
 import { sequenceLines } from './walk';
+import { t } from './messages';
 
 const quote = (text: string) => `"${text.replace(/"/g, "'")}"`;
 
@@ -205,7 +206,7 @@ export function fromPlantUmlSequence(text: string): DiagramDocument {
   const doc = createDocument({
     id: createId('doc'),
     diagramType: UML_SEQUENCE_TYPE_ID,
-    title: title || 'Sekvensdiagram',
+    title: title || t('type.importedTitle'),
     nodes,
     edges: activations.apply(edges),
   });

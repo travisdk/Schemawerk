@@ -14,11 +14,11 @@ async function lineShape(page: Page, edgeId: string) {
 }
 
 test('linjer med rette vinkler for hele diagrammet og for én relation', async ({ page }) => {
-  await openApp(page, 'UML-klassediagram');
+  await openApp(page, 'UML class diagram');
   await importOutline(
     page,
     '@startuml\nclass Kunde\nclass Ordre\nclass Vare\nKunde --> Ordre\nKunde --> Vare\n@enduml',
-    'PlantUML (klasse)',
+    'PlantUML (class)',
   );
   await expect(node(page, 'Vare')).toBeVisible();
   // Læg Vare skråt under Ordre, så linjen skal knække.
@@ -29,9 +29,9 @@ test('linjer med rette vinkler for hele diagrammet og for én relation', async (
   for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+ArrowDown');
   expect((await lineShape(page, toVare)).count).toBe(2);
 
-  await page.getByRole('button', { name: /^Linjer: Lige/ }).click();
-  await page.getByRole('menuitemradio', { name: 'Rette vinkler' }).click();
-  await expect(page.getByRole('button', { name: /^Linjer: Rette vinkler/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Lines: Straight/ }).click();
+  await page.getByRole('menuitemradio', { name: 'Right angles' }).click();
+  await expect(page.getByRole('button', { name: /^Lines: Right angles/ })).toBeVisible();
   expect((await docState(page)).styles['@document']).toEqual({ routing: 'orthogonal' });
   const bent = await lineShape(page, toVare);
   expect(bent.count).toBeGreaterThan(2);
@@ -41,11 +41,11 @@ test('linjer med rette vinkler for hele diagrammet og for én relation', async (
   await page.evaluate((id) => window.schemawerk?.store.getState().select(id), toVare);
   await page.keyboard.press('Shift+F10');
   const menu = page.getByRole('menu', { name: 'Element' });
-  await expect(menu.getByRole('menuitemradio', { name: 'Rette vinkler' })).toHaveAttribute(
+  await expect(menu.getByRole('menuitemradio', { name: 'Right angles' })).toHaveAttribute(
     'aria-checked',
     'true',
   );
-  await menu.getByRole('menuitemradio', { name: 'Lige' }).click();
+  await menu.getByRole('menuitemradio', { name: 'Straight' }).click();
   expect((await lineShape(page, toVare)).count).toBe(2);
   expect((await docState(page)).styles[toVare]).toEqual({ routing: 'straight' });
 

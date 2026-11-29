@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useEffect, useId, useRef, useState } from 'react';
 import type { TextImport } from '@schemawerk/core';
+import { t } from './messages';
 
 interface ImportDialogProps {
   readonly importer: TextImport;
@@ -34,16 +35,16 @@ export function ImportDialog({ importer, onImport, onPickFile, onClose }: Import
           }
         }}
       >
-        <h2 id={titleId}>Importér {importer.label}</h2>
+        <h2 id={titleId}>{t('import.title', { format: importer.label })}</h2>
         <p className="dmx-dialog-text">
           {importer.id === 'markdown'
-            ? 'Indsæt en indrykket liste. Hvert niveau af indrykning bliver et niveau i diagrammet.'
-            : `Indsæt tekst i formatet ${importer.label}, eller hent den fra en fil. Elementerne placeres automatisk.`}
+            ? t('import.markdownIntro')
+            : t('import.intro', { format: importer.label })}
         </p>
         <textarea
           ref={area}
           className="dmx-textarea"
-          aria-label="Tekst der skal importeres"
+          aria-label={t('import.textLabel')}
           placeholder={importer.placeholder}
           value={text}
           spellCheck={false}
@@ -58,11 +59,11 @@ export function ImportDialog({ importer, onImport, onPickFile, onClose }: Import
               if (picked !== null) setText(picked);
             }}
           >
-            Fra fil…
+            {t('import.fromFile')}
           </button>
           <span className="dmx-spacer" />
           <button type="button" className="dmx-button" onClick={onClose}>
-            Annullér
+            {t('import.cancel')}
           </button>
           <button
             type="button"
@@ -70,7 +71,7 @@ export function ImportDialog({ importer, onImport, onPickFile, onClose }: Import
             disabled={!text.trim()}
             onClick={() => onImport(text)}
           >
-            Importér
+            {t('import.import')}
           </button>
         </div>
       </div>

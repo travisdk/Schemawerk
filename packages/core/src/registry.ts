@@ -11,10 +11,10 @@ export function createRegistry<TNodeComponent, TEdgeComponent = unknown>(
   types: readonly DiagramType<TNodeComponent, TEdgeComponent>[],
 ): DiagramTypeRegistry<TNodeComponent, TEdgeComponent> {
   const first = types[0];
-  if (!first) throw new Error('Mindst én diagramtype skal registreres');
+  if (!first) throw new Error('At least one diagram type must be registered');
   const byId = new Map<string, DiagramType<TNodeComponent, TEdgeComponent>>();
   for (const type of types) {
-    if (byId.has(type.id)) throw new Error(`Diagramtypen "${type.id}" er registreret to gange`);
+    if (byId.has(type.id)) throw new Error(`Diagram type "${type.id}" is registered twice`);
     byId.set(type.id, type);
   }
   return {

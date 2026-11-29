@@ -4,6 +4,7 @@ import { cssFont } from '@schemawerk/core';
 import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
 import { paletteColor } from '../constants';
 import { mindMapNodeData } from '../layout';
+import { t } from '../messages';
 
 export function branchColorValue(colorId: string | null): string {
   const color = paletteColor(colorId);
@@ -61,8 +62,8 @@ export function MindMapNode(props: DiagramNodeProps) {
       {d.collapsed && (
         <span
           className="mm-badge"
-          title={`${d.hiddenCount} skjulte emner`}
-          aria-label={`${d.hiddenCount} skjulte emner`}
+          title={t('node.hiddenTopics', { count: d.hiddenCount })}
+          aria-label={t('node.hiddenTopics', { count: d.hiddenCount })}
         >
           {d.hiddenCount}
         </span>

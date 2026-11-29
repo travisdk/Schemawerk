@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import '@xyflow/react/dist/base.css';
 import './styles.css';
@@ -33,6 +33,15 @@ import {
 } from './file-actions';
 import { AboutDialog, type AboutInfo } from './AboutDialog';
 import { ImportDialog } from './ImportDialog';
+import { PreferencesDialog } from './PreferencesDialog';
+import {
+  applyTheme,
+  getLanguagePreference,
+  setLanguagePreference,
+  setPreferences,
+  usePreferences,
+  type Preferences,
+} from './preferences';
 import { createCanvasMeasurer } from './measure';
 import { Icon } from './icons';
 import { Dropdown, Menu, MenuEntry, type MenuItem } from './Menu';
@@ -40,6 +49,7 @@ import { Welcome } from './Welcome';
 import type { PlatformServices } from './platform';
 import { createEditorStore, isDirty, selectedIds, type EditorStore } from './store';
 import type { EditorRegistry } from './types';
+import { t } from './messages';
 
 /** Handlinger værten (fx desktop-appens native menu) kan udløse. */
 export interface EditorApi {
@@ -54,6 +64,8 @@ export interface EditorApi {
   fitToScreen(): void;
   /** Åbner Om-dialogen (navn, version, copyright, tredjepartslicenser). */
   openAbout(): void;
+  /** Åbner Indstillinger (sprog, tema m.m.). */
+  openPreferences(): void;
   /** Lukker dokumentet og viser velkomstskærmen (spørger ved ugemte ændringer). */
   goHome(): Promise<boolean>;
   readonly store: EditorStore;
@@ -166,6 +178,9 @@ function EditorShell({
   const canvas = useRef<CanvasHandle>(null);
   const [importer, setImporter] = useState<TextImport | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const preferences = usePreferences();
+  useLayoutEffect(() => applyTheme(preferences.theme), [preferences.theme]);
   const doc = useEditor((s) => s.doc);
   const savedDoc = useEditor((s) => s.savedDoc);
   const fileName = useEditor((s) => s.fileName);
@@ -177,7 +192,7 @@ function EditorShell({
   const notices = useEditor((s) => s.notices);
   const welcome = useEditor((s) => s.welcome);
   const dirty = useMemo(() => isDirty({ doc, savedDoc }), [doc, savedDoc]);
-  const title = welcome ? 'Velkommen' : displayName(fileName, doc);
+  const title = welcome ? t('title.welcome') : displayName(fileName, doc);
 
   const refocus = useCallback(() => canvas.current?.focus(), []);
   const after = useCallback(
@@ -209,6 +224,7 @@ function EditorShell({
       redo: () => store.getState().redo(),
       fitToScreen: () => canvas.current?.fit(),
       openAbout: () => setAboutOpen(true),
+      openPreferences: () => setPrefsOpen(true),
       goHome: () => goHome(store, platform),
       store,
     }),
@@ -273,7 +289,7 @@ function EditorShell({
       }
       const effect = state.type.paste(state.context(), fragment, offset);
       if (!effect) {
-        state.notify('error', 'Elementerne kan ikke indsættes i denne diagramtype.');
+        state.notify('error', t('notice.cannotPaste'));
         return;
       }
       state.dispatch(effect);
@@ -290,8 +306,8 @@ function EditorShell({
       const text = JSON.stringify({ [FRAGMENT_MARKER]: fragment });
       clipboard = { fragment, text, pastes: 0 };
       void navigator.clipboard?.writeText(text).catch(() => undefined);
-      if (cut) deleteElements(ids, 'Klip');
-      else state.notify('info', ids.length > 1 ? `${ids.length} elementer kopieret` : 'Kopieret');
+      if (cut) deleteElements(ids, t('command.cut'));
+      else state.notify('info', t('notice.copied', { count: ids.length }));
       return true;
     },
     [deleteElements, store],
@@ -346,13 +362,13 @@ function EditorShell({
               duplicate: (ids) => duplicateElements(ids),
               paste: () => clipboard && pasteFragment(clipboard.fragment),
               canPaste: Boolean(clipboard && state.type.paste),
-              remove: (ids) => deleteElements(ids, 'Slet'),
+              remove: (ids) => deleteElements(ids, t('command.delete')),
             });
       if (items.length === 0) return;
       setContextMenu({
         x: target.clientX,
         y: target.clientY,
-        label: target.kind === 'pane' ? 'Lærred' : 'Element',
+        label: target.kind === 'pane' ? t('menu.canvas') : t('menu.element'),
         items,
       });
     },
@@ -394,6 +410,11 @@ function EditorShell({
       if (state.editing) return;
       const mod = isMac ? e.metaKey : e.ctrlKey;
       const key = e.key.toLowerCase();
+      if (mod && !e.altKey && !e.shiftKey && e.key === ',') {
+        e.preventDefault();
+        setPrefsOpen(true);
+        return;
+      }
       if (state.welcome) {
         // Intet dokument endnu: kun "Åbn" giver mening (Ny vælges på skærmen).
         if (fileShortcuts && mod && !e.altKey && !e.shiftKey && key === 'o') {
@@ -478,14 +499,14 @@ function EditorShell({
         if (groupBinding) {
           e.preventDefault();
           if (e.key === 'Delete' || e.key === 'Backspace') {
-            deleteElements(ids, 'Slet');
+            deleteElements(ids, t('command.delete'));
           } else {
             const nodeIds = independentIds(
               state.type,
               state.doc,
               ids.filter((id) => state.doc.nodes.some((n) => n.id === id)),
             );
-            state.applyToEach(nodeIds, (ctx) => groupBinding.run(ctx), 'Flyt');
+            state.applyToEach(nodeIds, (ctx) => groupBinding.run(ctx), t('command.move'));
           }
           return;
         }
@@ -565,15 +586,15 @@ function EditorShell({
       ? [
           {
             id: 'svg',
-            label: 'SVG-billede',
+            label: t('export.svg'),
             icon: 'download',
-            section: 'Billede',
+            section: t('export.imageSection'),
             hint: '.svg',
             onSelect: () => void api.exportAs('svg'),
           },
           {
             id: 'png',
-            label: 'PNG-billede',
+            label: t('export.png'),
             icon: 'download',
             hint: '.png',
             onSelect: () => void api.exportAs('png'),
@@ -584,7 +605,7 @@ function EditorShell({
       id: `text:${x.id}`,
       label: x.label,
       icon: 'list-tree',
-      ...(i === 0 ? { section: 'Tekst' } : {}),
+      ...(i === 0 ? { section: t('export.textSection') } : {}),
       hint: `.${x.extension}`,
       onSelect: () => void api.exportAs(`text:${x.id}`),
     })),
@@ -632,6 +653,32 @@ function EditorShell({
     />
   );
 
+  const savePreferences = (next: Preferences, language: string) => {
+    setPreferences(next);
+    setPrefsOpen(false);
+    if (language !== getLanguagePreference()) {
+      setLanguagePreference(language);
+      // Tekster som diagramtypernes navne beregnes ved opstart, så sproget skifter ved
+      // genindlæsning. Med ugemte ændringer venter det til næste start.
+      const state = store.getState();
+      if (state.welcome || !isDirty(state)) {
+        window.location.reload();
+        return;
+      }
+      state.notify('info', t('notice.languageOnRestart'));
+    }
+    refocus();
+  };
+  const preferencesDialog = prefsOpen && (
+    <PreferencesDialog
+      onSave={savePreferences}
+      onClose={() => {
+        setPrefsOpen(false);
+        refocus();
+      }}
+    />
+  );
+
   if (welcome) {
     return (
       <div className="dmx-app">
@@ -643,6 +690,7 @@ function EditorShell({
           onOpen={() => void api.open()}
           onImport={(id) => api.openImport(id)}
           onAbout={() => api.openAbout()}
+          onPreferences={() => api.openPreferences()}
         />
         <div className="dmx-notices" role="status" aria-live="polite">
           {notices.map((n) => (
@@ -651,13 +699,14 @@ function EditorShell({
         </div>
         {importDialog}
         {aboutDialog}
+        {preferencesDialog}
       </div>
     );
   }
 
   return (
     <div className="dmx-app">
-      <header className="dmx-toolbar" role="toolbar" aria-label="Værktøjslinje">
+      <header className="dmx-toolbar" role="toolbar" aria-label={t('toolbar.label')}>
         <div className="dmx-toolbar-row">
           <div className="dmx-brand" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" className="dmx-logo">
@@ -669,49 +718,60 @@ function EditorShell({
           </div>
           <div className="dmx-group">
             <ToolButton
-              label="Startside"
+              label={t('toolbar.home')}
               icon="home"
               iconOnly
-              title="Startside (luk dokumentet og vælg et nyt eller åbn en fil)"
+              title={t('toolbar.homeTitle')}
               onClick={() => void api.goHome()}
             />
           </div>
           <div className="dmx-group">
             {newItems.length > 1 ? (
-              <Menu label="Ny" icon="file-plus" items={newItems} wide onClose={refocus} />
+              <Menu
+                label={t('toolbar.new')}
+                icon="file-plus"
+                items={newItems}
+                wide
+                onClose={refocus}
+              />
             ) : (
               <ToolButton
-                label="Ny"
+                label={t('toolbar.new')}
                 icon="file-plus"
-                title={`Nyt dokument (${MOD}N)`}
+                title={t('toolbar.newTitle', { shortcut: `${MOD}N` })}
                 onClick={() => void api.newDocument()}
               />
             )}
             <ToolButton
-              label="Åbn"
+              label={t('toolbar.open')}
               icon="folder-open"
               iconOnly
-              title={`Åbn (${MOD}O)`}
+              title={t('toolbar.openTitle', { shortcut: `${MOD}O` })}
               onClick={() => void api.open()}
             />
             <ToolButton
-              label="Gem"
+              label={t('toolbar.save')}
               icon="save"
               iconOnly
-              title={`Gem (${MOD}S)`}
+              title={t('toolbar.saveTitle', { shortcut: `${MOD}S` })}
               onClick={() => void api.save()}
             />
             <ToolButton
-              label="Gem som"
+              label={t('toolbar.saveAs')}
               icon="save-all"
               iconOnly
-              title={`Gem som (${MOD}Shift+S)`}
+              title={t('toolbar.saveAsTitle', { shortcut: `${MOD}Shift+S` })}
               onClick={() => void api.saveAs()}
             />
-            <Menu label="Eksportér" icon="download" items={exportItems} onClose={refocus} />
+            <Menu
+              label={t('toolbar.export')}
+              icon="download"
+              items={exportItems}
+              onClose={refocus}
+            />
             {allImporters.length > 1 ? (
               <Menu
-                label="Importér"
+                label={t('toolbar.import')}
                 icon="upload"
                 items={allImporters.map((imp) => ({
                   id: imp.id,
@@ -723,19 +783,19 @@ function EditorShell({
               />
             ) : allImporters.length === 1 ? (
               <ToolButton
-                label="Importér"
+                label={t('toolbar.import')}
                 icon="upload"
-                title={`Importér fra ${allImporters[0]?.label ?? ''}`}
+                title={t('toolbar.importFrom', { format: allImporters[0]?.label ?? '' })}
                 onClick={() => api.openImport()}
               />
             ) : null}
           </div>
           <div className="dmx-group">
             <ToolButton
-              label="Fortryd"
+              label={t('toolbar.undo')}
               icon="undo"
               iconOnly
-              title={`Fortryd (${MOD}Z)`}
+              title={t('toolbar.undoTitle', { shortcut: `${MOD}Z` })}
               disabled={!canUndo(history)}
               onClick={() => {
                 api.undo();
@@ -743,10 +803,10 @@ function EditorShell({
               }}
             />
             <ToolButton
-              label="Gentag"
+              label={t('toolbar.redo')}
               icon="redo"
               iconOnly
-              title={`Gentag (${MOD}Y)`}
+              title={t('toolbar.redoTitle', { shortcut: `${MOD}Y` })}
               disabled={!canRedo(history)}
               onClick={() => {
                 api.redo();
@@ -758,14 +818,25 @@ function EditorShell({
             <Icon name={type.icon} />
             <span data-testid="document-title">{title}</span>
             {dirty && (
-              <span className="dmx-dirty" aria-label="Ugemte ændringer" title="Ugemte ændringer" />
+              <span
+                className="dmx-dirty"
+                aria-label={t('toolbar.unsaved')}
+                title={t('toolbar.unsaved')}
+              />
             )}
           </div>
           <ToolButton
-            label="Om Schemawerk"
+            label={t('toolbar.settings')}
+            icon="settings"
+            iconOnly
+            title={t('toolbar.settingsTitle', { shortcut: `${MOD},` })}
+            onClick={() => api.openPreferences()}
+          />
+          <ToolButton
+            label={t('toolbar.about')}
             icon="info"
             iconOnly
-            title="Om Schemawerk (version, copyright og licenser)"
+            title={t('toolbar.aboutTitle')}
             onClick={() => api.openAbout()}
           />
         </div>
@@ -810,16 +881,14 @@ function EditorShell({
               <Dropdown
                 label={
                   <span className="dmx-kind-label">
-                    <span className="dmx-kind-caption">Relation</span>
+                    <span className="dmx-kind-caption">{t('toolbar.relation')}</span>
                     {kindLabel}
                   </span>
                 }
-                ariaLabel={`Relation: ${kindLabel}`}
+                ariaLabel={t('toolbar.relationAria', { kind: kindLabel })}
                 icon="spline"
                 title={
-                  selectedKind
-                    ? 'Skift typen af den valgte relation'
-                    : 'Typen af nye relationer (træk fra en prik på kanten af et element)'
+                  selectedKind ? t('toolbar.relationSelectedTitle') : t('toolbar.relationNewTitle')
                 }
                 popup="menu"
                 panelRole="menu"
@@ -856,13 +925,13 @@ function EditorShell({
               <Dropdown
                 label={
                   <span className="dmx-kind-label">
-                    <span className="dmx-kind-caption">Linjer</span>
+                    <span className="dmx-kind-caption">{t('toolbar.lines')}</span>
                     {lineLabel}
                   </span>
                 }
-                ariaLabel={`Linjer: ${lineLabel}`}
+                ariaLabel={t('toolbar.linesAria', { style: lineLabel })}
                 icon="route"
-                title="Linjeføring for hele diagrammet (højreklik på en relation for kun den)"
+                title={t('toolbar.linesTitle')}
                 popup="menu"
                 panelRole="menu"
               >
@@ -904,14 +973,14 @@ function EditorShell({
                       aria-hidden="true"
                       style={{ color: colorValue(type.colorChoices, currentColor) }}
                     />
-                    Farve
+                    {t('toolbar.color')}
                   </>
                 }
-                title="Grenens farve"
+                title={t('toolbar.colorTitle')}
                 disabled={!colorEnabled}
                 popup="true"
                 panelRole="group"
-                panelLabel="Grenfarve"
+                panelLabel={t('toolbar.colorPanel')}
                 panelClassName="dmx-swatch-panel"
               >
                 {(close) => (
@@ -922,7 +991,7 @@ function EditorShell({
                           key={c.id}
                           type="button"
                           className="dmx-swatch"
-                          aria-label={`Farve: ${c.label}`}
+                          aria-label={t('toolbar.colorAria', { color: c.label })}
                           title={c.label}
                           aria-pressed={currentColor === c.id}
                           style={{ color: `light-dark(${c.light}, ${c.dark})` }}
@@ -938,7 +1007,7 @@ function EditorShell({
                     <button
                       type="button"
                       className="dmx-menu-item"
-                      title="Brug grenens automatiske farve"
+                      title={t('toolbar.autoColorTitle')}
                       onClick={() => {
                         const state = store.getState();
                         state.dispatch(type.setColor?.(state.context(), null) ?? null);
@@ -946,7 +1015,7 @@ function EditorShell({
                         refocus();
                       }}
                     >
-                      Automatisk farve
+                      {t('toolbar.autoColor')}
                     </button>
                   </>
                 )}
@@ -957,12 +1026,12 @@ function EditorShell({
       </header>
       <main className="dmx-stage">
         <Canvas ref={canvas} onContextMenu={openContextMenu} />
-        <div className="dmx-view-controls" role="group" aria-label="Visning">
+        <div className="dmx-view-controls" role="group" aria-label={t('view.label')}>
           <button
             type="button"
             className="dmx-button dmx-icon-button"
-            aria-label="Zoom ud"
-            title="Zoom ud"
+            aria-label={t('view.zoomOut')}
+            title={t('view.zoomOut')}
             onClick={() => canvas.current?.zoomOut()}
           >
             <Icon name="zoom-out" />
@@ -970,8 +1039,8 @@ function EditorShell({
           <button
             type="button"
             className="dmx-button dmx-icon-button"
-            aria-label="Zoom ind"
-            title="Zoom ind"
+            aria-label={t('view.zoomIn')}
+            title={t('view.zoomIn')}
             onClick={() => canvas.current?.zoomIn()}
           >
             <Icon name="zoom-in" />
@@ -979,48 +1048,50 @@ function EditorShell({
           <button
             type="button"
             className="dmx-button"
-            title="Tilpas til skærm"
+            title={t('view.fitTitle')}
             onClick={() => {
               canvas.current?.fit();
               refocus();
             }}
           >
             <Icon name="maximize" />
-            Tilpas
+            {t('view.fit')}
           </button>
         </div>
-        <p className="dmx-hints" aria-hidden="true">
-          {(type.actions ?? [])
-            .filter((a) => a.shortcut)
-            .map((a) => `${a.shortcut}: ${a.label.toLowerCase()}`)
-            .concat(type.hints ?? [])
-            .concat(
-              (type.multiSelect ?? Boolean(type.moveNode))
-                ? [
-                    'Shift+klik: markér flere',
-                    'Træk på tom flade: markér område',
-                    ...(type.copy ? [`${MOD}C/V/D: kopiér/indsæt/dupliker`] : []),
-                    'Højreklik: menu',
-                    'Midterknap eller hjul: panorér',
-                  ]
-                : [],
-            )
-            .map((hint) => {
-              const split = hint.indexOf(': ');
-              const key = split > 0 ? hint.slice(0, split) : '';
-              // Kun korte tastnavne (Insert, Alt+↑, Enter/F2) vises som taster.
-              return key && key.length <= 12 ? (
-                <span key={hint} className="dmx-hint">
-                  <kbd>{hint.slice(0, split)}</kbd>
-                  {hint.slice(split + 2)}
-                </span>
-              ) : (
-                <span key={hint} className="dmx-hint">
-                  {hint}
-                </span>
-              );
-            })}
-        </p>
+        {preferences.showHints && (
+          <p className="dmx-hints" aria-hidden="true">
+            {(type.actions ?? [])
+              .filter((a) => a.shortcut)
+              .map((a) => `${a.shortcut}: ${a.label.toLowerCase()}`)
+              .concat(type.hints ?? [])
+              .concat(
+                (type.multiSelect ?? Boolean(type.moveNode))
+                  ? [
+                      t('hint.shiftClick'),
+                      t('hint.marquee'),
+                      ...(type.copy ? [t('hint.clipboard', { mod: MOD })] : []),
+                      t('hint.rightClick'),
+                      t('hint.pan'),
+                    ]
+                  : [],
+              )
+              .map((hint) => {
+                const split = hint.indexOf(': ');
+                const key = split > 0 ? hint.slice(0, split) : '';
+                // Kun korte tastnavne (Insert, Alt+↑, Enter/F2) vises som taster.
+                return key && key.length <= 12 ? (
+                  <span key={hint} className="dmx-hint">
+                    <kbd>{hint.slice(0, split)}</kbd>
+                    {hint.slice(split + 2)}
+                  </span>
+                ) : (
+                  <span key={hint} className="dmx-hint">
+                    {hint}
+                  </span>
+                );
+              })}
+          </p>
+        )}
         <div className="dmx-notices" role="status" aria-live="polite">
           {notices.map((n) => (
             <NoticeView key={n.id} id={n.id} kind={n.kind} message={n.message} />
@@ -1029,6 +1100,7 @@ function EditorShell({
       </main>
       {importDialog}
       {aboutDialog}
+      {preferencesDialog}
       {contextMenu && (
         <ContextMenu
           x={contextMenu.x}

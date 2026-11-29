@@ -2,6 +2,7 @@
 import { ask, open, save } from '@tauri-apps/plugin-dialog';
 import { readTextFile, writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import type { FileFilter, PlatformServices } from '@schemawerk/editor';
+import { t } from './messages';
 
 function fileName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
@@ -68,8 +69,8 @@ export function createTauriPlatform(): PlatformServices {
       return ask(message, {
         title: 'Schemawerk',
         kind: 'warning',
-        okLabel: 'Kassér',
-        cancelLabel: 'Annullér',
+        okLabel: t('confirm.discardOk'),
+        cancelLabel: t('confirm.cancel'),
       });
     },
   };

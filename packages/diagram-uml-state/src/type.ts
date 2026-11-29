@@ -43,9 +43,10 @@ import { fromMermaidState, toMermaidState } from './mermaid';
 import { fromPlantUmlState, toPlantUmlState } from './plantuml';
 import { renderStateSvg } from './svg';
 import { validateStateDiagram } from './validate';
+import { t } from './messages';
 
 function belowSelection(ctx: EditorContext, type: string): Point {
-  const size = measureStateNode({ id: '?', type, text: 'Tilstand', data: {} });
+  const size = measureStateNode({ id: '?', type, text: t('default.state'), data: {} });
   const rect = ctx.selection ? ctx.layout.nodes.get(ctx.selection) : undefined;
   if (rect) return { x: rect.x + rect.width / 2 - size.width / 2, y: rect.y + rect.height + 72 };
   return placementPoint(ctx, size);
@@ -137,7 +138,7 @@ const actions: readonly DiagramAction[] = [
     id: 'add-state',
     menu: 'both',
     placeable: true,
-    label: 'Ny tilstand',
+    label: t('action.newState'),
     icon: 'square-plus',
     shortcut: 'Insert',
     isEnabled: () => true,
@@ -146,7 +147,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-substate',
     menu: 'element',
-    label: 'Ny undertilstand',
+    label: t('action.newSubstate'),
     icon: 'square-plus',
     isEnabled: (ctx) => selectedNode(ctx)?.type === STATE_NODE,
     run: addSubstate,
@@ -155,7 +156,7 @@ const actions: readonly DiagramAction[] = [
     id: 'add-initial',
     menu: 'canvas',
     placeable: true,
-    label: 'Start',
+    label: t('action.initial'),
     icon: 'circle',
     isEnabled: () => true,
     run: addEffect(INITIAL_NODE),
@@ -164,7 +165,7 @@ const actions: readonly DiagramAction[] = [
     id: 'add-final',
     menu: 'both',
     placeable: true,
-    label: 'Slut',
+    label: t('action.final'),
     icon: 'circle-dot',
     isEnabled: () => true,
     run: addEffect(FINAL_NODE),
@@ -173,14 +174,14 @@ const actions: readonly DiagramAction[] = [
     id: 'add-choice',
     menu: 'both',
     placeable: true,
-    label: 'Valg',
+    label: t('action.choice'),
     icon: 'diamond',
     isEnabled: () => true,
     run: addEffect(CHOICE_NODE),
   },
   {
     id: 'delete',
-    label: 'Slet',
+    label: t('action.delete'),
     icon: 'trash',
     shortcut: 'Delete',
     isEnabled: (ctx) =>
@@ -192,7 +193,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'arrange',
     menu: 'canvas',
-    label: 'Arrangér',
+    label: t('action.arrange'),
     icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,
     run: arrangeEffect,
@@ -205,14 +206,14 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
 ): DiagramType<TNodeComponent, TEdgeComponent> {
   return {
     id: UML_STATE_TYPE_ID,
-    displayName: 'UML-tilstandsdiagram',
-    description: 'Tilstande, transitioner og valg',
+    displayName: t('type.name'),
+    description: t('type.description'),
     icon: 'circle-dot',
     createEmptyDocument(options = {}) {
       let doc = createDocument({
         id: options.id ?? createId('doc'),
         diagramType: UML_STATE_TYPE_ID,
-        title: options.title ?? 'Unavngivet tilstandsdiagram',
+        title: options.title ?? t('type.untitled'),
         ...(options.now ? { now: options.now } : {}),
       });
       const start = addStateNode(doc, INITIAL_NODE, { at: { x: 49, y: 0 }, exact: true });
@@ -228,14 +229,10 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
     ...(edgeComponents ? { edgeComponents } : {}),
     keyboard: [
       ...freeformKeyboard({ remove: deleteEffect, move: moveState }),
-      { key: 'Insert', description: 'Ny tilstand', run: newState },
+      { key: 'Insert', description: t('key.newState'), run: newState },
     ],
     actions,
-    hints: [
-      'Træk fra en prik: ny transition (også til sig selv)',
-      'Træk ind i en tilstand: undertilstand',
-      'Enter/F2: redigér',
-    ],
+    hints: [t('hint.dragDot'), t('hint.dragIntoState'), t('hint.edit')],
     editOnType: false,
     editText(ctx, id, text) {
       if (ctx.doc.nodes.some((n) => n.id === id)) return setStateText(ctx.doc, id, text);
@@ -261,7 +258,12 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
       return result ? { command: result.command, select: result.edgeId } : null;
     },
     createAt(ctx, point) {
-      const size = measureStateNode({ id: '?', type: STATE_NODE, text: 'Tilstand', data: {} });
+      const size = measureStateNode({
+        id: '?',
+        type: STATE_NODE,
+        text: t('default.state'),
+        data: {},
+      });
       const parent = containerAt(ctx.doc, ctx.layout, point);
       const { command, nodeId } = addStateNode(ctx.doc, STATE_NODE, {
         at: { x: point.x - size.width / 2, y: point.y - size.height / 2 },
@@ -289,18 +291,16 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
     textImports: [
       {
         id: 'plantuml-state',
-        label: 'PlantUML (tilstand)',
+        label: t('import.plantuml'),
         extensions: ['puml', 'plantuml', 'txt'],
-        placeholder:
-          '@startuml\n[*] --> Klar\nKlar --> Kører : start\nKører : do / arbejd\nKører --> Klar : stop\nKører --> [*] : færdig\n@enduml',
+        placeholder: t('import.plantumlPlaceholder'),
         import: fromPlantUmlState,
       },
       {
         id: 'mermaid-state',
-        label: 'Mermaid (tilstand)',
+        label: t('import.mermaid'),
         extensions: ['mmd', 'mermaid', 'md', 'txt'],
-        placeholder:
-          'stateDiagram-v2\n  [*] --> Klar\n  Klar --> Koerer : start\n  Koerer : do / arbejd\n  Koerer --> Klar : stop\n  Koerer --> [*] : færdig',
+        placeholder: t('import.mermaidPlaceholder'),
         import: fromMermaidState,
       },
     ],

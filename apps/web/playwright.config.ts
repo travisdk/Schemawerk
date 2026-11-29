@@ -12,6 +12,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
+    // Testene forventer engelske tekster, uanset maskinens sprog.
+    locale: 'en-US',
     viewport: { width: 1400, height: 900 },
   },
   projects: [

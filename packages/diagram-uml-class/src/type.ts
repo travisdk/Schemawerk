@@ -41,6 +41,7 @@ import { fromMermaidClass, toMermaidClass } from './mermaid';
 import { fromPlantUml, toPlantUml } from './plantuml';
 import { renderClassDiagramSvg } from './svg';
 import { validateClassDiagram } from './validate';
+import { t } from './messages';
 
 /** Hvor et nyt element skal lægges: til højre for det valgte, ellers midt i visningen. */
 function newElementPoint(ctx: EditorContext): { x: number; y: number } {
@@ -80,7 +81,7 @@ const actions: readonly DiagramAction[] = [
     id: 'add-class',
     menu: 'canvas',
     placeable: true,
-    label: 'Ny klasse',
+    label: t('action.newClass'),
     icon: 'square-plus',
     shortcut: 'Insert',
     isEnabled: () => true,
@@ -90,14 +91,14 @@ const actions: readonly DiagramAction[] = [
     id: 'add-note',
     menu: 'canvas',
     placeable: true,
-    label: 'Ny note',
+    label: t('action.newNote'),
     icon: 'note',
     isEnabled: () => true,
     run: newNoteEffect,
   },
   {
     id: 'delete',
-    label: 'Slet',
+    label: t('action.delete'),
     icon: 'trash',
     shortcut: 'Delete',
     isEnabled: (ctx) => Boolean(selectedNode(ctx) ?? selectedEdge(ctx)),
@@ -106,7 +107,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'arrange',
     menu: 'canvas',
-    label: 'Arrangér',
+    label: t('action.arrange'),
     icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,
     run: arrangeEffect,
@@ -120,21 +121,26 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
 ): DiagramType<TNodeComponent, TEdgeComponent> {
   return {
     id: UML_CLASS_TYPE_ID,
-    displayName: 'UML-klassediagram',
-    description: 'Klasser, interfaces, relationer og noter',
+    displayName: t('type.name'),
+    description: t('type.description'),
     icon: 'box',
     createEmptyDocument(options = {}) {
       const empty = createDocument({
         id: options.id ?? createId('doc'),
         diagramType: UML_CLASS_TYPE_ID,
-        title: options.title ?? 'Unavngivet klassediagram',
+        title: options.title ?? t('type.untitled'),
         ...(options.now ? { now: options.now } : {}),
       });
-      const size = measureClass({ id: '?', type: CLASS_NODE, text: 'Klasse', data: {} });
+      const size = measureClass({
+        id: '?',
+        type: CLASS_NODE,
+        text: t('default.className'),
+        data: {},
+      });
       const { command } = addClass(empty, {
         at: { x: -size.width / 2, y: -size.height / 2 },
         exact: true,
-        spec: { name: 'Klasse' },
+        spec: { name: t('default.className') },
       });
       return command.apply(empty).doc;
     },
@@ -144,15 +150,10 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
     ...(edgeComponents ? { edgeComponents } : {}),
     keyboard: [
       ...freeformKeyboard(),
-      { key: 'Insert', description: 'Ny klasse', run: newClassEffect },
+      { key: 'Insert', description: t('key.newClass'), run: newClassEffect },
     ],
     actions,
-    hints: [
-      'Dobbeltklik: ny klasse',
-      'Træk fra en prik: ny relation',
-      'Enter/F2: redigér',
-      'Piletaster: flyt',
-    ],
+    hints: [t('hint.doubleClick'), t('hint.dragDot'), t('hint.edit'), t('hint.arrows')],
     editOnType: false,
     editText(ctx, id, text) {
       const node = ctx.doc.nodes.find((n) => n.id === id);
@@ -197,7 +198,12 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
       return command ? { command } : null;
     },
     createAt(ctx, point) {
-      const size = measureClass({ id: '?', type: CLASS_NODE, text: 'Klasse', data: {} });
+      const size = measureClass({
+        id: '?',
+        type: CLASS_NODE,
+        text: t('default.className'),
+        data: {},
+      });
       const { command, nodeId } = addClass(ctx.doc, {
         at: { x: point.x - size.width / 2, y: point.y - size.height / 2 },
         exact: true,
@@ -223,18 +229,16 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
     textImports: [
       {
         id: 'plantuml',
-        label: 'PlantUML (klasse)',
+        label: t('import.plantuml'),
         extensions: ['puml', 'plantuml', 'txt'],
-        placeholder:
-          '@startuml\nclass Kunde {\n  + navn: String\n  --\n  + bestil(): Ordre\n}\nKunde "1" -- "0..*" Ordre : afgiver\n@enduml',
+        placeholder: t('import.plantumlPlaceholder'),
         import: fromPlantUml,
       },
       {
         id: 'mermaid-class',
-        label: 'Mermaid (klasse)',
+        label: t('import.mermaid'),
         extensions: ['mmd', 'mermaid', 'md', 'txt'],
-        placeholder:
-          'classDiagram\n  class Kunde {\n    +navn: String\n    +bestil() Ordre\n  }\n  Kunde "1" -- "0..*" Ordre : afgiver',
+        placeholder: t('import.mermaidPlaceholder'),
         import: fromMermaidClass,
       },
     ],

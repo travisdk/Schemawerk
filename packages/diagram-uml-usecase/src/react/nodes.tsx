@@ -3,6 +3,7 @@ import { cssFont } from '@schemawerk/core';
 import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
 import { ACTOR_STYLE, SYSTEM_STYLE, USECASE_STYLE, useCaseNodeData } from '../layout';
 import { actorFigurePath } from '../svg';
+import { t } from '../messages';
 
 function Editor(props: DiagramNodeProps & { readonly font: { size: number; weight: number } }) {
   const { node, layout, editing, font, onCommitText, onCancelEdit, onTabFromEdit } = props;
@@ -15,7 +16,7 @@ function Editor(props: DiagramNodeProps & { readonly font: { size: number; weigh
         font={font}
         minWidth={Math.max(140, layout.width)}
         align="center"
-        label="Navn"
+        label={t('node.name')}
         onCommit={onCommitText}
         onCancel={onCancelEdit}
         onTab={onTabFromEdit}
@@ -85,7 +86,7 @@ export function SystemNode(props: DiagramNodeProps) {
     <div className={selected ? 'uc-system uc-system-selected' : 'uc-system'} data-kind="system">
       <div
         className="uc-system-title dmx-hit"
-        title="Træk for at flytte systemet"
+        title={t('node.dragSystem')}
         style={{ font: cssFont(SYSTEM_STYLE.font), height: SYSTEM_STYLE.title }}
       >
         {d.title}
@@ -93,7 +94,7 @@ export function SystemNode(props: DiagramNodeProps) {
       <div className="uc-system-edge uc-system-edge-left dmx-hit" />
       <div className="uc-system-edge uc-system-edge-right dmx-hit" />
       <div className="uc-system-edge uc-system-edge-bottom dmx-hit" />
-      {d.members === 0 && <div className="uc-system-empty">Træk use cases herind</div>}
+      {d.members === 0 && <div className="uc-system-empty">{t('node.systemEmpty')}</div>}
       <Editor {...props} font={SYSTEM_STYLE.font} />
     </div>
   );

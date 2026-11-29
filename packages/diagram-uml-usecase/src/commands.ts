@@ -27,6 +27,7 @@ import {
   USECASE_RELATIONS,
 } from './constants';
 import { layoutUseCaseDiagram, measureUseCaseNode, systemOf } from './layout';
+import { t } from './messages';
 
 export function normalizeName(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
@@ -55,7 +56,7 @@ function place(
 }
 
 export function addActor(doc: DiagramDocument, options: AddOptions) {
-  const text = options.text ?? 'Aktør';
+  const text = options.text ?? t('default.actor');
   return addFreeNode({
     ...(options.id ? { id: options.id } : {}),
     type: ACTOR_NODE,
@@ -68,7 +69,7 @@ export function addUseCase(
   doc: DiagramDocument,
   options: AddOptions & { readonly system?: string | null },
 ) {
-  const text = options.text ?? 'Use case';
+  const text = options.text ?? t('default.useCase');
   return addFreeNode({
     ...(options.id ? { id: options.id } : {}),
     type: USECASE_NODE,
@@ -82,7 +83,7 @@ export function addSystem(_doc: DiagramDocument, options: AddOptions) {
   return addFreeNode({
     ...(options.id ? { id: options.id } : {}),
     type: SYSTEM_NODE,
-    text: options.text ?? 'System',
+    text: options.text ?? t('default.system'),
     position: options.at,
   });
 }
@@ -130,7 +131,7 @@ export function moveElement(doc: DiagramDocument, id: string, to: Point): Comman
       })
       .filter((c): c is Command => c !== null);
     const self = moveNodeTo(doc, id, { x: current.x + dx, y: current.y + dy });
-    return composite('Flyt system', [...(self ? [self] : []), ...commands]);
+    return composite(t('command.moveSystem'), [...(self ? [self] : []), ...commands]);
   }
 
   const commands: Command[] = [];
@@ -147,10 +148,10 @@ export function moveElement(doc: DiagramDocument, id: string, to: Point): Comman
         const keep = moveNodeTo(doc, before, { x: oldRect.x, y: oldRect.y });
         if (keep) commands.push(keep);
       }
-      commands.push(setNodeData(id, 'system', after ?? undefined, 'Flyt'));
+      commands.push(setNodeData(id, 'system', after ?? undefined, t('command.move')));
     }
   }
-  return commands.length > 0 ? composite('Flyt', commands) : null;
+  return commands.length > 0 ? composite(t('command.move'), commands) : null;
 }
 
 /** Sletter et element. En systemgrænse slettes uden sine use cases (de bliver frie). */
@@ -159,9 +160,9 @@ export function deleteUseCaseElement(doc: DiagramDocument, id: string): Command 
   if (node?.type !== SYSTEM_NODE) return deleteElement(doc, id);
   const release = doc.nodes
     .filter((n) => systemOf(n) === id)
-    .map((n) => setNodeData(n.id, 'system', undefined, 'Slet system'));
+    .map((n) => setNodeData(n.id, 'system', undefined, t('command.deleteSystem')));
   const remove = deleteElement(doc, id);
-  return remove ? composite('Slet system', [...release, remove]) : null;
+  return remove ? composite(t('command.deleteSystem'), [...release, remove]) : null;
 }
 
 /** Hvilken relation en forbindelse mellem to elementer skal være, givet brugerens valg. */
@@ -236,5 +237,5 @@ export function setAssociationLabel(
   const current = typeof edge.data.label === 'string' ? edge.data.label : '';
   return wanted === current
     ? null
-    : setEdgeData(edgeId, 'label', wanted || undefined, 'Redigér relation');
+    : setEdgeData(edgeId, 'label', wanted || undefined, t('command.editRelation'));
 }

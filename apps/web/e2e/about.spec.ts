@@ -8,14 +8,14 @@ test('Om-dialogen fra værktøjslinjen viser version, copyright og tredjepartsli
   page,
 }) => {
   await openApp(page);
-  await page.getByRole('button', { name: 'Om Schemawerk' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Om Schemawerk' });
+  await page.getByRole('button', { name: 'About Schemawerk' }).click();
+  const dialog = page.getByRole('dialog', { name: 'About Schemawerk' });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText(COPYRIGHT);
   await expect(dialog).toContainText(/Version \d+\.\d+\.\d+/);
 
-  await dialog.getByRole('button', { name: 'Tredjepartslicenser' }).click();
-  const licenses = dialog.getByLabel('Tredjepartslicenser');
+  await dialog.getByRole('button', { name: 'Third-party licenses' }).click();
+  const licenses = dialog.getByLabel('Third-party licenses');
   await expect(licenses).toContainText('Third-party software notices and licenses');
   await expect(licenses).toContainText('react-dom');
   await expect(licenses).toContainText('SIL OPEN FONT LICENSE');
@@ -29,10 +29,10 @@ test('Om-dialogen kan åbnes fra velkomstskærmen, og licensfilerne ligger i bui
 }) => {
   await page.goto('/');
   await expect(welcome(page)).toContainText(COPYRIGHT);
-  await welcome(page).getByRole('button', { name: 'Om Schemawerk' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Om Schemawerk' });
+  await welcome(page).getByRole('button', { name: 'About Schemawerk' }).click();
+  const dialog = page.getByRole('dialog', { name: 'About Schemawerk' });
   await expect(dialog).toContainText(COPYRIGHT);
-  await dialog.getByRole('button', { name: 'Luk' }).click();
+  await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toHaveCount(0);
 
   for (const file of ['THIRD_PARTY_LICENSES.txt', 'LICENSE.txt']) {

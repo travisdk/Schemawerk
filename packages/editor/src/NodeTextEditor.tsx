@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { cssFont, type FontSpec } from '@schemawerk/core';
 import { useEditor } from './context';
+import { t } from './messages';
 
 export interface NodeTextEditorProps {
   /** Teksten der redigeres. */
@@ -37,7 +38,7 @@ export function NodeTextEditor(props: NodeTextEditorProps) {
     align = 'left',
     multiline = false,
     selectRange,
-    label = multiline ? 'Elementtekst' : 'Emnetekst',
+    label = multiline ? t('text.elementLabel') : t('text.topicLabel'),
     className,
     style,
     onCommit,

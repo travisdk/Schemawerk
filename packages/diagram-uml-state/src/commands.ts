@@ -12,6 +12,7 @@ import { addFreeNode, connectNodes, findFreeSpot } from '@schemawerk/uml-common'
 import { FINAL_NODE, INITIAL_NODE, STATE_NODE, TRANSITION } from './constants';
 import { ancestorsOf, PARENT_KEY, stateTree } from './hierarchy';
 import { activitiesOf, layoutStateDiagram, measureStateNode } from './layout';
+import { t } from './messages';
 
 /** En tilstands tekstform: første linje er navnet, resten aktiviteter (fx "entry / tænd lys"). */
 export interface StateSpec {
@@ -32,7 +33,7 @@ export function parseStateText(text: string): StateSpec {
   return { name: lines[0] ?? '', activities: lines.slice(1) };
 }
 
-export function nextStateName(doc: DiagramDocument, base = 'Tilstand'): string {
+export function nextStateName(doc: DiagramDocument, base = t('default.state')): string {
   const names = new Set(doc.nodes.filter((n) => n.type === STATE_NODE).map((n) => n.text));
   if (!names.has(base)) return base;
   for (let i = 2; ; i++) if (!names.has(`${base} ${i}`)) return `${base} ${i}`;
@@ -84,7 +85,7 @@ export function setStateText(doc: DiagramDocument, id: string, text: string): Co
   const spec = parseStateText(text);
   const commands: Command[] = [];
   const name = spec.name || node.text;
-  if (name !== node.text) commands.push(setNodeText(id, name, 'Redigér tilstand'));
+  if (name !== node.text) commands.push(setNodeText(id, name, t('command.editState')));
   const current = activitiesOf(node);
   const same =
     current.length === spec.activities.length && current.every((a, i) => a === spec.activities[i]);
@@ -94,11 +95,11 @@ export function setStateText(doc: DiagramDocument, id: string, text: string): Co
         id,
         'activities',
         spec.activities.length > 0 ? [...spec.activities] : undefined,
-        'Redigér tilstand',
+        t('command.editState'),
       ),
     );
   }
-  return commands.length > 0 ? composite('Redigér tilstand', commands) : null;
+  return commands.length > 0 ? composite(t('command.editState'), commands) : null;
 }
 
 /** Om en transition fra source til target er tilladt i et tilstandsdiagram. */
@@ -151,5 +152,5 @@ export function setTransitionLabel(
   const current = typeof edge.data.label === 'string' ? edge.data.label : '';
   return wanted === current
     ? null
-    : setEdgeData(edgeId, 'label', wanted || undefined, 'Redigér transition');
+    : setEdgeData(edgeId, 'label', wanted || undefined, t('command.editTransition'));
 }

@@ -25,6 +25,7 @@ import { navigate, selectionAfterDelete, type Direction } from './navigation';
 import { renderMindMapSvg } from './svg';
 import { findRootId } from './tree';
 import { validateMindMap } from './validate';
+import { t } from './messages';
 
 function target(ctx: EditorContext): string | null {
   if (ctx.selection && ctx.doc.nodes.some((n) => n.id === ctx.selection)) return ctx.selection;
@@ -66,27 +67,27 @@ const move =
   };
 
 const keyboard: readonly KeyBinding[] = [
-  { key: 'Tab', description: 'Nyt underemne', run: createChildEffect },
-  { key: 'Enter', description: 'Nyt emne på samme niveau', run: createSiblingEffect },
-  { key: 'Insert', description: 'Nyt underemne', run: createChildEffect },
-  { key: 'Delete', description: 'Slet emne og underemner', run: deleteEffect },
-  { key: 'Backspace', description: 'Slet emne og underemner', run: deleteEffect },
-  { key: ' ', description: 'Fold gren ind/ud', run: toggleFoldEffect },
+  { key: 'Tab', description: t('key.newChild'), run: createChildEffect },
+  { key: 'Enter', description: t('key.newSibling'), run: createSiblingEffect },
+  { key: 'Insert', description: t('key.newChild'), run: createChildEffect },
+  { key: 'Delete', description: t('key.delete'), run: deleteEffect },
+  { key: 'Backspace', description: t('key.delete'), run: deleteEffect },
+  { key: ' ', description: t('key.toggleFold'), run: toggleFoldEffect },
   {
     key: 'F2',
-    description: 'Redigér tekst',
+    description: t('key.editText'),
     run: (ctx) => {
       const node = target(ctx);
       return node ? { select: node, edit: { nodeId: node } } : null;
     },
   },
-  { key: 'ArrowLeft', description: 'Gå til venstre', run: move('left') },
-  { key: 'ArrowRight', description: 'Gå til højre', run: move('right') },
-  { key: 'ArrowUp', description: 'Gå op', run: move('up') },
-  { key: 'ArrowDown', description: 'Gå ned', run: move('down') },
+  { key: 'ArrowLeft', description: t('key.left'), run: move('left') },
+  { key: 'ArrowRight', description: t('key.right'), run: move('right') },
+  { key: 'ArrowUp', description: t('key.up'), run: move('up') },
+  { key: 'ArrowDown', description: t('key.down'), run: move('down') },
   {
     key: 'Home',
-    description: 'Gå til centrum',
+    description: t('key.home'),
     run: (ctx) => ({ select: findRootId(ctx.doc) }),
   },
 ];
@@ -101,7 +102,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-child',
     menu: 'element',
-    label: 'Underemne',
+    label: t('action.addChild'),
     icon: 'corner-down-right',
     shortcut: 'Tab',
     isEnabled: hasSelection,
@@ -110,7 +111,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'add-sibling',
     menu: 'element',
-    label: 'Søskende',
+    label: t('action.addSibling'),
     icon: 'arrow-down',
     shortcut: 'Enter',
     isEnabled: hasSelection,
@@ -119,9 +120,9 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'toggle-fold',
     menu: 'element',
-    label: 'Fold',
+    label: t('action.fold'),
     icon: 'fold',
-    shortcut: 'Mellemrum',
+    shortcut: t('shortcut.space'),
     isEnabled: (ctx) => {
       const node = target(ctx);
       return node !== null && ctx.doc.edges.some((e) => e.source === node);
@@ -130,7 +131,7 @@ const actions: readonly DiagramAction[] = [
   },
   {
     id: 'delete',
-    label: 'Slet',
+    label: t('action.delete'),
     icon: 'trash',
     shortcut: 'Delete',
     isEnabled: isTopicSelected,
@@ -149,17 +150,17 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
 ): DiagramType<TNodeComponent, TEdgeComponent> {
   return {
     id: MINDMAP_TYPE_ID,
-    displayName: 'Mind map',
-    description: 'Emner og undergrene omkring en central idé',
+    displayName: t('type.name'),
+    description: t('type.description'),
     icon: 'network',
     createEmptyDocument(options = {}) {
       const rootId = createId('n');
       return createDocument({
         id: options.id ?? createId('doc'),
         diagramType: MINDMAP_TYPE_ID,
-        title: options.title ?? 'Unavngivet mind map',
+        title: options.title ?? t('type.untitled'),
         ...(options.now ? { now: options.now } : {}),
-        nodes: [{ id: rootId, type: ROOT_NODE, text: 'Central idé', data: {} }],
+        nodes: [{ id: rootId, type: ROOT_NODE, text: t('type.centralIdea'), data: {} }],
       });
     },
     layout: layoutMindMap,
@@ -168,7 +169,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
     ...(edgeComponents ? { edgeComponents } : {}),
     keyboard,
     actions,
-    hints: ['F2: redigér', 'Træk: flyt gren'],
+    hints: [t('hint.edit'), t('hint.drag')],
     editText: (ctx, nodeId, text) => setTopicText(ctx.doc, nodeId, text),
     canEditText: (doc, nodeId) => doc.nodes.some((n) => n.id === nodeId),
     defaultSelection: findRootId,
@@ -197,7 +198,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
     textExports: [
       {
         id: 'markdown',
-        label: 'Markdown-outline',
+        label: t('format.markdownOutline'),
         extension: 'md',
         mimeType: 'text/markdown',
         export: toMarkdownOutline,
@@ -206,9 +207,9 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
     textImports: [
       {
         id: 'markdown',
-        label: 'Markdown-outline',
+        label: t('format.markdownOutline'),
         extensions: ['md', 'markdown', 'txt'],
-        placeholder: '# Emne\n- Første gren\n  - Detalje\n- Anden gren',
+        placeholder: t('import.placeholder'),
         import: (text) => fromMarkdownOutline(text),
       },
     ],

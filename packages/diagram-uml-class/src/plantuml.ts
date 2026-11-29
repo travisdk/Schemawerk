@@ -19,6 +19,7 @@ import {
   UML_CLASS_TYPE_ID,
 } from './constants';
 import { measureNode } from './layout';
+import { t } from './messages';
 
 const IDENTIFIER = /^[\p{L}_][\p{L}\p{N}_]*$/u;
 
@@ -270,7 +271,7 @@ export function buildClassDocument(
   return createDocument({
     id: createId('doc'),
     diagramType: UML_CLASS_TYPE_ID,
-    title: title || 'Klassediagram',
+    title: title || t('type.importedTitle'),
     nodes: placed,
     edges,
   });

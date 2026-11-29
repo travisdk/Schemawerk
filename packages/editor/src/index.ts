@@ -30,3 +30,17 @@ export {
 export type { ExportKind } from './file-actions';
 export type * from './platform';
 export type * from './types';
+export { PreferencesDialog } from './PreferencesDialog';
+export type { PreferencesDialogProps } from './PreferencesDialog';
+export {
+  DEFAULT_PREFERENCES,
+  LANGUAGES,
+  activeLanguage,
+  applyTheme,
+  getLanguagePreference,
+  getPreferences,
+  setLanguagePreference,
+  setPreferences,
+  usePreferences,
+} from './preferences';
+export type { Preferences, ThemePreference } from './preferences';

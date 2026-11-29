@@ -19,6 +19,7 @@ import {
 import { deleteElement, isFiniteNumber, moveNodeTo, nodePosition } from './freeform';
 import { DOCUMENT_STYLE, routingOf } from './route-edges';
 import { GRID, snap } from './geometry';
+import { t } from './messages';
 
 /** Er markeringen en node (og ikke en kant)? */
 export function selectedNode(ctx: EditorContext) {
@@ -87,30 +88,30 @@ export function freeformKeyboard(
   const remove = options.remove ?? deleteSelection;
   const move = options.move ?? defaultMove;
   return [
-    { key: 'Delete', description: 'Slet valgt element', run: remove },
-    { key: 'Backspace', description: 'Slet valgt element', run: remove },
-    { key: 'F2', description: 'Redigér', run: editSelection },
-    { key: 'Enter', description: 'Redigér', run: editSelection },
-    { key: 'ArrowLeft', description: 'Flyt til venstre', run: nudge(-GRID, 0, move) },
-    { key: 'ArrowRight', description: 'Flyt til højre', run: nudge(GRID, 0, move) },
-    { key: 'ArrowUp', description: 'Flyt op', run: nudge(0, -GRID, move) },
-    { key: 'ArrowDown', description: 'Flyt ned', run: nudge(0, GRID, move) },
+    { key: 'Delete', description: t('key.delete'), run: remove },
+    { key: 'Backspace', description: t('key.delete'), run: remove },
+    { key: 'F2', description: t('key.edit'), run: editSelection },
+    { key: 'Enter', description: t('key.edit'), run: editSelection },
+    { key: 'ArrowLeft', description: t('key.moveLeft'), run: nudge(-GRID, 0, move) },
+    { key: 'ArrowRight', description: t('key.moveRight'), run: nudge(GRID, 0, move) },
+    { key: 'ArrowUp', description: t('key.moveUp'), run: nudge(0, -GRID, move) },
+    { key: 'ArrowDown', description: t('key.moveDown'), run: nudge(0, GRID, move) },
     {
       key: 'ArrowLeft',
       shift: true,
-      description: 'Flyt langt til venstre',
+      description: t('key.moveFarLeft'),
       run: nudge(-big, 0, move),
     },
     {
       key: 'ArrowRight',
       shift: true,
-      description: 'Flyt langt til højre',
+      description: t('key.moveFarRight'),
       run: nudge(big, 0, move),
     },
-    { key: 'ArrowUp', shift: true, description: 'Flyt langt op', run: nudge(0, -big, move) },
-    { key: 'ArrowDown', shift: true, description: 'Flyt langt ned', run: nudge(0, big, move) },
-    { key: 'Tab', description: 'Næste element', run: cycle(1) },
-    { key: 'Tab', shift: true, description: 'Forrige element', run: cycle(-1) },
+    { key: 'ArrowUp', shift: true, description: t('key.moveFarUp'), run: nudge(0, -big, move) },
+    { key: 'ArrowDown', shift: true, description: t('key.moveFarDown'), run: nudge(0, big, move) },
+    { key: 'Tab', description: t('key.next'), run: cycle(1) },
+    { key: 'Tab', shift: true, description: t('key.previous'), run: cycle(-1) },
   ];
 }
 
@@ -173,7 +174,11 @@ export function pasteElements(
   const commands: Command[] = [];
   for (const n of fragment.nodes) {
     commands.push(
-      insertNode({ ...n, id: ids.get(n.id) ?? n.id, data: remap(n.data) }, undefined, 'Indsæt'),
+      insertNode(
+        { ...n, id: ids.get(n.id) ?? n.id, data: remap(n.data) },
+        undefined,
+        t('command.paste'),
+      ),
     );
   }
   for (const e of fragment.edges) {
@@ -181,16 +186,24 @@ export function pasteElements(
     const target = ids.get(e.target);
     if (!source || !target) continue;
     commands.push(
-      insertEdge({ ...e, id: ids.get(e.id) ?? e.id, source, target }, undefined, 'Indsæt'),
+      insertEdge(
+        { ...e, id: ids.get(e.id) ?? e.id, source, target },
+        undefined,
+        t('command.paste'),
+      ),
     );
   }
   for (const [id, style] of Object.entries(fragment.styles ?? {})) {
     const newId = ids.get(id);
-    if (newId) commands.push(setStyle(newId, style, 'Indsæt'));
+    if (newId) commands.push(setStyle(newId, style, t('command.paste')));
   }
   const pasted = fragment.nodes.map((n) => ids.get(n.id) ?? n.id);
   const [first, ...rest] = pasted;
-  return { command: composite('Indsæt', commands), select: first ?? null, selectAlso: rest };
+  return {
+    command: composite(t('command.paste'), commands),
+    select: first ?? null,
+    selectAlso: rest,
+  };
 }
 
 /** Kopiér/indsæt for frit placerede typer: `...freeformClipboard` i typen. */
@@ -202,8 +215,8 @@ export const freeformClipboard = {
 /** Linjeføring for frit placerede typer: `...freeformLineStyles` i typen. */
 export const freeformLineStyles = {
   lineStyles: [
-    { id: 'straight', label: 'Lige' },
-    { id: 'orthogonal', label: 'Rette vinkler' },
+    { id: 'straight', label: t('lineStyle.straight') },
+    { id: 'orthogonal', label: t('lineStyle.orthogonal') },
   ],
   currentLineStyle(ctx: EditorContext): string | null {
     const edge = ctx.selection ? ctx.doc.edges.find((e) => e.id === ctx.selection) : undefined;
@@ -225,6 +238,6 @@ export const freeformLineStyles = {
     const store = edge ? styleId !== standard : styleId !== 'straight';
     if ((previous ?? null) === (store ? styleId : null)) return null;
     const next: ElementStyle = store ? { ...rest, routing: styleId } : rest;
-    return { command: setStyle(key, next, 'Linjeføring') };
+    return { command: setStyle(key, next, t('command.lineStyle')) };
   },
 } as const;

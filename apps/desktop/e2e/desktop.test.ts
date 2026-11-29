@@ -66,21 +66,21 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
   it('starter på velkomstskærmen og åbner editoren ved valg af diagramtype', async () => {
     assert.equal(await session.title(), 'Schemawerk');
     await waitFor('vinduestitel', () => x11.name(main) === 'Schemawerk');
-    await session.click(await session.find('.dmx-welcome-card', 'UML-klassediagram'));
+    await session.click(await session.find('.dmx-welcome-card', 'UML class diagram'));
     assert.ok(await session.find('.react-flow'));
     await waitFor('vinduestitel', () => x11.name(main).endsWith('– Schemawerk'));
     assert.match(await session.title(), /– Schemawerk$/);
   });
 
   it('Om-dialogen viser copyright og tredjepartslicenserne fra det indlejrede build', async () => {
-    await session.click(await session.find('button[aria-label="Om Schemawerk"]'));
-    const dialog = await session.find('[role=dialog]', 'Om Schemawerk');
+    await session.click(await session.find('button[aria-label="About Schemawerk"]'));
+    const dialog = await session.find('[role=dialog]', 'About Schemawerk');
     assert.ok(dialog);
     const text = () =>
       session.execute<string>("return document.querySelector('[role=dialog]')?.textContent ?? ''");
     assert.match(await text(), /Copyright \(c\) 2026 Henrik Juhl\. All rights reserved\./);
     assert.match(await text(), /Version \d+\.\d+\.\d+/);
-    await session.click(await session.find('[role=dialog] button', 'Tredjepartslicenser'));
+    await session.click(await session.find('[role=dialog] button', 'Third-party licenses'));
     const licenses = await waitFor('tredjepartslicenser', async () => {
       const t = await session.execute<string>(
         "return document.querySelector('.dmx-about-licenses')?.textContent ?? ''",
@@ -91,7 +91,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     assert.match(licenses, /Third-party software notices and licenses/);
     assert.match(licenses, /react-dom/);
     assert.match(licenses, /\ntauri \d/);
-    await session.click(await session.find('[role=dialog] button', 'Luk'));
+    await session.click(await session.find('[role=dialog] button', 'Close'));
     await waitFor(
       'dialogen lukker',
       async () =>
@@ -102,8 +102,8 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
   });
 
   it('importerer Mermaid (sekvens) via værktøjslinjen og tegner rammer og bjælker', async () => {
-    await session.click(await session.find('button', 'Importér'));
-    await session.click(await session.find('[role=menuitem]', 'Mermaid (sekvens)'));
+    await session.click(await session.find('button', 'Import'));
+    await session.click(await session.find('[role=menuitem]', 'Mermaid (sequence)'));
     const text = [
       '---',
       'title: Bestilling',
@@ -119,7 +119,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       'end',
     ].join('\n');
     await session.type(await session.find('[role=dialog] textarea'), text);
-    await session.click(await session.find('[role=dialog] button', 'Importér'));
+    await session.click(await session.find('[role=dialog] button', 'Import'));
     const doc = await waitFor('importeret dokument', async () => {
       const s = await state();
       return s.title === 'Bestilling' ? s : null;

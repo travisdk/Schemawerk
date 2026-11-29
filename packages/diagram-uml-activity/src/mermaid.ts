@@ -19,6 +19,7 @@ import {
   UML_ACTIVITY_TYPE_ID,
 } from './constants';
 import { laneOf } from './layout';
+import { t } from './messages';
 
 /** Mermaids udvidede nodeformer (Mermaid 11.3+) for hver nodetype. */
 const SHAPES: Record<string, string> = {
@@ -181,7 +182,7 @@ export function fromMermaidActivity(text: string): DiagramDocument {
       nodes.push({
         id: lane,
         type: LANE_NODE,
-        text: unescape(sub[2] ?? sub[1] ?? 'Bane'),
+        text: unescape(sub[2] ?? sub[1] ?? t('default.lane')),
         data: { x: 0, y: 0 },
       });
       continue;
@@ -241,7 +242,7 @@ export function fromMermaidActivity(text: string): DiagramDocument {
   const draft = createDocument({
     id: createId('doc'),
     diagramType: UML_ACTIVITY_TYPE_ID,
-    title: title || 'Aktivitetsdiagram',
+    title: title || t('type.importedTitle'),
     nodes,
     edges,
   });

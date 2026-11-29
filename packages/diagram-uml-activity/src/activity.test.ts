@@ -172,7 +172,7 @@ describe('layout og arrangering', () => {
     const layout = layoutActivityDiagram(sample());
     const f3 = relationData(layout.edges.get('f3') as never);
     expect(f3.label).toBe('på lager');
-    expect(f3.labelCaption).toBe('Vagt, fx [på lager]');
+    expect(f3.labelCaption).toBe('Guard, e.g. [in stock]');
     const d = layout.nodes.get('d') as NodeLayout;
     const cx = d.x + d.width / 2;
     const cy = d.y + d.height / 2;
@@ -241,9 +241,9 @@ describe('diagramtypen', () => {
 
   it('kontrolelementer er grupperet i værktøjslinjen', () => {
     const grouped = (type.actions ?? [])
-      .filter((a) => a.group === 'Kontrolelement')
+      .filter((a) => a.group === 'Control node')
       .map((a) => a.label);
-    expect(grouped).toEqual(['Beslutning', 'Fork/join', 'Start', 'Slut', 'Flowslut']);
+    expect(grouped).toEqual(['Decision', 'Fork/join', 'Initial', 'Final', 'Flow final']);
   });
 
   it('dobbeltklik i en bane laver en handling i banen', () => {
@@ -260,7 +260,7 @@ describe('diagramtypen', () => {
 describe('Mermaid', () => {
   it('eksporterer former, baner og vagter', () => {
     const text = toMermaidActivity(sample());
-    expect(text.startsWith('---\ntitle: Unavngivet aktivitetsdiagram\n---\nflowchart TD\n')).toBe(
+    expect(text.startsWith('---\ntitle: Untitled activity diagram\n---\nflowchart TD\n')).toBe(
       true,
     );
     expect(text).toContain('  subgraph L1 ["Salg"]');
@@ -325,9 +325,9 @@ describe('validering og SVG', () => {
     const messages = validateActivityDiagram(bad)
       .map((i) => i.message)
       .join('\n');
-    expect(messages).toMatch(/Peger ikke på en svømmebane/);
-    expect(messages).toMatch(/slutpunkt/);
-    expect(messages).toMatch(/startpunkt/);
+    expect(messages).toMatch(/Does not point to a swimlane/);
+    expect(messages).toMatch(/final node/);
+    expect(messages).toMatch(/initial node/);
   });
 
   it('tegner baner bagerst og alle elementtyper', () => {

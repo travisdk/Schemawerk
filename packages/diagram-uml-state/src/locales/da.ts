@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import type { Translation } from '@schemawerk/core';
+import type { en } from './en';
+
+/** Danske tekster for diagram-uml-state. */
+export const da: Translation<typeof en> = {
+  'type.name': 'UML-tilstandsdiagram',
+  'type.description': 'Tilstande, transitioner og valg',
+  'type.untitled': 'Unavngivet tilstandsdiagram',
+  'type.importedTitle': 'Tilstandsdiagram',
+  'default.state': 'Tilstand',
+  'action.newState': 'Ny tilstand',
+  'action.newSubstate': 'Ny undertilstand',
+  'action.initial': 'Start',
+  'action.final': 'Slut',
+  'action.choice': 'Valg',
+  'action.delete': 'Slet',
+  'action.arrange': 'Arrangér',
+  'key.newState': 'Ny tilstand',
+  'hint.dragDot': 'Træk fra en prik: ny transition (også til sig selv)',
+  'hint.dragIntoState': 'Træk ind i en tilstand: undertilstand',
+  'hint.edit': 'Enter/F2: redigér',
+  'relation.transition': 'Transition',
+  'relation.transitionCaption': 'Hændelse [vagt] / handling',
+  'command.editState': 'Redigér tilstand',
+  'command.editTransition': 'Redigér transition',
+  'command.move': 'Flyt',
+  'command.deleteWithContents': 'Slet tilstand med indhold',
+  'command.delete': 'Slet',
+  'form.title': 'Tilstand',
+  'form.name': 'Tilstandsnavn',
+  'form.activities': 'Aktiviteter',
+  'form.activity': 'Aktivitet',
+  'form.activityPlaceholder': 'entry / handling',
+  'node.dragComposite': 'Træk for at flytte tilstanden med indhold',
+  'import.plantuml': 'PlantUML (tilstand)',
+  'import.mermaid': 'Mermaid (tilstand)',
+  'import.plantumlPlaceholder':
+    '@startuml\n[*] --> Klar\nKlar --> Kører : start\nKører : do / arbejd\nKører --> Klar : stop\nKører --> [*] : færdig\n@enduml',
+  'import.mermaidPlaceholder':
+    'stateDiagram-v2\n  [*] --> Klar\n  Klar --> Koerer : start\n  Koerer : do / arbejd\n  Koerer --> Klar : stop\n  Koerer --> [*] : færdig',
+  'validation.unknownElementType': 'Ukendt elementtype "{type}"',
+  'validation.mustBeTextList': 'Skal være en liste af tekster',
+  'validation.mustBeText': 'Skal være en tekst',
+  'validation.missingPosition': 'Mangler gyldig position (x, y)',
+  'validation.notAState': 'Skal være id på en tilstand',
+  'validation.cycle': 'Tilstande kan ikke ligge i ring',
+  'validation.unknownEdgeType': 'Ukendt kanttype "{type}"',
+  'validation.initialIncoming': 'Et startpunkt kan ikke have indgående transitioner',
+  'validation.finalOutgoing': 'Et slutpunkt kan ikke have udgående transitioner',
+  'validation.selfTransition': 'Kun tilstande kan have en transition til sig selv',
+};

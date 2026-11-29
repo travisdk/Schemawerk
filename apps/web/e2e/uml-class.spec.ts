@@ -13,24 +13,24 @@ import {
 } from './helpers';
 
 /** Klassens navnefelt i redigeringsformularen. */
-const classEditor = (page: Page) => page.getByRole('textbox', { name: 'Klassenavn' });
-const classForm = (page: Page) => page.getByRole('group', { name: 'Klasse' });
+const classEditor = (page: Page) => page.getByRole('textbox', { name: 'Class name' });
+const classForm = (page: Page) => page.getByRole('group', { name: 'Class' });
 
 async function startUml(page: Page) {
   await openApp(page);
-  await newDocument(page, 'UML-klassediagram');
-  await expect(node(page, 'Klasse')).toBeVisible();
+  await newDocument(page, 'UML class diagram');
+  await expect(node(page, 'Class')).toBeVisible();
 }
 
 async function importPlantUml(page: Page, text: string) {
-  await importOutline(page, text, 'PlantUML (klasse)');
+  await importOutline(page, text, 'PlantUML (class)');
 }
 
 test('nyt klassediagram, ny klasse og redigering af indhold', async ({ page }) => {
   await startUml(page);
-  await expect(page.getByTestId('document-title')).toHaveText('Unavngivet klassediagram');
+  await expect(page.getByTestId('document-title')).toHaveText('Untitled class diagram');
 
-  await page.getByRole('button', { name: 'Ny klasse' }).click();
+  await page.getByRole('button', { name: 'New class' }).click();
   await expect(classEditor(page)).toBeFocused();
   await page.keyboard.type('Kunde'); // navnet er markeret og erstattes
   await page.keyboard.press('Control+Enter');
@@ -41,13 +41,13 @@ test('nyt klassediagram, ny klasse og redigering af indhold', async ({ page }) =
   const form = classForm(page);
   await expect(classEditor(page)).toBeFocused();
   await form.getByRole('textbox', { name: 'Stereotype' }).fill('«abstract»');
-  await form.getByRole('button', { name: 'Tilføj attribut' }).click();
-  await expect(form.getByRole('textbox', { name: 'Attribut 1' })).toBeFocused();
+  await form.getByRole('button', { name: 'Add attribute' }).click();
+  await expect(form.getByRole('textbox', { name: 'Attribute 1' })).toBeFocused();
   await page.keyboard.type('+ navn: String');
   await page.keyboard.press('Enter');
-  await expect(form.getByRole('textbox', { name: 'Attribut 2' })).toBeFocused();
+  await expect(form.getByRole('textbox', { name: 'Attribute 2' })).toBeFocused();
   await page.keyboard.type('- id: Int');
-  await form.getByRole('button', { name: 'Tilføj operation' }).click();
+  await form.getByRole('button', { name: 'Add operation' }).click();
   await page.keyboard.type('+ bestil(): Ordre');
   await page.keyboard.press('Control+Enter');
   await expect(form).toHaveCount(0);
@@ -77,10 +77,10 @@ test('formularen: dobbeltklik på en linje redigerer netop den, og afsnit kan ik
   const data = async () => (await docState(page)).nodes.find((n) => n.type === 'uml.class')?.data;
 
   // Dobbeltklik på det tomme attributafsnit: ny attribut med fokus.
-  const klasse = node(page, 'Klasse');
+  const klasse = node(page, 'Class');
   const compartments = klasse.locator('.uml-compartment');
   await compartments.first().dblclick();
-  await expect(form.getByRole('textbox', { name: 'Attribut 1' })).toBeFocused();
+  await expect(form.getByRole('textbox', { name: 'Attribute 1' })).toBeFocused();
   // "--" og linjeskift kan ikke længere flytte noget til et andet afsnit.
   await page.keyboard.type('--');
   await page.keyboard.press('Enter');
@@ -98,15 +98,15 @@ test('formularen: dobbeltklik på en linje redigerer netop den, og afsnit kan ik
 
   // Dobbeltklik på anden attribut: præcis det felt får fokus med teksten markeret.
   await klasse.getByText('+ navn: String').dblclick();
-  const second = form.getByRole('textbox', { name: 'Attribut 2' });
+  const second = form.getByRole('textbox', { name: 'Attribute 2' });
   await expect(second).toBeFocused();
   await page.keyboard.type('+ email: String');
   // ↑ flytter til forrige felt; Backspace i en tømt linje fjerner den.
   await page.keyboard.press('ArrowUp');
-  await expect(form.getByRole('textbox', { name: 'Attribut 1' })).toBeFocused();
-  await form.getByRole('textbox', { name: 'Attribut 1' }).fill('');
+  await expect(form.getByRole('textbox', { name: 'Attribute 1' })).toBeFocused();
+  await form.getByRole('textbox', { name: 'Attribute 1' }).fill('');
   await page.keyboard.press('Backspace');
-  await expect(form.getByRole('textbox', { name: /^Attribut/ })).toHaveCount(1);
+  await expect(form.getByRole('textbox', { name: /^Attribute/ })).toHaveCount(1);
   // Klik på tomme flader i formularen lukker den ikke.
   await form.locator('.uml-ff-caption').first().click();
   await expect(form).toBeVisible();
@@ -125,12 +125,12 @@ test('formularen: dobbeltklik på en linje redigerer netop den, og afsnit kan ik
 
   // Fjern-knappen og Escape (fortryder hele redigeringen).
   await klasse.getByText('+ email: String').dblclick();
-  await form.getByRole('button', { name: 'Fjern attribut 1' }).click();
-  await expect(form.getByRole('textbox', { name: /^Attribut/ })).toHaveCount(0);
+  await form.getByRole('button', { name: 'Remove attribute 1' }).click();
+  await expect(form.getByRole('textbox', { name: /^Attribute/ })).toHaveCount(0);
   await page.keyboard.press('Escape');
   expect(await data()).toMatchObject({ attributes: ['+ email: String'] });
   await klasse.getByText('+ email: String').dblclick();
-  await form.getByRole('button', { name: 'Fjern attribut 1' }).click();
+  await form.getByRole('button', { name: 'Remove attribute 1' }).click();
   await page.keyboard.press('Control+Enter');
   expect(await data()).toMatchObject({ attributes: [], operations: ['+ gem(): void'] });
 });
@@ -148,7 +148,7 @@ test('dobbeltklik på lærredet opretter en klasse, Escape fortryder den', async
   await page.mouse.dblclick(box.x + box.width - 200, box.y + 150);
   await expect(classEditor(page)).toBeFocused();
   await page.keyboard.press('Escape');
-  expect((await docState(page)).nodes.map((n) => n.text).sort()).toEqual(['Klasse', 'Ordre']);
+  expect((await docState(page)).nodes.map((n) => n.text).sort()).toEqual(['Class', 'Ordre']);
 });
 
 test('trækker en relation, skifter type og redigerer multipliciteter', async ({ page }) => {
@@ -165,16 +165,16 @@ test('trækker en relation, skifter type og redigerer multipliciteter', async ({
   const edgeId = doc.edges[0]?.id ?? '';
   // Den nye relation er valgt; skift type via menuen.
   await page.getByRole('button', { name: /^Relation:/ }).click();
-  await page.getByRole('menuitemradio', { name: /^Komposition/ }).click();
+  await page.getByRole('menuitemradio', { name: /^Composition/ }).click();
   doc = await docState(page);
   expect(doc.edges[0]?.type).toBe('uml.composition');
-  await expect(page.getByRole('button', { name: /^Relation: Komposition/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Relation: Composition/ })).toBeVisible();
 
   // Redigér tekster: Enter på den valgte relation åbner formularen.
   await page.keyboard.press('Enter');
-  await page.getByLabel('Multiplicitet ved kilden').fill('1');
-  await page.getByLabel('Relationens navn').fill('består af');
-  await page.getByLabel('Multiplicitet ved målet').fill('1..*');
+  await page.getByLabel('Multiplicity at the source').fill('1');
+  await page.getByLabel('Relation name').fill('består af');
+  await page.getByLabel('Multiplicity at the target').fill('1..*');
   await page.keyboard.press('Enter');
   doc = await docState(page);
   expect(doc.edges[0]?.data).toEqual({ label: 'består af', sourceLabel: '1', targetLabel: '1..*' });
@@ -185,7 +185,7 @@ test('trækker en relation, skifter type og redigerer multipliciteter', async ({
   const hit = await page.locator(`[data-relation-id="${edgeId}"] .uml-hit`).boundingBox();
   if (!hit) throw new Error('mangler linje');
   await page.mouse.click(hit.x + hit.width * 0.3, hit.y + hit.height * 0.3);
-  await expect(page.getByRole('button', { name: /^Relation: Komposition/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Relation: Composition/ })).toBeVisible();
   await page.keyboard.press('Delete');
   doc = await docState(page);
   expect(doc.edges).toHaveLength(0);
@@ -254,20 +254,20 @@ test('musen over en relation: værktøjslinje med redigér/slet, multipliciteter
   if (!hit) throw new Error('mangler linje');
   await page.mouse.move(hit.x + hit.width / 2, hit.y + hit.height / 2);
   await expect(tools).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Tilføj multiplicitet ved kilden' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add multiplicity at the source' })).toBeVisible();
 
   // Musen kan flyttes hen til værktøjslinjen uden at den forsvinder.
-  await tools.getByRole('button', { name: 'Redigér navn og multipliciteter' }).hover();
-  await tools.getByRole('button', { name: 'Redigér navn og multipliciteter' }).click();
-  await expect(page.getByLabel('Relationens navn')).toBeFocused();
+  await tools.getByRole('button', { name: 'Edit name and multiplicities' }).hover();
+  await tools.getByRole('button', { name: 'Edit name and multiplicities' }).click();
+  await expect(page.getByLabel('Relation name')).toBeFocused();
   await page.keyboard.type('har');
   await page.keyboard.press('Enter');
   expect(await data()).toMatchObject({ label: 'har' });
 
   // "+"-pladsen ved målet åbner formularen med fokus i netop det felt.
   await page.mouse.move(hit.x + hit.width / 2, hit.y + hit.height / 2);
-  await page.getByRole('button', { name: 'Tilføj multiplicitet ved målet' }).click();
-  await expect(page.getByLabel('Multiplicitet ved målet')).toBeFocused();
+  await page.getByRole('button', { name: 'Add multiplicity at the target' }).click();
+  await expect(page.getByLabel('Multiplicity at the target')).toBeFocused();
   await page.keyboard.type('0..*');
   await page.keyboard.press('Enter');
   expect(await data()).toMatchObject({ label: 'har', targetLabel: '0..*' });
@@ -275,7 +275,7 @@ test('musen over en relation: værktøjslinje med redigér/slet, multipliciteter
   // Ét klik på en eksisterende tekst redigerer den (ingen dobbeltklik).
   await page.mouse.click(10, 300);
   await relation.getByText('0..*').click();
-  const target = page.getByLabel('Multiplicitet ved målet');
+  const target = page.getByLabel('Multiplicity at the target');
   await expect(target).toBeFocused();
   await target.fill('1..*');
   await page.keyboard.press('Enter');
@@ -284,7 +284,7 @@ test('musen over en relation: værktøjslinje med redigér/slet, multipliciteter
   // Slet fra værktøjslinjen; kan fortrydes.
   await page.mouse.click(10, 300);
   await page.mouse.move(hit.x + hit.width / 2, hit.y + hit.height / 2);
-  await tools.getByRole('button', { name: 'Slet relation' }).click();
+  await tools.getByRole('button', { name: 'Delete relation' }).click();
   expect((await docState(page)).edges).toHaveLength(0);
   await expect(tools).toHaveCount(0);
   await page.keyboard.press('Control+z');
@@ -293,10 +293,10 @@ test('musen over en relation: værktøjslinje med redigér/slet, multipliciteter
 
 test('en forbindelse til en note bliver en stiplet note-forbindelse', async ({ page }) => {
   await startUml(page);
-  await page.getByRole('button', { name: 'Ny note' }).click();
+  await page.getByRole('button', { name: 'New note' }).click();
   await page.getByRole('textbox', { name: 'Note' }).fill('Husk validering');
   await page.keyboard.press('Control+Enter');
-  await connect(page, 'Husk validering', 'Klasse', 'left');
+  await connect(page, 'Husk validering', 'Class', 'left');
   const doc = await docState(page);
   expect(doc.edges[0]?.type).toBe('uml.note-link');
 });
@@ -372,9 +372,9 @@ test.describe('filer', () => {
     expect(JSON.parse(savedText).diagramType).toBe('uml-class');
 
     await newDocument(page, 'Mind map');
-    await expect(node(page, 'Central idé')).toBeVisible();
+    await expect(node(page, 'Central idea')).toBeVisible();
     const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Åbn' }).click();
+    await page.getByRole('button', { name: 'Open' }).click();
     await (
       await chooser
     ).setFiles({
@@ -384,9 +384,9 @@ test.describe('filer', () => {
     });
     await expect(node(page, 'Betalbar')).toBeVisible();
     expect(await docState(page)).toEqual(original);
-    await expect(page.getByRole('button', { name: 'Ny klasse' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'New class' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Eksportér' }).click();
+    await page.getByRole('button', { name: 'Export' }).click();
     const pumlPending = page.waitForEvent('download');
     await page.getByRole('menuitem', { name: /^PlantUML/ }).click();
     const puml = await pumlPending;
@@ -396,7 +396,7 @@ test.describe('filer', () => {
     expect(pumlText).toContain('Ordre ..|> Betalbar');
     expect(pumlText).toContain('Ordre "1" *-- "1..*" Linje : har');
 
-    await page.getByRole('button', { name: 'Eksportér' }).click();
+    await page.getByRole('button', { name: 'Export' }).click();
     const svgPending = page.waitForEvent('download');
     await page.getByRole('menuitem', { name: /^SVG/ }).click();
     const svg = await readFile(await (await svgPending).path(), 'utf8');
@@ -415,7 +415,7 @@ test('Arrangér lægger overklassen over underklasserne og kan fortrydes', async
   // Rod rundt i placeringen, og arrangér igen.
   await node(page, 'Dyr').click();
   for (let i = 0; i < 5; i++) await page.keyboard.press('Shift+ArrowDown');
-  await page.getByRole('button', { name: 'Arrangér' }).click();
+  await page.getByRole('button', { name: 'Arrange' }).click();
   const doc = await docState(page);
   const y = (name: string) => (doc.nodes.find((n) => n.text === name)?.data.y as number) ?? NaN;
   expect(y('Dyr')).toBeLessThan(y('Hund'));

@@ -10,6 +10,7 @@ import {
 } from '@schemawerk/core';
 import type { MenuItem } from './Menu';
 import { selectedIds, type EditorActions, type EditorState } from './store';
+import { t } from './messages';
 
 type State = EditorState & EditorActions;
 
@@ -117,7 +118,7 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
   if (single && (state.type.canEditText?.(state.doc, single) ?? true)) {
     items.push({
       id: 'edit',
-      label: isEdge(single) ? 'Redigér tekst' : 'Redigér',
+      label: isEdge(single) ? t('menu.editText') : t('menu.edit'),
       icon: 'pencil',
       ...(hasKey(state, 'F2') ? { hint: 'F2' } : {}),
       onSelect: () => ops.startEdit(single),
@@ -143,7 +144,7 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
           id: `kind:${kind.id}`,
           label: kind.label,
           checked: kind.id === current,
-          ...(i === 0 ? { section: 'Relationstype' } : {}),
+          ...(i === 0 ? { section: t('menu.relationType') } : {}),
           onSelect: () => {
             state.setConnectionKind(kind.id);
             state.dispatch(setKind(ctx, kind.id));
@@ -162,7 +163,7 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
         id: `line:${option.id}`,
         label: option.label,
         checked: option.id === current,
-        ...(i === 0 ? { section: 'Linjeføring' } : {}),
+        ...(i === 0 ? { section: t('menu.lineStyle') } : {}),
         onSelect: () => state.dispatch(setLine(ctx, option.id)),
       })),
     );
@@ -172,21 +173,21 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
     const clip: MenuItem[] = [
       {
         id: 'cut',
-        label: 'Klip',
+        label: t('menu.cut'),
         icon: 'scissors',
         hint: `${MOD}X`,
         onSelect: () => ops.copy(ids, true),
       },
       {
         id: 'copy',
-        label: 'Kopiér',
+        label: t('menu.copy'),
         icon: 'copy',
         hint: `${MOD}C`,
         onSelect: () => ops.copy(ids, false),
       },
       {
         id: 'duplicate',
-        label: 'Dupliker',
+        label: t('menu.duplicate'),
         icon: 'copy-plus',
         hint: `${MOD}D`,
         onSelect: () => ops.duplicate(ids),
@@ -195,7 +196,7 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
         ? [
             {
               id: 'paste',
-              label: 'Indsæt',
+              label: t('menu.paste'),
               icon: 'clipboard',
               hint: `${MOD}V`,
               onSelect: () => ops.paste(),
@@ -212,7 +213,7 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
         [
           {
             id: 'delete',
-            label: ids.length > 1 ? `Slet ${ids.length} elementer` : 'Slet',
+            label: ids.length > 1 ? t('menu.deleteMany', { count: ids.length }) : t('menu.delete'),
             icon: 'trash',
             hint: 'Delete',
             onSelect: () => ops.remove(ids),
@@ -244,7 +245,7 @@ export function canvasMenuItems(state: State, point: Point, ops: CanvasMenuOps):
   if (ops.canPaste && state.type.paste) {
     extra.push({
       id: 'paste-here',
-      label: 'Indsæt her',
+      label: t('menu.pasteHere'),
       icon: 'clipboard',
       hint: `${MOD}V`,
       onSelect: () => ops.paste(point),
@@ -253,13 +254,13 @@ export function canvasMenuItems(state: State, point: Point, ops: CanvasMenuOps):
   if ((state.type.multiSelect ?? Boolean(state.type.moveNode)) && state.doc.nodes.length > 0) {
     extra.push({
       id: 'select-all',
-      label: 'Markér alt',
+      label: t('menu.selectAll'),
       icon: 'box-select',
       hint: `${MOD}A`,
       onSelect: () => state.selectMany(state.doc.nodes.map((n) => n.id)),
     });
   }
-  extra.push({ id: 'fit', label: 'Tilpas til skærm', icon: 'maximize', onSelect: () => ops.fit() });
+  extra.push({ id: 'fit', label: t('menu.fit'), icon: 'maximize', onSelect: () => ops.fit() });
   items = items.concat(group(extra, items));
   return items;
 }

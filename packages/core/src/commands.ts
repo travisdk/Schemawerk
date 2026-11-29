@@ -7,6 +7,7 @@ import type {
   ElementStyle,
   JsonValue,
 } from './model';
+import { t } from './messages';
 
 /**
  * Command pattern: en kommando anvendes på et (uforanderligt) dokument og returnerer
@@ -32,13 +33,13 @@ export class CommandError extends Error {
 
 function indexOfNode(doc: DiagramDocument, id: string): number {
   const index = doc.nodes.findIndex((n) => n.id === id);
-  if (index < 0) throw new CommandError(`Node findes ikke: ${id}`);
+  if (index < 0) throw new CommandError(t('error.nodeNotFound', { id }));
   return index;
 }
 
 function indexOfEdge(doc: DiagramDocument, id: string): number {
   const index = doc.edges.findIndex((e) => e.id === id);
-  if (index < 0) throw new CommandError(`Kant findes ikke: ${id}`);
+  if (index < 0) throw new CommandError(t('error.edgeNotFound', { id }));
   return index;
 }
 
@@ -61,12 +62,16 @@ function replaceAt<T>(list: readonly T[], index: number, item: T): T[] {
   return copy;
 }
 
-export function insertNode(node: DiagramNode, index?: number, label = 'Indsæt node'): Command {
+export function insertNode(
+  node: DiagramNode,
+  index?: number,
+  label = t('command.insertNode'),
+): Command {
   return {
     label,
     apply(doc) {
       if (doc.nodes.some((n) => n.id === node.id)) {
-        throw new CommandError(`Node-id findes allerede: ${node.id}`);
+        throw new CommandError(t('error.nodeIdExists', { id: node.id }));
       }
       return {
         doc: { ...doc, nodes: insertAt(doc.nodes, node, index) },
@@ -76,7 +81,7 @@ export function insertNode(node: DiagramNode, index?: number, label = 'Indsæt n
   };
 }
 
-export function removeNode(id: string, label = 'Slet node'): Command {
+export function removeNode(id: string, label = t('command.removeNode')): Command {
   return {
     label,
     apply(doc) {
@@ -90,12 +95,16 @@ export function removeNode(id: string, label = 'Slet node'): Command {
   };
 }
 
-export function insertEdge(edge: DiagramEdge, index?: number, label = 'Indsæt kant'): Command {
+export function insertEdge(
+  edge: DiagramEdge,
+  index?: number,
+  label = t('command.insertEdge'),
+): Command {
   return {
     label,
     apply(doc) {
       if (doc.edges.some((e) => e.id === edge.id)) {
-        throw new CommandError(`Kant-id findes allerede: ${edge.id}`);
+        throw new CommandError(t('error.edgeIdExists', { id: edge.id }));
       }
       indexOfNode(doc, edge.source);
       indexOfNode(doc, edge.target);
@@ -107,7 +116,7 @@ export function insertEdge(edge: DiagramEdge, index?: number, label = 'Indsæt k
   };
 }
 
-export function removeEdge(id: string, label = 'Slet kant'): Command {
+export function removeEdge(id: string, label = t('command.removeEdge')): Command {
   return {
     label,
     apply(doc) {
@@ -122,7 +131,7 @@ export function removeEdge(id: string, label = 'Slet kant'): Command {
 }
 
 /** Skifter en kants type (fx fra association til generalisering). */
-export function setEdgeType(id: string, type: string, label = 'Skift relation'): Command {
+export function setEdgeType(id: string, type: string, label = t('command.setEdgeType')): Command {
   return {
     label,
     apply(doc) {
@@ -141,7 +150,7 @@ export function setEdgeData(
   id: string,
   key: string,
   value: JsonValue | undefined,
-  label = 'Opdatér kant',
+  label = t('command.updateEdge'),
 ): Command {
   return {
     label,
@@ -161,7 +170,7 @@ export function setEdgeData(
   };
 }
 
-export function setNodeText(id: string, text: string, label = 'Redigér tekst'): Command {
+export function setNodeText(id: string, text: string, label = t('command.setNodeText')): Command {
   return {
     label,
     apply(doc) {
@@ -180,7 +189,7 @@ export function setNodeData(
   id: string,
   key: string,
   value: JsonValue | undefined,
-  label = 'Opdatér node',
+  label = t('command.updateNode'),
 ): Command {
   return {
     label,
@@ -204,7 +213,7 @@ export function setNodeData(
 export function setStyle(
   elementId: string,
   style: ElementStyle | undefined,
-  label = 'Skift stil',
+  label = t('command.setStyle'),
 ): Command {
   return {
     label,
@@ -221,7 +230,10 @@ export function setStyle(
   };
 }
 
-export function setMetadata(patch: Partial<DocumentMetadata>, label = 'Opdatér dokument'): Command {
+export function setMetadata(
+  patch: Partial<DocumentMetadata>,
+  label = t('command.setMetadata'),
+): Command {
   return {
     label,
     apply(doc) {

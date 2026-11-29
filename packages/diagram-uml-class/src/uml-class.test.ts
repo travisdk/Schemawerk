@@ -127,9 +127,9 @@ describe('klassens tekstformat', () => {
 describe('kommandoer', () => {
   it('giver nye klasser unikke navne og en ledig plads', () => {
     let doc = sample();
-    expect(nextClassName(doc)).toBe('Klasse');
+    expect(nextClassName(doc)).toBe('Class');
     doc = apply(doc, addClass(doc, { id: 'k1', at: { x: 0, y: 0 } }).command);
-    expect(nextClassName(doc)).toBe('Klasse 2');
+    expect(nextClassName(doc)).toBe('Class 2');
     const layout = layoutClassDiagram(doc);
     const k1 = layout.nodes.get('k1') as NodeLayout;
     for (const other of layout.nodes.values()) {
@@ -337,13 +337,13 @@ describe('validering', () => {
     const messages = validateClassDiagram(bad)
       .map((i) => `${i.path}: ${i.message}`)
       .join('\n');
-    expect(messages).toMatch(/nodes\[0\]\.data: Mangler gyldig position/);
+    expect(messages).toMatch(/nodes\[0\]\.data: Missing valid position/);
     expect(messages).toMatch(/nodes\[0\]\.data\.attributes/);
     expect(messages).toMatch(/nodes\[1\]\.type/);
-    expect(messages).toMatch(/kan ikke forbinde noter/);
-    expect(messages).toMatch(/mellem en note og en klasse/);
+    expect(messages).toMatch(/cannot connect notes/);
+    expect(messages).toMatch(/between a note and a class/);
     expect(messages).toMatch(/edges\[4\]\.data\.label/);
-    expect(messages).toMatch(/Ukendt relation/);
+    expect(messages).toMatch(/Unknown relation/);
   });
 });
 
@@ -357,7 +357,7 @@ describe('PlantUML', () => {
     expect(toPlantUml(withInterface)).toBe(
       [
         '@startuml',
-        'title Unavngivet klassediagram',
+        'title Untitled class diagram',
         'class Kunde {',
         '  + navn: String',
         '  --',
@@ -471,7 +471,7 @@ describe('Mermaid', () => {
     expect(toMermaidClass(withInterface)).toBe(
       [
         '---',
-        'title: Unavngivet klassediagram',
+        'title: Untitled class diagram',
         '---',
         'classDiagram',
         '  class Kunde {',

@@ -10,15 +10,15 @@ import {
   stableBox,
 } from './helpers';
 
-const canvasMenu = (page: Page) => page.getByRole('menu', { name: 'Lærred' });
+const canvasMenu = (page: Page) => page.getByRole('menu', { name: 'Canvas' });
 const elementMenu = (page: Page) => page.getByRole('menu', { name: 'Element' });
 
 async function startClass(page: Page) {
-  await openApp(page, 'UML-klassediagram');
+  await openApp(page, 'UML class diagram');
   await importOutline(
     page,
     '@startuml\nclass Kunde\nclass Ordre\nKunde --> Ordre\n@enduml',
-    'PlantUML (klasse)',
+    'PlantUML (class)',
   );
   await expect(node(page, 'Ordre')).toBeVisible();
 }
@@ -36,16 +36,16 @@ test('højreklik på lærredet: ny klasse der hvor der blev klikket', async ({ p
   await page.mouse.click(spot.x, spot.y, { button: 'right' });
   const menu = canvasMenu(page);
   await expect(menu).toBeVisible();
-  for (const label of ['Ny klasse', 'Ny note', 'Arrangér', 'Markér alt', 'Tilpas til skærm'])
+  for (const label of ['New class', 'New note', 'Arrange', 'Select all', 'Fit to screen'])
     await expect(menu.getByRole('menuitem', { name: label })).toBeVisible();
   // Første punkt har fokus; Escape lukker.
-  await expect(menu.getByRole('menuitem', { name: 'Ny klasse' })).toBeFocused();
+  await expect(menu.getByRole('menuitem', { name: 'New class' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
 
   await page.mouse.click(spot.x, spot.y, { button: 'right' });
-  await canvasMenu(page).getByRole('menuitem', { name: 'Ny klasse' }).click();
-  await expect(page.getByRole('textbox', { name: 'Klassenavn' })).toBeFocused();
+  await canvasMenu(page).getByRole('menuitem', { name: 'New class' }).click();
+  await expect(page.getByRole('textbox', { name: 'Class name' })).toBeFocused();
   await page.keyboard.type('Vare');
   await page.keyboard.press('Control+Enter');
   const box = await stableBox(node(page, 'Vare'));
@@ -61,18 +61,18 @@ test('højreklik på en klasse: dupliker, kopiér + indsæt her, og slet', async
   await startClass(page);
   await node(page, 'Kunde').click({ button: 'right' });
   const menu = elementMenu(page);
-  for (const label of ['Redigér', 'Klip', 'Kopiér', 'Dupliker', 'Slet'])
+  for (const label of ['Edit', 'Cut', 'Copy', 'Duplicate', 'Delete'])
     await expect(menu.getByRole('menuitem', { name: label })).toBeVisible();
   await expect(page.locator('[data-node-text="Kunde"][data-selected="true"]')).toHaveCount(1);
-  await menu.getByRole('menuitem', { name: 'Dupliker' }).click();
+  await menu.getByRole('menuitem', { name: 'Duplicate' }).click();
   await expect.poll(async () => (await docState(page)).nodes.length).toBe(3);
 
   // Kopiér Ordre, og indsæt det der hvor der højreklikkes.
   await node(page, 'Ordre').click({ button: 'right' });
-  await elementMenu(page).getByRole('menuitem', { name: 'Kopiér' }).click();
+  await elementMenu(page).getByRole('menuitem', { name: 'Copy' }).click();
   const spot = await emptySpot(page);
   await page.mouse.click(spot.x, spot.y, { button: 'right' });
-  await canvasMenu(page).getByRole('menuitem', { name: 'Indsæt her' }).click();
+  await canvasMenu(page).getByRole('menuitem', { name: 'Paste here' }).click();
   await expect.poll(async () => (await docState(page)).nodes.length).toBe(4);
   const pasted = page.locator('[data-node-text="Ordre"][data-selected="true"]');
   const box = await stableBox(pasted);
@@ -81,11 +81,11 @@ test('højreklik på en klasse: dupliker, kopiér + indsæt her, og slet', async
 
   // Redigér åbner formularen; Slet fjerner klassen.
   await node(page, 'Ordre').first().click({ button: 'right' });
-  await elementMenu(page).getByRole('menuitem', { name: 'Redigér' }).click();
-  await expect(page.getByRole('textbox', { name: 'Klassenavn' })).toBeFocused();
+  await elementMenu(page).getByRole('menuitem', { name: 'Edit' }).click();
+  await expect(page.getByRole('textbox', { name: 'Class name' })).toBeFocused();
   await page.keyboard.press('Escape');
   await pasted.click({ button: 'right' });
-  await elementMenu(page).getByRole('menuitem', { name: 'Slet' }).click();
+  await elementMenu(page).getByRole('menuitem', { name: 'Delete' }).click();
   expect((await docState(page)).nodes).toHaveLength(3);
 });
 
@@ -96,16 +96,16 @@ test('højreklik på en relation: skift type og redigér tekst', async ({ page }
   if (!hit) throw new Error('mangler relation');
   await page.mouse.click(hit.x + hit.width / 2, hit.y + hit.height / 2, { button: 'right' });
   const menu = elementMenu(page);
-  await expect(menu.getByRole('menuitemradio', { name: 'Rettet association' })).toHaveAttribute(
+  await expect(menu.getByRole('menuitemradio', { name: 'Directed association' })).toHaveAttribute(
     'aria-checked',
     'true',
   );
-  await menu.getByRole('menuitemradio', { name: 'Komposition' }).click();
+  await menu.getByRole('menuitemradio', { name: 'Composition' }).click();
   expect((await docState(page)).edges[0]?.type).toBe('uml.composition');
 
   await page.mouse.click(hit.x + hit.width / 2, hit.y + hit.height / 2, { button: 'right' });
-  await elementMenu(page).getByRole('menuitem', { name: 'Redigér tekst' }).click();
-  await expect(page.getByLabel('Relationens navn')).toBeFocused();
+  await elementMenu(page).getByRole('menuitem', { name: 'Edit text' }).click();
+  await expect(page.getByLabel('Relation name')).toBeFocused();
 });
 
 test('flere markerede: menuen sletter dem alle; tastaturet åbner menuen (Shift+F10)', async ({
@@ -117,14 +117,14 @@ test('flere markerede: menuen sletter dem alle; tastaturet åbner menuen (Shift+
   await node(page, 'Ordre').click({ button: 'right' });
   // Højreklik på et markeret element bevarer flervalget.
   await expect(page.locator('[data-selected="true"][data-testid="diagram-node"]')).toHaveCount(2);
-  await expect(elementMenu(page).getByRole('menuitem', { name: 'Redigér' })).toHaveCount(0);
+  await expect(elementMenu(page).getByRole('menuitem', { name: 'Edit' })).toHaveCount(0);
   await page.keyboard.press('Escape');
 
   await page.keyboard.press('Shift+F10');
   const menu = elementMenu(page);
   await expect(menu).toBeVisible();
   await page.keyboard.press('End');
-  await expect(menu.getByRole('menuitem', { name: 'Slet 2 elementer' })).toBeFocused();
+  await expect(menu.getByRole('menuitem', { name: 'Delete 2 elements' })).toBeFocused();
   await page.keyboard.press('Enter');
   const doc = await docState(page);
   expect(doc.nodes).toHaveLength(0);
@@ -136,9 +136,9 @@ test('mind map: højreklik på et emne giver emnets handlinger', async ({ page }
   await importOutline(page, SAMPLE);
   await node(page, 'B').click({ button: 'right' });
   const menu = elementMenu(page);
-  for (const label of ['Redigér', 'Underemne', 'Søskende', 'Slet'])
+  for (const label of ['Edit', 'Subtopic', 'Sibling', 'Delete'])
     await expect(menu.getByRole('menuitem', { name: label })).toBeVisible();
-  await menu.getByRole('menuitem', { name: 'Underemne' }).click();
+  await menu.getByRole('menuitem', { name: 'Subtopic' }).click();
   await page.keyboard.type('B2');
   await page.keyboard.press('Enter');
   await expectOutline(page, SAMPLE.replace('  - B1\n', '  - B1\n  - B2\n'));

@@ -22,6 +22,7 @@ import {
 import { cleanupFragments } from './fragments';
 import { ManualActivations } from './import-activations';
 import { sequenceLines } from './walk';
+import { t } from './messages';
 
 /** Mermaid-pile: synkron (udfyldt), asynkron (åben) og svar (stiplet med pil). */
 const ARROW_OUT: Record<string, string> = {
@@ -189,7 +190,7 @@ export function fromMermaidSequence(text: string): DiagramDocument {
   const doc = createDocument({
     id: createId('doc'),
     diagramType: UML_SEQUENCE_TYPE_ID,
-    title: title || 'Sekvensdiagram',
+    title: title || t('type.importedTitle'),
     nodes,
     edges: activations.apply(edges),
   });

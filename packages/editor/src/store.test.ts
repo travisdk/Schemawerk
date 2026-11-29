@@ -212,7 +212,7 @@ describe('filhandlinger via PlatformServices', () => {
       schemaVersion: 2,
     });
     expect(store.getState().fileName).toBe('plan.swerk');
-    expect(store.getState().notices.at(-1)?.message).toMatch(/nye format som plan\.swerk/);
+    expect(store.getState().notices.at(-1)?.message).toMatch(/new format as plan\.swerk/);
     // Derefter gemmes der direkte i den nye fil.
     expect(await saveDocument(store, platform, false)).toBe(true);
     expect(platform.saved.at(-1)?.ref).toBe('path/x');
@@ -223,7 +223,7 @@ describe('filhandlinger via PlatformServices', () => {
     const platform = fakePlatform();
     platform.saveTextFile = () => Promise.reject('forbidden path: /x');
     expect(await saveDocument(store, platform, true)).toBe(false);
-    expect(store.getState().notices.at(-1)?.message).toBe('Kunne ikke gemme: forbidden path: /x');
+    expect(store.getState().notices.at(-1)?.message).toBe('Could not save: forbidden path: /x');
   });
 
   it('spørger før ugemte ændringer kasseres og respekterer svaret', async () => {

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { StrictMode, useCallback, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { isTauri } from '@tauri-apps/api/core';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { ask } from '@tauri-apps/plugin-dialog';
@@ -14,11 +14,15 @@ import { umlStateDiagramType } from '@schemawerk/diagram-uml-state/react';
 import { umlUseCaseDiagramType } from '@schemawerk/diagram-uml-usecase/react';
 import {
   SchemawerkEditor,
+  activeLanguage,
+  applyTheme,
+  getPreferences,
   loadEditorFonts,
   type EditorApi,
   type EditorStatus,
 } from '@schemawerk/editor';
 import { createTauriPlatform } from './tauri-platform';
+import { t } from './messages';
 
 declare global {
   interface Window {
@@ -136,6 +140,9 @@ function runMenuCommand(api: EditorApi, id: string): void {
     case 'about':
       api.openAbout();
       break;
+    case 'preferences':
+      api.openPreferences();
+      break;
   }
 }
 
@@ -145,21 +152,20 @@ function App() {
 
   useEffect(() => {
     if (!isTauri()) return;
+    // Den native menu (macOS) skal vise samme sprog som brugerfladen.
+    void invoke('set_menu_language', { language: activeLanguage() }).catch(() => undefined);
     const window = getCurrentWindow();
     const unlistenMenu = listen<string>(MENU_EVENT, (event) => {
       if (api.current) runMenuCommand(api.current, event.payload);
     });
     const unlistenClose = window.onCloseRequested(async (event) => {
       if (!dirty.current) return;
-      const discard = await ask(
-        'Dokumentet har ændringer der ikke er gemt. Vil du lukke alligevel?',
-        {
-          title: 'Schemawerk',
-          kind: 'warning',
-          okLabel: 'Luk uden at gemme',
-          cancelLabel: 'Annullér',
-        },
-      );
+      const discard = await ask(t('confirm.close'), {
+        title: 'Schemawerk',
+        kind: 'warning',
+        okLabel: t('confirm.closeOk'),
+        cancelLabel: t('confirm.cancel'),
+      });
       if (!discard) event.preventDefault();
     });
     return () => {
@@ -195,8 +201,12 @@ function App() {
   );
 }
 
+// Tema og sprog før første tegning, så der ikke blinker et forkert tema.
+applyTheme(getPreferences().theme);
+document.documentElement.lang = activeLanguage();
+
 const container = document.getElementById('root');
-if (!container) throw new Error('Mangler #root');
+if (!container) throw new Error('Missing #root');
 const root = createRoot(container);
 // Skriften indlæses først, så tekstmålingen (og dermed layoutet) passer fra start.
 void loadEditorFonts().then(() =>

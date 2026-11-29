@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramNode } from '@schemawerk/core';
 import { BRANCH_EDGE, ROOT_NODE, type Side } from './constants';
+import { t } from './messages';
 
 /** Træstrukturen udledt af dokumentets noder og kanter. Børnenes rækkefølge følger kanternes. */
 export interface MindMapTree {
@@ -18,7 +19,7 @@ export function findRootId(doc: DiagramDocument): string | null {
 
 export function buildTree(doc: DiagramDocument): MindMapTree {
   const rootId = findRootId(doc);
-  if (!rootId) throw new Error('Mind map uden rodnode');
+  if (!rootId) throw new Error(t('error.noRoot'));
   const nodes = new Map(doc.nodes.map((n) => [n.id, n]));
   const parent = new Map<string, string>();
   const children = new Map<string, string[]>();

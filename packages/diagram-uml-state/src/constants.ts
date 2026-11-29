@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ConnectionKind } from '@schemawerk/core';
 import type { EdgeAppearance } from '@schemawerk/uml-common';
+import { t } from './messages';
 
 export const UML_STATE_TYPE_ID = 'uml-state';
 export const STATE_NODE = 'uml.state';
@@ -17,10 +18,10 @@ export const TRANSITION_APPEARANCE: EdgeAppearance = {
     sourceEnd: 'none',
     targetEnd: 'arrow',
     labels: 'name',
-    labelCaption: 'Hændelse [vagt] / handling',
+    labelCaption: t('relation.transitionCaption'),
   },
 };
 
 export const STATE_CONNECTION_KINDS: readonly ConnectionKind[] = [
-  { id: TRANSITION, label: 'Transition' },
+  { id: TRANSITION, label: t('relation.transition') },
 ];

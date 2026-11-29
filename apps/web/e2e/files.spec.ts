@@ -38,10 +38,10 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     expect(json.schemaVersion).toBe(2);
     expect(json.diagramType).toBe('mindmap');
     await expect(page.getByTestId('document-title')).toHaveText('Projekt.swerk');
-    await expect(page.getByLabel('Ugemte ændringer')).toHaveCount(0);
+    await expect(page.getByLabel('Unsaved changes')).toHaveCount(0);
 
     await newDocument(page, 'Mind map');
-    await expectOutline(page, '# Central idé\n');
+    await expectOutline(page, '# Central idea\n');
 
     const chooser = page.waitForEvent('filechooser');
     await page.keyboard.press('Control+o');
@@ -60,7 +60,7 @@ test.describe('uden File System Access API (download og filvælger)', () => {
   test('viser en fejl for en ugyldig fil og beholder dokumentet', async ({ page }) => {
     await importOutline(page, SAMPLE);
     const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Åbn' }).click();
+    await page.getByRole('button', { name: 'Open' }).click();
     await (
       await chooser
     ).setFiles({
@@ -68,7 +68,7 @@ test.describe('uden File System Access API (download og filvælger)', () => {
       mimeType: 'application/json',
       buffer: Buffer.from('{"format":"schemawerk","schemaVersion":99}'),
     });
-    await expect(page.getByRole('status')).toContainText('nyere version');
+    await expect(page.getByRole('status')).toContainText('newer version');
     await expectOutline(page, SAMPLE);
   });
 
@@ -101,14 +101,14 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     const json = JSON.parse(saved.content.toString('utf8'));
     expect(json).toMatchObject({ format: 'schemawerk', schemaVersion: 2, diagramType: 'mindmap' });
     await expect(page.getByTestId('document-title')).toHaveText('gammel-plan.swerk');
-    await expect(page.getByRole('status')).toContainText('nye format som gammel-plan.swerk');
+    await expect(page.getByRole('status')).toContainText('new format as gammel-plan.swerk');
   });
 
   test('eksporterer til Markdown-outline', async ({ page }) => {
     await importOutline(page, SAMPLE);
-    await page.getByRole('button', { name: 'Eksportér' }).click();
+    await page.getByRole('button', { name: 'Export' }).click();
     const md = await downloadVia(page, () =>
-      page.getByRole('menuitem', { name: /Markdown-outline/ }).click(),
+      page.getByRole('menuitem', { name: /Markdown outline/ }).click(),
     );
     expect(md.name).toBe('Projekt.md');
     expect(md.content.toString('utf8')).toBe(SAMPLE);
@@ -116,14 +116,14 @@ test.describe('uden File System Access API (download og filvælger)', () => {
 
   test('eksporterer til SVG og PNG', async ({ page }) => {
     await importOutline(page, SAMPLE);
-    await page.getByRole('button', { name: 'Eksportér' }).click();
+    await page.getByRole('button', { name: 'Export' }).click();
     const svg = await downloadVia(page, () => page.getByRole('menuitem', { name: /SVG/ }).click());
     expect(svg.name).toBe('Projekt.svg');
     const svgText = svg.content.toString('utf8');
     expect(svgText).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
     for (const text of ['Projekt', 'A1', 'B1', 'D']) expect(svgText).toContain(`>${text}</text>`);
 
-    await page.getByRole('button', { name: 'Eksportér' }).click();
+    await page.getByRole('button', { name: 'Export' }).click();
     const png = await downloadVia(page, () => page.getByRole('menuitem', { name: /PNG/ }).click());
     expect(png.name).toBe('Projekt.png');
     expect([...png.content.subarray(0, 8)]).toEqual([
@@ -177,9 +177,9 @@ test.describe('med File System Access API', () => {
     await page.keyboard.press('Tab');
     await page.keyboard.type('D1');
     await page.keyboard.press('Enter');
-    await expect(page.getByLabel('Ugemte ændringer')).toBeVisible();
+    await expect(page.getByLabel('Unsaved changes')).toBeVisible();
     await page.keyboard.press('Control+s');
-    await expect(page.getByLabel('Ugemte ændringer')).toHaveCount(0);
+    await expect(page.getByLabel('Unsaved changes')).toHaveCount(0);
 
     const state = await page.evaluate(() => {
       const fsa = (
@@ -191,8 +191,8 @@ test.describe('med File System Access API', () => {
     expect(JSON.parse(state.text).nodes.some((n: { text: string }) => n.text === 'D1')).toBe(true);
 
     await newDocument(page, 'Mind map');
-    await expectOutline(page, '# Central idé\n');
-    await page.getByRole('button', { name: 'Åbn' }).click();
+    await expectOutline(page, '# Central idea\n');
+    await page.getByRole('button', { name: 'Open' }).click();
     await expect.poll(() => outline(page)).toContain('  - D1');
   });
 });
@@ -220,7 +220,7 @@ test('indsætter en Markdown-outline fra udklipsholderen under det valgte emne',
     data.setData('text/plain', '- Indsat\n  - Dybere\n- Også indsat');
     window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
   });
-  await expectOutline(page, '# Central idé\n- Indsat\n  - Dybere\n- Også indsat\n');
+  await expectOutline(page, '# Central idea\n- Indsat\n  - Dybere\n- Også indsat\n');
   await page.keyboard.press('Control+z');
-  await expectOutline(page, '# Central idé\n');
+  await expectOutline(page, '# Central idea\n');
 });

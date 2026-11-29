@@ -9,6 +9,7 @@ import {
   LANE_NODE,
   START_NODE,
 } from './constants';
+import { t } from './messages';
 
 export function validateActivityDiagram(doc: DiagramDocument): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
@@ -17,42 +18,46 @@ export function validateActivityDiagram(doc: DiagramDocument): ValidationIssue[]
   doc.nodes.forEach((node, i) => {
     const path = `nodes[${i}]`;
     if (!known.has(node.type)) {
-      issues.push({ path: `${path}.type`, message: `Ukendt elementtype "${node.type}"` });
+      issues.push({
+        path: `${path}.type`,
+        message: t('validation.unknownElementType', { type: node.type }),
+      });
     }
     if (!isFiniteNumber(node.data.x) || !isFiniteNumber(node.data.y)) {
-      issues.push({ path: `${path}.data`, message: 'Mangler gyldig position (x, y)' });
+      issues.push({ path: `${path}.data`, message: t('validation.missingPosition') });
     }
     const lane = node.data.lane;
     if (lane !== undefined) {
       if (node.type === LANE_NODE) {
         issues.push({
           path: `${path}.data.lane`,
-          message: 'En svømmebane kan ikke ligge i en anden',
+          message: t('validation.laneInLane'),
         });
       } else if (typeof lane !== 'string' || typeOf.get(lane) !== LANE_NODE) {
-        issues.push({ path: `${path}.data.lane`, message: 'Peger ikke på en svømmebane' });
+        issues.push({ path: `${path}.data.lane`, message: t('validation.notALane') });
       }
     }
   });
   doc.edges.forEach((edge, i) => {
     const path = `edges[${i}]`;
     if (edge.type !== CONTROL_FLOW) {
-      issues.push({ path: `${path}.type`, message: `Ukendt kanttype "${edge.type}"` });
+      issues.push({
+        path: `${path}.type`,
+        message: t('validation.unknownEdgeType', { type: edge.type }),
+      });
     }
     const source = typeOf.get(edge.source);
     const target = typeOf.get(edge.target);
     if (source === LANE_NODE || target === LANE_NODE) {
-      issues.push({ path, message: 'En svømmebane kan ikke forbindes' });
+      issues.push({ path, message: t('validation.laneConnected') });
     }
-    if (target === START_NODE)
-      issues.push({ path, message: 'Et startpunkt kan ikke have indgående flow' });
+    if (target === START_NODE) issues.push({ path, message: t('validation.initialIncoming') });
     if (source === END_NODE || source === FLOW_END_NODE) {
-      issues.push({ path, message: 'Et slutpunkt kan ikke have udgående flow' });
+      issues.push({ path, message: t('validation.finalOutgoing') });
     }
-    if (edge.source === edge.target)
-      issues.push({ path, message: 'Et flow kan ikke gå til sig selv' });
+    if (edge.source === edge.target) issues.push({ path, message: t('validation.selfFlow') });
     if (edge.data.label !== undefined && typeof edge.data.label !== 'string') {
-      issues.push({ path: `${path}.data.label`, message: 'Skal være en tekst' });
+      issues.push({ path: `${path}.data.label`, message: t('validation.mustBeText') });
     }
   });
   return issues;

@@ -21,6 +21,7 @@ import {
 import { STATE_NODE } from './constants';
 import { descendantsOf, hasChildren, PARENT_KEY, stateTree } from './hierarchy';
 import { COMPOSITE_STYLE, compositeHeader, layoutStateDiagram, measureStateNode } from './layout';
+import { t } from './messages';
 
 function contains(rect: Rect, p: Point): boolean {
   return (
@@ -110,7 +111,7 @@ export function moveStateElement(
         dy = snap(spot.y) - snap(current.y);
       }
     }
-    commands.push(setNodeData(id, PARENT_KEY, after ?? undefined, 'Flyt'));
+    commands.push(setNodeData(id, PARENT_KEY, after ?? undefined, t('command.move')));
   }
   if (dx !== 0 || dy !== 0) {
     const inner = descendantsOf(tree, id);
@@ -128,7 +129,7 @@ export function moveStateElement(
       if (moved) commands.push(moved);
     }
   }
-  return commands.length > 0 ? composite('Flyt', commands) : null;
+  return commands.length > 0 ? composite(t('command.move'), commands) : null;
 }
 
 /** Sletter et element; en sammensat tilstand slettes med alt sit indhold. */
@@ -156,7 +157,7 @@ export function deleteStateElement(
     commands.push(command);
   }
   return commands.length > 0
-    ? composite(ids.length > 1 ? 'Slet tilstand med indhold' : 'Slet', commands)
+    ? composite(ids.length > 1 ? t('command.deleteWithContents') : t('command.delete'), commands)
     : null;
 }
 

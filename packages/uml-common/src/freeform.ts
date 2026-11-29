@@ -17,6 +17,7 @@ import {
   type Rect,
 } from '@schemawerk/core';
 import { rectsOverlap, snap } from './geometry';
+import { t } from './messages';
 
 /** Fri placering gemmes i node.data.x / node.data.y (øverste venstre hjørne). */
 export function nodePosition(node: DiagramNode): Point {
@@ -39,9 +40,9 @@ export function moveNodeTo(doc: DiagramDocument, nodeId: string, to: Point): Com
   if (from.x === x && from.y === y && isFiniteNumber(node.data.x) && isFiniteNumber(node.data.y)) {
     return null;
   }
-  return composite('Flyt', [
-    setNodeData(nodeId, 'x', x, 'Flyt'),
-    setNodeData(nodeId, 'y', y, 'Flyt'),
+  return composite(t('command.move'), [
+    setNodeData(nodeId, 'x', x, t('command.move')),
+    setNodeData(nodeId, 'y', y, t('command.move')),
   ]);
 }
 
@@ -49,7 +50,7 @@ export function moveNodeTo(doc: DiagramDocument, nodeId: string, to: Point): Com
 export function moveNodes(
   doc: DiagramDocument,
   positions: ReadonlyMap<string, Point>,
-  label = 'Arrangér',
+  label = t('command.arrange'),
 ): Command | null {
   const commands = [...positions]
     .map(([id, p]) => moveNodeTo(doc, id, p))
@@ -75,7 +76,7 @@ export function addFreeNode(node: NewNode): { command: Command; nodeId: string }
       data: { ...node.data, x: snap(node.position.x), y: snap(node.position.y) },
     },
     undefined,
-    'Nyt element',
+    t('command.newElement'),
   );
   return { command, nodeId };
 }
@@ -115,7 +116,7 @@ export function connectNodes(
         data: edge.data ?? {},
       },
       undefined,
-      'Ny forbindelse',
+      t('command.newConnection'),
     ),
     edgeId,
   };
@@ -125,14 +126,14 @@ export function connectNodes(
 export function deleteElement(doc: DiagramDocument, id: string): Command | null {
   const edge = doc.edges.find((e) => e.id === id);
   if (edge) {
-    return composite('Slet forbindelse', [
+    return composite(t('command.deleteConnection'), [
       ...(doc.styles[id] ? [setStyle(id, undefined)] : []),
       removeEdge(id),
     ]);
   }
   if (!doc.nodes.some((n) => n.id === id)) return null;
   const incident = doc.edges.filter((e) => e.source === id || e.target === id);
-  return composite('Slet', [
+  return composite(t('command.delete'), [
     ...incident.flatMap((e) => [
       ...(doc.styles[e.id] ? [setStyle(e.id, undefined)] : []),
       removeEdge(e.id),
@@ -164,7 +165,7 @@ export function reorderNode(
   doc: DiagramDocument,
   id: string,
   index: number,
-  label = 'Flyt',
+  label = t('command.move'),
 ): Command | null {
   const from = doc.nodes.findIndex((n) => n.id === id);
   const node = doc.nodes[from];
@@ -178,7 +179,7 @@ export function reorderEdge(
   doc: DiagramDocument,
   id: string,
   index: number,
-  label = 'Flyt',
+  label = t('command.move'),
 ): Command | null {
   const from = doc.edges.findIndex((e) => e.id === id);
   const edge: DiagramEdge | undefined = doc.edges[from];

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '@schemawerk/editor';
+import { t } from '../messages';
 
 /** Et enkelt felt øverst i formularen (fx stereotype eller navn). */
 export interface FormField {
@@ -259,8 +260,11 @@ export function FieldForm(props: FieldFormProps) {
               <button
                 type="button"
                 className="uml-ff-remove"
-                aria-label={`Fjern ${list.itemLabel.toLowerCase()} ${index + 1}`}
-                title="Fjern linjen"
+                aria-label={t('form.removeItem', {
+                  item: list.itemLabel.toLowerCase(),
+                  index: index + 1,
+                })}
+                title={t('form.removeLine')}
                 tabIndex={-1}
                 onClick={() => removeRow(list.id, index, 'same')}
               >
@@ -275,12 +279,13 @@ export function FieldForm(props: FieldFormProps) {
             onClick={() => insertRow(list.id, rows[list.id]?.length ?? 0)}
           >
             <Icon name="plus" size={14} />
-            Tilføj {list.itemLabel.toLowerCase()}
+            {t('form.addItem', { item: list.itemLabel.toLowerCase() })}
           </button>
         </div>
       ))}
       <div className="uml-ff-help" aria-hidden="true">
-        <kbd>Enter</kbd> ny linje / gem · <kbd>↑↓</kbd> skift felt · <kbd>Esc</kbd> fortryd
+        <kbd>Enter</kbd> {t('form.helpNewLine')} · <kbd>↑↓</kbd> {t('form.helpSwitchField')} ·{' '}
+        <kbd>Esc</kbd> {t('form.helpCancel')}
       </div>
     </div>
   );

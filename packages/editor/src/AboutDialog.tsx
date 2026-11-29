@@ -1,4 +1,6 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useEffect, useId, useRef, useState } from 'react';
+import { t } from './messages';
 
 export const COPYRIGHT = 'Copyright (c) 2026 Henrik Juhl. All rights reserved.';
 
@@ -76,28 +78,25 @@ export function AboutDialog({ info, onClose }: AboutDialogProps) {
             <path d="M11.4 10.9 C13.6 9 14.6 7.8 17.4 7.8 M11.4 13.1 C13.6 15 14.6 16.2 17.4 16.2" />
           </svg>
           <div>
-            <h2 id={titleId}>Om Schemawerk</h2>
-            <p className="dmx-about-version">Version {info.version}</p>
+            <h2 id={titleId}>{t('about.title')}</h2>
+            <p className="dmx-about-version">{t('about.version', { version: info.version })}</p>
           </div>
         </div>
         <p className="dmx-about-copyright">{COPYRIGHT}</p>
-        <p className="dmx-dialog-text">
-          Schemawerk er proprietær software. Tredjepartskomponenter er omfattet af deres egne
-          licenser.
-        </p>
+        <p className="dmx-dialog-text">{t('about.proprietary')}</p>
         {licenses.state === 'shown' && (
           <pre
             ref={text}
             className="dmx-about-licenses"
             tabIndex={0}
-            aria-label="Tredjepartslicenser"
+            aria-label={t('about.licenses')}
           >
             {licenses.text}
           </pre>
         )}
         {licenses.state === 'error' && (
           <p className="dmx-about-error" role="alert">
-            Tredjepartslicenserne kunne ikke indlæses.
+            {t('about.licensesError')}
           </p>
         )}
         <div className="dmx-dialog-actions">
@@ -108,11 +107,11 @@ export function AboutDialog({ info, onClose }: AboutDialogProps) {
               disabled={licenses.state === 'loading'}
               onClick={() => void showLicenses()}
             >
-              Tredjepartslicenser
+              {t('about.licenses')}
             </button>
           )}
           <button ref={close} type="button" className="dmx-button dmx-primary" onClick={onClose}>
-            Luk
+            {t('about.close')}
           </button>
         </div>
       </div>

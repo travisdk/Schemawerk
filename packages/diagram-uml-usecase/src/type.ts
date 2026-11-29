@@ -41,6 +41,7 @@ import { layoutUseCaseDiagram, measureUseCaseNode, SYSTEM_STYLE } from './layout
 import { fromPlantUmlUseCase, toPlantUmlUseCase } from './plantuml';
 import { renderUseCaseSvg } from './svg';
 import { validateUseCaseDiagram } from './validate';
+import { t } from './messages';
 
 const selected = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.nodes.find((n) => n.id === ctx.selection) : undefined;
@@ -57,7 +58,12 @@ function fresh(command: EditorEffect['command'], nodeId: string): EditorEffect {
 }
 
 export function newActorEffect(ctx: EditorContext): EditorEffect {
-  const size = measureUseCaseNode({ id: '?', type: ACTOR_NODE, text: 'Aktør', data: {} });
+  const size = measureUseCaseNode({
+    id: '?',
+    type: ACTOR_NODE,
+    text: t('default.actor'),
+    data: {},
+  });
   const { command, nodeId } = addActor(ctx.doc, { at: besideSelection(ctx, size) });
   return fresh(command, nodeId);
 }
@@ -65,7 +71,12 @@ export function newActorEffect(ctx: EditorContext): EditorEffect {
 /** Ny use case: i den valgte systemgrænse (under dens use cases) eller ved siden af markeringen. */
 export function newUseCaseEffect(ctx: EditorContext): EditorEffect {
   const node = selected(ctx);
-  const size = measureUseCaseNode({ id: '?', type: USECASE_NODE, text: 'Use case', data: {} });
+  const size = measureUseCaseNode({
+    id: '?',
+    type: USECASE_NODE,
+    text: t('default.useCase'),
+    data: {},
+  });
   if (node?.type === SYSTEM_NODE) {
     const rect = ctx.layout.nodes.get(node.id);
     const at = rect
@@ -106,7 +117,7 @@ const actions: readonly DiagramAction[] = [
     id: 'add-actor',
     menu: 'canvas',
     placeable: true,
-    label: 'Ny aktør',
+    label: t('action.newActor'),
     icon: 'user-plus',
     isEnabled: () => true,
     run: newActorEffect,
@@ -115,7 +126,7 @@ const actions: readonly DiagramAction[] = [
     id: 'add-usecase',
     menu: 'canvas',
     placeable: true,
-    label: 'Ny use case',
+    label: t('action.newUseCase'),
     icon: 'plus',
     shortcut: 'Insert',
     isEnabled: () => true,
@@ -125,14 +136,14 @@ const actions: readonly DiagramAction[] = [
     id: 'add-system',
     menu: 'canvas',
     placeable: true,
-    label: 'Ny systemgrænse',
+    label: t('action.newSystem'),
     icon: 'frame',
     isEnabled: () => true,
     run: newSystemEffect,
   },
   {
     id: 'delete',
-    label: 'Slet',
+    label: t('action.delete'),
     icon: 'trash',
     shortcut: 'Delete',
     isEnabled: (ctx) =>
@@ -144,7 +155,7 @@ const actions: readonly DiagramAction[] = [
   {
     id: 'arrange',
     menu: 'canvas',
-    label: 'Arrangér',
+    label: t('action.arrange'),
     icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,
     run: (ctx) => {
@@ -160,17 +171,17 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
 ): DiagramType<TNodeComponent, TEdgeComponent> {
   return {
     id: UML_USECASE_TYPE_ID,
-    displayName: 'UML-use case-diagram',
-    description: 'Aktører, use cases og systemgrænser',
+    displayName: t('type.name'),
+    description: t('type.description'),
     icon: 'users',
     createEmptyDocument(options = {}) {
       let doc = createDocument({
         id: options.id ?? createId('doc'),
         diagramType: UML_USECASE_TYPE_ID,
-        title: options.title ?? 'Unavngivet use case-diagram',
+        title: options.title ?? t('type.untitled'),
         ...(options.now ? { now: options.now } : {}),
       });
-      const system = addSystem(doc, { at: { x: 0, y: 0 }, text: 'System' });
+      const system = addSystem(doc, { at: { x: 0, y: 0 }, text: t('default.system') });
       doc = system.command.apply(doc).doc;
       const useCase = addUseCase(doc, {
         at: { x: 0, y: SYSTEM_STYLE.title + SYSTEM_STYLE.padding },
@@ -192,15 +203,10 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
     ...(edgeComponents ? { edgeComponents } : {}),
     keyboard: [
       ...freeformKeyboard({ remove: removeEffect, move: moveEffect }),
-      { key: 'Insert', description: 'Ny use case', run: newUseCaseEffect },
+      { key: 'Insert', description: t('key.newUseCase'), run: newUseCaseEffect },
     ],
     actions,
-    hints: [
-      'Dobbeltklik: ny use case',
-      'Træk fra en prik: ny relation',
-      'Træk ind i en systemgrænse: gør til medlem',
-      'Enter/F2: omdøb',
-    ],
+    hints: [t('hint.doubleClick'), t('hint.dragDot'), t('hint.dragIntoSystem'), t('hint.rename')],
     editText(ctx, id, text) {
       if (ctx.doc.nodes.some((n) => n.id === id)) return renameElement(ctx.doc, id, text);
       return setAssociationLabel(ctx.doc, id, text);
@@ -229,7 +235,12 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
       return command ? { command } : null;
     },
     createAt(ctx, point) {
-      const size = measureUseCaseNode({ id: '?', type: USECASE_NODE, text: 'Use case', data: {} });
+      const size = measureUseCaseNode({
+        id: '?',
+        type: USECASE_NODE,
+        text: t('default.useCase'),
+        data: {},
+      });
       const { command, nodeId } = addUseCase(ctx.doc, {
         at: { x: point.x - size.width / 2, y: point.y - size.height / 2 },
         exact: true,
@@ -249,10 +260,9 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
     textImports: [
       {
         id: 'plantuml-usecase',
-        label: 'PlantUML (use case)',
+        label: t('import.plantuml'),
         extensions: ['puml', 'plantuml', 'txt'],
-        placeholder:
-          '@startuml\nactor Kunde\nrectangle Webshop {\n  usecase "Bestil vare" as UC1\n  usecase "Betal" as UC2\n}\nKunde -- UC1\nUC1 ..> UC2 : <<include>>\n@enduml',
+        placeholder: t('import.plantumlPlaceholder'),
         import: fromPlantUmlUseCase,
       },
     ],

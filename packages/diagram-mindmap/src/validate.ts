@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, ValidationIssue } from '@schemawerk/core';
 import { BRANCH_EDGE, paletteColor, ROOT_NODE, TOPIC_NODE } from './constants';
+import { t } from './messages';
 
 /** Mind map-regler: præcis én rod, et sammenhængende træ og gyldige data. */
 export function validateMindMap(doc: DiagramDocument): ValidationIssue[] {
@@ -9,26 +10,32 @@ export function validateMindMap(doc: DiagramDocument): ValidationIssue[] {
   if (roots.length !== 1) {
     issues.push({
       path: 'nodes',
-      message: `Et mind map skal have præcis én rod (fandt ${roots.length})`,
+      message: t('validation.oneRoot', { count: roots.length }),
     });
   }
   doc.nodes.forEach((node, i) => {
     if (node.type !== ROOT_NODE && node.type !== TOPIC_NODE) {
-      issues.push({ path: `nodes[${i}].type`, message: `Ukendt nodetype "${node.type}"` });
+      issues.push({
+        path: `nodes[${i}].type`,
+        message: t('validation.unknownNodeType', { type: node.type }),
+      });
     }
     const { side, collapsed } = node.data;
     if (side !== undefined && side !== 'left' && side !== 'right') {
-      issues.push({ path: `nodes[${i}].data.side`, message: 'Skal være "left" eller "right"' });
+      issues.push({ path: `nodes[${i}].data.side`, message: t('validation.side') });
     }
     if (collapsed !== undefined && typeof collapsed !== 'boolean') {
-      issues.push({ path: `nodes[${i}].data.collapsed`, message: 'Skal være true eller false' });
+      issues.push({ path: `nodes[${i}].data.collapsed`, message: t('validation.boolean') });
     }
   });
   const incoming = new Map<string, number>();
   const parentOf = new Map<string, string>();
   doc.edges.forEach((edge, i) => {
     if (edge.type !== BRANCH_EDGE) {
-      issues.push({ path: `edges[${i}].type`, message: `Ukendt kanttype "${edge.type}"` });
+      issues.push({
+        path: `edges[${i}].type`,
+        message: t('validation.unknownEdgeType', { type: edge.type }),
+      });
     }
     incoming.set(edge.target, (incoming.get(edge.target) ?? 0) + 1);
     parentOf.set(edge.target, edge.source);
@@ -37,11 +44,11 @@ export function validateMindMap(doc: DiagramDocument): ValidationIssue[] {
   doc.nodes.forEach((node, i) => {
     const count = incoming.get(node.id) ?? 0;
     if (node.id === rootId && count > 0) {
-      issues.push({ path: `nodes[${i}]`, message: 'Roden kan ikke have en forælder' });
+      issues.push({ path: `nodes[${i}]`, message: t('validation.rootHasParent') });
     } else if (node.id !== rootId && count !== 1) {
       issues.push({
         path: `nodes[${i}]`,
-        message: `Emnet "${node.text}" skal have præcis én forælder (har ${count})`,
+        message: t('validation.oneParent', { text: node.text, count }),
       });
     }
   });
@@ -51,7 +58,7 @@ export function validateMindMap(doc: DiagramDocument): ValidationIssue[] {
       let current: string | undefined = node.id;
       while (current !== undefined && current !== rootId) {
         if (seen.has(current)) {
-          issues.push({ path: 'edges', message: `Kanterne danner en løkke ved "${node.text}"` });
+          issues.push({ path: 'edges', message: t('validation.cycle', { text: node.text }) });
           break;
         }
         seen.add(current);
@@ -62,7 +69,10 @@ export function validateMindMap(doc: DiagramDocument): ValidationIssue[] {
   }
   for (const [id, style] of Object.entries(doc.styles)) {
     if (style.color !== undefined && !paletteColor(style.color)) {
-      issues.push({ path: `styles.${id}.color`, message: `Ukendt farve "${style.color}"` });
+      issues.push({
+        path: `styles.${id}.color`,
+        message: t('validation.unknownColor', { color: style.color }),
+      });
     }
   }
   return issues;

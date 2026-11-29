@@ -9,6 +9,7 @@ import {
   type JsonObject,
 } from './model';
 import { isJsonValue, isPlainObject, validateStructure, type ValidationIssue } from './validation';
+import { t } from './messages';
 
 export const FILE_FORMAT = 'schemawerk';
 export const FILE_EXTENSION = 'swerk';
@@ -79,7 +80,7 @@ function str(
 ): string {
   const value = raw[key];
   if (typeof value !== 'string') {
-    issues.push({ path: `${path}${key}`, message: 'Skal være en tekststreng' });
+    issues.push({ path: `${path}${key}`, message: t('validation.mustBeString') });
     return '';
   }
   return value;
@@ -94,7 +95,7 @@ function jsonObject(
   const value = raw[key];
   if (value === undefined) return {};
   if (!isPlainObject(value) || !isJsonValue(value)) {
-    issues.push({ path: `${path}${key}`, message: 'Skal være et JSON-objekt' });
+    issues.push({ path: `${path}${key}`, message: t('validation.mustBeJsonObject') });
     return {};
   }
   return value as JsonObject;
@@ -103,7 +104,7 @@ function jsonObject(
 function parseNode(raw: unknown, i: number, issues: ValidationIssue[]): DiagramNode | null {
   const path = `nodes[${i}].`;
   if (!isPlainObject(raw)) {
-    issues.push({ path: `nodes[${i}]`, message: 'Skal være et objekt' });
+    issues.push({ path: `nodes[${i}]`, message: t('validation.mustBeObject') });
     return null;
   }
   return {
@@ -117,7 +118,7 @@ function parseNode(raw: unknown, i: number, issues: ValidationIssue[]): DiagramN
 function parseEdge(raw: unknown, i: number, issues: ValidationIssue[]): DiagramEdge | null {
   const path = `edges[${i}].`;
   if (!isPlainObject(raw)) {
-    issues.push({ path: `edges[${i}]`, message: 'Skal være et objekt' });
+    issues.push({ path: `edges[${i}]`, message: t('validation.mustBeObject') });
     return null;
   }
   return {
@@ -140,11 +141,11 @@ export function parseDocument(
   } catch (error) {
     return {
       ok: false,
-      errors: [{ path: '', message: `Ugyldig JSON: ${(error as Error).message}` }],
+      errors: [{ path: '', message: t('file.invalidJson', { message: (error as Error).message }) }],
     };
   }
   if (!isPlainObject(raw)) {
-    return { ok: false, errors: [{ path: '', message: 'Filen skal indeholde et JSON-objekt' }] };
+    return { ok: false, errors: [{ path: '', message: t('file.mustBeObject') }] };
   }
   const version = raw.schemaVersion;
   // Det gamle format-felt er kun gyldigt i de versioner, der brugte det.
@@ -153,12 +154,12 @@ export function parseDocument(
     typeof version === 'number' &&
     version <= LEGACY_LAST_VERSION;
   if (raw.format !== FILE_FORMAT && !legacy) {
-    return { ok: false, errors: [{ path: 'format', message: 'Ikke en Schemawerk-fil' }] };
+    return { ok: false, errors: [{ path: 'format', message: t('file.notSchemawerk') }] };
   }
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 0) {
     return {
       ok: false,
-      errors: [{ path: 'schemaVersion', message: 'Mangler gyldig schemaVersion' }],
+      errors: [{ path: 'schemaVersion', message: t('file.missingVersion') }],
     };
   }
   if (version > CURRENT_SCHEMA_VERSION) {
@@ -167,7 +168,7 @@ export function parseDocument(
       errors: [
         {
           path: 'schemaVersion',
-          message: `Filen er lavet med en nyere version af Schemawerk (schema ${version}); denne version understøtter op til ${CURRENT_SCHEMA_VERSION}`,
+          message: t('file.tooNew', { version, supported: CURRENT_SCHEMA_VERSION }),
         },
       ],
     };
@@ -178,7 +179,7 @@ export function parseDocument(
     if (!migrate) {
       return {
         ok: false,
-        errors: [{ path: 'schemaVersion', message: `Ingen migrering fra version ${v}` }],
+        errors: [{ path: 'schemaVersion', message: t('file.noMigration', { version: v }) }],
       };
     }
     migrated = migrate(migrated);
@@ -188,14 +189,16 @@ export function parseDocument(
   const id = str(migrated, 'id', '', issues);
   const diagramType = str(migrated, 'diagramType', '', issues);
   const meta = isPlainObject(migrated.metadata) ? migrated.metadata : null;
-  if (!meta) issues.push({ path: 'metadata', message: 'Skal være et objekt' });
+  if (!meta) issues.push({ path: 'metadata', message: t('validation.mustBeObject') });
   const metadata = {
     title: meta ? str(meta, 'title', 'metadata.', issues) : '',
     createdAt: meta ? str(meta, 'createdAt', 'metadata.', issues) : '',
     modifiedAt: meta ? str(meta, 'modifiedAt', 'metadata.', issues) : '',
   };
-  if (!Array.isArray(migrated.nodes)) issues.push({ path: 'nodes', message: 'Skal være en liste' });
-  if (!Array.isArray(migrated.edges)) issues.push({ path: 'edges', message: 'Skal være en liste' });
+  if (!Array.isArray(migrated.nodes))
+    issues.push({ path: 'nodes', message: t('validation.mustBeList') });
+  if (!Array.isArray(migrated.edges))
+    issues.push({ path: 'edges', message: t('validation.mustBeList') });
   const nodes = (Array.isArray(migrated.nodes) ? migrated.nodes : [])
     .map((n, i) => parseNode(n, i, issues))
     .filter((n): n is DiagramNode => n !== null);
@@ -204,13 +207,13 @@ export function parseDocument(
     .filter((e): e is DiagramEdge => e !== null);
   const styles: Record<string, ElementStyle> = {};
   if (migrated.styles !== undefined && !isPlainObject(migrated.styles)) {
-    issues.push({ path: 'styles', message: 'Skal være et objekt' });
+    issues.push({ path: 'styles', message: t('validation.mustBeObject') });
   } else if (isPlainObject(migrated.styles)) {
     for (const [key, value] of Object.entries(migrated.styles)) {
       if (!isPlainObject(value) || !isJsonValue(value)) {
-        issues.push({ path: `styles.${key}`, message: 'Skal være et JSON-objekt' });
+        issues.push({ path: `styles.${key}`, message: t('validation.mustBeJsonObject') });
       } else if (value.color !== undefined && typeof value.color !== 'string') {
-        issues.push({ path: `styles.${key}.color`, message: 'Skal være en tekststreng' });
+        issues.push({ path: `styles.${key}.color`, message: t('validation.mustBeString') });
       } else {
         styles[key] = value as ElementStyle;
       }
@@ -235,7 +238,9 @@ export function parseDocument(
     if (!type) {
       return {
         ok: false,
-        errors: [{ path: 'diagramType', message: `Ukendt diagramtype "${diagramType}"` }],
+        errors: [
+          { path: 'diagramType', message: t('error.unknownDiagramType', { type: diagramType }) },
+        ],
       };
     }
     const typeIssues = type.validate(document);

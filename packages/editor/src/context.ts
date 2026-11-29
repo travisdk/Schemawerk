@@ -7,7 +7,7 @@ export const EditorStoreContext = createContext<EditorStore | null>(null);
 
 export function useEditorStore(): EditorStore {
   const store = useContext(EditorStoreContext);
-  if (!store) throw new Error('useEditor skal bruges inde i <SchemawerkEditor>');
+  if (!store) throw new Error('useEditor must be used inside <SchemawerkEditor>');
   return store;
 }
 

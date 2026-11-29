@@ -4,6 +4,7 @@ import { useStore } from '@xyflow/react';
 import { cssFont } from '@schemawerk/core';
 import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
 import { ACTION_STYLE, activityNodeData, LANE_STYLE } from '../layout';
+import { t } from '../messages';
 
 function NameEditor(props: DiagramNodeProps & { readonly font: { size: number; weight: number } }) {
   const { node, layout, editing, font, onCommitText, onCancelEdit, onTabFromEdit } = props;
@@ -16,7 +17,7 @@ function NameEditor(props: DiagramNodeProps & { readonly font: { size: number; w
         font={font}
         minWidth={Math.max(140, layout.width)}
         align="center"
-        label="Navn"
+        label={t('node.name')}
         onCommit={onCommitText}
         onCancel={onCancelEdit}
         onTab={onTabFromEdit}
@@ -142,24 +143,24 @@ export function LaneNode(props: DiagramNodeProps) {
     >
       <div
         className="act-lane-title dmx-hit"
-        title="Træk for at flytte banen"
+        title={t('node.dragLane')}
         style={{ font: cssFont(LANE_STYLE.font), height: LANE_STYLE.title }}
       >
         {d.title}
       </div>
       <div
         className="act-lane-edge act-lane-edge-left dmx-hit nodrag"
-        title="Træk for at ændre banens bredde"
+        title={t('node.resizeLane')}
         data-resize="left"
         {...handle('left')}
       />
       <div
         className="act-lane-edge act-lane-edge-right dmx-hit nodrag"
-        title="Træk for at ændre banens bredde"
+        title={t('node.resizeLane')}
         data-resize="right"
         {...handle('right')}
       />
-      {d.members === 0 && <div className="act-lane-empty">Træk elementer herind</div>}
+      {d.members === 0 && <div className="act-lane-empty">{t('node.laneEmpty')}</div>}
       <NameEditor {...props} font={LANE_STYLE.font} />
     </div>
   );
