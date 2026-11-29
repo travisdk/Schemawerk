@@ -85,13 +85,16 @@ interface DocView {
     target: string;
     data: Record<string, unknown>;
   }[];
+  styles: Record<string, Record<string, unknown>>;
 }
 
 export function docState(page: Page): Promise<DocView> {
   return page.evaluate(() => {
     const state = window.diagrammix?.store.getState();
     if (!state) throw new Error('Editor-API mangler');
-    return JSON.parse(JSON.stringify({ nodes: state.doc.nodes, edges: state.doc.edges })) as never;
+    return JSON.parse(
+      JSON.stringify({ nodes: state.doc.nodes, edges: state.doc.edges, styles: state.doc.styles }),
+    ) as never;
   });
 }
 

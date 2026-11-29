@@ -42,7 +42,12 @@ export interface RelationGeometry extends RelationStyle, RelationLabels {
   readonly labelPoint: Point;
   readonly sourceLabelPoint: Point;
   readonly targetLabelPoint: Point;
+  /** Et punkt midt på selve linjen (fx til relationens værktøjslinje). */
+  readonly midPoint: Point;
 }
+
+/** Linjeføring: lige linje eller vandrette/lodrette stykker med rette vinkler. */
+export type Routing = 'straight' | 'orthogonal';
 
 const ARROW = { length: 13, half: 6.5 };
 const TRIANGLE = { length: 15, half: 8 };
@@ -209,6 +214,7 @@ function finish(
     sourceShape: s.shape,
     targetShape: t.shape,
     labelPoint: 'point' in label ? label.point : besideLine(mid, side, labels.label, 12),
+    midPoint: 'point' in label ? label.point : mid,
     // Tomme multipliciteter placeres som en kort tekst, så en "+"-plads i editoren står ved siden af linjen.
     sourceLabelPoint: besideLine(
       add(sourcePoint, forward, along),
@@ -263,6 +269,179 @@ export function routeRelation(
     forward,
     { side },
   );
+}
+
+const FAR = 1e6;
+/** Mindste overlap (px) før to noder forbindes med et enkelt lige stykke. */
+const MIN_OVERLAP = 24;
+
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/** Normalen til et vandret/lodret stykke: opad for vandrette, til højre for lodrette. */
+function segmentSide(a: Point, b: Point): Point {
+  return Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? { x: 0, y: -1 } : { x: 1, y: 0 };
+}
+
+export type Side = 'top' | 'right' | 'bottom' | 'left';
+
+/** Hvordan en relation med rette vinkler lægges mellem to noder. */
+export interface OrthoPlan {
+  /** Lige stykke (vandret/lodret) eller Z-form med vandret/lodret ud- og indgang. */
+  readonly mode: 'horizontal' | 'vertical' | 'z-horizontal' | 'z-vertical';
+  readonly sourceSide: Side;
+  readonly targetSide: Side;
+}
+
+export function orthoPlan(source: Rect, target: Rect): OrthoPlan {
+  const sc = center(source);
+  const tc = center(target);
+  const xOverlap =
+    Math.min(source.x + source.width, target.x + target.width) - Math.max(source.x, target.x);
+  const yOverlap =
+    Math.min(source.y + source.height, target.y + target.height) - Math.max(source.y, target.y);
+  const right = tc.x > sc.x;
+  const down = tc.y > sc.y;
+  if (xOverlap >= MIN_OVERLAP && yOverlap < 0)
+    return {
+      mode: 'vertical',
+      sourceSide: down ? 'bottom' : 'top',
+      targetSide: down ? 'top' : 'bottom',
+    };
+  if (yOverlap >= MIN_OVERLAP && xOverlap < 0)
+    return {
+      mode: 'horizontal',
+      sourceSide: right ? 'right' : 'left',
+      targetSide: right ? 'left' : 'right',
+    };
+  if (Math.abs(tc.x - sc.x) >= Math.abs(tc.y - sc.y))
+    return {
+      mode: 'z-horizontal',
+      sourceSide: right ? 'right' : 'left',
+      targetSide: right ? 'left' : 'right',
+    };
+  return {
+    mode: 'z-vertical',
+    sourceSide: down ? 'bottom' : 'top',
+    targetSide: down ? 'top' : 'bottom',
+  };
+}
+
+export interface OrthoOptions extends RouteOptions {
+  /**
+   * Faste tilslutningspunkter langs siden (y for venstre/højre side, x for
+   * top/bund), så flere relationer på samme side fordeles.
+   */
+  readonly sourcePort?: number;
+  readonly targetPort?: number;
+}
+
+/**
+ * Beregner en relation med rette vinkler: et lige stykke når noderne
+ * overlapper vandret eller lodret, ellers en Z-form der forlader noden på den
+ * side der vender mod målet. Navnet står ved det midterste stykke.
+ */
+export function routeOrthogonal(
+  source: Outline,
+  target: Outline,
+  style: RelationStyle,
+  labels: RelationLabels,
+  options: OrthoOptions = {},
+): RelationGeometry {
+  const offset = options.offset ?? 0;
+  const sc = center(source);
+  const tc = center(target);
+  const plan = orthoPlan(source, target);
+  const x0 = Math.max(source.x, target.x);
+  const x1 = Math.min(source.x + source.width, target.x + target.width);
+  const y0 = Math.max(source.y, target.y);
+  const y1 = Math.min(source.y + source.height, target.y + target.height);
+  const right = tc.x > sc.x;
+  const down = tc.y > sc.y;
+  const along = (port: number | undefined, base: number, half: number) =>
+    port ?? base + clamp(offset, -half + 6, half - 6);
+  let points: Point[];
+  if (plan.mode === 'vertical') {
+    const x = clamp((x0 + x1) / 2 + offset, x0 + 6, x1 - 6);
+    points = [
+      exitPoint(source, { x, y: sc.y }, { x, y: down ? FAR : -FAR }),
+      exitPoint(target, { x, y: tc.y }, { x, y: down ? -FAR : FAR }),
+    ];
+  } else if (plan.mode === 'horizontal') {
+    const y = clamp((y0 + y1) / 2 + offset, y0 + 6, y1 - 6);
+    points = [
+      exitPoint(source, { x: sc.x, y }, { x: right ? FAR : -FAR, y }),
+      exitPoint(target, { x: tc.x, y }, { x: right ? -FAR : FAR, y }),
+    ];
+  } else if (plan.mode === 'z-horizontal') {
+    const sy = along(options.sourcePort, sc.y, source.height / 2);
+    const ty = along(options.targetPort, tc.y, target.height / 2);
+    const sp = exitPoint(source, { x: sc.x, y: sy }, { x: right ? FAR : -FAR, y: sy });
+    const tp = exitPoint(target, { x: tc.x, y: ty }, { x: right ? -FAR : FAR, y: ty });
+    const mx = (sp.x + tp.x) / 2 + offset;
+    points = [sp, { x: mx, y: sp.y }, { x: mx, y: tp.y }, tp];
+  } else {
+    const sx = along(options.sourcePort, sc.x, source.width / 2);
+    const tx = along(options.targetPort, tc.x, target.width / 2);
+    const sp = exitPoint(source, { x: sx, y: sc.y }, { x: sx, y: down ? FAR : -FAR });
+    const tp = exitPoint(target, { x: tx, y: tc.y }, { x: tx, y: down ? -FAR : FAR });
+    const my = (sp.y + tp.y) / 2 + offset;
+    points = [sp, { x: sp.x, y: my }, { x: tp.x, y: my }, tp];
+  }
+  // Fjern stykker af længde 0 (fx når Z-formen bliver en ret linje).
+  points = points.filter((p, i) => i === 0 || distance(p, points[i - 1] ?? p) > 0.5);
+  if (points.length < 2) return routeRelation(source, target, style, labels, options);
+  return finishPath(style, labels, points);
+}
+
+/** Ender, sti og tekstplaceringer for en relation tegnet som en knækket linje. */
+export function finishPath(
+  style: RelationStyle,
+  labels: RelationLabels,
+  points: Point[],
+): RelationGeometry {
+  const n = points.length;
+  const first = points[0] as Point;
+  const second = points[1] as Point;
+  const last = points[n - 1] as Point;
+  const beforeLast = points[n - 2] as Point;
+  const s = endShape(style.sourceEnd, first, direction(second, first));
+  const t = endShape(style.targetEnd, last, direction(beforeLast, last));
+  // Navnet ved det længste stykke (ved lige lange: det midterste).
+  let segment = Math.floor((n - 1) / 2);
+  for (let i = 0; i < n - 1; i++) {
+    const length = distance(points[i] as Point, points[i + 1] as Point);
+    const best = distance(points[segment] as Point, points[segment + 1] as Point);
+    if (length > best + 0.5) segment = i;
+  }
+  const a = points[segment] as Point;
+  const b = points[segment + 1] as Point;
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const startAlong = Math.min(26, distance(first, second) / 2);
+  const endAlong = Math.min(26, distance(beforeLast, last) / 2);
+  const inner = points.slice(1, -1);
+  return {
+    ...style,
+    ...labels,
+    linePath: pathOf([s.lineEnd, ...inner, t.lineEnd], false),
+    sourcePoint: first,
+    targetPoint: last,
+    sourceShape: s.shape,
+    targetShape: t.shape,
+    labelPoint: besideLine(mid, segmentSide(a, b), labels.label, 12),
+    midPoint: mid,
+    sourceLabelPoint: besideLine(
+      add(first, direction(first, second), startAlong),
+      segmentSide(first, second),
+      labels.sourceLabel || EMPTY_SLOT,
+      11,
+    ),
+    targetLabelPoint: besideLine(
+      add(last, direction(last, beforeLast), endAlong),
+      segmentSide(beforeLast, last),
+      labels.targetLabel || EMPTY_SLOT,
+      11,
+    ),
+  };
 }
 
 /** En relation fra en node til sig selv: en løkke over øverste højre hjørne. */

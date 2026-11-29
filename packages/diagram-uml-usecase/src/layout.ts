@@ -15,6 +15,7 @@ import {
 import {
   nodePosition,
   routeEdges,
+  routingOf,
   unionRects,
   type Outline,
   type RelationGeometry,
@@ -167,6 +168,11 @@ export function layoutUseCaseDiagram(
       } satisfies UseCaseNodeData,
     });
   }
-  const edges = routeEdges(doc.edges, outlines, (edge) => USECASE_RELATIONS[edge.type]);
+  const edges = routeEdges(
+    doc.edges,
+    outlines,
+    (edge) => USECASE_RELATIONS[edge.type],
+    routingOf(doc),
+  );
   return { nodes, edges, bounds: unionRects([...nodes.values()]) };
 }

@@ -14,6 +14,7 @@ import {
 import {
   nodePosition,
   routeEdges,
+  routingOf,
   unionRects,
   type RelationGeometry,
 } from '@diagrammix/uml-common';
@@ -145,9 +146,14 @@ export function layoutClassDiagram(
       data: data as unknown as Record<string, unknown>,
     });
   }
-  const edges = routeEdges(doc.edges, nodes, (edge) => {
-    const relation = relationOf(edge.type);
-    return relation ? { style: relation } : undefined;
-  });
+  const edges = routeEdges(
+    doc.edges,
+    nodes,
+    (edge) => {
+      const relation = relationOf(edge.type);
+      return relation ? { style: relation } : undefined;
+    },
+    routingOf(doc),
+  );
   return { nodes, edges, bounds: unionRects([...nodes.values()]) };
 }

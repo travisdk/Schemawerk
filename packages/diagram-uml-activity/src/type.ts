@@ -12,6 +12,7 @@ import {
 import {
   freeformClipboard,
   freeformKeyboard,
+  freeformLineStyles,
   moveNodes,
   placementPoint,
   selectedNode,
@@ -252,6 +253,7 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
       doc.nodes.find((n) => n.type === ACTION_NODE)?.id ?? doc.nodes[0]?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     ...freeformClipboard,
+    ...freeformLineStyles,
     moveNode: moveEffect,
     connectionKinds: ACTIVITY_CONNECTION_KINDS,
     connect(ctx, sourceId, targetId) {

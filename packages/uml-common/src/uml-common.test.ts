@@ -12,8 +12,9 @@ import {
   nodePosition,
 } from './freeform';
 import { clipToRect, rectsOverlap, snap } from './geometry';
-import { endShape, routeRelation } from './relations';
-import { copyElements, pasteElements } from './type-kit';
+import { endShape, routeOrthogonal, routeRelation } from './relations';
+import { DOCUMENT_STYLE, routingOf } from './route-edges';
+import { copyElements, freeformLineStyles, pasteElements } from './type-kit';
 
 function doc(): DiagramDocument {
   return {
@@ -277,5 +278,97 @@ describe('kopiér og indsæt (frit placerede typer)', () => {
     expect(pasted?.nodes[0]?.data).toEqual({ x: 40, y: 40 });
     // Andre diagramtyper afvises.
     expect(pasteElements(ctx({ ...doc, diagramType: 'andet' }), alone, { x: 0, y: 0 })).toBeNull();
+  });
+});
+
+describe('linjeføring med rette vinkler', () => {
+  const style = { line: 'solid', sourceEnd: 'none', targetEnd: 'arrow', labels: 'all' } as const;
+  const labels = { label: 'har', sourceLabel: '1', targetLabel: '0..*' };
+  const points = (path: string) =>
+    [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]) }));
+  const axisAligned = (path: string) => {
+    const p = points(path);
+    return p.slice(1).every((b, i) => {
+      const a = p[i] ?? b;
+      return Math.abs(a.x - b.x) < 0.01 || Math.abs(a.y - b.y) < 0.01;
+    });
+  };
+
+  it('ved siden af hinanden: ét vandret stykke mellem de nærmeste sider', () => {
+    const g = routeOrthogonal(
+      { x: 0, y: 0, width: 100, height: 60 },
+      { x: 300, y: 20, width: 100, height: 60 },
+      style,
+      labels,
+    );
+    expect(points(g.linePath)).toHaveLength(2);
+    expect(g.sourcePoint).toEqual({ x: 100, y: 40 });
+    expect(g.targetPoint).toEqual({ x: 300, y: 40 });
+    expect(g.labelPoint.y).toBeLessThan(40);
+  });
+
+  it('over hinanden: ét lodret stykke', () => {
+    const g = routeOrthogonal(
+      { x: 0, y: 0, width: 100, height: 60 },
+      { x: 30, y: 200, width: 100, height: 60 },
+      style,
+      labels,
+    );
+    expect(g.sourcePoint).toEqual({ x: 65, y: 60 });
+    expect(g.targetPoint).toEqual({ x: 65, y: 200 });
+  });
+
+  it('skråt: Z-form hvor alle stykker er vandrette eller lodrette', () => {
+    const g = routeOrthogonal(
+      { x: 0, y: 0, width: 100, height: 60 },
+      { x: 400, y: 200, width: 100, height: 60 },
+      style,
+      labels,
+    );
+    expect(points(g.linePath)).toHaveLength(4);
+    expect(axisAligned(g.linePath)).toBe(true);
+    expect(g.sourcePoint).toEqual({ x: 100, y: 30 });
+    expect(g.targetPoint).toEqual({ x: 400, y: 230 });
+    // Navnet og værktøjslinjen står ved det lodrette midterstykke.
+    expect(g.midPoint).toEqual({ x: 250, y: 130 });
+  });
+
+  it('dokumentets standard og den enkelte relation', () => {
+    const doc: DiagramDocument = {
+      ...createDocument({ id: 'doc', diagramType: 'uml-test', title: 'T' }),
+      nodes: [
+        { id: 'n_a', type: 'x', text: 'A', data: { x: 0, y: 0 } },
+        { id: 'n_b', type: 'x', text: 'B', data: { x: 300, y: 0 } },
+      ],
+      edges: [{ id: 'e_ab', type: 'rel', source: 'n_a', target: 'n_b', data: {} }],
+    };
+    const edge = doc.edges[0];
+    if (!edge) throw new Error('mangler kant');
+    const ctx = (d: DiagramDocument, selection: string | null) => ({
+      doc: d,
+      layout: { nodes: new Map(), edges: new Map(), bounds: { x: 0, y: 0, width: 0, height: 0 } },
+      selection,
+      connectionKind: null,
+    });
+    expect(routingOf(doc)(edge)).toBe('straight');
+    const all = freeformLineStyles
+      .setLineStyle(ctx(doc, null), 'orthogonal')
+      ?.command?.apply(doc).doc;
+    if (!all) throw new Error('ingen ændring');
+    expect(all.styles[DOCUMENT_STYLE]).toEqual({ routing: 'orthogonal' });
+    expect(routingOf(all)(edge)).toBe('orthogonal');
+    expect(freeformLineStyles.currentLineStyle(ctx(all, null))).toBe('orthogonal');
+    // Én relation tilbage til lige; samme valg igen ændrer intet.
+    const one = freeformLineStyles
+      .setLineStyle(ctx(all, 'e_ab'), 'straight')
+      ?.command?.apply(all).doc;
+    if (!one) throw new Error('ingen ændring');
+    expect(routingOf(one)(edge)).toBe('straight');
+    expect(freeformLineStyles.setLineStyle(ctx(one, 'e_ab'), 'straight')).toBeNull();
+    // Tilbage til standarden fjerner relationens egen værdi.
+    const back = freeformLineStyles
+      .setLineStyle(ctx(one, 'e_ab'), 'orthogonal')
+      ?.command?.apply(one).doc;
+    expect(back?.styles.e_ab).toBeUndefined();
   });
 });

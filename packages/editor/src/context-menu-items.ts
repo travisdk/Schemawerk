@@ -151,6 +151,22 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
     );
   }
 
+  // Linjeføring for en enkelt relation.
+  const lineStyles = state.type.lineStyles;
+  const setLine = state.type.setLineStyle?.bind(state.type);
+  if (single && isEdge(single) && lineStyles && setLine) {
+    const current = state.type.currentLineStyle?.(ctx) ?? null;
+    items = items.concat(
+      lineStyles.map((option, i) => ({
+        id: `line:${option.id}`,
+        label: option.label,
+        checked: option.id === current,
+        ...(i === 0 ? { section: 'Linjeføring' } : {}),
+        onSelect: () => state.dispatch(setLine(ctx, option.id)),
+      })),
+    );
+  }
+
   if (state.type.copy && hasNode) {
     const clip: MenuItem[] = [
       {

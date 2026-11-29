@@ -11,6 +11,7 @@ import {
 import {
   freeformClipboard,
   freeformKeyboard,
+  freeformLineStyles,
   moveNodes,
   placementPoint,
 } from '@diagrammix/uml-common';
@@ -212,6 +213,7 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
     defaultSelection: (doc) => doc.nodes.find((n) => n.type !== SYSTEM_NODE)?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     ...freeformClipboard,
+    ...freeformLineStyles,
     moveNode: moveEffect,
     connectionKinds: USECASE_CONNECTION_KINDS,
     connect(ctx, sourceId, targetId, kind) {

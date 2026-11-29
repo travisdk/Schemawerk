@@ -299,6 +299,7 @@ export function layoutSequenceDiagram(
         sourceShape: { path: '', fill: 'none' },
         targetShape: end.shape,
         labelPoint: { x: corner.x + 8 + w / 2, y: y + SEQ_STYLE.selfHeight / 2 },
+        midPoint: { x: corner.x, y: y + SEQ_STYLE.selfHeight / 2 },
         sourceLabelPoint: start,
         targetLabelPoint: tip,
       };
@@ -318,6 +319,7 @@ export function layoutSequenceDiagram(
         sourceShape: { path: '', fill: 'none' },
         targetShape: end.shape,
         labelPoint: { x: mid, y: y - 11 },
+        midPoint: { x: mid, y },
         sourceLabelPoint: start,
         targetLabelPoint: tip,
       };

@@ -15,6 +15,7 @@ import {
 import {
   nodePosition,
   routeEdges,
+  routingOf,
   unionRects,
   type Outline,
   type RelationGeometry,
@@ -187,8 +188,11 @@ export function layoutActivityDiagram(
       data: { kind: 'lane', title: lane.text, members } satisfies ActivityNodeData,
     });
   }
-  const edges = routeEdges(doc.edges, outlines, (edge) =>
-    edge.type === CONTROL_FLOW ? FLOW_APPEARANCE : undefined,
+  const edges = routeEdges(
+    doc.edges,
+    outlines,
+    (edge) => (edge.type === CONTROL_FLOW ? FLOW_APPEARANCE : undefined),
+    routingOf(doc),
   );
   return { nodes, edges, bounds: unionRects([...nodes.values()]) };
 }

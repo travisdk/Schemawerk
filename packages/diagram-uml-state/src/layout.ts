@@ -13,6 +13,7 @@ import {
 import {
   nodePosition,
   routeEdges,
+  routingOf,
   unionRects,
   type Outline,
   type RelationGeometry,
@@ -116,8 +117,11 @@ export function layoutStateDiagram(
     });
     outlines.set(node.id, { x, y, width, height, ...(shape ? { shape } : {}) });
   }
-  const edges = routeEdges(doc.edges, outlines, (edge) =>
-    edge.type === TRANSITION ? TRANSITION_APPEARANCE : undefined,
+  const edges = routeEdges(
+    doc.edges,
+    outlines,
+    (edge) => (edge.type === TRANSITION ? TRANSITION_APPEARANCE : undefined),
+    routingOf(doc),
   );
   return { nodes, edges, bounds: unionRects([...nodes.values()]) };
 }

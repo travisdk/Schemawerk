@@ -224,6 +224,15 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   readonly editOnType?: boolean;
   /** En node er trukket til en ny position (øverste venstre hjørne). */
   moveNode?(ctx: EditorContext, nodeId: string, position: Point): EditorEffect | null;
+  /** Valg af linjeføring for forbindelser, fx lige eller med rette vinkler. */
+  readonly lineStyles?: readonly { readonly id: string; readonly label: string }[];
+  /** Den valgte forbindelses linjeføring; uden valgt forbindelse diagrammets standard. */
+  currentLineStyle?(ctx: EditorContext): string | null;
+  /**
+   * Sætter linjeføringen: for den valgte forbindelse, eller (uden valgt
+   * forbindelse) som diagrammets standard.
+   */
+  setLineStyle?(ctx: EditorContext, styleId: string): EditorEffect | null;
   /** Typer af forbindelser brugeren kan trække mellem noder. */
   readonly connectionKinds?: readonly ConnectionKind[];
   /** Brugeren har trukket en forbindelse fra en node til en anden. */

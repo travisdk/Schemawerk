@@ -18,6 +18,7 @@ import {
   placementPoint,
   selectedNode,
   freeformClipboard,
+  freeformLineStyles,
 } from '@diagrammix/uml-common';
 import { addStateNode, connectStates, setStateText, setTransitionLabel } from './commands';
 import {
@@ -176,6 +177,7 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
       doc.nodes.find((n) => n.type === STATE_NODE)?.id ?? doc.nodes[0]?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     ...freeformClipboard,
+    ...freeformLineStyles,
     moveNode(ctx, id, position) {
       const command = moveNodeTo(ctx.doc, id, position);
       return command ? { command, select: id } : { select: id };

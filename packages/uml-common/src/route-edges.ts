@@ -1,9 +1,14 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramEdge, EdgeLayout } from '@diagrammix/core';
+import type { DiagramDocument, DiagramEdge, EdgeLayout, Point } from '@diagrammix/core';
+import { routeOrthogonalEdges } from './ortho-router';
 import {
   parallelOffsets,
+  exitPoint,
+  finishPath,
+  routeOrthogonal,
   routeRelation,
   routeSelfLoop,
+  type Routing,
   type Outline,
   type RelationLabels,
   type RelationStyle,
@@ -29,6 +34,19 @@ export function labelsOf(edge: DiagramEdge, appearance: EdgeAppearance): Relatio
   };
 }
 
+/** Stilnøglen for dokumentets standarder (fx linjeføring), ved siden af elementernes stilarter. */
+export const DOCUMENT_STYLE = '@document';
+
+/** Linjeføringen for en kant: kantens egen, ellers dokumentets, ellers lige. */
+export function routingOf(doc: DiagramDocument): (edge: DiagramEdge) => Routing {
+  const fallback: Routing =
+    doc.styles[DOCUMENT_STYLE]?.routing === 'orthogonal' ? 'orthogonal' : 'straight';
+  return (edge) => {
+    const own = doc.styles[edge.id]?.routing;
+    return own === 'orthogonal' || own === 'straight' ? own : fallback;
+  };
+}
+
 /**
  * Lægger alle kanter: lige linjer klippet til nodernes omrids, side om side
  * når flere går mellem samme par, og løkker når kilde og mål er den samme.
@@ -37,11 +55,17 @@ export function routeEdges(
   edges: readonly DiagramEdge[],
   outlines: ReadonlyMap<string, Outline>,
   appearanceOf: (edge: DiagramEdge) => EdgeAppearance | undefined,
+  routing: (edge: DiagramEdge) => Routing = () => 'straight',
 ): Map<string, EdgeLayout> {
   const routable = edges.filter(
     (e) => outlines.has(e.source) && outlines.has(e.target) && appearanceOf(e),
   );
   const offsets = parallelOffsets(routable);
+  // Rette vinkler: alle sådanne forbindelser planlægges samlet uden om noderne.
+  const orthogonal = routeOrthogonalEdges(
+    routable.filter((e) => e.source !== e.target && routing(e) === 'orthogonal'),
+    outlines,
+  );
   const result = new Map<string, EdgeLayout>();
   for (const edge of routable) {
     const appearance = appearanceOf(edge);
@@ -49,12 +73,18 @@ export function routeEdges(
     const target = outlines.get(edge.target);
     if (!appearance || !source || !target) continue;
     const labels = labelsOf(edge, appearance);
-    const geometry =
-      edge.source === edge.target
+    const path = orthogonal.get(edge.id);
+    const geometry = path
+      ? finishPath(appearance.style, labels, onOutlines(path, source, target))
+      : edge.source === edge.target
         ? routeSelfLoop(source, appearance.style, labels, offsets.get(edge.id) ?? 0)
-        : routeRelation(source, target, appearance.style, labels, {
-            offset: offsets.get(edge.id) ?? 0,
-          });
+        : (routing(edge) === 'orthogonal' ? routeOrthogonal : routeRelation)(
+            source,
+            target,
+            appearance.style,
+            labels,
+            { offset: offsets.get(edge.id) ?? 0 },
+          );
     result.set(edge.id, {
       id: edge.id,
       source: edge.source,
@@ -64,5 +94,27 @@ export function routeEdges(
       data: geometry as unknown as Record<string, unknown>,
     });
   }
+  return result;
+}
+
+/**
+ * Flytter vejens endepunkter ind på selve figuren (ellipser og romber er
+ * mindre end deres omsluttende rektangel); første og sidste stykke forlænges
+ * langs deres egen retning.
+ */
+function onOutlines(points: readonly Point[], source: Outline, target: Outline): Point[] {
+  const result = [...points];
+  const fix = (end: number, neighbour: number, outline: Outline) => {
+    const p = result[end];
+    const q = result[neighbour];
+    if (!p || !q || !outline.shape || outline.shape === 'rect') return;
+    const inward = {
+      x: p.x === q.x ? p.x : outline.x + outline.width / 2,
+      y: p.y === q.y ? p.y : outline.y + outline.height / 2,
+    };
+    result[end] = exitPoint(outline, inward, q);
+  };
+  fix(0, 1, source);
+  fix(result.length - 1, result.length - 2, target);
   return result;
 }

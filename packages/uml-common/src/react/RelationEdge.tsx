@@ -167,10 +167,7 @@ const HIDE_DELAY = 300;
 
 /** Placeringen af værktøjslinjen: midt på linjen, skubbet væk fra navneteksten. */
 function toolbarPoint(g: RelationGeometry): Point {
-  const mid = {
-    x: (g.sourcePoint.x + g.targetPoint.x) / 2,
-    y: (g.sourcePoint.y + g.targetPoint.y) / 2,
-  };
+  const mid = g.midPoint;
   const dx = mid.x - g.labelPoint.x;
   const dy = mid.y - g.labelPoint.y;
   const length = Math.hypot(dx, dy);

@@ -16,6 +16,7 @@ import {
   placementPoint,
   selectedNode,
   freeformClipboard,
+  freeformLineStyles,
 } from '@diagrammix/uml-common';
 import {
   addClass,
@@ -176,6 +177,7 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
     defaultSelection: (doc) => doc.nodes[0]?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     ...freeformClipboard,
+    ...freeformLineStyles,
     moveNode(ctx, id, position) {
       const command = moveNodeTo(ctx.doc, id, position);
       return command ? { command, select: id } : { select: id };

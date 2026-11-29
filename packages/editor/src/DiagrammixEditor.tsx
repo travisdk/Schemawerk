@@ -315,6 +315,8 @@ function EditorShell({
     setContextMenu(null);
     // Fokus tilbage til lærredet, medmindre menupunktet åbnede en dialog eller redigering.
     requestAnimationFrame(() => {
+      // En ny menu kan være åbnet i mellemtiden (fx Esc og straks Shift+F10).
+      if (document.querySelector('.dmx-context-menu')) return;
       const active = document.activeElement;
       if (active && active !== document.body && active.closest('.dmx-context-menu') === null)
         return;
@@ -534,6 +536,9 @@ function EditorShell({
   const selectedKind = type.selectedConnectionKind?.(ctx) ?? null;
   const shownKind = selectedKind ?? connectionKind;
   const kindLabel = type.connectionKinds?.find((k) => k.id === shownKind)?.label ?? '';
+  // Diagrammets standard-linjeføring (uafhængigt af hvad der er valgt).
+  const documentLine = type.currentLineStyle?.({ ...ctx, selection: null }) ?? null;
+  const lineLabel = type.lineStyles?.find((l) => l.id === documentLine)?.label ?? '';
   const currentColor = type.currentColor?.(ctx) ?? null;
   const colorEnabled = Boolean(
     type.setColor && type.colorChoices?.some((c) => type.setColor?.(ctx, c.id) != null),
@@ -817,6 +822,49 @@ function EditorShell({
                         state.setConnectionKind(kind.id);
                         state.dispatch(
                           state.type.setConnectionKind?.(state.context(), kind.id) ?? null,
+                        );
+                        refocus();
+                      }}
+                    />
+                  ))
+                }
+              </Dropdown>
+            </div>
+          )}
+          {type.lineStyles && type.setLineStyle && (
+            <div className="dmx-group">
+              <Dropdown
+                label={
+                  <span className="dmx-kind-label">
+                    <span className="dmx-kind-caption">Linjer</span>
+                    {lineLabel}
+                  </span>
+                }
+                ariaLabel={`Linjer: ${lineLabel}`}
+                icon="route"
+                title="Linjeføring for hele diagrammet (højreklik på en relation for kun den)"
+                popup="menu"
+                panelRole="menu"
+              >
+                {(close) =>
+                  type.lineStyles?.map((option) => (
+                    <MenuEntry
+                      key={option.id}
+                      radio
+                      item={{
+                        id: option.id,
+                        label: option.label,
+                        checked: option.id === documentLine,
+                        onSelect: () => undefined,
+                      }}
+                      onClick={() => {
+                        close();
+                        const state = store.getState();
+                        state.dispatch(
+                          state.type.setLineStyle?.(
+                            { ...state.context(), selection: null },
+                            option.id,
+                          ) ?? null,
                         );
                         refocus();
                       }}
