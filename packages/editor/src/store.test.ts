@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createRegistry, handleKey, removeNode, serializeDocument } from '@diagrammix/core';
 import {
   exportDocument,
+  goHome,
   importText,
   newDocument,
   openDocument,
@@ -194,6 +195,40 @@ describe('filhandlinger via PlatformServices', () => {
     expect(await newDocument(store, platform)).toBe(true);
     expect(texts(store)).toEqual(['Første']);
     expect(platform.confirms).toBe(2);
+  });
+
+  it('Startside spørger ved ugemte ændringer og lukker dokumentet', async () => {
+    const store = createEditorStore({ registry });
+    const platform = fakePlatform();
+    store.getState().startEdit('first');
+    store.getState().commitEdit('Ændret');
+    platform.confirmAnswer = false;
+    expect(await goHome(store, platform)).toBe(false);
+    expect(store.getState().welcome).toBe(false);
+    expect(texts(store)).toEqual(['Ændret']);
+
+    platform.confirmAnswer = true;
+    expect(await goHome(store, platform)).toBe(true);
+    expect(platform.confirms).toBe(2);
+    const state = store.getState();
+    expect(state.welcome).toBe(true);
+    expect(state.fileName).toBeNull();
+    expect(state.history.past).toHaveLength(0);
+    expect(isDirty(state)).toBe(false);
+
+    // Et nyt valg på velkomstskærmen spørger ikke igen.
+    expect(await newDocument(store, platform)).toBe(true);
+    expect(platform.confirms).toBe(2);
+    expect(store.getState().welcome).toBe(false);
+    expect(texts(store)).toEqual(['Første']);
+  });
+
+  it('Startside uden ændringer spørger ikke', async () => {
+    const store = createEditorStore({ registry });
+    const platform = fakePlatform();
+    expect(await goHome(store, platform)).toBe(true);
+    expect(platform.confirms).toBe(0);
+    expect(store.getState().welcome).toBe(true);
   });
 
   it('eksporterer tekst via diagramtypens eksportør og importerer som nyt ugemt dokument', async () => {

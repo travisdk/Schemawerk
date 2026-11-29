@@ -18,6 +18,7 @@ export {
   currentTheme,
   displayName,
   exportDocument,
+  goHome,
   importText,
   loadFromText,
   newDocument,

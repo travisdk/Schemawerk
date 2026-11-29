@@ -38,14 +38,19 @@ const platform = createWebPlatform();
 const restored = loadAutosave(registry);
 const autosaver = createAutosaver();
 window.addEventListener('pagehide', () => autosaver.flush());
+/** Der har været et åbent dokument i denne session (så velkomstskærmen betyder "lukket"). */
+let hadDocument = false;
 
 function App() {
   const onStatusChange = useCallback((status: EditorStatus) => {
     if (status.welcome) {
-      // Velkomstskærmen har intet dokument at gemme; et tidligere autosave bevares.
+      // Velkomstskærmen har intet dokument at gemme. Ved opstart bevares et tidligere
+      // autosave; er dokumentet lukket via Startside, glemmes det.
       document.title = 'Diagrammix';
+      if (hadDocument) autosaver.clear();
       return;
     }
+    hadDocument = true;
     document.title = `${status.dirty ? '• ' : ''}${status.title} – Diagrammix`;
     autosaver.schedule(status.doc, status.fileName, status.dirty);
   }, []);

@@ -23,6 +23,7 @@ import { EditorStoreContext, useEditor } from './context';
 import {
   displayName,
   exportDocument,
+  goHome,
   importText,
   newDocument,
   openDocument,
@@ -52,6 +53,8 @@ export interface EditorApi {
   fitToScreen(): void;
   /** Åbner Om-dialogen (navn, version, copyright, tredjepartslicenser). */
   openAbout(): void;
+  /** Lukker dokumentet og viser velkomstskærmen (spørger ved ugemte ændringer). */
+  goHome(): Promise<boolean>;
   readonly store: EditorStore;
 }
 
@@ -205,6 +208,7 @@ function EditorShell({
       redo: () => store.getState().redo(),
       fitToScreen: () => canvas.current?.fit(),
       openAbout: () => setAboutOpen(true),
+      goHome: () => goHome(store, platform),
       store,
     }),
     [after, allImporters, platform, store],
@@ -657,6 +661,15 @@ function EditorShell({
               <path d="M11.4 10.9 C13.6 9 14.6 7.8 17.4 7.8 M11.4 13.1 C13.6 15 14.6 16.2 17.4 16.2" />
             </svg>
             <span>Diagrammix</span>
+          </div>
+          <div className="dmx-group">
+            <ToolButton
+              label="Startside"
+              icon="home"
+              iconOnly
+              title="Startside (luk dokumentet og vælg et nyt eller åbn en fil)"
+              onClick={() => void api.goHome()}
+            />
           </div>
           <div className="dmx-group">
             {newItems.length > 1 ? (

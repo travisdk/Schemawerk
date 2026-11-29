@@ -63,6 +63,14 @@ export async function newDocument(
   return true;
 }
 
+/** Lukker dokumentet og vender tilbage til velkomstskærmen (spørger ved ugemte ændringer). */
+export async function goHome(store: EditorStore, platform: PlatformServices): Promise<boolean> {
+  if (store.getState().welcome) return true;
+  if (!(await confirmDiscard(store, platform))) return false;
+  store.getState().showWelcome();
+  return true;
+}
+
 export function loadFromText(
   store: EditorStore,
   text: string,

@@ -95,6 +95,8 @@ export interface EditorActions {
     file?: { name: string | null; ref: FileRef | null; dirty?: boolean },
   ): void;
   markSaved(doc: DiagramDocument, name: string, ref: FileRef | null): void;
+  /** Lukker dokumentet og viser velkomstskærmen (bekræftelse sker i file-actions). */
+  showWelcome(): void;
   notify(kind: Notice['kind'], message: string): void;
   dismissNotice(id: number): void;
   setViewport(viewport: Rect): void;
@@ -375,6 +377,21 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
           welcome: false,
           connectionKind:
             type === get().type ? get().connectionKind : (type.connectionKinds?.[0]?.id ?? null),
+        });
+      },
+
+      showWelcome() {
+        const { doc } = get();
+        set({
+          welcome: true,
+          // Dokumentet bliver en pladsholder: ikke "ugemt", så et nyt valg ikke spørger igen.
+          savedDoc: doc,
+          history: createHistory(),
+          selection: null,
+          multi: [],
+          editing: null,
+          fileName: null,
+          fileRef: null,
         });
       },
 

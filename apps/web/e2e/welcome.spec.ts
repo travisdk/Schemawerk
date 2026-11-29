@@ -1,9 +1,21 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { expect, test } from '@playwright/test';
-import { SAMPLE, expectOutline, node, outline, useFallbackFileApi, welcome } from './helpers';
+import {
+  SAMPLE,
+  expectOutline,
+  node,
+  outline,
+  typeAndCommit,
+  useFallbackFileApi,
+  welcome,
+} from './helpers';
+
+/** Svaret på bekræftelsesdialoger (standard: acceptér). */
+let confirmAnswer = true;
 
 test.beforeEach(async ({ page }) => {
-  page.on('dialog', (dialog) => void dialog.accept());
+  confirmAnswer = true;
+  page.on('dialog', (dialog) => void (confirmAnswer ? dialog.accept() : dialog.dismiss()));
 });
 
 test('starter på velkomstskærmen med alle diagramtyper og uden lærred', async ({ page }) => {
@@ -111,4 +123,43 @@ test('velkomstpanelet er centreret, og toppen er synlig i et lavt vindue', async
   const low = await panel.boundingBox();
   expect(low?.y).toBeGreaterThanOrEqual(0);
   await expect(page.getByRole('heading', { name: 'Velkommen til Diagrammix' })).toBeInViewport();
+});
+
+test('Startside-knappen vender tilbage til velkomstskærmen', async ({ page }) => {
+  await page.goto('/');
+  await welcome(page).getByRole('button', { name: 'UML-klassediagram', exact: true }).click();
+  await expect(page.getByRole('toolbar')).toBeVisible();
+  await page.getByRole('button', { name: 'Startside' }).click();
+  await expect(welcome(page)).toBeVisible();
+  await expect(page.getByRole('toolbar')).toHaveCount(0);
+  await expect(page).toHaveTitle('Diagrammix');
+  await welcome(page).getByRole('button', { name: 'Mind map', exact: true }).click();
+  await expect(node(page, 'Central idé')).toBeVisible();
+});
+
+test('Startside med ugemte ændringer spørger først og glemmer autosave', async ({ page }) => {
+  await page.goto('/');
+  await welcome(page).getByRole('button', { name: 'Mind map', exact: true }).click();
+  await expect(node(page, 'Central idé')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await typeAndCommit(page, 'Ny gren');
+  await expect(page.getByLabel('Ugemte ændringer')).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('diagrammix.autosave.v1')))
+    .not.toBeNull();
+
+  // Fortryd: dokumentet bliver.
+  confirmAnswer = false;
+  await page.getByRole('button', { name: 'Startside' }).click();
+  await expect(page.getByRole('toolbar')).toBeVisible();
+  await expect(welcome(page)).toHaveCount(0);
+
+  // Kassér: velkomstskærmen, og en genindlæsning åbner ikke det lukkede dokument.
+  confirmAnswer = true;
+  await page.getByRole('button', { name: 'Startside' }).click();
+  await expect(welcome(page)).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('diagrammix.autosave.v1'))).toBeNull();
+  await page.waitForTimeout(600);
+  await page.reload();
+  await expect(welcome(page)).toBeVisible();
 });

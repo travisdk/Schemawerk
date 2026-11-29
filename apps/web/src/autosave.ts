@@ -69,5 +69,16 @@ export function createAutosaver(storage: Storage = localStorage, delay = 400) {
       timer = setTimeout(flush, delay);
     },
     flush,
+    /** Glemmer det gemte dokument (og et ventende), fx når brugeren lukker det via Startside. */
+    clear() {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      pending = null;
+      try {
+        storage.removeItem(AUTOSAVE_KEY);
+      } catch {
+        // Blokeret lager: intet at rydde.
+      }
+    },
   };
 }
