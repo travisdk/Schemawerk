@@ -16,6 +16,7 @@ import { arrangeActivity } from './arrange';
 import {
   addActivityNode,
   canFlow,
+  resizeLane,
   connectFlow,
   deleteActivityElement,
   moveActivityElement,
@@ -146,7 +147,12 @@ describe('svømmebaner', () => {
       expect(n.x + n.width).toBeLessThan(salg.x + salg.width);
     }
     expect(salg).toMatchObject({ zIndex: -1, passThrough: true, connectable: false });
-    expect(activityNodeData(salg)).toEqual({ kind: 'lane', title: 'Salg', members: 4 });
+    expect(activityNodeData(salg)).toEqual({
+      kind: 'lane',
+      title: 'Salg',
+      members: 4,
+      minWidth: salg.width,
+    });
   });
 
   it('en handling skifter bane når den slippes i en anden, og banen flytter sine medlemmer', () => {
@@ -362,5 +368,80 @@ describe('import af forgreninger', () => {
         p.x > hjem.x && p.x < hjem.x + hjem.width && p.y > hjem.y && p.y < hjem.y + hjem.height;
       expect(inside).toBe(false);
     }
+  });
+});
+
+describe('banens bredde', () => {
+  const lane = (doc: DiagramDocument, id = 'salg') =>
+    layoutActivityDiagram(doc).nodes.get(id) as NodeLayout;
+  const run = (doc: DiagramDocument, id: string) => {
+    const action = type.actions?.find((a) => a.id === id);
+    return applyEffect(ctx(doc, 'salg'), action?.run(ctx(doc, 'salg')) ?? null).doc;
+  };
+
+  it('kan trækkes bredere i begge sider og følger med indholdet', () => {
+    let doc = sample();
+    const before = lane(doc);
+    doc = apply(
+      doc,
+      type.resizeNode?.(ctx(doc), 'salg', {
+        ...before,
+        x: before.x - 61,
+        width: before.width + 61 + 100,
+      })?.command,
+    );
+    expect(doc.nodes.find((n) => n.id === 'salg')?.data).toMatchObject({
+      padLeft: 64,
+      padRight: 104,
+    });
+    const wide = lane(doc);
+    expect(wide.x).toBe(before.x - 64);
+    expect(wide.width).toBe(before.width + 168);
+    expect(activityNodeData(wide)).toMatchObject({ minWidth: before.width });
+    // Et element sluppet i den ekstra luft bliver medlem af banen.
+    doc = apply(doc, moveActivityElement(doc, 'x', { x: wide.x + 8, y: 300 }));
+    expect(laneOf(doc.nodes.find((n) => n.id === 'x') as never)).toBe('salg');
+    // Banen flyttes med sin luft.
+    const moved = apply(
+      doc,
+      moveActivityElement(doc, 'salg', { x: lane(doc).x + 80, y: lane(doc).y }),
+    );
+    expect(lane(moved).x).toBe(lane(doc).x + 80);
+    expect(lane(moved).width).toBe(lane(doc).width);
+    expect(validateActivityDiagram(moved)).toEqual([]);
+  });
+
+  it('kan ikke blive smallere end indholdet; Bredere/Smallere/Tilpas i menuen', () => {
+    let doc = sample();
+    const before = lane(doc);
+    expect(
+      resizeLane(doc, 'salg', { ...before, x: before.x + 50, width: before.width - 90 }),
+    ).toBeNull();
+    expect(type.actions?.find((a) => a.id === 'lane-narrower')?.isEnabled(ctx(doc, 'salg'))).toBe(
+      false,
+    );
+    doc = run(doc, 'lane-wider');
+    doc = run(doc, 'lane-wider');
+    expect(lane(doc).width).toBe(before.width + 80);
+    expect(lane(doc).x).toBe(before.x);
+    doc = run(doc, 'lane-narrower');
+    expect(lane(doc).width).toBe(before.width + 40);
+    doc = run(doc, 'lane-fit');
+    expect(lane(doc)).toMatchObject({ x: before.x, width: before.width });
+    expect(doc.nodes.find((n) => n.id === 'salg')?.data.padRight).toBeUndefined();
+  });
+
+  it('en tom bane kan også gøres bredere', () => {
+    let doc = sample();
+    for (const id of ['s', 'modtag', 'd', 'x'])
+      doc = apply(doc, moveActivityElement(doc, id, { x: 2000, y: 2000 }));
+    const empty = lane(doc);
+    doc = apply(
+      doc,
+      resizeLane(doc, 'salg', { ...empty, x: empty.x - 40, width: empty.width + 40 }),
+    );
+    expect(lane(doc)).toMatchObject({ x: empty.x - 40, width: empty.width + 40 });
+    const moved = apply(doc, moveActivityElement(doc, 'salg', { x: lane(doc).x + 16, y: 0 }));
+    expect(lane(moved).x).toBe(lane(doc).x + 16);
   });
 });

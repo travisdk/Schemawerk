@@ -23,6 +23,7 @@ import {
   connectFlow,
   deleteActivityElement,
   laneAt,
+  resizeLane,
   moveActivityElement,
   setActivityText,
   setGuard,
@@ -39,7 +40,21 @@ import {
   START_NODE,
   UML_ACTIVITY_TYPE_ID,
 } from './constants';
-import { LANE_STYLE, laneOf, layoutActivityDiagram, measureActivityNode } from './layout';
+import {
+  LANE_STYLE,
+  laneExtra,
+  laneOf,
+  layoutActivityDiagram,
+  measureActivityNode,
+} from './layout';
+
+/** Hvor meget Bredere/Smallere ændrer en bane. */
+const LANE_STEP = 40;
+
+const selectedLane = (ctx: EditorContext) => {
+  const node = selectedNode(ctx);
+  return node?.type === LANE_NODE ? node : undefined;
+};
 import { fromMermaidActivity, toMermaidActivity } from './mermaid';
 import { renderActivitySvg } from './svg';
 import { validateActivityDiagram } from './validate';
@@ -179,6 +194,61 @@ const actions: readonly DiagramAction[] = [
     isEnabled: () => true,
     run: newLaneEffect,
   },
+  ...(
+    [
+      ['lane-wider', 'Bredere bane', 'wider', 1],
+      ['lane-narrower', 'Smallere bane', 'narrower', -1],
+    ] as const
+  ).map(([id, label, icon, sign]): DiagramAction => ({
+    id,
+    menu: 'element',
+    label,
+    icon,
+    group: 'Bane',
+    isEnabled: (ctx) => {
+      const lane = selectedLane(ctx);
+      return Boolean(lane && (sign > 0 || laneExtra(lane).right + laneExtra(lane).left > 0));
+    },
+    run: (ctx) => {
+      const lane = selectedLane(ctx);
+      const rect = lane ? ctx.layout.nodes.get(lane.id) : undefined;
+      if (!lane || !rect) return null;
+      // Smallere: først luften til højre, så til venstre.
+      const step = LANE_STEP * sign;
+      const extra = laneExtra(lane);
+      const fromRight = sign > 0 ? step : -Math.min(LANE_STEP, extra.right);
+      const fromLeft = sign > 0 ? 0 : Math.min(LANE_STEP + fromRight, extra.left);
+      const command = resizeLane(ctx.doc, lane.id, {
+        ...rect,
+        x: rect.x + fromLeft,
+        width: rect.width + fromRight - fromLeft,
+      });
+      return command ? { command } : null;
+    },
+  })),
+  {
+    id: 'lane-fit',
+    menu: 'element',
+    label: 'Banen tilpasset indholdet',
+    icon: 'columns',
+    group: 'Bane',
+    isEnabled: (ctx) => {
+      const lane = selectedLane(ctx);
+      return Boolean(lane && laneExtra(lane).left + laneExtra(lane).right > 0);
+    },
+    run: (ctx) => {
+      const lane = selectedLane(ctx);
+      const rect = lane ? ctx.layout.nodes.get(lane.id) : undefined;
+      if (!lane || !rect) return null;
+      const extra = laneExtra(lane);
+      const command = resizeLane(ctx.doc, lane.id, {
+        ...rect,
+        x: rect.x + extra.left,
+        width: rect.width - extra.left - extra.right,
+      });
+      return command ? { command } : null;
+    },
+  },
   {
     id: 'delete',
     label: 'Slet',
@@ -255,6 +325,10 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
     ...freeformClipboard,
     ...freeformLineStyles,
     moveNode: moveEffect,
+    resizeNode(ctx, id, bounds) {
+      const command = resizeLane(ctx.doc, id, bounds);
+      return command ? { command, select: id } : null;
+    },
     connectionKinds: ACTIVITY_CONNECTION_KINDS,
     connect(ctx, sourceId, targetId) {
       const result = connectFlow(ctx.doc, sourceId, targetId);

@@ -7,6 +7,7 @@ import type {
   DiagramTypeRegistry,
   EdgeLayout,
   NodeLayout,
+  Rect,
 } from '@diagrammix/core';
 
 /** Det en diagramtypes nodekomponent får fra editoren. */
@@ -22,6 +23,8 @@ export interface DiagramNodeProps {
   onCancelEdit(): void;
   /** Tab trykket under redigering: gem teksten og lad diagramtypen håndtere Tab. */
   onTabFromEdit(text: string): void;
+  /** Ny størrelse efter træk i en kant (diagramkoordinater); se DiagramType.resizeNode. */
+  onResize(bounds: Rect): void;
 }
 
 export interface DiagramEdgeProps {

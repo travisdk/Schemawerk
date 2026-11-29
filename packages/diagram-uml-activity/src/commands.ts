@@ -25,7 +25,7 @@ import {
   LANE_NODE,
   START_NODE,
 } from './constants';
-import { laneOf, layoutActivityDiagram, measureActivityNode } from './layout';
+import { laneExtra, laneOf, layoutActivityDiagram, measureActivityNode } from './layout';
 
 export interface AddOptions {
   readonly id?: string;
@@ -95,7 +95,9 @@ export function moveActivityElement(doc: DiagramDocument, id: string, to: Point)
         return r ? moveNodeTo(doc, n.id, { x: r.x + dx, y: r.y + dy }) : null;
       })
       .filter((c): c is Command => c !== null);
-    const self = moveNodeTo(doc, id, { x: current.x + dx, y: current.y + dy });
+    // Den gemte position er banens venstre kant uden den ekstra bredde.
+    const stored = { x: current.x + laneExtra(node).left, y: current.y };
+    const self = moveNodeTo(doc, id, { x: stored.x + dx, y: stored.y + dy });
     return composite('Flyt bane', [...(self ? [self] : []), ...moves]);
   }
   const commands: Command[] = [];
@@ -106,8 +108,12 @@ export function moveActivityElement(doc: DiagramDocument, id: string, to: Point)
   const after = laneAt(doc, center, id);
   if (before !== after) {
     const oldRect = before ? layout.nodes.get(before) : undefined;
-    if (before && oldRect) {
-      const keep = moveNodeTo(doc, before, { x: oldRect.x, y: oldRect.y });
+    const oldLane = before ? doc.nodes.find((n) => n.id === before) : undefined;
+    if (before && oldRect && oldLane) {
+      const keep = moveNodeTo(doc, before, {
+        x: oldRect.x + laneExtra(oldLane).left,
+        y: oldRect.y,
+      });
       if (keep) commands.push(keep);
     }
     commands.push(setNodeData(id, 'lane', after ?? undefined, 'Flyt'));
@@ -181,4 +187,26 @@ export function setGuard(doc: DiagramDocument, edgeId: string, text: string): Co
   return wanted === current
     ? null
     : setEdgeData(edgeId, 'label', wanted || undefined, 'Redigér vagt');
+}
+
+/**
+ * Ændrer en banes bredde: den ønskede venstre og højre kant (fra `bounds`)
+ * gemmes som ekstra luft ud over indholdet. Banen kan ikke blive smallere
+ * end sit indhold; luften rundes til gitteret.
+ */
+export function resizeLane(doc: DiagramDocument, id: string, bounds: Rect): Command | null {
+  const lane = doc.nodes.find((n) => n.id === id && n.type === LANE_NODE);
+  const rect = lane ? layoutActivityDiagram(doc).nodes.get(id) : undefined;
+  if (!lane || !rect) return null;
+  const extra = laneExtra(lane);
+  const contentLeft = rect.x + extra.left;
+  const contentRight = rect.x + rect.width - extra.right;
+  const left = Math.max(0, snap(contentLeft - bounds.x));
+  const right = Math.max(0, snap(bounds.x + bounds.width - contentRight));
+  const commands: Command[] = [];
+  if (left !== extra.left)
+    commands.push(setNodeData(id, 'padLeft', left || undefined, 'Banens bredde'));
+  if (right !== extra.right)
+    commands.push(setNodeData(id, 'padRight', right || undefined, 'Banens bredde'));
+  return commands.length > 0 ? composite('Banens bredde', commands) : null;
 }

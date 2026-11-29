@@ -8,7 +8,13 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react';
-import { handleKey, type DiagramNode, type EdgeLayout, type NodeLayout } from '@diagrammix/core';
+import {
+  handleKey,
+  type DiagramNode,
+  type EdgeLayout,
+  type NodeLayout,
+  type Rect,
+} from '@diagrammix/core';
 import { useEditor, useEditorStore } from './context';
 import { NodeTextEditor } from './NodeTextEditor';
 import type { DiagramNodeProps } from './types';
@@ -89,9 +95,22 @@ function useEditCallbacks() {
   return { onCommitText, onCancelEdit, onTabFromEdit };
 }
 
+function useResize(id: string) {
+  const store = useEditorStore();
+  return useCallback(
+    (bounds: Rect) => {
+      const state = store.getState();
+      if (!state.type.resizeNode) return;
+      state.dispatch(state.type.resizeNode({ ...state.context(), selection: id }, id, bounds));
+    },
+    [id, store],
+  );
+}
+
 function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
   const Component = useEditor((s) => s.type.nodeComponents[data.node.type]) ?? FallbackNode;
   const callbacks = useEditCallbacks();
+  const onResize = useResize(id);
 
   return (
     <div
@@ -150,6 +169,7 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
         editing={data.editing}
         dropTarget={data.dropTarget}
         {...callbacks}
+        onResize={onResize}
       />
     </div>
   );

@@ -209,6 +209,12 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
    * hjørne i `position` (bruges til at fremhæve rammen under træk); null = ingen.
    */
   dropContainer?(ctx: EditorContext, nodeId: string, position: Point): string | null;
+  /**
+   * Brugeren har trukket i en nodes kant for at ændre størrelsen (fx en
+   * svømmebane der skal være bredere end indholdet). `bounds` er det ønskede
+   * rektangel; typen bestemmer, hvad der faktisk ændres.
+   */
+  resizeNode?(ctx: EditorContext, nodeId: string, bounds: Rect): EditorEffect | null;
   /** En node er sluppet oven på en anden. */
   dropNode?(ctx: EditorContext, draggedId: string, targetId: string): EditorEffect | null;
   /** Tekst indsat fra udklipsholderen, mens der ikke redigeres. */

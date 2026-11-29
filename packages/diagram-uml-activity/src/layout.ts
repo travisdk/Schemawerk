@@ -66,7 +66,13 @@ export type ActivityNodeData =
   | { readonly kind: 'flow-end' }
   | { readonly kind: 'decision' }
   | { readonly kind: 'bar' }
-  | { readonly kind: 'lane'; readonly title: string; readonly members: number };
+  | {
+      readonly kind: 'lane';
+      readonly title: string;
+      readonly members: number;
+      /** Den mindste bredde (uden ekstra luft) – banen kan ikke gøres smallere. */
+      readonly minWidth: number;
+    };
 
 export function activityNodeData(layout: NodeLayout): ActivityNodeData {
   return layout.data as unknown as ActivityNodeData;
@@ -74,6 +80,15 @@ export function activityNodeData(layout: NodeLayout): ActivityNodeData {
 
 export function relationData(layout: EdgeLayout): RelationGeometry {
   return layout.data as unknown as RelationGeometry;
+}
+
+/** Ekstra bredde en bane har til venstre og højre for sit indhold (brugeren har trukket i kanten). */
+export function laneExtra(lane: DiagramNode): { left: number; right: number } {
+  const value = (key: string) => {
+    const v = lane.data[key];
+    return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0;
+  };
+  return { left: value('padLeft'), right: value('padRight') };
 }
 
 export function laneOf(node: DiagramNode): string | null {
@@ -137,17 +152,23 @@ function laneRects(
   for (const lane of lanes) {
     const own = members.get(lane.id) ?? [];
     const stored = nodePosition(lane);
+    const extra = laneExtra(lane);
     if (own.length === 0) {
       result.set(lane.id, {
-        x: stored.x,
+        x: stored.x - extra.left,
         y: top ?? stored.y,
-        width: LANE_STYLE.emptyWidth,
+        width: LANE_STYLE.emptyWidth + extra.left + extra.right,
         height,
       });
       continue;
     }
     const u = unionRects(own);
-    result.set(lane.id, { x: u.x - p, y: top ?? u.y, width: u.width + 2 * p, height });
+    result.set(lane.id, {
+      x: u.x - p - extra.left,
+      y: top ?? u.y,
+      width: u.width + 2 * p + extra.left + extra.right,
+      height,
+    });
   }
   return result;
 }
@@ -185,7 +206,12 @@ export function layoutActivityDiagram(
       zIndex: -1,
       passThrough: true,
       connectable: false,
-      data: { kind: 'lane', title: lane.text, members } satisfies ActivityNodeData,
+      data: {
+        kind: 'lane',
+        title: lane.text,
+        members,
+        minWidth: rect.width - laneExtra(lane).left - laneExtra(lane).right,
+      } satisfies ActivityNodeData,
     });
   }
   const edges = routeEdges(

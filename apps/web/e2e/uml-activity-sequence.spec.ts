@@ -99,6 +99,44 @@ test.describe('aktivitetsdiagram', () => {
     expect(doc.nodes.find((n) => n.type === 'uml.lane')?.text).toBe('Lager');
   });
 
+  test('en svømmebane kan trækkes bredere end indholdet og smallere igen', async ({ page }) => {
+    await page.getByRole('button', { name: 'Ny bane' }).click();
+    await expect(nameEditor(page)).toBeFocused();
+    await page.keyboard.type('Lager');
+    await page.keyboard.press('Enter');
+    const laneNode = page.locator('[data-node-type="uml.lane"]');
+    const laneData = async () =>
+      (await docState(page)).nodes.find((n) => n.type === 'uml.lane')?.data ?? {};
+    const before = await stableBox(laneNode);
+
+    // Træk i højre kant: banen bliver bredere, og venstre kant bliver stående.
+    const right = await stableBox(laneNode.locator('[data-resize="right"]'));
+    await dragBy(page, right.x + right.width / 2, right.y + 120, 150, 0);
+    await expect.poll(async () => (await laneData()).padRight).toBeGreaterThan(80);
+    const wide = await stableBox(laneNode);
+    expect(wide.width).toBeGreaterThan(before.width + 100);
+    expect(Math.abs(wide.x - before.x)).toBeLessThan(2);
+
+    // Venstre kant mod venstre: også bredere; Ctrl+Z fortryder.
+    const left = await stableBox(laneNode.locator('[data-resize="left"]'));
+    await dragBy(page, left.x + left.width / 2, left.y + 120, -60, 0);
+    await expect.poll(async () => (await laneData()).padLeft).toBeGreaterThan(24);
+    await page.keyboard.press('Control+z');
+    await expect.poll(async () => (await laneData()).padLeft).toBeUndefined();
+
+    // Højre kant tilbage mod venstre (forbi indholdet): smallere, men ikke under udgangspunktet.
+    const right2 = await stableBox(laneNode.locator('[data-resize="right"]'));
+    await dragBy(page, right2.x + right2.width / 2, right2.y + 120, -400, 0);
+    await expect.poll(async () => (await laneData()).padRight).toBeUndefined();
+    const narrow = await stableBox(laneNode);
+    expect(Math.abs(narrow.width - before.width)).toBeLessThan(2);
+
+    // Bredere via højreklikmenuen.
+    await laneNode.locator('.act-lane-title').click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Bredere bane' }).click();
+    await expect.poll(async () => (await laneData()).padRight).toBe(40);
+  });
+
   test('importerer og eksporterer Mermaid', async ({ page }) => {
     await importOutline(
       page,

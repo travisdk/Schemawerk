@@ -1,4 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useStore } from '@xyflow/react';
 import { cssFont } from '@diagrammix/core';
 import { NodeTextEditor, type DiagramNodeProps } from '@diagrammix/editor';
 import { ACTION_STYLE, activityNodeData, LANE_STYLE } from '../layout';
@@ -79,11 +81,65 @@ export function ControlNode(props: DiagramNodeProps) {
 }
 
 /** Svømmebane: kun titlen og kanterne kan klikkes; klik inde i banen går igennem. */
+/**
+ * Svømmebane: titlen flytter banen; kanterne trækkes for at gøre den bredere
+ * (eller smallere igen, ned til indholdets bredde).
+ */
 export function LaneNode(props: DiagramNodeProps) {
   const d = activityNodeData(props.layout);
+  const zoom = useStore((s) => s.transform[2]);
+  // Forhåndsvisning under træk: hvor meget hver kant er flyttet (diagramkoordinater).
+  const [drag, setDrag] = useState<{ left: number; right: number } | null>(null);
+  const start = useRef<{ side: 'left' | 'right'; x: number } | null>(null);
   if (d.kind !== 'lane') return null;
+  const { layout } = props;
+  const slack = layout.width - d.minWidth;
+
+  const delta = (side: 'left' | 'right', clientX: number) => {
+    const begin = start.current;
+    if (!begin) return { left: 0, right: 0 };
+    const dx = (clientX - begin.x) / zoom;
+    // Venstre kant mod højre og højre kant mod venstre gør banen smallere.
+    return side === 'left'
+      ? { left: Math.min(dx, slack), right: 0 }
+      : { left: 0, right: Math.max(dx, -slack) };
+  };
+  const handle = (side: 'left' | 'right') => ({
+    onPointerDown: (e: ReactPointerEvent) => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      start.current = { side, x: e.clientX };
+      setDrag({ left: 0, right: 0 });
+    },
+    onPointerMove: (e: ReactPointerEvent) => {
+      if (start.current?.side === side) setDrag(delta(side, e.clientX));
+    },
+    onPointerUp: (e: ReactPointerEvent) => {
+      if (start.current?.side !== side) return;
+      const moved = delta(side, e.clientX);
+      start.current = null;
+      setDrag(null);
+      if (moved.left === 0 && moved.right === 0) return;
+      props.onResize({
+        x: layout.x + moved.left,
+        y: layout.y,
+        width: layout.width - moved.left + moved.right,
+        height: layout.height,
+      });
+    },
+    onPointerCancel: () => {
+      start.current = null;
+      setDrag(null);
+    },
+  });
   return (
-    <div className={props.selected ? 'act-lane act-lane-selected' : 'act-lane'} data-kind="lane">
+    <div
+      className={props.selected ? 'act-lane act-lane-selected' : 'act-lane'}
+      data-kind="lane"
+      style={drag ? { left: drag.left, right: -drag.right } : undefined}
+    >
       <div
         className="act-lane-title dmx-hit"
         title="Træk for at flytte banen"
@@ -91,8 +147,18 @@ export function LaneNode(props: DiagramNodeProps) {
       >
         {d.title}
       </div>
-      <div className="act-lane-edge act-lane-edge-left dmx-hit" />
-      <div className="act-lane-edge act-lane-edge-right dmx-hit" />
+      <div
+        className="act-lane-edge act-lane-edge-left dmx-hit nodrag"
+        title="Træk for at ændre banens bredde"
+        data-resize="left"
+        {...handle('left')}
+      />
+      <div
+        className="act-lane-edge act-lane-edge-right dmx-hit nodrag"
+        title="Træk for at ændre banens bredde"
+        data-resize="right"
+        {...handle('right')}
+      />
       {d.members === 0 && <div className="act-lane-empty">Træk elementer herind</div>}
       <NameEditor {...props} font={LANE_STYLE.font} />
     </div>

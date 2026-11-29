@@ -80,15 +80,21 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 8px;
+  width: 10px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.act-lane-edge:hover {
+  background: color-mix(in srgb, var(--dmx-focus) 25%, transparent);
 }
 
 .act-lane-edge-left {
-  left: -4px;
+  left: -5px;
 }
 
 .act-lane-edge-right {
-  right: -4px;
+  right: -5px;
 }
 
 .act-lane-empty {
