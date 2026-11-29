@@ -1,0 +1,44 @@
+{
+  "format": "diagrammix",
+  "schemaVersion": 1,
+  "id": "doc_mx1wj5on0050tk4ukg",
+  "diagramType": "uml-class",
+  "metadata": {
+    "title": "Unavngivet klassediagram",
+    "createdAt": "2026-11-29T13:55:34.919Z",
+    "modifiedAt": "2026-11-29T13:59:52.995Z"
+  },
+  "nodes": [
+    {
+      "id": "n_mx1wj5on0061fqeqc8",
+      "type": "uml.class",
+      "text": "Person",
+      "data": {
+        "operations": [],
+        "attributes": [
+          "+ fornavn: string",
+          "+ efternavn: string",
+          "+ alder: int"
+        ],
+        "x": -152,
+        "y": -152
+      }
+    },
+    {
+      "id": "n_mx1wncx20071uzwk7g",
+      "type": "uml.class",
+      "text": "Job",
+      "data": {
+        "operations": [],
+        "x": 48,
+        "y": -128,
+        "attributes": [
+          "+ titel: string",
+          "+ basis_loen_dkk"
+        ]
+      }
+    }
+  ],
+  "edges": [],
+  "styles": {}
+}

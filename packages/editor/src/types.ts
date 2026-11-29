@@ -31,6 +31,10 @@ export interface DiagramEdgeProps {
   readonly editing: { readonly initialText?: string } | null;
   onCommitText(text: string): void;
   onCancelEdit(): void;
+  /** Markér kanten og start redigering af dens tekster. */
+  onEdit(): void;
+  /** Slet kanten (via diagramtypens Delete-tast, så typens egne regler gælder). */
+  onDelete(): void;
 }
 
 export type EditorDiagramType = DiagramType<

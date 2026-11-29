@@ -191,6 +191,64 @@ test('trækker en relation, skifter type og redigerer multipliciteter', async ({
   expect(doc.nodes).toHaveLength(2);
 });
 
+test('musen over en relation: værktøjslinje med redigér/slet, multipliciteter med ét klik', async ({
+  page,
+}) => {
+  await startUml(page);
+  await importPlantUml(page, '@startuml\nclass Kunde\nclass Ordre\n@enduml');
+  await connect(page, 'Kunde', 'Ordre');
+  const edgeId = (await docState(page)).edges[0]?.id ?? '';
+  const relation = page.locator(`[data-relation-id="${edgeId}"]`);
+  const tools = page.getByRole('toolbar', { name: 'Relation' });
+  const data = async () => (await docState(page)).edges.find((e) => e.id === edgeId)?.data;
+
+  // Fravalgt og uden mus: ingen værktøjslinje.
+  await page.mouse.click(10, 300);
+  await page.mouse.move(5, 5);
+  await expect(tools).toHaveCount(0);
+
+  // Musen over linjen (ikke valgt): værktøjslinjen og pladser til multipliciteter vises.
+  const hit = await relation.locator('.uml-hit').boundingBox();
+  if (!hit) throw new Error('mangler linje');
+  await page.mouse.move(hit.x + hit.width / 2, hit.y + hit.height / 2);
+  await expect(tools).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tilføj multiplicitet ved kilden' })).toBeVisible();
+
+  // Musen kan flyttes hen til værktøjslinjen uden at den forsvinder.
+  await tools.getByRole('button', { name: 'Redigér navn og multipliciteter' }).hover();
+  await tools.getByRole('button', { name: 'Redigér navn og multipliciteter' }).click();
+  await expect(page.getByLabel('Relationens navn')).toBeFocused();
+  await page.keyboard.type('har');
+  await page.keyboard.press('Enter');
+  expect(await data()).toMatchObject({ label: 'har' });
+
+  // "+"-pladsen ved målet åbner formularen med fokus i netop det felt.
+  await page.mouse.move(hit.x + hit.width / 2, hit.y + hit.height / 2);
+  await page.getByRole('button', { name: 'Tilføj multiplicitet ved målet' }).click();
+  await expect(page.getByLabel('Multiplicitet ved målet')).toBeFocused();
+  await page.keyboard.type('0..*');
+  await page.keyboard.press('Enter');
+  expect(await data()).toMatchObject({ label: 'har', targetLabel: '0..*' });
+
+  // Ét klik på en eksisterende tekst redigerer den (ingen dobbeltklik).
+  await page.mouse.click(10, 300);
+  await relation.getByText('0..*').click();
+  const target = page.getByLabel('Multiplicitet ved målet');
+  await expect(target).toBeFocused();
+  await target.fill('1..*');
+  await page.keyboard.press('Enter');
+  expect(await data()).toMatchObject({ targetLabel: '1..*' });
+
+  // Slet fra værktøjslinjen; kan fortrydes.
+  await page.mouse.click(10, 300);
+  await page.mouse.move(hit.x + hit.width / 2, hit.y + hit.height / 2);
+  await tools.getByRole('button', { name: 'Slet relation' }).click();
+  expect((await docState(page)).edges).toHaveLength(0);
+  await expect(tools).toHaveCount(0);
+  await page.keyboard.press('Control+z');
+  expect((await docState(page)).edges).toHaveLength(1);
+});
+
 test('en forbindelse til en note bliver en stiplet note-forbindelse', async ({ page }) => {
   await startUml(page);
   await page.getByRole('button', { name: 'Ny note' }).click();

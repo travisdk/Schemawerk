@@ -173,6 +173,9 @@ function halfExtent(text: string, size: number, side: Point): number {
 }
 
 /** Et punkt ved siden af linjen, så teksten ikke overlapper den uanset linjens hældning. */
+/** Pladsholder for tomme multipliciteter (bestemmer kun placeringen). */
+const EMPTY_SLOT = '0..*';
+
 function besideLine(anchor: Point, side: Point, text: string, size: number): Point {
   return add(anchor, side, 6 + halfExtent(text, size, side));
 }
@@ -205,8 +208,19 @@ function finish(
     sourceShape: s.shape,
     targetShape: t.shape,
     labelPoint: 'point' in label ? label.point : besideLine(mid, side, labels.label, 12),
-    sourceLabelPoint: besideLine(add(sourcePoint, forward, along), side, labels.sourceLabel, 11),
-    targetLabelPoint: besideLine(add(targetPoint, backward, along), side, labels.targetLabel, 11),
+    // Tomme multipliciteter placeres som en kort tekst, så en "+"-plads i editoren står ved siden af linjen.
+    sourceLabelPoint: besideLine(
+      add(sourcePoint, forward, along),
+      side,
+      labels.sourceLabel || EMPTY_SLOT,
+      11,
+    ),
+    targetLabelPoint: besideLine(
+      add(targetPoint, backward, along),
+      side,
+      labels.targetLabel || EMPTY_SLOT,
+      11,
+    ),
   };
 }
 

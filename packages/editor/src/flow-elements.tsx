@@ -152,6 +152,25 @@ function DiagramEdgeViewImpl({ data }: EdgeProps<FlowEdge>) {
   const edgeType = data?.edgeType;
   const Component = useEditor((s) => (edgeType ? s.type.edgeComponents?.[edgeType] : undefined));
   const { onCommitText, onCancelEdit } = useEditCallbacks();
+  const store = useEditorStore();
+  const edgeId = data?.edge.id;
+  const onEdit = useCallback(() => {
+    if (!edgeId) return;
+    const state = store.getState();
+    if (state.editing) state.cancelEdit();
+    store.getState().select(edgeId);
+    store.getState().startEdit(edgeId);
+  }, [edgeId, store]);
+  const onDelete = useCallback(() => {
+    if (!edgeId) return;
+    const state = store.getState();
+    if (state.editing) state.cancelEdit();
+    store.getState().select(edgeId);
+    const next = store.getState();
+    next.dispatch(
+      handleKey(next.type, next.context(), { key: 'Delete', shift: false, mod: false, alt: false }),
+    );
+  }, [edgeId, store]);
   if (!data) return null;
   if (Component) {
     return (
@@ -162,6 +181,8 @@ function DiagramEdgeViewImpl({ data }: EdgeProps<FlowEdge>) {
         editing={data.editing}
         onCommitText={onCommitText}
         onCancelEdit={onCancelEdit}
+        onEdit={onEdit}
+        onDelete={onDelete}
       />
     );
   }

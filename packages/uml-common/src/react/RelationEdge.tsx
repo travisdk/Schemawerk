@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { EdgeLabelRenderer } from '@xyflow/react';
-import type { DiagramEdgeProps } from '@diagrammix/editor';
+import { Icon, type DiagramEdgeProps } from '@diagrammix/editor';
+import type { Point } from '@diagrammix/core';
 import { DASH } from '../svg';
 import type { EndShape, RelationGeometry, RelationLabels } from '../relations';
 
@@ -18,10 +19,43 @@ function Shape({ shape }: { shape: EndShape }) {
   return <path className={`uml-end uml-end-${shape.fill}`} d={shape.path} />;
 }
 
-function Label({ text, x, y, small }: { text: string; x: number; y: number; small?: boolean }) {
+/** Hvilken kanttekst der redigeres/får fokus. */
+type LabelField = 'label' | 'source' | 'target';
+
+function Label({
+  text,
+  point,
+  small,
+  onClick,
+}: {
+  text: string;
+  point: Point;
+  small?: boolean;
+  /** Ét klik på teksten åbner redigering af netop den. */
+  onClick?(): void;
+}) {
   if (!text) return null;
+  const className = [
+    'uml-label',
+    small ? 'uml-label-small' : '',
+    onClick ? 'uml-label-editable' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
-    <text className={small ? 'uml-label uml-label-small' : 'uml-label'} x={x} y={y}>
+    <text
+      className={className}
+      x={point.x}
+      y={point.y}
+      onClick={
+        onClick
+          ? (e) => {
+              e.stopPropagation();
+              onClick();
+            }
+          : undefined
+      }
+    >
       {text}
     </text>
   );
@@ -29,10 +63,12 @@ function Label({ text, x, y, small }: { text: string; x: number; y: number; smal
 
 function LabelForm({
   geometry,
+  focus,
   onCommit,
   onCancel,
 }: {
   geometry: RelationGeometry;
+  focus: LabelField;
   onCommit(text: string): void;
   onCancel(): void;
 }) {
@@ -44,7 +80,13 @@ function LabelForm({
   const all = geometry.labels === 'all';
 
   useEffect(() => {
-    form.current?.querySelector('input')?.focus();
+    const el =
+      form.current?.querySelector<HTMLInputElement>(`input[data-field="${focus}"]`) ??
+      form.current?.querySelector<HTMLInputElement>('input');
+    el?.focus();
+    el?.select();
+    // Kun ved start.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const finish = (commit: boolean) => {
@@ -83,6 +125,7 @@ function LabelForm({
           <label>
             <span>Fra</span>
             <input
+              data-field="source"
               aria-label="Multiplicitet ved kilden"
               value={sourceLabel}
               size={5}
@@ -94,6 +137,7 @@ function LabelForm({
         <label>
           <span>{geometry.labelCaption ?? 'Navn'}</span>
           <input
+            data-field="label"
             aria-label={geometry.labelCaption ?? 'Relationens navn'}
             value={label}
             size={all ? 12 : 26}
@@ -104,6 +148,7 @@ function LabelForm({
           <label>
             <span>Til</span>
             <input
+              data-field="target"
               aria-label="Multiplicitet ved målet"
               value={targetLabel}
               size={5}
@@ -117,14 +162,72 @@ function LabelForm({
   );
 }
 
-/** Generisk UML-relation: lige linje, ender efter relationstypen og tekster. */
+const HIDE_DELAY = 300;
+
+/** Placeringen af værktøjslinjen: midt på linjen, skubbet væk fra navneteksten. */
+function toolbarPoint(g: RelationGeometry): Point {
+  const mid = {
+    x: (g.sourcePoint.x + g.targetPoint.x) / 2,
+    y: (g.sourcePoint.y + g.targetPoint.y) / 2,
+  };
+  const dx = mid.x - g.labelPoint.x;
+  const dy = mid.y - g.labelPoint.y;
+  const length = Math.hypot(dx, dy);
+  if (length < 0.5) return { x: mid.x, y: mid.y - 30 };
+  return { x: mid.x + (dx / length) * 30, y: mid.y + (dy / length) * 30 };
+}
+
+const at = (p: Point) => ({
+  transform: `translate(-50%, -50%) translate(${p.x}px, ${p.y}px)`,
+});
+
+/**
+ * Generisk UML-relation: lige linje, ender efter relationstypen og tekster.
+ * Med musen over linjen vises en lille værktøjslinje (redigér/slet) og
+ * pladser til manglende multipliciteter; tekster redigeres med ét klik.
+ */
 export function RelationEdge(props: DiagramEdgeProps) {
   const g = relationGeometry(props);
-  const className = ['uml-relation', props.selected ? 'uml-selected' : '']
+  const { editing, selected, onEdit, onDelete } = props;
+  const [hovered, setHovered] = useState(false);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const focusField = useRef<LabelField>('label');
+  const editable = g.labels !== 'none';
+  const all = g.labels === 'all';
+
+  useEffect(
+    () => () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    },
+    [],
+  );
+
+  const enter = () => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = null;
+    setHovered(true);
+  };
+  const leave = () => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setHovered(false), HIDE_DELAY);
+  };
+  const edit = (field: LabelField) => {
+    focusField.current = field;
+    setHovered(false);
+    onEdit();
+  };
+  const hover = { onMouseEnter: enter, onMouseLeave: leave };
+  const showTools = (hovered || selected) && !editing;
+  const keepFocus = (e: { preventDefault(): void; stopPropagation(): void }) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const className = ['uml-relation', selected ? 'uml-selected' : '', hovered ? 'uml-hovered' : '']
     .filter(Boolean)
     .join(' ');
   return (
-    <g className={className} data-testid="relation" data-relation-id={props.edge.id}>
+    <g className={className} data-testid="relation" data-relation-id={props.edge.id} {...hover}>
       <path className="uml-hit" d={g.linePath} />
       <path
         className="uml-line"
@@ -133,15 +236,96 @@ export function RelationEdge(props: DiagramEdgeProps) {
       />
       <Shape shape={g.sourceShape} />
       <Shape shape={g.targetShape} />
-      {!props.editing && (
+      {!editing && (
         <>
-          <Label text={g.label} x={g.labelPoint.x} y={g.labelPoint.y} />
-          <Label text={g.sourceLabel} x={g.sourceLabelPoint.x} y={g.sourceLabelPoint.y} small />
-          <Label text={g.targetLabel} x={g.targetLabelPoint.x} y={g.targetLabelPoint.y} small />
+          <Label
+            text={g.label}
+            point={g.labelPoint}
+            {...(editable ? { onClick: () => edit('label') } : {})}
+          />
+          <Label
+            text={g.sourceLabel}
+            point={g.sourceLabelPoint}
+            small
+            {...(all ? { onClick: () => edit('source') } : {})}
+          />
+          <Label
+            text={g.targetLabel}
+            point={g.targetLabelPoint}
+            small
+            {...(all ? { onClick: () => edit('target') } : {})}
+          />
         </>
       )}
-      {props.editing && g.labels !== 'none' && (
-        <LabelForm geometry={g} onCommit={props.onCommitText} onCancel={props.onCancelEdit} />
+      {editing && editable && (
+        <LabelForm
+          geometry={g}
+          focus={focusField.current}
+          onCommit={props.onCommitText}
+          onCancel={props.onCancelEdit}
+        />
+      )}
+      {showTools && (
+        <EdgeLabelRenderer>
+          <div
+            className="uml-edge-tools nodrag nopan"
+            role="toolbar"
+            aria-label="Relation"
+            style={at(toolbarPoint(g))}
+            {...hover}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            {editable && (
+              <button
+                type="button"
+                className="uml-edge-tool"
+                aria-label={all ? 'Redigér navn og multipliciteter' : 'Redigér tekst'}
+                title={all ? 'Navn og multipliciteter' : (g.labelCaption ?? 'Redigér tekst')}
+                onMouseDown={keepFocus}
+                onClick={() => edit('label')}
+              >
+                <Icon name="pencil" size={15} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="uml-edge-tool uml-edge-tool-danger"
+              aria-label="Slet relation"
+              title="Slet relation (Delete)"
+              onMouseDown={keepFocus}
+              onClick={() => {
+                setHovered(false);
+                onDelete();
+              }}
+            >
+              <Icon name="trash" size={15} />
+            </button>
+          </div>
+          {all &&
+            (
+              [
+                ['source', g.sourceLabel, g.sourceLabelPoint, 'Multiplicitet ved kilden'],
+                ['target', g.targetLabel, g.targetLabelPoint, 'Multiplicitet ved målet'],
+              ] as const
+            )
+              .filter(([, text]) => !text)
+              .map(([field, , point, label]) => (
+                <button
+                  key={field}
+                  type="button"
+                  className="uml-mult-slot nodrag nopan"
+                  aria-label={`Tilføj ${label.toLowerCase()}`}
+                  title={label}
+                  style={at(point)}
+                  {...hover}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onMouseDown={keepFocus}
+                  onClick={() => edit(field)}
+                >
+                  <Icon name="plus" size={11} />
+                </button>
+              ))}
+        </EdgeLabelRenderer>
       )}
     </g>
   );

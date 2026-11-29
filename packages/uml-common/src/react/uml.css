@@ -265,3 +265,78 @@
   border-radius: 4px;
   background: var(--dmx-bg);
 }
+
+/* Relationer: værktøjslinje ved musen, klikbare tekster og pladser til multipliciteter. */
+.uml-hovered .uml-line {
+  stroke-width: 2px;
+}
+
+.uml-label.uml-label-editable {
+  pointer-events: all;
+  cursor: text;
+}
+
+.uml-label.uml-label-editable:hover {
+  fill: var(--dmx-accent);
+  text-decoration: underline dotted;
+}
+
+.uml-edge-tools {
+  position: absolute;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--dmx-surface);
+  border: 1px solid var(--dmx-line-strong);
+  border-radius: 9px;
+  box-shadow: var(--dmx-shadow);
+  pointer-events: all;
+  z-index: 15;
+}
+
+.uml-edge-tool,
+.uml-mult-slot {
+  appearance: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.uml-edge-tool {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dmx-ink-2);
+}
+
+.uml-edge-tool:hover {
+  background: var(--dmx-hover);
+  color: var(--dmx-ink);
+}
+
+.uml-edge-tool-danger:hover {
+  background: color-mix(in srgb, var(--dmx-danger) 14%, transparent);
+  color: var(--dmx-danger);
+}
+
+.uml-mult-slot {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px dashed var(--dmx-line-strong);
+  background: var(--dmx-surface);
+  color: var(--dmx-muted);
+  pointer-events: all;
+  z-index: 14;
+}
+
+.uml-mult-slot:hover {
+  border-style: solid;
+  border-color: var(--dmx-accent);
+  color: var(--dmx-accent);
+}
