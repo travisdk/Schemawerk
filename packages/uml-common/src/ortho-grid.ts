@@ -10,11 +10,15 @@ import type { UsedSegment } from './route-usage';
  * når søgningen spørger, og huskes i typede arrays.
  */
 
+// Lokal kopi: en importeret binding kan være et egenskabsopslag (fx under vitest), og
+// værdien bruges i søgningens inderste løkke.
+const PAD = CLEARANCE;
+
 const strictlyInside = (r: Rect, x: number, y: number) =>
-  x > r.x - CLEARANCE + 0.01 &&
-  x < r.x + r.width + CLEARANCE - 0.01 &&
-  y > r.y - CLEARANCE + 0.01 &&
-  y < r.y + r.height + CLEARANCE - 0.01;
+  x > r.x - PAD + 0.01 &&
+  x < r.x + r.width + PAD - 0.01 &&
+  y > r.y - PAD + 0.01 &&
+  y < r.y + r.height + PAD - 0.01;
 
 const within = (r: Rect, x: number, y: number) =>
   x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height;

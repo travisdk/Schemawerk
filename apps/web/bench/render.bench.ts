@@ -30,14 +30,27 @@ async function load(page: Page, doc: SyntheticDocument) {
   });
 }
 
-/** En klasse der er tegnet lige nu (lærredet kan undlade at tegne noder uden for skærmen). */
+/**
+ * En klasse der er tegnet nær midten af lærredet, når tegningen har sat sig
+ * (lærredet tegner kun noder i og nær det synlige udsnit).
+ */
 function visibleClass(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const nodes = [...document.querySelectorAll('.react-flow__node')];
-    const middle = nodes[Math.floor(nodes.length / 2)];
-    const id = middle?.getAttribute('data-id');
-    if (!id) throw new Error('Ingen synlige noder');
-    return id;
+  return page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    for (let i = 0; i < 20; i++) await frame();
+    const canvas = document.querySelector('[data-testid="canvas"]')?.getBoundingClientRect();
+    if (!canvas) throw new Error('Intet lærred');
+    const cx = canvas.left + canvas.width / 2;
+    const cy = canvas.top + canvas.height / 2;
+    let best: { id: string; distance: number } | null = null;
+    for (const node of document.querySelectorAll('.react-flow__node')) {
+      const r = node.getBoundingClientRect();
+      const id = node.getAttribute('data-id');
+      const distance = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
+      if (id && (!best || distance < best.distance)) best = { id, distance };
+    }
+    if (!best) throw new Error('Ingen synlige noder');
+    return best.id;
   });
 }
 
@@ -75,7 +88,10 @@ for (const orthogonal of [false, true]) {
     await load(page, classDiagram(400, orthogonal));
     const id = await visibleClass(page);
     const times: number[] = [];
-    for (let i = 0; i < RUNS; i++) times.push(await moveAndPaint(page, id, i % 2 ? -20 : 20));
+    for (let i = 0; i < RUNS; i++) {
+      await page.locator(`.react-flow__node[data-id="${id}"]`).waitFor();
+      times.push(await moveAndPaint(page, id, i % 2 ? -20 : 20));
+    }
     results.push({
       group: 'Rendering i browseren (Chromium)',
       name: `Ændring til færdig rendering, ${name}`,
