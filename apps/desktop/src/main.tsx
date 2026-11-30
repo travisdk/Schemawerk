@@ -72,73 +72,43 @@ const nativeMenu = isMac;
 /** Kommandoer fra den native menu (se src-tauri/src/main.rs). */
 const MENU_EVENT = 'schemawerk://menu';
 
+/** Eksportér med typens første tekstformat, der opfylder betingelsen (hvis den har et). */
+function exportText(api: EditorApi, match: (id: string) => boolean): void {
+  const exporter = api.store.getState().type.textExports?.find((e) => match(e.id));
+  if (exporter) void api.exportAs(`text:${exporter.id}`);
+}
+
+/** Menukommandoer med fast id. */
+const COMMANDS: Record<string, (api: EditorApi) => void> = {
+  new: (api) => void api.newDocument(),
+  open: (api) => void api.open(),
+  save: (api) => void api.save(),
+  'save-as': (api) => void api.saveAs(),
+  'export-svg': (api) => void api.exportAs('svg'),
+  'export-png': (api) => void api.exportAs('png'),
+  // Den aktuelle types første tekstformat (Markdown for mind map, PlantUML/Mermaid for UML).
+  'export-text': (api) => exportText(api, () => true),
+  // ER-diagrammet: SQL i den første dialekt (de øvrige vælges i appens eksportmenu).
+  'export-sql': (api) => exportText(api, (id) => id.startsWith('sql-')),
+  'export-mermaid': (api) => exportText(api, (id) => id === 'mermaid'),
+  undo: (api) => api.undo(),
+  redo: (api) => api.redo(),
+  fit: (api) => api.fitToScreen(),
+  about: (api) => api.openAbout(),
+  preferences: (api) => api.openPreferences(),
+};
+
+/** Generiske kommandoer: menu-id'et bærer diagramtypens, importørens eller eksemplets id. */
+const PREFIXED: readonly [string, (api: EditorApi, id: string) => void][] = [
+  ['new-', (api, id) => void api.newDocument(id)],
+  ['import-', (api, id) => api.openImport(id)],
+  ['example-', (api, id) => void api.openExample(id)],
+];
+
 function runMenuCommand(api: EditorApi, id: string): void {
-  // Ny/importér er generiske: menu-id'et bærer diagramtypens eller importørens id.
-  if (id.startsWith('new-')) {
-    void api.newDocument(id.slice('new-'.length));
-    return;
-  }
-  if (id.startsWith('import-')) {
-    api.openImport(id.slice('import-'.length));
-    return;
-  }
-  if (id.startsWith('example-')) {
-    void api.openExample(id.slice('example-'.length));
-    return;
-  }
-  switch (id) {
-    case 'new':
-      void api.newDocument();
-      break;
-    case 'open':
-      void api.open();
-      break;
-    case 'save':
-      void api.save();
-      break;
-    case 'save-as':
-      void api.saveAs();
-      break;
-    case 'export-svg':
-      void api.exportAs('svg');
-      break;
-    case 'export-png':
-      void api.exportAs('png');
-      break;
-    case 'export-text': {
-      // Den aktuelle diagramtypes tekstformat (Markdown for mind map, PlantUML for UML).
-      const exporter = api.store.getState().type.textExports?.[0];
-      if (exporter) void api.exportAs(`text:${exporter.id}`);
-      break;
-    }
-    case 'export-sql': {
-      // ER-diagrammet: SQL i den første dialekt (de øvrige vælges i appens eksportmenu).
-      const exporter = api.store.getState().type.textExports?.find((e) => e.id.startsWith('sql-'));
-      if (exporter) void api.exportAs(`text:${exporter.id}`);
-      break;
-    }
-    case 'export-mermaid': {
-      // Mermaid findes for klasse, tilstand, aktivitet og sekvens.
-      const exporter = api.store.getState().type.textExports?.find((e) => e.id === 'mermaid');
-      if (exporter) void api.exportAs(`text:${exporter.id}`);
-      break;
-    }
-    case 'undo':
-      api.undo();
-      break;
-    case 'redo':
-      api.redo();
-      break;
-    case 'fit':
-      api.fitToScreen();
-      break;
-    case 'about':
-      api.openAbout();
-      break;
-    case 'preferences':
-      api.openPreferences();
-      break;
-  }
+  const prefixed = PREFIXED.find(([prefix]) => id.startsWith(prefix));
+  if (prefixed) prefixed[1](api, id.slice(prefixed[0].length));
+  else COMMANDS[id]?.(api);
 }
 
 function App() {

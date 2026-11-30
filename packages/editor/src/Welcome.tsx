@@ -23,19 +23,92 @@ export interface WelcomeProps {
   onPreferences?(): void;
 }
 
-/** Startskærm: vælg en diagramtype, åbn en fil eller importér fra tekst. */
-export function Welcome({
-  types,
+/** Et kort pr. diagramtype, der opretter et nyt dokument af typen. */
+function TypeCards({ types, onNew }: Pick<WelcomeProps, 'types' | 'onNew'>) {
+  return (
+    <div className="dmx-welcome-grid">
+      {types.map((type) => (
+        <button
+          key={type.id}
+          type="button"
+          className="dmx-welcome-card"
+          aria-label={type.displayName}
+          title={type.description}
+          onClick={() => onNew(type.id)}
+        >
+          <span className="dmx-welcome-icon" aria-hidden="true">
+            <Icon name={type.icon} size={22} />
+          </span>
+          <span className="dmx-welcome-card-text" aria-hidden="true">
+            <span className="dmx-welcome-card-title">{type.displayName}</span>
+            {type.description && (
+              <span className="dmx-welcome-card-description">{type.description}</span>
+            )}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Åbn en fil eller importér fra tekst. */
+function ExistingActions({
   importers,
-  examples = [],
   openShortcut,
-  onNew,
   onOpen,
   onImport,
-  onOpenExample,
+}: Pick<WelcomeProps, 'importers' | 'openShortcut' | 'onOpen' | 'onImport'>) {
+  return (
+    <div className="dmx-welcome-actions">
+      <button type="button" className="dmx-button dmx-welcome-action" onClick={onOpen}>
+        <Icon name="folder-open" />
+        {t('welcome.open')}
+        {openShortcut && <kbd className="dmx-menu-hint">{openShortcut}</kbd>}
+      </button>
+      {importers.length > 0 && (
+        <Menu
+          label={t('welcome.import')}
+          icon="upload"
+          title={t('welcome.importTitle')}
+          items={importers.map((imp) => ({
+            id: imp.id,
+            label: imp.label,
+            icon: 'list-tree',
+            hint: `.${imp.extensions[0] ?? 'txt'}`,
+            onSelect: () => onImport(imp.id),
+          }))}
+        />
+      )}
+    </div>
+  );
+}
+
+function WelcomeFooter({
   onAbout,
   onPreferences,
-}: WelcomeProps) {
+}: Pick<WelcomeProps, 'onAbout' | 'onPreferences'>) {
+  return (
+    <footer className="dmx-welcome-footer">
+      <span>{COPYRIGHT}</span>
+      <span className="dmx-welcome-footer-links">
+        {onPreferences && (
+          <button type="button" className="dmx-link-button" onClick={onPreferences}>
+            {t('welcome.settings')}
+          </button>
+        )}
+        {onAbout && (
+          <button type="button" className="dmx-link-button" onClick={onAbout}>
+            {t('welcome.about')}
+          </button>
+        )}
+      </span>
+    </footer>
+  );
+}
+
+/** Startskærm: vælg en diagramtype, åbn en fil, importér fra tekst eller åbn et eksempel. */
+export function Welcome(props: WelcomeProps) {
+  const { types, examples = [], onOpenExample } = props;
   const headingId = useId();
   return (
     <div className="dmx-welcome" role="region" aria-labelledby={headingId}>
@@ -51,71 +124,14 @@ export function Welcome({
             <p>{t('welcome.intro')}</p>
           </div>
         </div>
-
         <h2 className="dmx-welcome-section">{t('welcome.new')}</h2>
-        <div className="dmx-welcome-grid">
-          {types.map((type) => (
-            <button
-              key={type.id}
-              type="button"
-              className="dmx-welcome-card"
-              aria-label={type.displayName}
-              title={type.description}
-              onClick={() => onNew(type.id)}
-            >
-              <span className="dmx-welcome-icon" aria-hidden="true">
-                <Icon name={type.icon} size={22} />
-              </span>
-              <span className="dmx-welcome-card-text" aria-hidden="true">
-                <span className="dmx-welcome-card-title">{type.displayName}</span>
-                {type.description && (
-                  <span className="dmx-welcome-card-description">{type.description}</span>
-                )}
-              </span>
-            </button>
-          ))}
-        </div>
-
+        <TypeCards {...props} />
         <h2 className="dmx-welcome-section">{t('welcome.existing')}</h2>
-        <div className="dmx-welcome-actions">
-          <button type="button" className="dmx-button dmx-welcome-action" onClick={onOpen}>
-            <Icon name="folder-open" />
-            {t('welcome.open')}
-            {openShortcut && <kbd className="dmx-menu-hint">{openShortcut}</kbd>}
-          </button>
-          {importers.length > 0 && (
-            <Menu
-              label={t('welcome.import')}
-              icon="upload"
-              title={t('welcome.importTitle')}
-              items={importers.map((imp) => ({
-                id: imp.id,
-                label: imp.label,
-                icon: 'list-tree',
-                hint: `.${imp.extensions[0] ?? 'txt'}`,
-                onSelect: () => onImport(imp.id),
-              }))}
-            />
-          )}
-        </div>
+        <ExistingActions {...props} />
         {onOpenExample && (
           <WelcomeExamples types={types} examples={examples} onOpen={onOpenExample} />
         )}
-        <footer className="dmx-welcome-footer">
-          <span>{COPYRIGHT}</span>
-          <span className="dmx-welcome-footer-links">
-            {onPreferences && (
-              <button type="button" className="dmx-link-button" onClick={onPreferences}>
-                {t('welcome.settings')}
-              </button>
-            )}
-            {onAbout && (
-              <button type="button" className="dmx-link-button" onClick={onAbout}>
-                {t('welcome.about')}
-              </button>
-            )}
-          </span>
-        </footer>
+        <WelcomeFooter {...props} />
       </div>
     </div>
   );

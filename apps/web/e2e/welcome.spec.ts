@@ -117,7 +117,10 @@ test('velkomstpanelet er centreret, og toppen er synlig i et lavt vindue', async
   if (!box) throw new Error('Panel mangler');
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
   expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
-  expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(2);
+  // Lodret centreret når panelet er lavere end vinduet; ellers starter det øverst (med eksemplerne
+  // er det typisk højere end vinduet, og man ruller ned).
+  if (box.height < height) expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(2);
+  else expect(box.y).toBeGreaterThanOrEqual(0);
 
   await page.setViewportSize({ width: 900, height: 360 });
   const low = await panel.boundingBox();

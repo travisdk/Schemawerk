@@ -11,7 +11,7 @@ export { Icon } from './icons';
 export { isMac } from './platform-keys';
 export type { EditorStore, EditorState, EditorActions, EditingState, Notice } from './store';
 export { displayName, newDocument } from './file-actions';
-export type { ExportKind } from './file-actions';
+export type { ExportKind } from './export-actions';
 export type * from './platform';
 export type * from './types';
 export { activeLanguage, applyTheme, getPreferences } from './preferences';

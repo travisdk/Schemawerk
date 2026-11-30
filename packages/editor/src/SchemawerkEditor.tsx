@@ -23,15 +23,14 @@ import { independentIds, nudgeOffset, originsOf, shifted } from './group';
 import { EditorStoreContext, useEditor } from './context';
 import {
   displayName,
-  exportDocument,
   goHome,
   importText,
   newDocument,
   openDocument,
   openExample,
   saveDocument,
-  type ExportKind,
 } from './file-actions';
+import { exportDocument, type ExportKind } from './export-actions';
 import { AboutDialog, type AboutInfo } from './AboutDialog';
 import { ImportDialog } from './ImportDialog';
 import { PreferencesDialog } from './PreferencesDialog';

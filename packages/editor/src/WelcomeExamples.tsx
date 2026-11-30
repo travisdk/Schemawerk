@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useMemo } from 'react';
 import { exampleDocument, getLocale, type DiagramExample } from '@schemawerk/core';
-import { currentTheme } from './file-actions';
+import { currentTheme } from './export-actions';
 import './welcome-examples.css';
 import type { EditorDiagramType } from './types';
 import { t } from './messages';

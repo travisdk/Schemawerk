@@ -1,14 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import { createRegistry, handleKey, removeNode, serializeDocument } from '@schemawerk/core';
-import {
-  exportDocument,
-  goHome,
-  importText,
-  newDocument,
-  openDocument,
-  saveDocument,
-} from './file-actions';
+import { exportDocument } from './export-actions';
+import { goHome, importText, newDocument, openDocument, saveDocument } from './file-actions';
 import type { ExportRequest, FileFilter, PlatformServices, SaveRequest } from './platform';
 import { createEditorStore, isDirty, selectedIds } from './store';
 import { listType } from './test-type';

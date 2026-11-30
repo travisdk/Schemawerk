@@ -170,6 +170,22 @@ tilføjes uden at ændre kernen eller editoren.
   advarsel. Kardinaliteter udledes af fremmednøglens `NULL`/`UNIQUE`. SQL kan ikke udtrykke
   «én eller flere», relationstekster, kommentarer eller relationer uden fremmednøgle.
 
+## Eksempler
+
+Hver diagramtype har to indbyggede eksempler: et lille, der viser det grundlæggende, og et
+større med typens vigtigste funktioner (fx en webshop som klassediagram og som database, et
+bibliotekssystem som use cases, login med token som sekvensdiagram). De findes på dansk og
+engelsk og vises i brugerens sprog.
+
+- Eksemplerne åbnes fra velkomstskærmen (grupperet efter type, med forhåndsbillede), fra menuen
+  «Eksempler» i værktøjslinjen og på macOS fra Hjælp → Eksempler i den native menu.
+- Et eksempel åbnes altid som et nyt, unavngivet dokument; Gem beder om et filnavn.
+- Hver pakke leverer sine egne eksempler i `src/examples/`: kilden som tekst (Markdown, PlantUML
+  eller Mermaid) pr. sprog og det genererede `.swerk`-indhold ved siden af, så de virker ens på
+  web og desktop uden filadgang. Appen samler dem med `createExampleRegistry` (ikke et felt i
+  `DiagramType`). Ændres en kilde, opdateres indholdet med
+  `pnpm vitest run packages/<pakke>/src/examples -u`.
+
 ## Struktur
 
 ```
