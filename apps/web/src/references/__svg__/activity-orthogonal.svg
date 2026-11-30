@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="497" height="714" viewBox="-32 -112 497 714" font-family="&quot;Inter Variable&quot;, Inter, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif">
+<rect x="-32" y="-112" width="497" height="714" fill="#f7f8fa"/>
+<g data-node="n2">
+<rect x="16" y="-64" width="186" height="618" rx="10" fill="#ffffff" fill-opacity="0.5" stroke="#9aa4b2" stroke-width="1.2"/>
+<line x1="16" y1="-32" x2="202" y2="-32" stroke="#dde2e8" stroke-width="1"/>
+<text x="109" y="-48" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Salg</text>
+</g>
+<g data-node="n5">
+<rect x="240" y="-64" width="177" height="618" rx="10" fill="#ffffff" fill-opacity="0.5" stroke="#9aa4b2" stroke-width="1.2"/>
+<line x1="240" y1="-32" x2="417" y2="-32" stroke="#dde2e8" stroke-width="1"/>
+<text x="328.5" y="-48" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Lager</text>
+</g>
+<g data-node="n1">
+<circle cx="107" cy="11" r="11" fill="#4b5565"/>
+</g>
+<g data-node="n3">
+<rect x="48" y="88" width="122" height="40" rx="16" fill="#eef7f5" stroke="#9aa4b2" stroke-width="1.2"/>
+<text x="109" y="108" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#18202e">Modtag ordre</text>
+</g>
+<g data-node="n4">
+<path d="M 114 192 L 132 210 L 114 228 L 96 210 Z" fill="#eef7f5" stroke="#9aa4b2" stroke-width="1.2"/>
+</g>
+<g data-node="n6">
+<rect x="272" y="392" width="110" height="40" rx="16" fill="#eef7f5" stroke="#9aa4b2" stroke-width="1.2"/>
+<text x="327" y="412" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#18202e">Pak vare</text>
+</g>
+<g data-node="n7">
+<rect x="272" y="288" width="113" height="40" rx="16" fill="#eef7f5" stroke="#9aa4b2" stroke-width="1.2"/>
+<text x="328.5" y="308" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#18202e">Bestil hjem</text>
+</g>
+<g data-node="n8">
+<circle cx="333" cy="509" r="12.3" fill="#ffffff" stroke="#4b5565" stroke-width="1.4"/>
+<circle cx="333" cy="509" r="8" fill="#4b5565"/>
+</g>
+<g><path d="M 107 22 L 107 88" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 113.5 75 L 107 88 L 100.5 75" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
+<g><path d="M 114 128 L 114 192" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 120.5 179 L 114 192 L 107.5 179" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
+<g><path d="M 111 225 L 111 412 L 272 412" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 259 405.5 L 272 412 L 259 418.5" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="122.4" y="318.5" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">ja</text></g>
+<g><path d="M 117 225 L 117 308 L 272 308" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 259 301.5 L 272 308 L 259 314.5" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="194.5" y="294" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">nej</text></g>
+<g><path d="M 327 328 L 327 392" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 333.5 379 L 327 392 L 320.5 379" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
+<g><path d="M 333 432 L 333 496" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 339.5 483 L 333 496 L 326.5 483" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
+</svg>

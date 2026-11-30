@@ -155,6 +155,34 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)
 
+  bench:
+    dependencies:
+      '@schemawerk/core':
+        specifier: workspace:*
+        version: link:../packages/core
+      '@schemawerk/diagram-mindmap':
+        specifier: workspace:*
+        version: link:../packages/diagram-mindmap
+      '@schemawerk/diagram-uml-class':
+        specifier: workspace:*
+        version: link:../packages/diagram-uml-class
+      '@schemawerk/editor':
+        specifier: workspace:*
+        version: link:../packages/editor
+      '@schemawerk/uml-common':
+        specifier: workspace:*
+        version: link:../packages/uml-common
+    devDependencies:
+      '@types/node':
+        specifier: 24.10.13
+        version: 24.10.13
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@24.10.13)
+
   packages/core:
     devDependencies:
       typescript:

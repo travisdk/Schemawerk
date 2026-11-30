@@ -1,0 +1,71 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { test, type Page } from '@playwright/test';
+import { median, writeResults, type Measurement } from '../../../bench/src/measure';
+import { classDiagram, type SyntheticDocument } from '../../../bench/src/synthetic';
+
+/**
+ * Tid fra en ændring til færdig rendering i webappen (produktionsbuild,
+ * Chromium): en klasse flyttes via storen, og tiden måles til næste billede
+ * efter at nodens position er opdateret i DOM'en.
+ */
+const results: Measurement[] = [];
+const RUNS = 5;
+
+async function load(page: Page, doc: SyntheticDocument) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'UML class diagram', exact: true }).click();
+  await page.locator('[data-testid="diagram-node"]').first().waitFor();
+  await page.evaluate((json) => {
+    const api = window.schemawerk;
+    if (!api) throw new Error('Editor-API mangler');
+    api.store.getState().loadDocument(JSON.parse(json));
+  }, JSON.stringify(doc));
+  await page.locator('[data-node-id="c0"]').waitFor({ timeout: 600_000 });
+}
+
+/** Flytter klassen 20 punkter og måler til første billede med den nye position. */
+function moveAndPaint(page: Page, id: string, step: number): Promise<number> {
+  return page.evaluate(
+    ({ id, step }) =>
+      new Promise<number>((resolve, reject) => {
+        const api = window.schemawerk;
+        const element = document.querySelector(`.react-flow__node[data-id="${id}"]`);
+        if (!api || !(element instanceof HTMLElement)) return reject(new Error('Mangler node'));
+        const before = element.style.transform;
+        const state = api.store.getState();
+        const item = state.layout.nodes.get(id);
+        if (!item || !state.type.moveNode) return reject(new Error('Kan ikke flytte'));
+        const t0 = performance.now();
+        const effect = state.type.moveNode(state.context(), id, { x: item.x + step, y: item.y });
+        state.dispatch(effect);
+        const check = () => {
+          if (element.style.transform !== before) {
+            // Næste billede efter at DOM'en er opdateret, er det der vises.
+            requestAnimationFrame(() => setTimeout(() => resolve(performance.now() - t0), 0));
+          } else requestAnimationFrame(check);
+        };
+        check();
+      }),
+    { id, step },
+  );
+}
+
+for (const orthogonal of [false, true]) {
+  const name = `400 klasser, ${orthogonal ? 'rette vinkler' : 'lige linjer'}`;
+  test(`ændring til rendering, ${name}`, async ({ page }) => {
+    test.setTimeout(30 * 60_000);
+    await load(page, classDiagram(400, orthogonal));
+    const times: number[] = [];
+    for (let i = 0; i < RUNS; i++) times.push(await moveAndPaint(page, 'c210', i % 2 ? -20 : 20));
+    results.push({
+      group: 'Rendering i browseren (Chromium)',
+      name: `Ændring til færdig rendering, ${name}`,
+      median: median(times),
+      runs: times.length,
+    });
+  });
+}
+
+test.afterAll(() => {
+  writeResults(process.env.BENCH_BROWSER_OUT ?? '../../bench/.results/browser.json', results);
+});

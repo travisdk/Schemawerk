@@ -28,7 +28,8 @@
     "licenses:check": "node scripts/third-party-licenses.mjs --check",
     "headers:fix": "node scripts/copyright-headers.mjs --fix",
     "headers:check": "node scripts/copyright-headers.mjs --check",
-    "size:report": "node scripts/size-report.mjs"
+    "size:report": "node scripts/size-report.mjs",
+    "bench": "node scripts/bench.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

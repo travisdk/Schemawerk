@@ -13,3 +13,4 @@ apps/desktop/src-tauri/*.swerk
 apps/desktop/src-tauri/*.diagrammix
 .DS_Store
 *.tsbuildinfo
+bench/.results/
