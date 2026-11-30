@@ -2,7 +2,10 @@
 /* Schemawerk – rolig, moderne arbejdsflade. Temaet følger systemet. */
 :root {
   color-scheme: light dark;
-  --dmx-font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Platformens brugerfladeskrift; samme liste som FONT_FAMILY i core/src/text.ts. */
+  --dmx-font:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', 'Noto Sans',
+    Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
   --dmx-bg: #f5f6f8;
   --dmx-surface: #ffffff;
   --dmx-surface-2: #f0f2f5;
@@ -99,7 +102,6 @@ body {
   color: var(--dmx-ink);
   font-family: var(--dmx-font);
   font-size: 13.5px;
-  font-feature-settings: 'cv11', 'ss01';
 }
 
 .dmx-icon {

@@ -64,6 +64,18 @@ export interface CanvasHandle {
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 2.5;
 const FIT_MAX_ZOOM = 1.25;
+/** Tilpas til skærm runder zoom ned til hele trin, så teksten ikke skaleres med skæve faktorer. */
+const FIT_ZOOM_STEP = 0.05;
+
+/**
+ * Lærredets forskydning på hele pixel: tekst der ligger forskudt en brøkdel
+ * af en pixel, tegnes sløret (især i WebKit, som Tauri bruger).
+ */
+const crisp = (viewport: Viewport): Viewport => ({
+  x: Math.round(viewport.x),
+  y: Math.round(viewport.y),
+  zoom: viewport.zoom,
+});
 
 function editingFor(id: string, editing: EditingState | null) {
   if (editing?.nodeId !== id) return null;
@@ -321,23 +333,19 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
       const { bounds } = store.getState().layout;
       if (!el || el.clientWidth === 0) return;
       const padding = 48;
-      const zoom = Math.min(
-        FIT_MAX_ZOOM,
-        Math.max(
-          MIN_ZOOM,
-          Math.min(
-            (el.clientWidth - padding * 2) / Math.max(bounds.width, 1),
-            (el.clientHeight - padding * 2) / Math.max(bounds.height, 1),
-          ),
-        ),
+      const exact = Math.min(
+        (el.clientWidth - padding * 2) / Math.max(bounds.width, 1),
+        (el.clientHeight - padding * 2) / Math.max(bounds.height, 1),
       );
+      const stepped = Math.floor(exact / FIT_ZOOM_STEP + 1e-9) * FIT_ZOOM_STEP;
+      const zoom = Math.min(FIT_MAX_ZOOM, Math.max(MIN_ZOOM, stepped || exact));
       const cx = bounds.x + bounds.width / 2;
       const cy = bounds.y + bounds.height / 2;
-      const viewport = {
+      const viewport = crisp({
         x: el.clientWidth / 2 - cx * zoom,
         y: el.clientHeight / 2 - cy * zoom,
         zoom,
-      };
+      });
       void flow.setViewport(viewport, animate ? { duration: 250 } : undefined);
       updateViewport(viewport);
     },
@@ -676,7 +684,17 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         onConnectEnd={onConnectEnd}
         connectionLineComponent={ConnectionLine}
         onInit={(instance) => updateViewport(instance.getViewport())}
-        onMoveEnd={(_e, viewport) => updateViewport(viewport)}
+        onMoveEnd={(_e, viewport) => {
+          // Efter panorering og zoom: læg lærredet på hele pixel, så teksten er skarp, men
+          // kun hvis det står stille (en anden bevægelse, fx Tilpas, må ikke afbrydes).
+          const now = flow.getViewport();
+          const settled =
+            now.x === viewport.x && now.y === viewport.y && now.zoom === viewport.zoom;
+          const snapped = crisp(viewport);
+          const moved = snapped.x !== viewport.x || snapped.y !== viewport.y;
+          if (settled && moved) void flow.setViewport(snapped);
+          updateViewport(settled ? snapped : viewport);
+        }}
         nodesConnectable={connectable}
         nodesFocusable={false}
         edgesFocusable={false}

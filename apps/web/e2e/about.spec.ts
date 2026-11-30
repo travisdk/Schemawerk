@@ -18,7 +18,6 @@ test('Om-dialogen fra værktøjslinjen viser version, copyright og tredjepartsli
   const licenses = dialog.getByLabel('Third-party licenses');
   await expect(licenses).toContainText('Third-party software notices and licenses');
   await expect(licenses).toContainText('react-dom');
-  await expect(licenses).toContainText('SIL OPEN FONT LICENSE');
 
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);

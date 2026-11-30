@@ -8,6 +8,9 @@ import { build, EXAMPLES, types } from './examples';
  * ydelsesarbejdet i fase 2; en ændring her betyder, at tegningen (fx
  * linjeføringen) har flyttet sig, og skal begrundes.
  *
+ * 30.11.2026: referencerne er opdateret, fordi skriften blev skiftet fra Inter til
+ * platformens systemskrift; kun font-family-attributten ændrede sig.
+ *
  * Opdatér bevidst med `pnpm vitest run apps/web/src/references/svg-references.test.ts -u`.
  */
 describe('SVG-referencer', () => {

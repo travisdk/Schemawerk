@@ -7,10 +7,15 @@ export interface FontSpec {
 /** Måler tekstbredde i pixels. Editoren leverer en præcis måler (canvas); kernen et estimat. */
 export type TextMeasurer = (text: string, font: FontSpec) => number;
 
-/** Fælles skrifttype, så måling, visning og eksport bruger det samme. */
-/** Inter følger med editoren (@fontsource-variable/inter); resten er reserver, fx i eksporteret SVG. */
+/**
+ * Fælles skrifttype, så måling, visning og eksport bruger det samme:
+ * platformens egen brugerfladeskrift (SF Pro på macOS, Segoe UI på Windows,
+ * brugerens valgte skrift på Linux). Systemskrifter er hintede og tegnes
+ * skarpt på skærme med almindelig opløsning, hvad en medfølgende webfont uden
+ * hinting ikke gør. Samme liste står som --dmx-font i editorens styles.css.
+ */
 export const FONT_FAMILY =
-  '"Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif';
 
 export function cssFont(font: FontSpec): string {
   return `${font.weight} ${font.size}px ${FONT_FAMILY}`;
