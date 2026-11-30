@@ -8,7 +8,13 @@ import {
   type ElementStyle,
   type JsonObject,
 } from './model';
-import { isJsonValue, isPlainObject, validateStructure, type ValidationIssue } from './validation';
+import {
+  errorsOf,
+  isJsonValue,
+  isPlainObject,
+  validateStructure,
+  type ValidationIssue,
+} from './validation';
 import { t } from './messages';
 
 export const FILE_FORMAT = 'schemawerk';
@@ -243,8 +249,8 @@ export function parseDocument(
         ],
       };
     }
-    const typeIssues = type.validate(document);
-    if (typeIssues.length > 0) return { ok: false, errors: typeIssues };
+    const typeErrors = errorsOf(type.validate(document));
+    if (typeErrors.length > 0) return { ok: false, errors: typeErrors };
   }
   return version === CURRENT_SCHEMA_VERSION
     ? { ok: true, document }

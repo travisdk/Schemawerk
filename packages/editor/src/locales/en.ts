@@ -90,6 +90,7 @@ export const en = {
   'notice.exportedAs': 'Exported as {format}',
   'notice.exportFailed': 'Export failed: {message}',
   'notice.importFailed': 'Import failed: {message}',
+  'notice.importWarnings': 'Imported with {count} warning(s). First: {first}',
   'confirm.discard': 'The document has unsaved changes. Do you want to discard them?',
   'file.documentFilter': 'Schemawerk document',
   'error.rasterize': 'The SVG could not be rasterized',

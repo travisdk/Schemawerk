@@ -1,10 +1,9 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { estimateTextWidth, type Point, type Rect } from '@schemawerk/core';
 import { add, center, direction, distance, normal, round2 } from './geometry';
+import { endShape, pathOf, type EndShape, type EndStyle } from './end-shapes';
 
-/** Hvordan en relations ende tegnes. */
-export type EndStyle =
-  'none' | 'arrow' | 'filled-arrow' | 'triangle' | 'diamond' | 'filled-diamond';
+export { endShape, type CrowsFoot, type EndShape, type EndStyle } from './end-shapes';
 
 /** Hvilke tekster en relation kan bære. */
 export type LabelMode = 'none' | 'name' | 'all';
@@ -25,12 +24,6 @@ export interface RelationLabels {
   readonly targetLabel: string;
 }
 
-export interface EndShape {
-  /** SVG-sti for pilespids/rombe ("" for ingen). */
-  readonly path: string;
-  readonly fill: 'none' | 'background' | 'stroke';
-}
-
 /** Alt der skal til for at tegne en relation; bruges både af React og af SVG-eksport. */
 export interface RelationGeometry extends RelationStyle, RelationLabels {
   /** Linjen (afkortet så den ikke stikker ind i trekanter og romber). */
@@ -48,78 +41,6 @@ export interface RelationGeometry extends RelationStyle, RelationLabels {
 
 /** Linjeføring: lige linje eller vandrette/lodrette stykker med rette vinkler. */
 export type Routing = 'straight' | 'orthogonal';
-
-const ARROW = { length: 13, half: 6.5 };
-const TRIANGLE = { length: 15, half: 8 };
-const DIAMOND = { length: 22, half: 7 };
-
-function pathOf(points: readonly Point[], close: boolean): string {
-  const [first, ...rest] = points;
-  if (!first) return '';
-  const body = rest.map((p) => `L ${round2(p.x)} ${round2(p.y)}`).join(' ');
-  return `M ${round2(first.x)} ${round2(first.y)} ${body}${close ? ' Z' : ''}`;
-}
-
-/**
- * Tegner en ende ved spidsen `tip`, hvor `dir` peger fra linjen ind mod spidsen.
- * Returnerer formen og hvor selve linjen skal stoppe.
- */
-export function endShape(
-  style: EndStyle,
-  tip: Point,
-  dir: Point,
-): { shape: EndShape; lineEnd: Point } {
-  const n = normal(dir);
-  switch (style) {
-    case 'arrow': {
-      const base = add(tip, dir, -ARROW.length);
-      return {
-        shape: {
-          path: pathOf([add(base, n, ARROW.half), tip, add(base, n, -ARROW.half)], false),
-          fill: 'none',
-        },
-        lineEnd: tip,
-      };
-    }
-    case 'filled-arrow': {
-      const base = add(tip, dir, -ARROW.length);
-      return {
-        shape: {
-          path: pathOf(
-            [tip, add(base, n, ARROW.half * 0.85), add(base, n, -ARROW.half * 0.85)],
-            true,
-          ),
-          fill: 'stroke',
-        },
-        lineEnd: base,
-      };
-    }
-    case 'triangle': {
-      const base = add(tip, dir, -TRIANGLE.length);
-      return {
-        shape: {
-          path: pathOf([tip, add(base, n, TRIANGLE.half), add(base, n, -TRIANGLE.half)], true),
-          fill: 'background',
-        },
-        lineEnd: base,
-      };
-    }
-    case 'diamond':
-    case 'filled-diamond': {
-      const mid = add(tip, dir, -DIAMOND.length / 2);
-      const back = add(tip, dir, -DIAMOND.length);
-      return {
-        shape: {
-          path: pathOf([tip, add(mid, n, DIAMOND.half), back, add(mid, n, -DIAMOND.half)], true),
-          fill: style === 'diamond' ? 'background' : 'stroke',
-        },
-        lineEnd: back,
-      };
-    }
-    default:
-      return { shape: { path: '', fill: 'none' }, lineEnd: tip };
-  }
-}
 
 /** En nodes omrids; kanter klippes til den faktiske form. */
 export interface Outline extends Rect {

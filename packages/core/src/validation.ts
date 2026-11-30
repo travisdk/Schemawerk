@@ -6,7 +6,13 @@ export interface ValidationIssue {
   /** JSON-sti-agtig placering, fx "nodes[2].text". */
   readonly path: string;
   readonly message: string;
+  /** En advarsel forhindrer ikke, at dokumentet åbnes (standard: fejl). */
+  readonly severity?: 'warning';
 }
+
+/** Kun fejlene (advarsler fraregnet). */
+export const errorsOf = (issues: readonly ValidationIssue[]) =>
+  issues.filter((issue) => issue.severity !== 'warning');
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

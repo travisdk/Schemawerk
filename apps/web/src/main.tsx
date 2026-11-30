@@ -2,6 +2,7 @@
 import { StrictMode, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createRegistry } from '@schemawerk/core';
+import { erDiagramType } from '@schemawerk/diagram-er/react';
 import { mindMapDiagramType } from '@schemawerk/diagram-mindmap/react';
 import { umlActivityDiagramType } from '@schemawerk/diagram-uml-activity/react';
 import { umlClassDiagramType } from '@schemawerk/diagram-uml-class/react';
@@ -36,6 +37,7 @@ const registry = createRegistry([
   umlStateDiagramType,
   umlActivityDiagramType,
   umlSequenceDiagramType,
+  erDiagramType,
 ]);
 const platform = createWebPlatform();
 const restored = loadAutosave(registry);

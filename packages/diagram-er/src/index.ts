@@ -1,0 +1,17 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+// Offentligt API: det apps og andre pakker bruger. Tests importerer fra filerne direkte.
+export {
+  CARDINALITIES,
+  ENTITY_NODE,
+  ER_TYPE_ID,
+  IDENTIFYING,
+  NON_IDENTIFYING,
+  type Cardinality,
+} from './constants';
+export type { Attribute, EntitySpec } from './entity';
+export { createErType } from './type';
+export { fromMermaidEr, toMermaidEr } from './mermaid';
+export { fromPlantUmlEr, toPlantUmlEr } from './plantuml';
+export { fromSql } from './sql/import';
+export { toSql } from './sql/export';
+export { detectDialect, SQL_DIALECTS, type SqlDialect } from './sql/dialect';

@@ -247,4 +247,67 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     assert.equal(readFileSync(legacyPath, 'utf8'), legacyText);
     await waitFor('filnavn .swerk', async () => (await state()).fileName === 'gammel.swerk');
   });
+
+  it('ER-diagram: entiteter, attributter og relation; gemmes, åbnes og eksporteres til SQL', async () => {
+    await start("newDocument('er')");
+    await waitFor('ER-diagram', async () => (await state()).nodes[0]?.type === 'er.entity');
+    // Ny entitet via værktøjslinjen; indhold via editoren (samme kommandoer som formularen).
+    await session.click(await session.find('button', 'New entity'));
+    await session.execute(
+      `const s = window.schemawerk.store.getState();
+       s.commitEdit('orders\\nid: int PK');
+       const t = window.schemawerk.store.getState();
+       const [a, b] = t.doc.nodes;
+       t.dispatch({ command: t.type.editText(t.context(), a.id, 'customer\\nid: int PK\\nemail: varchar(255) UQ NN') });
+       const u = window.schemawerk.store.getState();
+       const edge = u.type.connect(u.context(), b.id, a.id, 'er.non-identifying');
+       u.dispatch(edge);
+       const v = window.schemawerk.store.getState();
+       const fk = v.type.actions.find((x) => x.id === 'add-foreign-key');
+       v.dispatch(fk.run({ ...v.context(), selection: edge.select }));
+       return true;`,
+    );
+    const built = await waitFor('ER-indhold', async () => {
+      const s = await state();
+      return s.edges.length === 1 && s.nodes.some((n) => n.text === 'orders') ? s : null;
+    });
+    const orders = built.nodes.find((n) => n.text === 'orders');
+    assert.deepEqual(
+      (orders?.data.attributes as { name: string }[]).map((a) => a.name),
+      ['id', 'customer_id'],
+    );
+    assert.ok(await session.find('.er-entity-header', 'customer'));
+
+    const path = join(DIR, 'shop.swerk');
+    let known = x11.windows(pid);
+    await start('saveAs()');
+    await chooseFile(pid, known, path, 'save');
+    await waitFor('gemt ER-fil', () => existsSync(path));
+    assert.equal(JSON.parse(readFileSync(path, 'utf8')).diagramType, 'er');
+
+    await start("newDocument('mindmap')");
+    await waitFor('mind map', async () => (await state()).nodes[0]?.type === 'mindmap.root');
+    known = x11.windows(pid);
+    await start('open()');
+    await chooseFile(pid, known, path, 'open');
+    const opened = await waitFor('åbnet ER-fil', async () => {
+      const s = await state();
+      return s.fileName === 'shop.swerk' ? s : null;
+    });
+    assert.deepEqual(opened.nodes, built.nodes);
+
+    const sql = join(DIR, 'shop.sql');
+    known = x11.windows(pid);
+    await start("exportAs('text:sql-postgresql')");
+    await chooseFile(pid, known, sql, 'save');
+    const text = await waitFor('SQL-fil', () => existsSync(sql) && readFileSync(sql, 'utf8'));
+    assert.match(
+      text,
+      /CREATE TABLE customer \(\n {2}id int NOT NULL,\n {2}email varchar\(255\) NOT NULL UNIQUE,/,
+    );
+    assert.match(
+      text,
+      /ALTER TABLE orders ADD CONSTRAINT fk_orders_customer_id FOREIGN KEY \(customer_id\) REFERENCES customer \(id\);/,
+    );
+  });
 });

@@ -14,3 +14,4 @@ export {
   routeCacheStats,
   type OrthoRouteCache,
 } from './ortho-router';
+export * from './edge-label';

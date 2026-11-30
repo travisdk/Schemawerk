@@ -1,0 +1,69 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Entiteter bruger de fælles UML-farver (--uml-*) fra uml-common/react/uml.css. */
+.er-entity {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  background: var(--uml-surface);
+  border: 1.2px solid var(--uml-border);
+  border-radius: 8px;
+  box-shadow: var(--uml-shadow);
+  color: var(--dmx-ink);
+}
+
+.er-entity-selected {
+  border-color: var(--dmx-focus);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--dmx-focus) 22%, transparent),
+    var(--uml-shadow);
+}
+
+.er-entity-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: var(--uml-header);
+  border-bottom: 1px solid var(--uml-border);
+  border-radius: 7px 7px 0 0;
+  white-space: nowrap;
+}
+
+.er-entity-warning {
+  position: absolute;
+  right: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: color-mix(in srgb, #d97706 18%, transparent);
+  color: #b45309;
+  font: 700 11px/16px var(--dmx-font);
+  text-align: center;
+}
+
+.er-entity-body {
+  padding-top: 4px;
+}
+
+.er-attribute {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.er-key {
+  flex: none;
+  color: var(--dmx-muted);
+}
+
+.er-name {
+  flex: 1 1 auto;
+}
+
+.er-type {
+  flex: none;
+  margin-left: 16px;
+  color: var(--dmx-muted);
+}

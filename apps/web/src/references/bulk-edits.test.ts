@@ -15,7 +15,7 @@ import {
 import { build, EXAMPLES, types } from './examples';
 
 /**
- * Flyt og slet mange elementer i alle seks diagramtyper: typens egen
+ * Flyt og slet mange elementer i alle diagramtyper: typens egen
  * kapabilitet (eller standardimplementeringen) giver ét undo-trin, og undo
  * og redo genskaber dokumentet præcist. Sletning giver det samme som at tage
  * elementerne ét ad gangen; ved flytning lander hvert element dér, det blev
@@ -29,6 +29,7 @@ const SAMPLES = [
   'state-straight',
   'activity-straight',
   'sequence',
+  'er-straight',
 ];
 
 function sample(name: string): { type: DiagramType; doc: DiagramDocument } {
@@ -125,7 +126,7 @@ describe.each(SAMPLES)('flyt og slet mange: %s', (name) => {
       expect(Math.abs((item?.y ?? 0) - (target?.y ?? 0))).toBeLessThanOrEqual(10);
     }
     // Uden rammer i spil giver det samme som at flytte dem én ad gangen.
-    if (name === 'class-straight') {
+    if (name === 'class-straight' || name === 'er-straight') {
       const oneByOne = moveElements(plain(type), ctx, moves, relayout, 'Flyt');
       expect(oneByOne?.command?.apply(doc).doc).toEqual(after);
     }

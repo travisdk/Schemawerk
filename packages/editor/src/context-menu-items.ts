@@ -123,9 +123,10 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
     });
   }
 
-  if (single && !isEdge(single)) {
+  if (single) {
+    // For en relation kun de handlinger der gælder den (fx kardinalitet i ER-diagrammer).
     const actions = (state.type.actions ?? []).filter(
-      (a) => a.menu === 'element' || a.menu === 'both',
+      (a) => (a.menu === 'element' || a.menu === 'both') && (!isEdge(single) || a.isEnabled(ctx)),
     );
     items = items.concat(group(actionItems(state, actions, ctx, null), items));
   }

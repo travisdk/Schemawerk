@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import {
+  importResult,
   applyEffect,
   handleKey,
   parseDocument,
@@ -163,6 +164,6 @@ describe('træk og slip, indsæt og farve', () => {
     const doc = docFromOutline(o('Rod', o('A', o('A1'))));
     const md = type.textExports?.[0]?.export(doc) ?? '';
     const imported = type.textImports?.[0]?.import(md);
-    expect(imported && type.textExports?.[0]?.export(imported)).toBe(md);
+    expect(imported && type.textExports?.[0]?.export(importResult(imported).document)).toBe(md);
   });
 });

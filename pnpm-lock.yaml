@@ -38,6 +38,9 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@schemawerk/diagram-er':
+        specifier: workspace:*
+        version: link:../../packages/diagram-er
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
         version: link:../../packages/diagram-mindmap
@@ -102,6 +105,9 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@schemawerk/diagram-er':
+        specifier: workspace:*
+        version: link:../../packages/diagram-er
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
         version: link:../../packages/diagram-mindmap
@@ -185,6 +191,34 @@ importers:
 
   packages/core:
     devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@24.10.13)
+
+  packages/diagram-er:
+    dependencies:
+      '@schemawerk/core':
+        specifier: workspace:*
+        version: link:../core
+      '@schemawerk/uml-common':
+        specifier: workspace:*
+        version: link:../uml-common
+    devDependencies:
+      '@schemawerk/editor':
+        specifier: workspace:*
+        version: link:../editor
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@xyflow/react':
+        specifier: 12.12.1
+        version: 12.12.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
       typescript:
         specifier: 5.9.3
         version: 5.9.3

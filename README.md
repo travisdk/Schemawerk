@@ -1,8 +1,8 @@
 # Schemawerk
 
 Schemawerk er et diagramværktøj, der kører både som webapp og som desktop-app ud fra den samme
-kodebase. Diagramtyperne er **mind map** og UML-diagrammerne **klasse**, **use case**,
-**tilstand**, **aktivitet** og **sekvens**. Arkitekturen er lavet, så nye diagramtyper kan
+kodebase. Diagramtyperne er **mind map**, UML-diagrammerne **klasse**, **use case**,
+**tilstand**, **aktivitet** og **sekvens**, og **ER-diagrammer** til databaser. Arkitekturen er lavet, så nye diagramtyper kan
 tilføjes uden at ændre kernen eller editoren.
 
 ## Funktioner i mind map
@@ -141,6 +141,35 @@ tilføjes uden at ændre kernen eller editoren.
   `+`/`-`-aktiveringer og implicitte deltagere; noter, `autonumber`, `rect` og `box` ignoreres.
   `;` og `#` i tekster skrives som `#59;`/`#35;`.
 
+## Funktioner i ER-diagram
+
+- **Entiteter** med navn og attributter. Hver attribut har navn, datatype, primærnøgle (PK),
+  fremmednøgle (FK), unik (UQ), påkrævet eller valgfri (vises med `?`) og en standardværdi.
+  `Enter`/`F2` eller dobbeltklik åbner formularen med én linje pr. attribut i formen
+  `navn: type PK FK UQ NN = standard -- kommentar`. Entitets- og attributnavne holdes unikke;
+  en entitet uden primærnøgle får en advarsel (og kan stadig gemmes og åbnes).
+- **Relationer** i crow's foot-notation med kardinalitet i begge ender (præcis én, nul eller én,
+  én eller flere, nul eller flere), identificerende (optrukket) eller ikke-identificerende
+  (stiplet), og en tekst. Kardinalitet, type og linjeføring (lige eller rette vinkler) vælges i
+  værktøjslinjen eller relationens højreklikmenu.
+- **Fremmednøgler** knyttes til relationen («Tilføj fremmednøgle» laver dem ud fra målets
+  primærnøgler). Slettes fremmednøglen, slettes relationen også; omdøbes den, følger relationen
+  med. Slettes relationen, bliver kolonnen stående uden kobling.
+- Som de andre UML-typer: tastatur, undo/redo, flervalg, kopiér og indsæt, højreklikmenu og
+  «Arrangér» (forældre over børn).
+- **Mermaid** (`erDiagram`): attributter med `PK`/`FK`/`UK` og kommentarer, relationer med
+  `||`, `|o`, `}|`, `}o` og `--`/`..`. Påkrævet/valgfri og standardværdier kan ikke udtrykkes;
+  ved import kobles fremmednøgler ud fra navnene (`customer_id` → CUSTOMER).
+- **PlantUML** (IE-notation): `entity`-blokke med `*` for påkrævet, `<<PK>>`/`<<FK>>`/`<<UQ>>`,
+  `= standard` og en `--`-linje efter primærnøglerne; samme crow's foot-pile som Mermaid.
+- **SQL DDL** i **SQL Server**, **PostgreSQL** og **SQLite**: eksporten (én post pr. dialekt i
+  «Eksportér») laver `CREATE TABLE` med typer, `NOT NULL`, `DEFAULT`, `UNIQUE` og
+  `PRIMARY KEY`; fremmednøgler som `ALTER TABLE … ADD CONSTRAINT` (i SQLite inde i
+  `CREATE TABLE`). Importen læser `CREATE TABLE` og `ALTER TABLE … ADD CONSTRAINT`, genkender
+  dialekten (den står i titlen) og springer andre sætninger, kommentarer og `GO` over med en
+  advarsel. Kardinaliteter udledes af fremmednøglens `NULL`/`UNIQUE`. SQL kan ikke udtrykke
+  «én eller flere», relationstekster, kommentarer eller relationer uden fremmednøgle.
+
 ## Struktur
 
 ```
@@ -166,6 +195,9 @@ packages/
   diagram-uml-sequence/ Sekvensdiagrammet: deltagere, automatisk layout med livslinjer,
                     beskeder i tidsorden, aktiveringsbjælker, rammer (fragmenter),
                     PlantUML, Mermaid og SVG.
+  diagram-er/       ER-diagrammet: entiteter med attributter, crow's foot-relationer og
+                    fremmednøgler; Mermaid, PlantUML og SQL (egen lexer/parser, tre dialekter).
+                    Følger fase 4-skabelonen: selection, actions, keyboard, type, arrange.
   editor/           React-editoren: lærred (React Flow), værktøjslinje, tastatur, Zustand-store
                     og PlatformServices-interfacet. Kender hverken web eller Tauri.
 apps/

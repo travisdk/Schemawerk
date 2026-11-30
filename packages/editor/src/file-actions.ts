@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
   FILE_EXTENSION,
+  importResult,
   isLegacyFileName,
   OPENABLE_EXTENSIONS,
   parseDocument,
@@ -254,7 +255,13 @@ export async function importText(
     const importer = type.textImports?.find((i) => i.id === importerId);
     if (!importer) continue;
     try {
-      state.loadDocument(importer.import(text), { name: null, ref: null, dirty: true });
+      const { document, warnings } = importResult(importer.import(text));
+      state.loadDocument(document, { name: null, ref: null, dirty: true });
+      if (warnings.length > 0)
+        state.notify(
+          'info',
+          t('notice.importWarnings', { count: warnings.length, first: warnings[0] ?? '' }),
+        );
       return true;
     } catch (error) {
       state.notify('error', t('notice.importFailed', { message: errorText(error) }));

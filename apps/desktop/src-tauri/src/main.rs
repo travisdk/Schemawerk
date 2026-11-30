@@ -32,6 +32,7 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>, language: &str) -> tauri::Result<M
         .item(&item(app, "export-png", tx.export_png, None)?)
         .item(&item(app, "export-text", tx.export_text, None)?)
         .item(&item(app, "export-mermaid", tx.export_mermaid, None)?)
+        .item(&item(app, "export-sql", tx.export_sql, None)?)
         .build()?;
 
     let file = SubmenuBuilder::new(app, tx.file)
@@ -42,6 +43,7 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>, language: &str) -> tauri::Result<M
         .item(&item(app, "new-uml-state", tx.new_uml_state, None)?)
         .item(&item(app, "new-uml-activity", tx.new_uml_activity, None)?)
         .item(&item(app, "new-uml-sequence", tx.new_uml_sequence, None)?)
+        .item(&item(app, "new-er", tx.new_er, None)?)
         .item(&item(app, "open", tx.open, Some("CmdOrCtrl+O"))?)
         .separator()
         .item(&item(app, "save", tx.save, Some("CmdOrCtrl+S"))?)
@@ -100,6 +102,14 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>, language: &str) -> tauri::Result<M
             app,
             "import-mermaid-sequence",
             tx.import_mermaid_sequence,
+            None,
+        )?)
+        .item(&item(app, "import-sql", tx.import_sql, None)?)
+        .item(&item(app, "import-mermaid-er", tx.import_mermaid_er, None)?)
+        .item(&item(
+            app,
+            "import-plantuml-er",
+            tx.import_plantuml_er,
             None,
         )?)
         .separator()

@@ -1,0 +1,57 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { cssFont } from '@schemawerk/core';
+import type { DiagramNodeProps } from '@schemawerk/editor';
+import { useClickedField } from '@schemawerk/uml-common/react';
+import { ENTITY_STYLE, entityNodeData } from '../layout';
+import { t } from '../messages';
+import { AttributeRow } from './AttributeRow';
+import { EntityForm } from './EntityForm';
+
+/** En entitet: navnet øverst (med en advarsel uden primærnøgle), derefter attributterne. */
+export function EntityNode(props: DiagramNodeProps) {
+  const { node, layout, selected, editing, onCommitText, onCancelEdit } = props;
+  const clicked = useClickedField();
+  const d = entityNodeData(layout);
+  const noKey = d.attributes.length > 0 && !d.attributes.some((a) => a.pk);
+  const focus = clicked.recent();
+  return (
+    <div
+      className={selected ? 'er-entity er-entity-selected' : 'er-entity'}
+      onPointerDownCapture={clicked.onPointerDownCapture}
+    >
+      <div
+        className="er-entity-header"
+        data-focus="field:name"
+        style={{ height: ENTITY_STYLE.headerHeight, font: cssFont(ENTITY_STYLE.name) }}
+      >
+        {d.name}
+        {noKey && (
+          <span
+            className="er-entity-warning"
+            title={t('node.noPrimaryKey')}
+            role="img"
+            aria-label={t('node.noPrimaryKey')}
+          >
+            !
+          </span>
+        )}
+      </div>
+      <div className="er-entity-body" data-focus="list:attributes">
+        {d.attributes.map((a, i) => (
+          <AttributeRow key={i} attribute={a} index={i} />
+        ))}
+      </div>
+      {editing && (
+        <EntityForm
+          name={node.text}
+          attributes={d.attributes}
+          {...(focus ? { focus } : {})}
+          {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}
+          minWidth={Math.max(320, layout.width + 12)}
+          onCommit={onCommitText}
+          onCancel={onCancelEdit}
+        />
+      )}
+    </div>
+  );
+}

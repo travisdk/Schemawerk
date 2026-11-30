@@ -141,6 +141,15 @@ export function copyElements(doc: DiagramDocument, ids: readonly string[]): Diag
   return { diagramType: doc.diagramType, nodes, edges, styles };
 }
 
+/** Indlejrede referencer (fx en ER-attributs relation) peger også på kopierne. */
+function remapIds(value: JsonValue, ids: ReadonlyMap<string, string>): JsonValue {
+  if (typeof value === 'string') return ids.get(value) ?? value;
+  if (Array.isArray(value)) return value.map((v) => remapIds(v, ids));
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, remapIds(v, ids)]));
+  return value;
+}
+
 /**
  * Indsæt: nye id'er, positioner forskudt med `offset`. Referencer i data til
  * kopierede noder (fx en use cases system) peger på kopierne; referencer til
@@ -161,7 +170,7 @@ export function pasteElements(
     for (const [key, value] of Object.entries(data)) {
       if (typeof value === 'string' && ids.has(value)) result[key] = ids.get(value) ?? value;
       else if (typeof value === 'string' && /^n_/.test(value) && !existing.has(value)) continue;
-      else result[key] = value;
+      else result[key] = remapIds(value, ids);
     }
     // Forskydningen snappes for sig, så gentagne indsættelser rykker lige langt hver gang.
     if (isFiniteNumber(result.x)) result.x = snap(result.x + snap(offset.x));

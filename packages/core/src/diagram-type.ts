@@ -116,12 +116,24 @@ export interface TextExport {
   export(doc: DiagramDocument): string;
 }
 
+/** Et importeret dokument med advarsler om det, der ikke kunne læses (fx ignorerede sætninger). */
+export interface ImportResult {
+  readonly document: DiagramDocument;
+  readonly warnings: readonly string[];
+}
+
 export interface TextImport {
   readonly id: string;
   readonly label: string;
   readonly extensions: readonly string[];
   readonly placeholder?: string;
-  import(text: string): DiagramDocument;
+  /** Kaster ved tekst der slet ikke kan læses; kan returnere advarsler for det, der blev sprunget over. */
+  import(text: string): DiagramDocument | ImportResult;
+}
+
+/** Ensretter en importørs svar til dokument + advarsler. */
+export function importResult(value: DiagramDocument | ImportResult): ImportResult {
+  return 'document' in value ? value : { document: value, warnings: [] };
 }
 
 export interface ColorChoice {

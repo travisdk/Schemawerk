@@ -6,6 +6,7 @@ import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { ask } from '@tauri-apps/plugin-dialog';
 import { createRegistry } from '@schemawerk/core';
+import { erDiagramType } from '@schemawerk/diagram-er/react';
 import { mindMapDiagramType } from '@schemawerk/diagram-mindmap/react';
 import { umlActivityDiagramType } from '@schemawerk/diagram-uml-activity/react';
 import { umlClassDiagramType } from '@schemawerk/diagram-uml-class/react';
@@ -41,6 +42,7 @@ const registry = createRegistry([
   umlStateDiagramType,
   umlActivityDiagramType,
   umlSequenceDiagramType,
+  erDiagramType,
 ]);
 const platform = createTauriPlatform();
 /**
@@ -53,27 +55,18 @@ const nativeMenu = isMac;
 const MENU_EVENT = 'schemawerk://menu';
 
 function runMenuCommand(api: EditorApi, id: string): void {
+  // Ny/importér er generiske: menu-id'et bærer diagramtypens eller importørens id.
+  if (id.startsWith('new-')) {
+    void api.newDocument(id.slice('new-'.length));
+    return;
+  }
+  if (id.startsWith('import-')) {
+    api.openImport(id.slice('import-'.length));
+    return;
+  }
   switch (id) {
     case 'new':
       void api.newDocument();
-      break;
-    case 'new-mindmap':
-      void api.newDocument('mindmap');
-      break;
-    case 'new-uml-class':
-      void api.newDocument('uml-class');
-      break;
-    case 'new-uml-usecase':
-      void api.newDocument('uml-usecase');
-      break;
-    case 'new-uml-state':
-      void api.newDocument('uml-state');
-      break;
-    case 'new-uml-activity':
-      void api.newDocument('uml-activity');
-      break;
-    case 'new-uml-sequence':
-      void api.newDocument('uml-sequence');
       break;
     case 'open':
       void api.open();
@@ -96,39 +89,18 @@ function runMenuCommand(api: EditorApi, id: string): void {
       if (exporter) void api.exportAs(`text:${exporter.id}`);
       break;
     }
+    case 'export-sql': {
+      // ER-diagrammet: SQL i den første dialekt (de øvrige vælges i appens eksportmenu).
+      const exporter = api.store.getState().type.textExports?.find((e) => e.id.startsWith('sql-'));
+      if (exporter) void api.exportAs(`text:${exporter.id}`);
+      break;
+    }
     case 'export-mermaid': {
       // Mermaid findes for klasse, tilstand, aktivitet og sekvens.
       const exporter = api.store.getState().type.textExports?.find((e) => e.id === 'mermaid');
       if (exporter) void api.exportAs(`text:${exporter.id}`);
       break;
     }
-    case 'import-markdown':
-      api.openImport('markdown');
-      break;
-    case 'import-plantuml':
-      api.openImport('plantuml');
-      break;
-    case 'import-plantuml-usecase':
-      api.openImport('plantuml-usecase');
-      break;
-    case 'import-plantuml-state':
-      api.openImport('plantuml-state');
-      break;
-    case 'import-mermaid-activity':
-      api.openImport('mermaid-activity');
-      break;
-    case 'import-plantuml-sequence':
-      api.openImport('plantuml-sequence');
-      break;
-    case 'import-mermaid-class':
-      api.openImport('mermaid-class');
-      break;
-    case 'import-mermaid-state':
-      api.openImport('mermaid-state');
-      break;
-    case 'import-mermaid-sequence':
-      api.openImport('mermaid-sequence');
-      break;
     case 'undo':
       api.undo();
       break;

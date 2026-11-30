@@ -1,6 +1,12 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 // Bevidst over 250 linjer: filen er mest eksempeltekster (data) til testene, samlet ét sted.
-import type { DiagramDocument, DiagramType, JsonValue } from '@schemawerk/core';
+import {
+  importResult,
+  type DiagramDocument,
+  type DiagramType,
+  type JsonValue,
+} from '@schemawerk/core';
+import { createErType } from '@schemawerk/diagram-er';
 import { createMindMapType } from '@schemawerk/diagram-mindmap';
 import { createUmlActivityType } from '@schemawerk/diagram-uml-activity';
 import { createUmlClassType } from '@schemawerk/diagram-uml-class';
@@ -175,6 +181,34 @@ const SEQUENCE = lines(
   '@enduml',
 );
 
+const ER = lines(
+  'erDiagram',
+  '  CUSTOMER ||--o{ ORDERS : places',
+  '  ORDERS ||--|{ ORDER_LINE : contains',
+  '  PRODUCT ||..o{ ORDER_LINE : "appears in"',
+  '  CUSTOMER |o..o| LOYALTY_CARD : holds',
+  '  CUSTOMER {',
+  '    int id PK',
+  '    string email UK "login"',
+  '  }',
+  '  ORDERS {',
+  '    int id PK',
+  '    int customer_id FK',
+  '    date placed',
+  '  }',
+  '  ORDER_LINE {',
+  '    int order_id PK, FK',
+  '    int line_no PK',
+  '    int product_id FK',
+  '  }',
+  '  PRODUCT {',
+  '    string sku PK',
+  '  }',
+  '  LOYALTY_CARD {',
+  '    int customer_id PK, FK',
+  '  }',
+);
+
 /** Flytter klassen med navnet `name` til (x, y), så linjer skal finde vej om den. */
 const placeClass =
   (name: string, x: number, y: number) =>
@@ -234,6 +268,8 @@ export const EXAMPLES: readonly Example[] = [
     orthogonal: true,
   },
   { name: 'sequence', type: 'uml-sequence', importer: 'plantuml-sequence', text: SEQUENCE },
+  { name: 'er-straight', type: 'er', importer: 'mermaid-er', text: ER },
+  { name: 'er-orthogonal', type: 'er', importer: 'mermaid-er', text: ER, orthogonal: true },
 ];
 
 export const types: Record<string, DiagramType> = Object.fromEntries(
@@ -244,6 +280,7 @@ export const types: Record<string, DiagramType> = Object.fromEntries(
     createUmlStateType({}),
     createUmlActivityType({}),
     createUmlSequenceType({}),
+    createErType({}),
   ].map((type) => [type.id, type]),
 );
 
@@ -281,7 +318,7 @@ export function build(example: Example): DiagramDocument {
   const type = types[example.type];
   const importer = type?.textImports?.find((i) => i.id === example.importer);
   if (!type || !importer) throw new Error(`Mangler importør ${example.importer}`);
-  const doc = stableIds(importer.import(example.text));
+  const doc = stableIds(importResult(importer.import(example.text)).document);
   const edited = example.edit ? example.edit(doc) : doc;
   return example.orthogonal
     ? { ...edited, styles: { ...edited.styles, '@document': { routing: 'orthogonal' } } }

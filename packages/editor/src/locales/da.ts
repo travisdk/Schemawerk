@@ -83,6 +83,7 @@ export const da: Translation<typeof en> = {
   'notice.exportedAs': 'Eksporteret som {format}',
   'notice.exportFailed': 'Eksport mislykkedes: {message}',
   'notice.importFailed': 'Import mislykkedes: {message}',
+  'notice.importWarnings': 'Importeret med {count} advarsel(er). Første: {first}',
   'confirm.discard': 'Dokumentet har ændringer der ikke er gemt. Vil du kassere dem?',
   'file.documentFilter': 'Schemawerk-dokument',
   'error.rasterize': 'SVG kunne ikke rasteriseres',
