@@ -1,5 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramDocument } from '@schemawerk/core';
+import type { DiagramDocument, DiagramType, JsonValue } from '@schemawerk/core';
+import { createMindMapType } from '@schemawerk/diagram-mindmap';
+import { createUmlActivityType } from '@schemawerk/diagram-uml-activity';
+import { createUmlClassType } from '@schemawerk/diagram-uml-class';
+import { createUmlSequenceType } from '@schemawerk/diagram-uml-sequence';
+import { createUmlStateType } from '@schemawerk/diagram-uml-state';
+import { createUmlUseCaseType } from '@schemawerk/diagram-uml-usecase';
+
+/** Repræsentative eksempeldokumenter for alle seks diagramtyper (til SVG-referencer og tests). */
 
 /** Et eksempeldokument til SVG-referencerne, beskrevet som tekst til en importør. */
 export interface Example {
@@ -226,3 +234,55 @@ export const EXAMPLES: readonly Example[] = [
   },
   { name: 'sequence', type: 'uml-sequence', importer: 'plantuml-sequence', text: SEQUENCE },
 ];
+
+export const types: Record<string, DiagramType> = Object.fromEntries(
+  [
+    createMindMapType({}),
+    createUmlClassType({}),
+    createUmlUseCaseType({}),
+    createUmlStateType({}),
+    createUmlActivityType({}),
+    createUmlSequenceType({}),
+  ].map((type) => [type.id, type]),
+);
+
+/** Erstatter tilfældige id'er med faste (n1, n2 … / e1, e2 …), også hvor data henviser til dem. */
+function stableIds(doc: DiagramDocument): DiagramDocument {
+  const ids = new Map<string, string>();
+  doc.nodes.forEach((n, i) => ids.set(n.id, `n${i + 1}`));
+  doc.edges.forEach((e, i) => ids.set(e.id, `e${i + 1}`));
+  const remap = (value: JsonValue): JsonValue => {
+    if (typeof value === 'string') return ids.get(value) ?? value;
+    if (Array.isArray(value)) return value.map(remap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, remap(v)]));
+    return value;
+  };
+  const id = (old: string) => ids.get(old) ?? old;
+  return {
+    ...doc,
+    id: 'reference',
+    nodes: doc.nodes.map((n) => ({ ...n, id: id(n.id), data: remap(n.data) as typeof n.data })),
+    edges: doc.edges.map((e) => ({
+      ...e,
+      id: id(e.id),
+      source: id(e.source),
+      target: id(e.target),
+      data: remap(e.data) as typeof e.data,
+    })),
+    styles: Object.fromEntries(
+      Object.entries(doc.styles).map(([k, v]) => [id(k), remap(v) as typeof v]),
+    ),
+  };
+}
+
+export function build(example: Example): DiagramDocument {
+  const type = types[example.type];
+  const importer = type?.textImports?.find((i) => i.id === example.importer);
+  if (!type || !importer) throw new Error(`Mangler importør ${example.importer}`);
+  const doc = stableIds(importer.import(example.text));
+  const edited = example.edit ? example.edit(doc) : doc;
+  return example.orthogonal
+    ? { ...edited, styles: { ...edited.styles, '@document': { routing: 'orthogonal' } } }
+    : edited;
+}

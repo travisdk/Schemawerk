@@ -39,7 +39,7 @@ import {
   USECASE_NODE,
   USECASE_RELATIONS,
 } from './constants';
-import { layoutUseCaseDiagram, measureUseCaseNode, SYSTEM_STYLE } from './layout';
+import { layoutUseCaseDiagram, measureUseCaseNode, SYSTEM_STYLE, systemOf } from './layout';
 import { fromPlantUmlUseCase, toPlantUmlUseCase } from './plantuml';
 import { renderUseCaseSvg } from './svg';
 import { validateUseCaseDiagram } from './validate';
@@ -118,7 +118,10 @@ function moveEffect(ctx: EditorContext, id: string, to: Point): EditorEffect | n
 const bulkEdits = {
   moveElements: bulkMove((doc, layout, id, to) => moveElement(doc, id, to, layout), {
     layout: (doc) => layoutUseCaseDiagram(doc),
-    isContainer: (doc, id) => doc.nodes.some((n) => n.id === id && n.type === SYSTEM_NODE),
+    contents: (doc, id) =>
+      doc.nodes.some((n) => n.id === id && n.type === SYSTEM_NODE)
+        ? doc.nodes.filter((n) => systemOf(n) === id).map((n) => n.id)
+        : null,
   }),
   deleteElements: bulkDelete((doc, _layout, id) => deleteUseCaseElement(doc, id)),
 };

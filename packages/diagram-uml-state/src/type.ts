@@ -119,7 +119,10 @@ const moveState: MoveHandler = (ctx, id, to) => {
 const bulkEdits = {
   moveElements: bulkMove(moveStateElement, {
     layout: (doc) => layoutStateDiagram(doc),
-    isContainer: (doc, id) => hasChildren(stateTree(doc), id),
+    contents: (doc, id) => {
+      const tree = stateTree(doc);
+      return hasChildren(tree, id) ? descendantsOf(tree, id) : null;
+    },
   }),
   deleteElements: bulkDelete(deleteStateElement),
 };

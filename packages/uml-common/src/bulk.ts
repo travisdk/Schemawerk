@@ -35,21 +35,31 @@ export type ElementDelete = (
 export interface BulkMoveOptions {
   /** Typens layout, til at genberegne efter rammer (der flytter deres indhold med). */
   readonly layout: (doc: DiagramDocument) => LayoutResult;
-  /** Er noden en ramme om andre (systemgrænse, svømmebane, sammensat tilstand)? */
-  readonly isContainer?: (doc: DiagramDocument, id: string) => boolean;
+  /**
+   * Indholdet af en ramme (systemgrænse, svømmebane, sammensat tilstand), som
+   * flytter med den; null hvis noden ikke er en ramme.
+   */
+  readonly contents?: (doc: DiagramDocument, id: string) => readonly string[] | null;
 }
 
 /**
  * Flytter mange elementer med typens enkeltflytning. Rammer flyttes først,
  * hver med et nyt layout bagefter (de flytter indhold og ændrer hvor andre
- * lander); alle øvrige flyttes derefter mod ét fælles layout.
+ * lander); alle øvrige flyttes derefter mod ét fælles layout. Indhold af en
+ * flyttet ramme flyttes ikke igen, så intet flyttes to gange.
  */
 export function bulkMove(move: ElementMove, options: BulkMoveOptions) {
   return (ctx: EditorContext, moves: ReadonlyMap<string, Point>): EditorEffect | null => {
     let doc = ctx.doc;
     let layout = ctx.layout;
     const commands: Command[] = [];
-    const isContainer = (id: string) => options.isContainer?.(ctx.doc, id) ?? false;
+    const contents = new Map<string, readonly string[]>();
+    for (const id of moves.keys()) {
+      const inside = options.contents?.(ctx.doc, id);
+      if (inside) contents.set(id, inside);
+    }
+    const carried = new Set([...contents.values()].flat());
+    const isContainer = (id: string) => contents.has(id);
     const apply = (id: string, to: Point) => {
       if (!doc.nodes.some((n) => n.id === id)) return false;
       const command = move(doc, layout, id, to);
@@ -61,7 +71,7 @@ export function bulkMove(move: ElementMove, options: BulkMoveOptions) {
     for (const [id, to] of moves) {
       if (isContainer(id) && apply(id, to)) layout = options.layout(doc);
     }
-    for (const [id, to] of moves) if (!isContainer(id)) apply(id, to);
+    for (const [id, to] of moves) if (!isContainer(id) && !carried.has(id)) apply(id, to);
     return commands.length > 0 ? { command: composite(t('command.move'), commands) } : null;
   };
 }

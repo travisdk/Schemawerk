@@ -8,4 +8,9 @@ export * from './svg';
 export * from './type-kit';
 export * from './mermaid';
 export * from './bulk';
-export { clearRouteCache, RouteCache } from './ortho-router';
+export {
+  clearRouteCache,
+  createRouteCache,
+  routeCacheStats,
+  type OrthoRouteCache,
+} from './ortho-router';

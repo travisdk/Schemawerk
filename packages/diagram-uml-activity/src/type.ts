@@ -130,7 +130,10 @@ function moveEffect(ctx: EditorContext, id: string, to: Point): EditorEffect | n
 const bulkEdits = {
   moveElements: bulkMove((doc, layout, id, to) => moveActivityElement(doc, id, to, layout), {
     layout: (doc) => layoutActivityDiagram(doc),
-    isContainer: (doc, id) => doc.nodes.some((n) => n.id === id && n.type === LANE_NODE),
+    contents: (doc, id) =>
+      doc.nodes.some((n) => n.id === id && n.type === LANE_NODE)
+        ? doc.nodes.filter((n) => laneOf(n) === id).map((n) => n.id)
+        : null,
   }),
   deleteElements: bulkDelete((doc, _layout, id) => deleteActivityElement(doc, id)),
 };

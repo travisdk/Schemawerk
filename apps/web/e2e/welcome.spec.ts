@@ -167,6 +167,8 @@ test('Startside med ugemte ændringer spørger først og glemmer autosave', asyn
 test('autosave fra før omdøbningen flyttes til den nye nøgle og gendannes', async ({ page }) => {
   // Et autosave-dokument i det gamle format under den gamle nøgle.
   await page.goto('/');
+  // Editor-API'et sættes, når appen er monteret; vent på det (ellers et kapløb på en travl maskine).
+  await page.waitForFunction(() => window.schemawerk !== undefined);
   const old = await page.evaluate(() => {
     const api = window.schemawerk;
     if (!api) throw new Error('Editor-API mangler');

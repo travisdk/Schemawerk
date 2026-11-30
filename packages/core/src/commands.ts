@@ -1,4 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+// Bevidst over 250 linjer: filen samler kernens primitive kommandoer, som hører sammen
+// (samme hjælpere, samme invers-mønster); en opdeling ville sprede ét ansvar.
 import type {
   DiagramDocument,
   DiagramEdge,

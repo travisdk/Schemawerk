@@ -41,27 +41,31 @@ export class StateHeap {
     if (keys.length === 0) return -1;
     const top = states[0] ?? -1;
     this.cost = costs[0] ?? 0;
-    const lastKey = keys.pop() ?? 0;
-    const lastState = states.pop() ?? 0;
-    const lastCost = costs.pop() ?? 0;
-    const n = keys.length;
-    if (n > 0) {
-      let i = 0;
-      for (;;) {
-        const l = 2 * i + 1;
-        if (l >= n) break;
-        const r = l + 1;
-        const m = r < n && (keys[r] ?? 0) < (keys[l] ?? 0) ? r : l;
-        if ((keys[m] ?? 0) >= lastKey) break;
-        keys[i] = keys[m] ?? 0;
-        states[i] = states[m] ?? 0;
-        costs[i] = costs[m] ?? 0;
-        i = m;
-      }
-      keys[i] = lastKey;
-      states[i] = lastState;
-      costs[i] = lastCost;
-    }
+    const key = keys.pop() ?? 0;
+    const state = states.pop() ?? 0;
+    const cost = costs.pop() ?? 0;
+    if (keys.length > 0) this.siftDown(key, state, cost);
     return top;
+  }
+
+  /** Lægger (key, state, cost) i roden og lader det synke til sin plads. */
+  private siftDown(key: number, state: number, cost: number): void {
+    const { keys, states, costs } = this;
+    const n = keys.length;
+    let i = 0;
+    for (;;) {
+      const l = 2 * i + 1;
+      if (l >= n) break;
+      const r = l + 1;
+      const m = r < n && (keys[r] ?? 0) < (keys[l] ?? 0) ? r : l;
+      if ((keys[m] ?? 0) >= key) break;
+      keys[i] = keys[m] ?? 0;
+      states[i] = states[m] ?? 0;
+      costs[i] = costs[m] ?? 0;
+      i = m;
+    }
+    keys[i] = key;
+    states[i] = state;
+    costs[i] = cost;
   }
 }

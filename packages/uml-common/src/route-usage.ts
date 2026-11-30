@@ -114,10 +114,14 @@ export class SegmentUsage {
   }
 
   /**
-   * De brugte stykker der rører udsnittet, og en hash af dem der ikke
-   * afhænger af rækkefølgen (til cachens nøgle).
+   * De brugte stykker der rører udsnittet og som `relevant` godtager (fx kun
+   * stykker i søgningens gitter), og en hash af dem der ikke afhænger af
+   * rækkefølgen (til cachens nøgle).
    */
-  inRegion(region: Rect): { used: UsedSegment[]; digest: string } {
+  inRegion(
+    region: Rect,
+    relevant: (a: Point, b: Point) => boolean,
+  ): { used: UsedSegment[]; digest: string } {
     const used: UsedSegment[] = [];
     let sum1 = 0;
     let sum2 = 0;
@@ -126,6 +130,7 @@ export class SegmentUsage {
     const y0 = region.y;
     const y1 = region.y + region.height;
     const visit = (entry: Entry) => {
+      if (!relevant(entry.a, entry.b)) return;
       used.push({ a: entry.a, b: entry.b, count: entry.count });
       sum1 = (sum1 + Math.imul(entry.h1 ^ entry.count, 0x01000193)) >>> 0;
       sum2 = (sum2 + Math.imul(entry.h2 + entry.count, 0x5bd1e995)) >>> 0;

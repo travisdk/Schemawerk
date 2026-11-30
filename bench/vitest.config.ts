@@ -1,11 +1,15 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { defineProject } from 'vitest/config';
+import { defineConfig } from 'vitest/config';
 
-/** Regressionstests for ydelse (en del af pnpm verify). */
-export default defineProject({
+/**
+ * Regressionstests for ydelse (pnpm test:perf, en del af pnpm verify). De kører
+ * for sig selv og én fil ad gangen, så andre tests ikke forstyrrer tidsmålingerne.
+ */
+export default defineConfig({
   test: {
-    name: 'bench',
+    root: 'bench',
     setupFiles: ['../vitest.setup.ts'],
+    fileParallelism: false,
     environment: 'node',
     include: ['src/**/*.test.ts'],
     testTimeout: 60_000,

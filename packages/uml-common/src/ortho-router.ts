@@ -1,6 +1,14 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { Point, Rect } from '@schemawerk/core';
-import { CLEARANCE, OUT, search, type Port, type SearchResult, type Side } from './ortho-search';
+import {
+  candidatePorts,
+  distributePorts,
+  type Chosen,
+  type OrthoEdge,
+  type ShapedRect,
+} from './ortho-ports';
+import { gridLinesFor, isGridSegment } from './ortho-grid';
+import { CLEARANCE, search, type Port, type SearchResult } from './ortho-search';
 import { ObstacleIndex } from './obstacle-index';
 import { Hasher, RouteCache } from './route-cache';
 import { SegmentUsage } from './route-usage';
@@ -19,62 +27,10 @@ import { SegmentUsage } from './route-usage';
 export { CLEARANCE } from './ortho-search';
 export type { Side } from './ortho-search';
 
-export interface OrthoEdge {
-  readonly id: string;
-  readonly source: string;
-  readonly target: string;
-}
+export type { OrthoEdge } from './ortho-ports';
 
-type ShapedRect = Rect & { readonly shape?: string };
-
-const SIDES: readonly Side[] = ['top', 'right', 'bottom', 'left'];
 /** Udsnittets første margen omkring forbindelsens to noder; ganges op, hvis der ingen vej er. */
 const MARGIN = 160;
-/** Afstand mellem lige forbindelser der ellers ville ligge oven i hinanden. */
-const PARALLEL_GAP = 16;
-
-const isVerticalSide = (side: Side) => side === 'left' || side === 'right';
-
-/** Punktet på en side ved en given koordinat langs siden (y for venstre/højre, x for top/bund). */
-function portPoint(rect: Rect, side: Side, along: number): Point {
-  switch (side) {
-    case 'top':
-      return { x: along, y: rect.y };
-    case 'bottom':
-      return { x: along, y: rect.y + rect.height };
-    case 'left':
-      return { x: rect.x, y: along };
-    case 'right':
-      return { x: rect.x + rect.width, y: along };
-  }
-}
-
-const midAlong = (rect: Rect, side: Side) =>
-  isVerticalSide(side) ? rect.y + rect.height / 2 : rect.x + rect.width / 2;
-
-function makePort(rect: Rect, side: Side, along: number): Port {
-  const point = portPoint(rect, side, along);
-  const out = OUT[side];
-  return {
-    side,
-    point,
-    stub: { x: point.x + out.x * CLEARANCE, y: point.y + out.y * CLEARANCE },
-  };
-}
-
-/** Mulige tilslutningspunkter: midt på hver side, og ud for den anden node hvor de overlapper. */
-function candidatePorts(rect: Rect, other: Rect): Port[] {
-  const ports = SIDES.map((side) => makePort(rect, side, midAlong(rect, side)));
-  const x0 = Math.max(rect.x, other.x) + 8;
-  const x1 = Math.min(rect.x + rect.width, other.x + other.width) - 8;
-  if (x1 >= x0)
-    for (const side of ['top', 'bottom'] as const) ports.push(makePort(rect, side, (x0 + x1) / 2));
-  const y0 = Math.max(rect.y, other.y) + 8;
-  const y1 = Math.min(rect.y + rect.height, other.y + other.height) - 8;
-  if (y1 >= y0)
-    for (const side of ['left', 'right'] as const) ports.push(makePort(rect, side, (y0 + y1) / 2));
-  return ports;
-}
 
 /** Fjerner punkter der ligger på linje med naboerne, og dubletter. */
 export function simplify(points: readonly Point[]): Point[] {
@@ -120,7 +76,18 @@ const covers = (outer: Rect, inner: Rect) =>
 const NO_PATH = 'none' as const;
 type Cached = SearchResult | typeof NO_PATH;
 
-const sharedCache = new RouteCache<Cached>();
+/** Cachen for linjeføringen med rette vinkler (se RouteCache). */
+export type OrthoRouteCache = RouteCache<Cached>;
+
+/** En ny, tom cache (fx til tests eller et separat dokument). */
+export const createRouteCache = (limit?: number): OrthoRouteCache => new RouteCache<Cached>(limit);
+
+const sharedCache = createRouteCache();
+
+/** Den fælles caches tællere (genbrugte og nye søgninger) og størrelse. */
+export function routeCacheStats(): { hits: number; misses: number; size: number } {
+  return { hits: sharedCache.hits, misses: sharedCache.misses, size: sharedCache.size };
+}
 
 /** Tømmer den fælles cache (fx før en måling af et koldt layout). */
 export function clearRouteCache(): void {
@@ -145,7 +112,7 @@ export interface RouteRequest {
 }
 
 /** Søger i et udsnit omkring enderne; udvider det, til en vej findes eller alt er med. */
-function routeLocally(request: RouteRequest, cache: RouteCache<Cached>): SearchResult | null {
+function routeLocally(request: RouteRequest, cache: OrthoRouteCache): SearchResult | null {
   const { obstacles: everything, open, ends, starts, goals, usage } = request;
   const ports = new Hasher();
   for (const p of [...starts, null, ...goals])
@@ -157,102 +124,64 @@ function routeLocally(request: RouteRequest, cache: RouteCache<Cached>): SearchR
     const obstacles = complete ? everything.all(open) : everything.index.query(region, open);
     const hash = new Hasher().rect(region);
     for (const r of obstacles) hash.rect(r);
-    const nearby = usage?.inRegion(region);
+    // Kun brugte stykker der præcis er stykker i dette gitter, kan påvirke søgningen;
+    // derfor indgår kun de i nøglen (så fjerne ændringer ikke tvinger en ny søgning).
+    const lines = gridLinesFor(obstacles, [...starts, ...goals]);
+    const nearby = usage?.inRegion(region, (a, b) => isGridSegment(lines, a, b));
     const key = `${ports.digest()}|${hash.digest()}|${obstacles.length}|${nearby?.digest ?? ''}`;
     const found = cache.get(
       key,
-      () => search(obstacles, region, starts, goals, nearby?.used ?? []) ?? NO_PATH,
+      () => search(obstacles, region, lines, starts, goals, nearby?.used ?? []) ?? NO_PATH,
     );
     if (found !== NO_PATH) return found;
     if (complete) return null;
   }
 }
 
-interface Chosen {
-  readonly start: Port;
-  readonly goal: Port;
-  readonly straight: boolean;
+/** Det en runde skal bruge: noderne, forhindringerne og hvordan én forbindelse søges. */
+interface Round {
+  readonly rects: ReadonlyMap<string, ShapedRect>;
+  route(
+    edge: OrthoEdge,
+    starts: readonly Port[],
+    goals: readonly Port[],
+    usage: SegmentUsage | null,
+  ): SearchResult | null;
 }
 
-/** Fordeler tilslutningspunkterne pr. side, sorteret efter den anden ende. */
-function distributePorts(
-  edges: readonly OrthoEdge[],
-  rects: ReadonlyMap<string, ShapedRect>,
-  first: ReadonlyMap<string, Chosen>,
-): Map<string, { start?: Port; goal?: Port }> {
-  interface Entry {
-    readonly edge: OrthoEdge;
-    readonly end: 'start' | 'goal';
-    readonly key: number;
-    readonly straight: boolean;
-  }
-  const bySide = new Map<string, { rect: ShapedRect; side: Side; entries: Entry[] }>();
+/** Første runde: vælger sider (og punkter) for hver forbindelse uden hensyn til de andre. */
+function chooseSides(edges: readonly OrthoEdge[], round: Round): Map<string, Chosen> {
+  const first = new Map<string, Chosen>();
   for (const edge of edges) {
-    const chosen = first.get(edge.id);
-    if (!chosen) continue;
-    for (const end of ['start', 'goal'] as const) {
-      const nodeId = end === 'start' ? edge.source : edge.target;
-      const otherId = end === 'start' ? edge.target : edge.source;
-      const rect = rects.get(nodeId);
-      const other = rects.get(otherId);
-      if (!rect || !other) continue;
-      const side = chosen[end].side;
-      const key = `${nodeId}\u0000${side}`;
-      const bucket = bySide.get(key) ?? { rect, side, entries: [] };
-      bucket.entries.push({
-        edge,
-        end,
-        key: isVerticalSide(side) ? other.y + other.height / 2 : other.x + other.width / 2,
-        straight: chosen.straight,
-      });
-      bySide.set(key, bucket);
-    }
+    const source = round.rects.get(edge.source);
+    const target = round.rects.get(edge.target);
+    if (!source || !target) continue;
+    const starts = candidatePorts(source, target);
+    const found = round.route(edge, starts, candidatePorts(target, source), null);
+    if (!found) continue;
+    const straight = simplify(found.points).length === 2;
+    first.set(edge.id, { start: found.start, goal: found.goal, straight });
   }
-  const fixed = new Map<string, { start?: Port; goal?: Port }>();
-  for (const { rect, side, entries } of bySide.values()) {
-    entries.sort((a, b) => a.key - b.key || a.edge.id.localeCompare(b.edge.id));
-    for (const [id, end, port] of sidePorts(rect, side, entries, first))
-      fixed.set(id, { ...fixed.get(id), [end]: port });
-  }
-  return fixed;
+  return first;
 }
 
-/** Punkterne på én side af en node, i samme rækkefølge som `entries`. */
-function sidePorts(
-  rect: ShapedRect,
-  side: Side,
-  entries: readonly { edge: OrthoEdge; end: 'start' | 'goal'; straight: boolean }[],
-  first: ReadonlyMap<string, Chosen>,
-): [string, 'start' | 'goal', Port][] {
-  // Runde figurer (ellipser, romber) bruger kun sidens midterste halvdel.
-  const round = rect.shape !== undefined && rect.shape !== 'rect';
-  const full = isVerticalSide(side) ? rect.height : rect.width;
-  const start = (isVerticalSide(side) ? rect.y : rect.x) + (round ? full / 4 : 0);
-  const length = round ? full / 2 : full;
-  // Lige forbindelser der deler punkt (fx A → B og B → A), lægges side om side;
-  // rækkefølgen efter id er den samme i begge ender, så de forbliver lige.
-  const along = (p: Point) => (isVerticalSide(side) ? p.y : p.x);
-  const shared = new Map<number, string[]>();
-  for (const entry of entries) {
-    const chosen = first.get(entry.edge.id);
-    if (!chosen || !entry.straight || entries.length === 1) continue;
-    const key = Math.round(along(chosen[entry.end].point));
-    shared.set(key, [...(shared.get(key) ?? []), entry.edge.id]);
+/** Anden runde: de endelige veje mellem de fordelte punkter; brugte stykker gøres dyrere. */
+function layRoutes(
+  edges: readonly OrthoEdge[],
+  round: Round,
+  fixed: ReadonlyMap<string, { start?: Port; goal?: Port }>,
+): Map<string, Point[]> {
+  const usage = new SegmentUsage();
+  const result = new Map<string, Point[]>();
+  for (const edge of edges) {
+    const ports = fixed.get(edge.id);
+    if (!ports?.start || !ports.goal) continue;
+    const found = round.route(edge, [ports.start], [ports.goal], usage);
+    const raw = found ? found.points : [ports.start.point, ports.goal.point];
+    // Brug registreres pr. gitterstykke (samme stykker som søgningen ser på).
+    for (let i = 1; i < raw.length; i++) usage.add(raw[i - 1] as Point, raw[i] as Point);
+    result.set(edge.id, simplify(raw));
   }
-  const result: [string, 'start' | 'goal', Port][] = [];
-  entries.forEach((entry, i) => {
-    const chosen = first.get(entry.edge.id);
-    if (!chosen) return;
-    let port: Port;
-    if (entries.length === 1) port = chosen[entry.end];
-    else if (entry.straight) {
-      const own = chosen[entry.end];
-      const group = [...(shared.get(Math.round(along(own.point))) ?? [])].sort();
-      const shift = (group.indexOf(entry.edge.id) - (group.length - 1) / 2) * PARALLEL_GAP;
-      port = shift === 0 ? own : makePort(rect, side, along(own.point) + shift);
-    } else port = makePort(rect, side, start + ((i + 1) * length) / (entries.length + 1));
-    result.push([entry.edge.id, entry.end, port]);
-  });
   return result;
 }
 
@@ -265,7 +194,7 @@ export function routeOrthogonalEdges(
   edges: readonly OrthoEdge[],
   rects: ReadonlyMap<string, ShapedRect>,
   passable?: (edge: OrthoEdge) => ReadonlySet<string>,
-  cache: RouteCache<Cached> = sharedCache,
+  cache: OrthoRouteCache = sharedCache,
 ): Map<string, Point[]> {
   const all = [...rects.values()];
   const obstacles: Obstacles = {
@@ -273,55 +202,17 @@ export function routeOrthogonalEdges(
     whole: boundingBox(all, 2 * CLEARANCE),
     all: (open) => (open ? [...rects].filter(([id]) => !open.has(id)).map(([, r]) => r) : all),
   };
-  const openFor = (edge: OrthoEdge) => {
-    const open = passable?.(edge);
-    return open && open.size > 0 ? open : undefined;
+  const round: Round = {
+    rects,
+    route(edge, starts, goals, usage) {
+      const source = rects.get(edge.source);
+      const target = rects.get(edge.target);
+      if (!source || !target) return null;
+      const open = passable?.(edge);
+      const request = { obstacles, ends: [source, target] as const, starts, goals, usage };
+      return routeLocally({ ...request, open: open?.size ? open : undefined }, cache);
+    },
   };
-  const first = new Map<string, Chosen>();
-  for (const edge of edges) {
-    const source = rects.get(edge.source);
-    const target = rects.get(edge.target);
-    if (!source || !target) continue;
-    const found = routeLocally(
-      {
-        obstacles,
-        open: openFor(edge),
-        ends: [source, target],
-        starts: candidatePorts(source, target),
-        goals: candidatePorts(target, source),
-        usage: null,
-      },
-      cache,
-    );
-    if (!found) continue;
-    const straight = simplify(found.points).length === 2;
-    first.set(edge.id, { start: found.start, goal: found.goal, straight });
-  }
-  const fixed = distributePorts(edges, rects, first);
-  const usage = new SegmentUsage();
-  const result = new Map<string, Point[]>();
-  for (const edge of edges) {
-    const ports = fixed.get(edge.id);
-    const source = rects.get(edge.source);
-    const target = rects.get(edge.target);
-    if (!ports?.start || !ports.goal || !source || !target) continue;
-    const found = routeLocally(
-      {
-        obstacles,
-        open: openFor(edge),
-        ends: [source, target],
-        starts: [ports.start],
-        goals: [ports.goal],
-        usage,
-      },
-      cache,
-    );
-    const raw = found ? found.points : [ports.start.point, ports.goal.point];
-    // Brug registreres pr. gitterstykke (samme stykker som søgningen ser på).
-    for (let i = 1; i < raw.length; i++) usage.add(raw[i - 1] as Point, raw[i] as Point);
-    result.set(edge.id, simplify(raw));
-  }
-  return result;
+  const first = chooseSides(edges, round);
+  return layRoutes(edges, round, distributePorts(edges, rects, first));
 }
-
-export { RouteCache } from './route-cache';
