@@ -20,8 +20,14 @@ import {
   type OnNodeDrag,
   type Viewport,
 } from '@xyflow/react';
-import type { DiagramDocument, LayoutResult, Point, Rect } from '@schemawerk/core';
-import { combineEffects, independentIds } from './combine';
+import {
+  moveElements,
+  type DiagramDocument,
+  type LayoutResult,
+  type Point,
+  type Rect,
+} from '@schemawerk/core';
+import { independentIds, shifted } from './group';
 import { findConnectTarget, type ConnectTarget } from './connect-target';
 import { useEditor, useEditorStore } from './context';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './flow-elements';
@@ -67,7 +73,6 @@ function editingFor(id: string, editing: EditingState | null) {
 function buildNodes(
   layout: LayoutResult,
   doc: DiagramDocument,
-  selected: (id: string) => boolean,
   editing: EditingState | null,
   dropTarget: string | null,
   canDrag: (id: string) => boolean,
@@ -95,7 +100,6 @@ function buildNodes(
       data: {
         node,
         layout: item,
-        isSelected: selected(item.id),
         editing: editingFor(item.id, editing),
         dropTarget: dropTarget === item.id,
         connectable: nodeConnectable,
@@ -165,7 +169,6 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
   const type = useEditor((s) => s.type);
   const measure = useEditor((s) => s.measure);
   const selection = useEditor((s) => s.selection);
-  const multi = useEditor((s) => s.multi);
   const editing = useEditor((s) => s.editing);
   const loadCount = useEditor((s) => s.loadCount);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
@@ -179,10 +182,6 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
   const freeform = Boolean(type.moveNode);
   // Flere elementer kan markeres og flyttes samlet (frit placerede diagrammer).
   const multiEnabled = type.multiSelect ?? freeform;
-  const isSelected = useCallback(
-    (id: string) => selection === id || multi.includes(id),
-    [selection, multi],
-  );
   // Flere markerede noder der trækkes samlet: deres startpositioner.
   const [groupDrag, setGroupDrag] = useState<{
     readonly ids: readonly string[];
@@ -204,25 +203,15 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
   // kanter følger med og noden snapper til gitteret undervejs.
   const shownLayout = useMemo(() => {
     if (!dragPosition || !type.moveNode) return layout;
-    const moveNode = type.moveNode.bind(type);
+    const relayout = (d: DiagramDocument) => type.layout(d, { measureText: measure });
     if (groupDrag) {
+      // Hele markeringen i én operation og ét layout (typens moveElements).
       const start = groupDrag.origin.get(dragPosition.id);
       if (!start) return layout;
-      const dx = dragPosition.x - start.x;
-      const dy = dragPosition.y - start.y;
-      const combined = combineEffects(
-        { doc, layout, connectionKind: null },
-        (d) => type.layout(d, { measureText: measure }),
-        groupDrag.ids,
-        (ctx, id) => {
-          const p = groupDrag.origin.get(id);
-          return p ? moveNode(ctx, id, { x: p.x + dx, y: p.y + dy }) : null;
-        },
-        t('command.move'),
-      );
-      if (!combined) return layout;
+      const moves = shifted(groupDrag.origin, dragPosition.x - start.x, dragPosition.y - start.y);
       try {
-        return type.layout(combined.doc, { measureText: measure });
+        const effect = moveElements(type, { doc, layout, selection }, moves, relayout, '');
+        return effect?.command ? relayout(effect.command.apply(doc).doc) : layout;
       } catch {
         return layout;
       }
@@ -231,7 +220,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
     const effect = type.moveNode(ctx, dragPosition.id, { x: dragPosition.x, y: dragPosition.y });
     if (!effect?.command) return layout;
     try {
-      return type.layout(effect.command.apply(doc).doc, { measureText: measure });
+      return relayout(effect.command.apply(doc).doc);
     } catch {
       return layout;
     }
@@ -239,18 +228,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
 
   const canDrag = useCallback((id: string) => type.canDrag?.(doc, id) ?? false, [type, doc]);
   const built = useMemo(
-    () =>
-      buildNodes(
-        shownLayout,
-        doc,
-        isSelected,
-        editing,
-        dropTarget,
-        canDrag,
-        connectable,
-        connectTarget,
-      ),
-    [shownLayout, doc, isSelected, editing, dropTarget, canDrag, connectable, connectTarget],
+    () => buildNodes(shownLayout, doc, editing, dropTarget, canDrag, connectable, connectTarget),
+    [shownLayout, doc, editing, dropTarget, canDrag, connectable, connectTarget],
   );
 
   // React Flows noder afledes direkte af layoutet under render (ingen ekstra
@@ -292,11 +271,10 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         data: {
           edge,
           edgeType: edgeTypeById.get(edge.id) ?? '',
-          isSelected: isSelected(edge.id),
           editing: editingFor(edge.id, editing),
         },
       })),
-    [shownLayout, edgeTypeById, isSelected, editing],
+    [shownLayout, edgeTypeById, editing],
   );
 
   const onNodesChange = useCallback((changes: NodeChange<FlowNode>[]) => {
@@ -478,18 +456,13 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
       const state = store.getState();
       if (groupDrag) {
         const start = groupDrag.origin.get(node.id);
-        const moveNode = state.type.moveNode?.bind(state.type);
-        if (start && moveNode) {
-          const dx = node.position.x - start.x;
-          const dy = node.position.y - start.y;
-          state.applyToEach(
-            groupDrag.ids,
-            (ctx, id) => {
-              const p = groupDrag.origin.get(id);
-              return p ? moveNode(ctx, id, { x: p.x + dx, y: p.y + dy }) : null;
-            },
-            t('command.move'),
+        if (start) {
+          const moves = shifted(
+            groupDrag.origin,
+            node.position.x - start.x,
+            node.position.y - start.y,
           );
+          state.moveElements(moves, t('command.move'));
         }
         setGroupDrag(null);
         setDragPosition(null);
@@ -663,6 +636,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
       <ReactFlow<FlowNode, FlowEdge>
         nodes={nodes}
         edges={edges}
+        // Kun elementer i (eller nær) det synlige udsnit tegnes; vigtigt for store diagrammer.
+        onlyRenderVisibleElements
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}

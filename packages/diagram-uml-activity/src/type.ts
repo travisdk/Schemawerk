@@ -10,6 +10,8 @@ import {
   type Point,
 } from '@schemawerk/core';
 import {
+  bulkDelete,
+  bulkMove,
   freeformClipboard,
   freeformKeyboard,
   freeformLineStyles,
@@ -123,6 +125,15 @@ function moveEffect(ctx: EditorContext, id: string, to: Point): EditorEffect | n
   const command = moveActivityElement(ctx.doc, id, to);
   return command ? { command, select: id } : { select: id };
 }
+
+/** Flyt og slet mange: svømmebaner først (de flytter deres medlemmer med), resten mod ét layout. */
+const bulkEdits = {
+  moveElements: bulkMove((doc, layout, id, to) => moveActivityElement(doc, id, to, layout), {
+    layout: (doc) => layoutActivityDiagram(doc),
+    isContainer: (doc, id) => doc.nodes.some((n) => n.id === id && n.type === LANE_NODE),
+  }),
+  deleteElements: bulkDelete((doc, _layout, id) => deleteActivityElement(doc, id)),
+};
 
 const newAction = addEffect(ACTION_NODE);
 
@@ -322,6 +333,7 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
     ...freeformClipboard,
     ...freeformLineStyles,
     moveNode: moveEffect,
+    ...bulkEdits,
     resizeNode(ctx, id, bounds) {
       const command = resizeLane(ctx.doc, id, bounds);
       return command ? { command, select: id } : null;

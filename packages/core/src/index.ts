@@ -8,4 +8,5 @@ export * from './serialization';
 export * from './text';
 export * from './diagram-type';
 export * from './registry';
+export * from './bulk';
 export * from './i18n';

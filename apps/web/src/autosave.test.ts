@@ -105,7 +105,7 @@ describe('createAutosaver', () => {
   it('samler hurtige ændringer og gemmer kun den sidste efter forsinkelsen', () => {
     const storage = memoryStorage();
     const setItem = vi.spyOn(storage, 'setItem');
-    const saver = createAutosaver(storage, 400);
+    const saver = createAutosaver(storage, { delay: 400 });
     saver.schedule(doc, null, true);
     saver.schedule({ ...doc, metadata: { ...doc.metadata, title: 'Senere' } }, 'a.swerk', false);
     vi.advanceTimersByTime(399);
@@ -121,7 +121,7 @@ describe('createAutosaver', () => {
 
   it('flush gemmer straks, og clear glemmer både det gemte og det ventende', () => {
     const storage = memoryStorage();
-    const saver = createAutosaver(storage, 400);
+    const saver = createAutosaver(storage, { delay: 400 });
     saver.schedule(doc, null, true);
     saver.flush();
     expect(storage.getItem(AUTOSAVE_KEY)).not.toBeNull();
@@ -131,8 +131,29 @@ describe('createAutosaver', () => {
     expect(storage.getItem(AUTOSAVE_KEY)).toBeNull();
   });
 
+  it('serialiserer først når der gemmes, ikke ved hver ændring', () => {
+    const storage = memoryStorage();
+    const serialize = vi.fn(serializeDocument);
+    const saver = createAutosaver(storage, { delay: 400, serialize });
+    for (let i = 0; i < 20; i++) saver.schedule(doc, null, true);
+    expect(serialize).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(400);
+    expect(serialize).toHaveBeenCalledTimes(1);
+  });
+
+  it('gemmer senest efter maxWait, også mens der ændres hele tiden', () => {
+    const storage = memoryStorage();
+    const setItem = vi.spyOn(storage, 'setItem');
+    const saver = createAutosaver(storage, { delay: 400, maxWait: 1000 });
+    for (let t = 0; t < 1200; t += 100) {
+      saver.schedule(doc, null, true);
+      vi.advanceTimersByTime(100);
+    }
+    expect(setItem).toHaveBeenCalledTimes(1);
+  });
+
   it('tåler et fuldt eller blokeret lager', () => {
-    const saver = createAutosaver(blockedStorage(), 400);
+    const saver = createAutosaver(blockedStorage(), { delay: 400 });
     saver.schedule(doc, null, true);
     expect(() => saver.flush()).not.toThrow();
     expect(() => saver.clear()).not.toThrow();

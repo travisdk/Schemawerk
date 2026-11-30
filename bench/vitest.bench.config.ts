@@ -11,5 +11,8 @@ export default defineConfig({
     testTimeout: 60 * 60_000,
     hookTimeout: 60_000,
     fileParallelism: false,
+    // Lange synkrone målinger (fx før optimering) blokerer arbejderen så længe, at vitests
+    // interne statusbeskeder får timeout; det er ikke fejl i målingerne.
+    dangerouslyIgnoreUnhandledErrors: true,
   },
 });

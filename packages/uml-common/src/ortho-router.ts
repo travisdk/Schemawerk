@@ -1,18 +1,23 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { Point, Rect } from '@schemawerk/core';
+import { CLEARANCE, OUT, search, type Port, type SearchResult, type Side } from './ortho-search';
+import { ObstacleIndex } from './obstacle-index';
+import { Hasher, RouteCache } from './route-cache';
+import { SegmentUsage } from './route-usage';
 
 /**
  * Ruteplanlægning med rette vinkler uden om noderne.
  *
- * For hver forbindelse bygges et gitter af linjer langs nodernes kanter (med
- * en sikkerhedsafstand), og den billigste vej findes med A*: længde plus en
- * straf pr. knæk og pr. stykke der allerede bruges af en anden forbindelse.
- * Forbindelsen starter og slutter i et tilslutningspunkt midt på en side (eller
- * ud for den anden node, så et lige stykke er muligt); bagefter fordeles
- * punkterne jævnt, når flere forbindelser rammer samme side af en node.
+ * Hver forbindelse søges med A* (se ortho-search.ts) i et udsnit omkring
+ * dens to noder; findes ingen vej dér, udvides udsnittet. Første runde vælger
+ * sider; derefter fordeles punkterne jævnt, når flere forbindelser rammer samme
+ * side af en node, og anden runde lægger de endelige veje (stykker der allerede
+ * bruges, gøres dyrere). Søgningerne huskes i en RouteCache, så kun forbindelser
+ * hvis udsnit er ændret, beregnes igen.
  */
 
-export type Side = 'top' | 'right' | 'bottom' | 'left';
+export { CLEARANCE } from './ortho-search';
+export type { Side } from './ortho-search';
 
 export interface OrthoEdge {
   readonly id: string;
@@ -20,19 +25,13 @@ export interface OrthoEdge {
   readonly target: string;
 }
 
-/** Afstand fra nodernes kanter til linjerne omkring dem. */
-export const CLEARANCE = 24;
-const BEND = 30;
-const SHARED = 0.6;
+type ShapedRect = Rect & { readonly shape?: string };
 
-const OUT: Record<Side, Point> = {
-  top: { x: 0, y: -1 },
-  right: { x: 1, y: 0 },
-  bottom: { x: 0, y: 1 },
-  left: { x: -1, y: 0 },
-};
 const SIDES: readonly Side[] = ['top', 'right', 'bottom', 'left'];
-const DIRS: readonly Point[] = [OUT.top, OUT.right, OUT.bottom, OUT.left];
+/** Udsnittets første margen omkring forbindelsens to noder; ganges op, hvis der ingen vej er. */
+const MARGIN = 160;
+/** Afstand mellem lige forbindelser der ellers ville ligge oven i hinanden. */
+const PARALLEL_GAP = 16;
 
 const isVerticalSide = (side: Side) => side === 'left' || side === 'right';
 
@@ -52,16 +51,6 @@ function portPoint(rect: Rect, side: Side, along: number): Point {
 
 const midAlong = (rect: Rect, side: Side) =>
   isVerticalSide(side) ? rect.y + rect.height / 2 : rect.x + rect.width / 2;
-
-/** Afstand mellem lige forbindelser der ellers ville ligge oven i hinanden. */
-const PARALLEL_GAP = 16;
-
-interface Port {
-  readonly side: Side;
-  readonly point: Point;
-  /** Punktet uden for nodens sikkerhedsafstand, hvor gitteret begynder. */
-  readonly stub: Point;
-}
 
 function makePort(rect: Rect, side: Side, along: number): Port {
   const point = portPoint(rect, side, along);
@@ -87,189 +76,6 @@ function candidatePorts(rect: Rect, other: Rect): Port[] {
   return ports;
 }
 
-const strictlyInside = (r: Rect, p: Point, pad: number) =>
-  p.x > r.x - pad + 0.01 &&
-  p.x < r.x + r.width + pad - 0.01 &&
-  p.y > r.y - pad + 0.01 &&
-  p.y < r.y + r.height + pad - 0.01;
-
-const segmentKey = (a: Point, b: Point) =>
-  a.x < b.x || (a.x === b.x && a.y < b.y)
-    ? `${a.x},${a.y};${b.x},${b.y}`
-    : `${b.x},${b.y};${a.x},${a.y}`;
-
-/** Binær hob til A*. */
-class Heap<T> {
-  private items: { key: number; value: T }[] = [];
-  get size() {
-    return this.items.length;
-  }
-  push(key: number, value: T) {
-    const items = this.items;
-    items.push({ key, value });
-    let i = items.length - 1;
-    while (i > 0) {
-      const parent = (i - 1) >> 1;
-      if ((items[parent]?.key ?? 0) <= key) break;
-      [items[i], items[parent]] = [items[parent] as never, items[i] as never];
-      i = parent;
-    }
-  }
-  pop(): T | undefined {
-    const items = this.items;
-    const top = items[0];
-    const last = items.pop();
-    if (items.length > 0 && last) {
-      items[0] = last;
-      let i = 0;
-      for (;;) {
-        const l = 2 * i + 1;
-        const r = l + 1;
-        let m = i;
-        if ((items[l]?.key ?? Infinity) < (items[m]?.key ?? Infinity)) m = l;
-        if ((items[r]?.key ?? Infinity) < (items[m]?.key ?? Infinity)) m = r;
-        if (m === i) break;
-        [items[i], items[m]] = [items[m] as never, items[i] as never];
-        i = m;
-      }
-    }
-    return top?.value;
-  }
-}
-
-/**
- * Finder den billigste vej fra et af kildens tilslutningspunkter til et af
- * målets. Returnerer punkterne fra kildens side til målets side, eller null.
- */
-function search(
-  obstacles: readonly Rect[],
-  starts: readonly Port[],
-  goals: readonly Port[],
-  usage: ReadonlyMap<string, number>,
-): { points: Point[]; start: Port; goal: Port } | null {
-  const xs = new Set<number>();
-  const ys = new Set<number>();
-  for (const r of obstacles) {
-    xs.add(r.x - CLEARANCE);
-    xs.add(r.x + r.width + CLEARANCE);
-    ys.add(r.y - CLEARANCE);
-    ys.add(r.y + r.height + CLEARANCE);
-  }
-  for (const p of [...starts, ...goals]) {
-    xs.add(p.stub.x);
-    ys.add(p.stub.y);
-  }
-  // Midterlinjer mellem nabolinjer giver plads til at gå mellem noder.
-  const addMidlines = (set: Set<number>) => {
-    const sorted = [...set].sort((a, b) => a - b);
-    for (let i = 1; i < sorted.length; i++) {
-      const a = sorted[i - 1] ?? 0;
-      const b = sorted[i] ?? 0;
-      if (b - a > CLEARANCE) set.add((a + b) / 2);
-    }
-    return [...set].sort((a, b) => a - b);
-  };
-  const X = addMidlines(xs);
-  const Y = addMidlines(ys);
-  const xi = new Map(X.map((v, i) => [v, i]));
-  const yi = new Map(Y.map((v, i) => [v, i]));
-
-  const blocked = new Map<number, boolean>();
-  const pointBlocked = (i: number, j: number) => {
-    const key = i * 100003 + j;
-    let value = blocked.get(key);
-    if (value === undefined) {
-      const p = { x: X[i] ?? 0, y: Y[j] ?? 0 };
-      value = obstacles.some((r) => strictlyInside(r, p, CLEARANCE));
-      blocked.set(key, value);
-    }
-    return value;
-  };
-  const segmentBlocked = (a: Point, b: Point) => {
-    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-    return obstacles.some((r) => strictlyInside(r, mid, CLEARANCE));
-  };
-
-  const goalAt = new Map<string, Port[]>();
-  for (const g of goals) {
-    const key = `${xi.get(g.stub.x)},${yi.get(g.stub.y)}`;
-    goalAt.set(key, [...(goalAt.get(key) ?? []), g]);
-  }
-  const heuristic = (i: number, j: number) =>
-    Math.min(
-      ...goals.map((g) => Math.abs((X[i] ?? 0) - g.stub.x) + Math.abs((Y[j] ?? 0) - g.stub.y)),
-    );
-
-  // Tilstand: gitterpunkt + retning (0-3). Kost: længde + knæk + delte stykker.
-  const stateKey = (i: number, j: number, d: number) => (i * Y.length + j) * 4 + d;
-  const best = new Map<number, number>();
-  const previous = new Map<number, number>();
-  const startOf = new Map<number, Port>();
-  const heap = new Heap<{ i: number; j: number; d: number; cost: number }>();
-  for (const s of starts) {
-    const i = xi.get(s.stub.x);
-    const j = yi.get(s.stub.y);
-    if (i === undefined || j === undefined || pointBlocked(i, j)) continue;
-    const d = DIRS.indexOf(OUT[s.side]);
-    const k = stateKey(i, j, d);
-    if ((best.get(k) ?? Infinity) <= 0) continue;
-    best.set(k, 0);
-    startOf.set(k, s);
-    heap.push(heuristic(i, j), { i, j, d, cost: 0 });
-  }
-
-  let found: { key: number; goal: Port } | null = null;
-  let foundCost = Infinity;
-  while (heap.size > 0) {
-    const node = heap.pop();
-    if (!node) break;
-    const k = stateKey(node.i, node.j, node.d);
-    if (node.cost > (best.get(k) ?? Infinity)) continue;
-    if (node.cost + heuristic(node.i, node.j) >= foundCost) break;
-    const here = { x: X[node.i] ?? 0, y: Y[node.j] ?? 0 };
-    for (const goal of goalAt.get(`${node.i},${node.j}`) ?? []) {
-      // Ankomst skal gå ind i målet (modsat sidens udadgående retning).
-      const inward = DIRS.findIndex((d) => d.x === -OUT[goal.side].x && d.y === -OUT[goal.side].y);
-      const total = node.cost + (node.d === inward ? 0 : BEND);
-      if (total < foundCost) {
-        foundCost = total;
-        found = { key: k, goal };
-      }
-    }
-    for (let d = 0; d < 4; d++) {
-      const dir = DIRS[d] as Point;
-      if (dir.x === -(DIRS[node.d]?.x ?? 0) && dir.y === -(DIRS[node.d]?.y ?? 0)) continue;
-      const ni = node.i + dir.x;
-      const nj = node.j + dir.y;
-      if (ni < 0 || nj < 0 || ni >= X.length || nj >= Y.length || pointBlocked(ni, nj)) continue;
-      const there = { x: X[ni] ?? 0, y: Y[nj] ?? 0 };
-      if (segmentBlocked(here, there)) continue;
-      const length = Math.abs(there.x - here.x) + Math.abs(there.y - here.y);
-      const shared = usage.get(segmentKey(here, there)) ?? 0;
-      const cost = node.cost + length * (1 + SHARED * shared) + (d === node.d ? 0 : BEND);
-      const nk = stateKey(ni, nj, d);
-      if (cost >= (best.get(nk) ?? Infinity)) continue;
-      best.set(nk, cost);
-      previous.set(nk, k);
-      heap.push(cost + heuristic(ni, nj), { i: ni, j: nj, d, cost });
-    }
-  }
-  if (!found) return null;
-
-  const grid: Point[] = [];
-  let key: number | undefined = found.key;
-  let start: Port | undefined;
-  while (key !== undefined) {
-    const cell = Math.floor(key / 4);
-    grid.push({ x: X[Math.floor(cell / Y.length)] ?? 0, y: Y[cell % Y.length] ?? 0 });
-    start = startOf.get(key) ?? start;
-    key = previous.get(key);
-  }
-  grid.reverse();
-  if (!start) return null;
-  return { points: [start.point, ...grid, found.goal.point], start, goal: found.goal };
-}
-
 /** Fjerner punkter der ligger på linje med naboerne, og dubletter. */
 export function simplify(points: readonly Point[]): Point[] {
   const result: Point[] = [];
@@ -291,54 +97,96 @@ export function simplify(points: readonly Point[]): Point[] {
   return result;
 }
 
-/**
- * Lægger alle forbindelser med rette vinkler uden om noderne. Første runde
- * vælger sider; anden runde fordeler punkterne på hver side og lægger de
- * endelige veje (forbindelser der deler stykker, gøres dyrere).
- */
-export function routeOrthogonalEdges(
-  edges: readonly OrthoEdge[],
-  rects: ReadonlyMap<string, Rect & { readonly shape?: string }>,
-  passable?: (edge: OrthoEdge) => ReadonlySet<string>,
-): Map<string, Point[]> {
-  const all = [...rects.values()];
-  // Rammer en forbindelse må gå igennem (fx en sammensat tilstand om dens ende).
-  const obstaclesFor = (edge: OrthoEdge): readonly Rect[] => {
-    const open = passable?.(edge);
-    if (!open || open.size === 0) return all;
-    return [...rects].filter(([id]) => !open.has(id)).map(([, r]) => r);
-  };
-  const result = new Map<string, Point[]>();
-  const first = new Map<string, { start: Port; goal: Port; straight: boolean }>();
-  for (const edge of edges) {
-    const source = rects.get(edge.source);
-    const target = rects.get(edge.target);
-    if (!source || !target) continue;
-    const found = search(
-      obstaclesFor(edge),
-      candidatePorts(source, target),
-      candidatePorts(target, source),
-      new Map(),
-    );
-    if (!found) continue;
-    first.set(edge.id, {
-      start: found.start,
-      goal: found.goal,
-      straight: simplify(found.points).length === 2,
-    });
+function boundingBox(rects: readonly Rect[], pad: number): Rect {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const r of rects) {
+    x0 = Math.min(x0, r.x);
+    y0 = Math.min(y0, r.y);
+    x1 = Math.max(x1, r.x + r.width);
+    y1 = Math.max(y1, r.y + r.height);
   }
+  return { x: x0 - pad, y: y0 - pad, width: x1 - x0 + 2 * pad, height: y1 - y0 + 2 * pad };
+}
 
-  // Fordel tilslutningspunkterne pr. side, sorteret efter den anden ende.
+const covers = (outer: Rect, inner: Rect) =>
+  outer.x <= inner.x &&
+  outer.y <= inner.y &&
+  outer.x + outer.width >= inner.x + inner.width &&
+  outer.y + outer.height >= inner.y + inner.height;
+
+const NO_PATH = 'none' as const;
+type Cached = SearchResult | typeof NO_PATH;
+
+const sharedCache = new RouteCache<Cached>();
+
+/** Tømmer den fælles cache (fx før en måling af et koldt layout). */
+export function clearRouteCache(): void {
+  sharedCache.clear();
+}
+
+/** Alle noder som forhindringer: indeks, samlet omfang og de noder en forbindelse må krydse. */
+interface Obstacles {
+  readonly index: ObstacleIndex;
+  readonly whole: Rect;
+  all(open: ReadonlySet<string> | undefined): readonly Rect[];
+}
+
+export interface RouteRequest {
+  readonly obstacles: Obstacles;
+  /** Noder forbindelsen må gå igennem (fx en sammensat tilstand om dens ende). */
+  readonly open: ReadonlySet<string> | undefined;
+  readonly ends: readonly [Rect, Rect];
+  readonly starts: readonly Port[];
+  readonly goals: readonly Port[];
+  readonly usage: SegmentUsage | null;
+}
+
+/** Søger i et udsnit omkring enderne; udvider det, til en vej findes eller alt er med. */
+function routeLocally(request: RouteRequest, cache: RouteCache<Cached>): SearchResult | null {
+  const { obstacles: everything, open, ends, starts, goals, usage } = request;
+  const ports = new Hasher();
+  for (const p of [...starts, null, ...goals])
+    if (p) ports.text(p.side).numbers(p.point.x, p.point.y);
+    else ports.text('>');
+  for (let margin = MARGIN; ; margin *= 3) {
+    const region = boundingBox(ends, margin);
+    const complete = covers(region, everything.whole);
+    const obstacles = complete ? everything.all(open) : everything.index.query(region, open);
+    const hash = new Hasher().rect(region);
+    for (const r of obstacles) hash.rect(r);
+    const nearby = usage?.inRegion(region);
+    const key = `${ports.digest()}|${hash.digest()}|${obstacles.length}|${nearby?.digest ?? ''}`;
+    const found = cache.get(
+      key,
+      () => search(obstacles, region, starts, goals, nearby?.used ?? []) ?? NO_PATH,
+    );
+    if (found !== NO_PATH) return found;
+    if (complete) return null;
+  }
+}
+
+interface Chosen {
+  readonly start: Port;
+  readonly goal: Port;
+  readonly straight: boolean;
+}
+
+/** Fordeler tilslutningspunkterne pr. side, sorteret efter den anden ende. */
+function distributePorts(
+  edges: readonly OrthoEdge[],
+  rects: ReadonlyMap<string, ShapedRect>,
+  first: ReadonlyMap<string, Chosen>,
+): Map<string, { start?: Port; goal?: Port }> {
   interface Entry {
     readonly edge: OrthoEdge;
     readonly end: 'start' | 'goal';
     readonly key: number;
     readonly straight: boolean;
   }
-  const bySide = new Map<
-    string,
-    { rect: Rect & { readonly shape?: string }; side: Side; entries: Entry[] }
-  >();
+  const bySide = new Map<string, { rect: ShapedRect; side: Side; entries: Entry[] }>();
   for (const edge of edges) {
     const chosen = first.get(edge.id);
     if (!chosen) continue;
@@ -363,48 +211,117 @@ export function routeOrthogonalEdges(
   const fixed = new Map<string, { start?: Port; goal?: Port }>();
   for (const { rect, side, entries } of bySide.values()) {
     entries.sort((a, b) => a.key - b.key || a.edge.id.localeCompare(b.edge.id));
-    // Runde figurer (ellipser, romber) bruger kun sidens midterste halvdel.
-    const round = 'shape' in rect && rect.shape !== undefined && rect.shape !== 'rect';
-    const full = isVerticalSide(side) ? rect.height : rect.width;
-    const start = (isVerticalSide(side) ? rect.y : rect.x) + (round ? full / 4 : 0);
-    const length = round ? full / 2 : full;
-    // Lige forbindelser der deler punkt (fx A → B og B → A), lægges side om side;
-    // rækkefølgen efter id er den samme i begge ender, så de forbliver lige.
-    const along = (p: Point) => (isVerticalSide(side) ? p.y : p.x);
-    const shared = new Map<number, string[]>();
-    for (const entry of entries) {
-      const chosen = first.get(entry.edge.id);
-      if (!chosen || !entry.straight || entries.length === 1) continue;
-      const key = Math.round(along(chosen[entry.end].point));
-      shared.set(key, [...(shared.get(key) ?? []), entry.edge.id]);
-    }
-    entries.forEach((entry, i) => {
-      const chosen = first.get(entry.edge.id);
-      if (!chosen) return;
-      let port: Port;
-      if (entries.length === 1) port = chosen[entry.end];
-      else if (entry.straight) {
-        const own = chosen[entry.end];
-        const group = [...(shared.get(Math.round(along(own.point))) ?? [])].sort();
-        const shift = (group.indexOf(entry.edge.id) - (group.length - 1) / 2) * PARALLEL_GAP;
-        port = shift === 0 ? own : makePort(rect, side, along(own.point) + shift);
-      } else port = makePort(rect, side, start + ((i + 1) * length) / (entries.length + 1));
-      fixed.set(entry.edge.id, { ...fixed.get(entry.edge.id), [entry.end]: port });
-    });
+    for (const [id, end, port] of sidePorts(rect, side, entries, first))
+      fixed.set(id, { ...fixed.get(id), [end]: port });
   }
+  return fixed;
+}
 
-  const usage = new Map<string, number>();
+/** Punkterne på én side af en node, i samme rækkefølge som `entries`. */
+function sidePorts(
+  rect: ShapedRect,
+  side: Side,
+  entries: readonly { edge: OrthoEdge; end: 'start' | 'goal'; straight: boolean }[],
+  first: ReadonlyMap<string, Chosen>,
+): [string, 'start' | 'goal', Port][] {
+  // Runde figurer (ellipser, romber) bruger kun sidens midterste halvdel.
+  const round = rect.shape !== undefined && rect.shape !== 'rect';
+  const full = isVerticalSide(side) ? rect.height : rect.width;
+  const start = (isVerticalSide(side) ? rect.y : rect.x) + (round ? full / 4 : 0);
+  const length = round ? full / 2 : full;
+  // Lige forbindelser der deler punkt (fx A → B og B → A), lægges side om side;
+  // rækkefølgen efter id er den samme i begge ender, så de forbliver lige.
+  const along = (p: Point) => (isVerticalSide(side) ? p.y : p.x);
+  const shared = new Map<number, string[]>();
+  for (const entry of entries) {
+    const chosen = first.get(entry.edge.id);
+    if (!chosen || !entry.straight || entries.length === 1) continue;
+    const key = Math.round(along(chosen[entry.end].point));
+    shared.set(key, [...(shared.get(key) ?? []), entry.edge.id]);
+  }
+  const result: [string, 'start' | 'goal', Port][] = [];
+  entries.forEach((entry, i) => {
+    const chosen = first.get(entry.edge.id);
+    if (!chosen) return;
+    let port: Port;
+    if (entries.length === 1) port = chosen[entry.end];
+    else if (entry.straight) {
+      const own = chosen[entry.end];
+      const group = [...(shared.get(Math.round(along(own.point))) ?? [])].sort();
+      const shift = (group.indexOf(entry.edge.id) - (group.length - 1) / 2) * PARALLEL_GAP;
+      port = shift === 0 ? own : makePort(rect, side, along(own.point) + shift);
+    } else port = makePort(rect, side, start + ((i + 1) * length) / (entries.length + 1));
+    result.push([entry.edge.id, entry.end, port]);
+  });
+  return result;
+}
+
+/**
+ * Lægger alle forbindelser med rette vinkler uden om noderne. `passable`
+ * angiver noder en forbindelse må gå igennem (fx en sammensat tilstand om
+ * dens ende). `cache` er som standard fælles for hele programmet.
+ */
+export function routeOrthogonalEdges(
+  edges: readonly OrthoEdge[],
+  rects: ReadonlyMap<string, ShapedRect>,
+  passable?: (edge: OrthoEdge) => ReadonlySet<string>,
+  cache: RouteCache<Cached> = sharedCache,
+): Map<string, Point[]> {
+  const all = [...rects.values()];
+  const obstacles: Obstacles = {
+    index: new ObstacleIndex([...rects], CLEARANCE),
+    whole: boundingBox(all, 2 * CLEARANCE),
+    all: (open) => (open ? [...rects].filter(([id]) => !open.has(id)).map(([, r]) => r) : all),
+  };
+  const openFor = (edge: OrthoEdge) => {
+    const open = passable?.(edge);
+    return open && open.size > 0 ? open : undefined;
+  };
+  const first = new Map<string, Chosen>();
+  for (const edge of edges) {
+    const source = rects.get(edge.source);
+    const target = rects.get(edge.target);
+    if (!source || !target) continue;
+    const found = routeLocally(
+      {
+        obstacles,
+        open: openFor(edge),
+        ends: [source, target],
+        starts: candidatePorts(source, target),
+        goals: candidatePorts(target, source),
+        usage: null,
+      },
+      cache,
+    );
+    if (!found) continue;
+    const straight = simplify(found.points).length === 2;
+    first.set(edge.id, { start: found.start, goal: found.goal, straight });
+  }
+  const fixed = distributePorts(edges, rects, first);
+  const usage = new SegmentUsage();
+  const result = new Map<string, Point[]>();
   for (const edge of edges) {
     const ports = fixed.get(edge.id);
-    if (!ports?.start || !ports.goal) continue;
-    const found = search(obstaclesFor(edge), [ports.start], [ports.goal], usage);
+    const source = rects.get(edge.source);
+    const target = rects.get(edge.target);
+    if (!ports?.start || !ports.goal || !source || !target) continue;
+    const found = routeLocally(
+      {
+        obstacles,
+        open: openFor(edge),
+        ends: [source, target],
+        starts: [ports.start],
+        goals: [ports.goal],
+        usage,
+      },
+      cache,
+    );
     const raw = found ? found.points : [ports.start.point, ports.goal.point];
     // Brug registreres pr. gitterstykke (samme stykker som søgningen ser på).
-    for (let i = 1; i < raw.length; i++) {
-      const k = segmentKey(raw[i - 1] as Point, raw[i] as Point);
-      usage.set(k, (usage.get(k) ?? 0) + 1);
-    }
+    for (let i = 1; i < raw.length; i++) usage.add(raw[i - 1] as Point, raw[i] as Point);
     result.set(edge.id, simplify(raw));
   }
   return result;
 }
+
+export { RouteCache } from './route-cache';

@@ -40,7 +40,12 @@ const registry = createRegistry([
 const platform = createWebPlatform();
 const restored = loadAutosave(registry);
 const autosaver = createAutosaver();
+// Gem altid det ventende, når fanen lukkes, genindlæses eller skjules (mobil lukker ofte uden pagehide).
 window.addEventListener('pagehide', () => autosaver.flush());
+window.addEventListener('beforeunload', () => autosaver.flush());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') autosaver.flush();
+});
 /** Der har været et åbent dokument i denne session (så velkomstskærmen betyder "lukket"). */
 let hadDocument = false;
 

@@ -7,3 +7,5 @@ export * from './arrange';
 export * from './svg';
 export * from './type-kit';
 export * from './mermaid';
+export * from './bulk';
+export { clearRouteCache, RouteCache } from './ortho-router';

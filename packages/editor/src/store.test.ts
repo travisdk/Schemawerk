@@ -317,21 +317,23 @@ describe('filhandlinger via PlatformServices', () => {
       expect(selectedIds(store.getState())).toEqual([b]);
     });
 
-    it('applyToEach udfører effekten for hvert element som ét undo-trin', () => {
+    it('deleteElements sletter flere som ét undo-trin (standard: typens Delete-tast)', () => {
       const { store, a, c } = withThree();
       store.getState().selectMany([a, c]);
       const before = store.getState().history.past.length;
-      const ok = store
-        .getState()
-        .applyToEach([a, c], (ctx) => listType.keyboard[1]?.run(ctx) ?? null, 'Slet', {
-          select: null,
-        });
-      expect(ok).toBe(true);
+      expect(store.getState().deleteElements([a, c], 'Slet')).toBe(true);
       expect(texts(store)).toEqual(['Anden']);
       expect(store.getState().history.past.length).toBe(before + 1);
       expect(store.getState().multi).toEqual([]);
       store.getState().undo();
       expect(texts(store)).toEqual(['Første', 'Anden', 'Tredje']);
+      store.getState().redo();
+      expect(texts(store)).toEqual(['Anden']);
+    });
+
+    it('moveElements uden moveNode i typen gør intet', () => {
+      const { store, a } = withThree();
+      expect(store.getState().moveElements(new Map([[a, { x: 5, y: 5 }]]), 'Flyt')).toBe(false);
     });
 
     it('effekter kan markere flere (selectAlso), og slettede elementer forsvinder fra markeringen', () => {

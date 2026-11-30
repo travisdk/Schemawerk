@@ -18,7 +18,7 @@ import {
   setTopicText,
   toggleCollapse,
 } from './commands';
-import { BRANCH_PALETTE, MINDMAP_TYPE_ID, ROOT_NODE } from './constants';
+import { BRANCH_PALETTE, MINDMAP_TYPE_ID, ROOT_NODE, TOPIC_NODE } from './constants';
 import { layoutMindMap, mindMapNodeData } from './layout';
 import { fromMarkdownOutline, parseOutline, toMarkdownOutline } from './markdown';
 import { navigate, selectionAfterDelete, type Direction } from './navigation';
@@ -190,6 +190,9 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
       const node = ctx.layout.nodes.get(ctx.selection);
       return node ? mindMapNodeData(node).color : null;
     },
+    // Alle emner undtagen roden kan farves (setBranchColor afviser kun roden og ukendte noder).
+    canSetColor: (ctx) =>
+      ctx.doc.nodes.some((n) => n.id === ctx.selection && n.type === TOPIC_NODE),
     setColor(ctx, colorId) {
       if (!ctx.selection) return null;
       const command = setBranchColor(ctx.doc, ctx.selection, colorId);

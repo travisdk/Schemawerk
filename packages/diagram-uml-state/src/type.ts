@@ -10,6 +10,8 @@ import {
   type Point,
 } from '@schemawerk/core';
 import {
+  bulkDelete,
+  bulkMove,
   freeformKeyboard,
   moveNodes,
   pasteElements,
@@ -111,6 +113,15 @@ function addSubstate(ctx: EditorContext): EditorEffect | null {
 const moveState: MoveHandler = (ctx, id, to) => {
   const command = moveStateElement(ctx.doc, ctx.layout, id, to);
   return command ? { command, select: id } : { select: id };
+};
+
+/** Flyt og slet mange: sammensatte tilstande først (de flytter deres indhold med), resten mod ét layout. */
+const bulkEdits = {
+  moveElements: bulkMove(moveStateElement, {
+    layout: (doc) => layoutStateDiagram(doc),
+    isContainer: (doc, id) => hasChildren(stateTree(doc), id),
+  }),
+  deleteElements: bulkDelete(deleteStateElement),
 };
 
 function deleteEffect(ctx: EditorContext): EditorEffect | null {
@@ -250,6 +261,7 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
     paste: pasteElements,
     ...freeformLineStyles,
     moveNode: moveState,
+    ...bulkEdits,
     movesAlong: (doc, id) => descendantsOf(stateTree(doc), id),
     dropContainer: (ctx, id, position) => landingContainer(ctx.doc, ctx.layout, id, position),
     connectionKinds: STATE_CONNECTION_KINDS,

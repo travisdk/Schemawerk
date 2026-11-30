@@ -23,7 +23,6 @@ import { t } from './messages';
 export interface FlowNodeData extends Record<string, unknown> {
   readonly node: DiagramNode;
   readonly layout: NodeLayout;
-  readonly isSelected: boolean;
   readonly editing: { readonly initialText?: string } | null;
   readonly dropTarget: boolean;
   /** Diagramtypen tillader at trække forbindelser fra noden. */
@@ -37,7 +36,6 @@ export type FlowNode = Node<FlowNodeData, 'diagram'>;
 export interface FlowEdgeData extends Record<string, unknown> {
   readonly edge: EdgeLayout;
   readonly edgeType: string;
-  readonly isSelected: boolean;
   readonly editing: { readonly initialText?: string } | null;
 }
 
@@ -108,8 +106,16 @@ function useResize(id: string) {
   );
 }
 
+/**
+ * Er elementet markeret? Hvert element abonnerer selv, så et markeringsskift
+ * kun tegner de elementer der skifter, ikke hele listen af noder og kanter.
+ */
+const useIsSelected = (id: string | undefined) =>
+  useEditor((s) => id !== undefined && (s.selection === id || s.multi.includes(id)));
+
 function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
   const Component = useEditor((s) => s.type.nodeComponents[data.node.type]) ?? FallbackNode;
+  const isSelected = useIsSelected(id);
   const callbacks = useEditCallbacks();
   const onResize = useResize(id);
 
@@ -120,7 +126,7 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
       data-node-id={id}
       data-node-text={data.node.text}
       data-node-type={data.node.type}
-      data-selected={data.isSelected ? 'true' : undefined}
+      data-selected={isSelected ? 'true' : undefined}
       data-editing={data.editing ? 'true' : undefined}
       data-drop-target={data.dropTarget ? 'true' : undefined}
       data-connect-target={data.connectTarget ?? undefined}
@@ -166,7 +172,7 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
       <Component
         node={data.node}
         layout={data.layout}
-        selected={data.isSelected}
+        selected={isSelected}
         editing={data.editing}
         dropTarget={data.dropTarget}
         {...callbacks}
@@ -185,6 +191,7 @@ function DiagramEdgeViewImpl({ data }: EdgeProps<FlowEdge>) {
   const { onCommitText, onCancelEdit } = useEditCallbacks();
   const store = useEditorStore();
   const edgeId = data?.edge.id;
+  const isSelected = useIsSelected(edgeId);
   const onEdit = useCallback(() => {
     if (!edgeId) return;
     const state = store.getState();
@@ -208,7 +215,7 @@ function DiagramEdgeViewImpl({ data }: EdgeProps<FlowEdge>) {
       <Component
         edge={data.edge}
         doc={doc}
-        selected={data.isSelected}
+        selected={isSelected}
         editing={data.editing}
         onCommitText={onCommitText}
         onCancelEdit={onCancelEdit}

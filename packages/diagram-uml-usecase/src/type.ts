@@ -9,6 +9,8 @@ import {
   type Point,
 } from '@schemawerk/core';
 import {
+  bulkDelete,
+  bulkMove,
   freeformClipboard,
   freeformKeyboard,
   freeformLineStyles,
@@ -111,6 +113,15 @@ function moveEffect(ctx: EditorContext, id: string, to: Point): EditorEffect | n
   const command = moveElement(ctx.doc, id, to);
   return command ? { command, select: id } : { select: id };
 }
+
+/** Flyt og slet mange: systemgrænser først (de flytter deres use cases med), resten mod ét layout. */
+const bulkEdits = {
+  moveElements: bulkMove((doc, layout, id, to) => moveElement(doc, id, to, layout), {
+    layout: (doc) => layoutUseCaseDiagram(doc),
+    isContainer: (doc, id) => doc.nodes.some((n) => n.id === id && n.type === SYSTEM_NODE),
+  }),
+  deleteElements: bulkDelete((doc, _layout, id) => deleteUseCaseElement(doc, id)),
+};
 
 const actions: readonly DiagramAction[] = [
   {
@@ -221,6 +232,7 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
     ...freeformClipboard,
     ...freeformLineStyles,
     moveNode: moveEffect,
+    ...bulkEdits,
     connectionKinds: USECASE_CONNECTION_KINDS,
     connect(ctx, sourceId, targetId, kind) {
       const result = connectUseCase(ctx.doc, sourceId, targetId, kind);

@@ -15,6 +15,7 @@ import {
   moveNodes,
   placementPoint,
   selectedNode,
+  freeformBulk,
   freeformClipboard,
   freeformLineStyles,
 } from '@schemawerk/uml-common';
@@ -183,6 +184,7 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
       const command = moveNodeTo(ctx.doc, id, position);
       return command ? { command, select: id } : { select: id };
     },
+    ...freeformBulk,
     connectionKinds: CLASS_CONNECTION_KINDS,
     connect(ctx, sourceId, targetId, kind) {
       const result = connectElements(ctx.doc, sourceId, targetId, kind);

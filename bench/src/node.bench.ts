@@ -2,6 +2,7 @@
 import { afterAll, describe, it } from 'vitest';
 import { createRegistry, type DiagramDocument } from '@schemawerk/core';
 import { createMindMapType } from '@schemawerk/diagram-mindmap';
+import { clearRouteCache } from '@schemawerk/uml-common';
 import { createUmlClassType } from '@schemawerk/diagram-uml-class';
 import type { EditorRegistry } from '@schemawerk/editor';
 // Storen er intern i editoren (ikke offentligt API); målingerne bruger den direkte.
@@ -25,24 +26,48 @@ function record(group: string, name: string, value: { median: number; runs: numb
   results.push({ group, name, ...value });
 }
 
-const SLOW = { runs: 3, warmup: 0, budgetMs: 1 };
+/** Få kørsler for de langsomste målinger (1000 klasser med rette vinkler). */
+const SLOW = { runs: 3, warmup: 0 };
+
+/** Et koldt layout: linjeføringens cache tømmes før hver kørsel. */
+const cold = (doc: DiagramDocument) => {
+  clearRouteCache();
+  return doc;
+};
 
 describe('layout', () => {
   for (const count of [100, 400, 1000]) {
     const layout = (doc: DiagramDocument, options = {}) =>
       measure(
         () => classType.layout(doc),
-        () => doc,
+        () => cold(doc),
         options,
       );
     it(`klassediagram ${count}`, () => {
       const straight = arrangedClassDiagram(classType, count);
       const orthogonal = arrangedClassDiagram(classType, count, true);
       const grid = asDoc(classDiagram(count, true));
-      const slow = count >= 400 ? SLOW : {};
+      const slow = count >= 1000 ? SLOW : {};
       record('Layout', `Klassediagram ${count}, lige linjer`, layout(straight));
       record('Layout', `Klassediagram ${count}, rette vinkler`, layout(orthogonal, slow));
       record('Layout', `Klassediagram ${count}, rette vinkler, gitter`, layout(grid));
+    });
+    it(`klassediagram ${count}, ændring med rette vinkler`, () => {
+      // Én klasse flyttes frem og tilbage; linjeføringen genbruger de upåvirkede ruter.
+      const store = createEditorStore({
+        registry,
+        initialDocument: arrangedClassDiagram(classType, count, true),
+      });
+      const id = `c${Math.floor(count / 2)}`;
+      let step = 0;
+      record(
+        'Layout',
+        `Klassediagram ${count}, rette vinkler, flyt én klasse (genbrug)`,
+        measure(
+          () => finalMove(store, [id], step++ % 2 ? -20 : 20, 0),
+          () => undefined,
+        ),
+      );
     });
   }
   for (const count of [500, 2000]) {

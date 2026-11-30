@@ -61,16 +61,47 @@ export function loadAutosave(
   }
 }
 
-/** Gemmer løbende det åbne dokument i localStorage (forsinket, så tastetryk samles). */
-export function createAutosaver(storage: Storage = localStorage, delay = 400) {
+interface Pending {
+  readonly doc: DiagramDocument;
+  readonly fileName: string | null;
+  readonly dirty: boolean;
+}
+
+export interface AutosaverOptions {
+  /** Ro i så mange ms efter sidste ændring, før der gemmes. */
+  readonly delay?: number;
+  /** Gem senest så mange ms efter første ugemte ændring, også under løbende ændringer. */
+  readonly maxWait?: number;
+  /** Serialiseringen (kan erstattes i tests). */
+  readonly serialize?: (doc: DiagramDocument) => string;
+}
+
+/**
+ * Gemmer løbende det åbne dokument i localStorage. Ændringer samles: der
+ * gemmes, når der har været ro i `delay` ms, dog senest efter `maxWait` ms.
+ * Dokumentet serialiseres først, når der faktisk gemmes, ikke ved hver ændring.
+ * `flush` gemmer straks (fx når fanen lukkes eller skjules).
+ */
+export function createAutosaver(storage: Storage = localStorage, options: AutosaverOptions = {}) {
+  const { delay = 1000, maxWait = 5000, serialize = serializeDocument } = options;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let pending: AutosaveRecord | null = null;
-  const flush = () => {
+  let firstPending = 0;
+  let pending: Pending | null = null;
+  const stop = () => {
     if (timer) clearTimeout(timer);
     timer = null;
+  };
+  const flush = () => {
+    stop();
     if (!pending) return;
     try {
-      storage.setItem(AUTOSAVE_KEY, JSON.stringify(pending));
+      const record: AutosaveRecord = {
+        document: serialize(pending.doc),
+        fileName: pending.fileName,
+        dirty: pending.dirty,
+        savedAt: new Date().toISOString(),
+      };
+      storage.setItem(AUTOSAVE_KEY, JSON.stringify(record));
     } catch {
       // Fuldt eller blokeret lager: autosave er en bekvemmelighed, ikke kritisk.
     }
@@ -78,20 +109,16 @@ export function createAutosaver(storage: Storage = localStorage, delay = 400) {
   };
   return {
     schedule(doc: DiagramDocument, fileName: string | null, dirty: boolean) {
-      pending = {
-        document: serializeDocument(doc),
-        fileName,
-        dirty,
-        savedAt: new Date().toISOString(),
-      };
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(flush, delay);
+      const now = Date.now();
+      if (!pending) firstPending = now;
+      pending = { doc, fileName, dirty };
+      stop();
+      timer = setTimeout(flush, Math.max(0, Math.min(delay, firstPending + maxWait - now)));
     },
     flush,
     /** Glemmer det gemte dokument (og et ventende), fx når brugeren lukker det via Startside. */
     clear() {
-      if (timer) clearTimeout(timer);
-      timer = null;
+      stop();
       pending = null;
       try {
         storage.removeItem(AUTOSAVE_KEY);

@@ -11,7 +11,6 @@ import {
   type ColorChoice,
   type DiagramAction,
   type DiagramFragment,
-  type EditorContext,
   type KeyInput,
   type Point,
   type TextImport,
@@ -19,7 +18,7 @@ import {
 import { Canvas, type CanvasHandle, type ContextTarget } from './Canvas';
 import { ContextMenu } from './ContextMenu';
 import { canvasMenuItems, elementMenuItems, fragmentOrigin } from './context-menu-items';
-import { independentIds } from './combine';
+import { independentIds, nudgeOffset, originsOf, shifted } from './group';
 import { EditorStoreContext, useEditor } from './context';
 import {
   displayName,
@@ -248,24 +247,9 @@ function EditorShell({
 
   const pendingPaste = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  /** Sletter flere elementer via diagramtypens Delete-tast, som ét undo-trin. */
+  /** Sletter flere elementer som ét undo-trin (diagramtypens deleteElements eller Delete-tasten). */
   const deleteElements = useCallback(
-    (ids: readonly string[], label: string) => {
-      const state = store.getState();
-      const binding = state.type.keyboard.find((b) =>
-        matchesKey(b, { key: 'Delete', shift: false, mod: false, alt: false }),
-      );
-      if (!binding) return;
-      // Kanter først; en kant der allerede er væk med sin node springes over.
-      const edgesFirst = [...ids].sort(
-        (a, b) =>
-          Number(state.doc.nodes.some((n) => n.id === a)) -
-          Number(state.doc.nodes.some((n) => n.id === b)),
-      );
-      state.applyToEach(edgesFirst, (ctx: EditorContext) => binding.run(ctx), label, {
-        select: null,
-      });
-    },
+    (ids: readonly string[], label: string) => store.getState().deleteElements(ids, label),
     [store],
   );
 
@@ -504,7 +488,16 @@ function EditorShell({
               state.doc,
               ids.filter((id) => state.doc.nodes.some((n) => n.id === id)),
             );
-            state.applyToEach(nodeIds, (ctx) => groupBinding.run(ctx), t('command.move'));
+            const probe = nodeIds[0];
+            const relayout = (d: DiagramDocument) =>
+              state.type.layout(d, { measureText: state.measure });
+            const offset = probe
+              ? nudgeOffset(groupBinding, state.context(), probe, relayout)
+              : null;
+            if (offset) {
+              const moves = shifted(originsOf(state.layout, nodeIds), offset.x, offset.y);
+              state.moveElements(moves, t('command.move'));
+            }
           }
           return;
         }
@@ -568,9 +561,13 @@ function EditorShell({
   const documentLine = type.currentLineStyle?.({ ...ctx, selection: null }) ?? null;
   const lineLabel = type.lineStyles?.find((l) => l.id === documentLine)?.label ?? '';
   const currentColor = type.currentColor?.(ctx) ?? null;
-  const colorEnabled = Boolean(
-    type.setColor && type.colorChoices?.some((c) => type.setColor?.(ctx, c.id) != null),
-  );
+  // Spørg typen direkte; uden canSetColor prøves farverne, men kun når markering eller dokument ændres.
+  const colorEnabled = useMemo(() => {
+    if (!type.setColor) return false;
+    const probe = { doc, layout, selection };
+    if (type.canSetColor) return type.canSetColor(probe);
+    return Boolean(type.colorChoices?.some((c) => type.setColor?.(probe, c.id) != null));
+  }, [type, doc, layout, selection]);
 
   const newItems: MenuItem[] = registry.types.map((t) => ({
     id: t.id,

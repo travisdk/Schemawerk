@@ -224,6 +224,8 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   readonly hints?: readonly string[];
   readonly colorChoices?: readonly ColorChoice[];
   currentColor?(ctx: EditorContext): string | null;
+  /** Kan markeringen få en farve? (Billigere end at prøve `setColor` med hver farve.) */
+  canSetColor?(ctx: EditorContext): boolean;
   setColor?(ctx: EditorContext, colorId: string | null): EditorEffect | null;
   readonly textExports?: readonly TextExport[];
   readonly textImports?: readonly TextImport[];
@@ -245,6 +247,17 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   readonly editOnType?: boolean;
   /** En node er trukket til en ny position (øverste venstre hjørne). */
   moveNode?(ctx: EditorContext, nodeId: string, position: Point): EditorEffect | null;
+  /**
+   * Flytter mange noder på én gang (øverste venstre hjørne pr. id) som én
+   * kommando og med så få layoutberegninger som muligt. Uden den bruger
+   * editoren `moveNode` for hvert element (se `moveElements` i bulk.ts).
+   */
+  moveElements?(ctx: EditorContext, moves: ReadonlyMap<string, Point>): EditorEffect | null;
+  /**
+   * Sletter mange elementer (noder og kanter) som én kommando. Uden den
+   * bruger editoren typens Delete-tast for hvert element.
+   */
+  deleteElements?(ctx: EditorContext, ids: readonly string[]): EditorEffect | null;
   /** Valg af linjeføring for forbindelser, fx lige eller med rette vinkler. */
   readonly lineStyles?: readonly { readonly id: string; readonly label: string }[];
   /** Den valgte forbindelses linjeføring; uden valgt forbindelse diagrammets standard. */

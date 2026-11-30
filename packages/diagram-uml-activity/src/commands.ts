@@ -6,6 +6,7 @@ import {
   setNodeText,
   type Command,
   type DiagramDocument,
+  type LayoutResult,
   type Point,
   type Rect,
 } from '@schemawerk/core';
@@ -66,6 +67,7 @@ function contains(rect: Rect, p: Point): boolean {
 
 /** Den svømmebane et punkt ligger i (uden hensyn til noden `exclude`). */
 export function laneAt(doc: DiagramDocument, point: Point, exclude?: string): string | null {
+  if (!doc.nodes.some((n) => n.type === LANE_NODE)) return null;
   const layout = layoutActivityDiagram(doc, exclude ? { exclude } : {});
   for (const node of doc.nodes) {
     if (node.type !== LANE_NODE) continue;
@@ -79,10 +81,14 @@ export function laneAt(doc: DiagramDocument, point: Point, exclude?: string): st
  * Flytter et element. En svømmebane flytter sine medlemmer med; andre
  * elementer skifter bane efter hvor de slippes.
  */
-export function moveActivityElement(doc: DiagramDocument, id: string, to: Point): Command | null {
+export function moveActivityElement(
+  doc: DiagramDocument,
+  id: string,
+  to: Point,
+  layout: LayoutResult = layoutActivityDiagram(doc),
+): Command | null {
   const node = doc.nodes.find((n) => n.id === id);
   if (!node) return null;
-  const layout = layoutActivityDiagram(doc);
   const current = layout.nodes.get(id);
   if (!current) return null;
   if (node.type === LANE_NODE) {

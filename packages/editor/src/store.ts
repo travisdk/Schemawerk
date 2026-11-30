@@ -5,9 +5,12 @@ import {
   canRedo,
   canUndo,
   createHistory,
+  deleteElements,
   discardLast,
   estimateTextWidth,
   execute,
+  existsIn,
+  moveElements,
   redo,
   serializeDocument,
   undo,
@@ -17,10 +20,10 @@ import {
   type History,
   type HistoryStep,
   type LayoutResult,
+  type Point,
   type Rect,
   type TextMeasurer,
 } from '@schemawerk/core';
-import { combineEffects, existsIn } from './combine';
 import type { FileRef } from './platform';
 import type { EditorDiagramType, EditorRegistry } from './types';
 import { t } from './messages';
@@ -79,16 +82,12 @@ export interface EditorActions {
   /** Markér flere elementer på én gang (markeringsfirkant, Ctrl+A). */
   selectMany(ids: readonly string[]): void;
   /**
-   * Udfører en effekt for hvert element (fx slet eller flyt), hver gang på
-   * resultatet af den forrige, samlet som ét undo-trin. Markeringen bevares,
-   * medmindre `select` angives.
+   * Flytter flere noder (øverste venstre hjørne pr. id) som ét undo-trin, via
+   * diagramtypens moveElements eller standardimplementeringen. Markeringen bevares.
    */
-  applyToEach(
-    ids: readonly string[],
-    run: (ctx: EditorContext, id: string) => EditorEffect | null,
-    label: string,
-    options?: { readonly select?: string | null },
-  ): boolean;
+  moveElements(moves: ReadonlyMap<string, Point>, label: string): boolean;
+  /** Sletter flere elementer som ét undo-trin; markeringen ryddes. */
+  deleteElements(ids: readonly string[], label: string): boolean;
   startEdit(nodeId: string, initialText?: string): void;
   commitEdit(text: string): void;
   cancelEdit(): void;
@@ -167,6 +166,24 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
         multi: [],
         editing: null,
       });
+    };
+
+    /** Kører en flyt/slet af mange elementer og udfører resultatet som ét undo-trin. */
+    const bulk = (
+      make: (
+        type: EditorDiagramType,
+        ctx: EditorContext,
+        relayout: (doc: DiagramDocument) => LayoutResult,
+      ) => EditorEffect | null,
+    ) => {
+      if (get().editing) get().cancelEdit();
+      const state = get();
+      try {
+        return state.dispatch(make(state.type, state.context(), (d) => layoutFor(state.type, d)));
+      } catch (error) {
+        state.notify('error', t('notice.actionFailed', { message: errorText(error) }));
+        return false;
+      }
     };
 
     return {
@@ -288,22 +305,16 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
         set({ selection: ids.at(-1) ?? null, multi: ids.length > 1 ? [...ids] : [] });
       },
 
-      applyToEach(ids, run, label, options) {
-        const state = get();
-        if (state.editing) state.cancelEdit();
-        const start = get();
-        const combined = combineEffects(
-          start,
-          (doc) => layoutFor(start.type, doc),
-          ids,
-          run,
-          label,
-        );
-        if (!combined) return false;
-        return get().dispatch({
-          command: combined.command,
-          ...(options && 'select' in options ? { select: options.select ?? null } : {}),
+      moveElements(moves, label) {
+        return bulk((type, ctx, relayout) => {
+          const effect = moveElements(type, ctx, moves, relayout, label);
+          // Markeringen bevares (en enkeltflytning ville ellers vælge det flyttede).
+          return effect?.command ? { command: effect.command } : null;
         });
+      },
+
+      deleteElements(ids, label) {
+        return bulk((type, ctx, relayout) => deleteElements(type, ctx, ids, relayout, label));
       },
 
       startEdit(nodeId, initialText) {

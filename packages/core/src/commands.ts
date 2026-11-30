@@ -209,6 +209,45 @@ export function setNodeData(
   };
 }
 
+/** Felter der sættes i én nodes data; undefined fjerner feltet. */
+export type DataPatch = Readonly<Record<string, JsonValue | undefined>>;
+
+/**
+ * Sætter felter i flere noders data i ét gennemløb af dokumentet (fx
+ * positioner, når mange noder flyttes). Felterne lægges sidst i data, som
+ * ved setNodeData.
+ */
+export function patchNodes(
+  patches: ReadonlyMap<string, DataPatch>,
+  label = t('command.updateNode'),
+): Command {
+  return {
+    label,
+    apply(doc) {
+      const inverse = new Map<string, DataPatch>();
+      const nodes = doc.nodes.map((node) => {
+        const patch = patches.get(node.id);
+        if (!patch) return node;
+        const data: Record<string, JsonValue> = {};
+        for (const [key, value] of Object.entries(node.data))
+          if (!(key in patch)) data[key] = value;
+        const previous: Record<string, JsonValue | undefined> = {};
+        for (const [key, value] of Object.entries(patch)) {
+          previous[key] = Object.prototype.hasOwnProperty.call(node.data, key)
+            ? node.data[key]
+            : undefined;
+          if (value !== undefined) data[key] = value;
+        }
+        inverse.set(node.id, previous);
+        return { ...node, data };
+      });
+      for (const id of patches.keys())
+        if (!inverse.has(id)) throw new CommandError(t('error.nodeNotFound', { id }));
+      return { doc: { ...doc, nodes }, inverse: patchNodes(inverse, label) };
+    },
+  };
+}
+
 /** Sætter hele stilen for et element; undefined fjerner den. */
 export function setStyle(
   elementId: string,
@@ -262,9 +301,9 @@ export function composite(label: string, commands: readonly Command[]): Command 
       for (const command of commands) {
         const result = command.apply(current);
         current = result.doc;
-        inverses.unshift(result.inverse);
+        inverses.push(result.inverse);
       }
-      return { doc: current, inverse: composite(label, inverses) };
+      return { doc: current, inverse: composite(label, inverses.reverse()) };
     },
   };
 }

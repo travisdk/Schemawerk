@@ -7,6 +7,7 @@ import {
   setNodeText,
   type Command,
   type DiagramDocument,
+  type LayoutResult,
   type Point,
   type Rect,
 } from '@schemawerk/core';
@@ -96,6 +97,7 @@ function contains(rect: Rect, p: Point): boolean {
 
 /** Den mindste systemgrænse der indeholder punktet (uden hensyn til noden `exclude`). */
 export function systemAt(doc: DiagramDocument, point: Point, exclude?: string): string | null {
+  if (!doc.nodes.some((n) => n.type === SYSTEM_NODE)) return null;
   const layout = layoutUseCaseDiagram(doc, exclude ? { exclude } : {});
   let best: { id: string; area: number } | null = null;
   for (const node of doc.nodes) {
@@ -112,10 +114,14 @@ export function systemAt(doc: DiagramDocument, point: Point, exclude?: string): 
  * Flytter et element. En systemgrænse flytter sine use cases med; en use
  * case bliver medlem af den systemgrænse den slippes i (eller forlader den).
  */
-export function moveElement(doc: DiagramDocument, id: string, to: Point): Command | null {
+export function moveElement(
+  doc: DiagramDocument,
+  id: string,
+  to: Point,
+  layout: LayoutResult = layoutUseCaseDiagram(doc),
+): Command | null {
   const node = doc.nodes.find((n) => n.id === id);
   if (!node) return null;
-  const layout = layoutUseCaseDiagram(doc);
   const current = layout.nodes.get(id);
   if (!current) return null;
   const dx = snap(to.x) - snap(current.x);

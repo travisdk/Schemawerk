@@ -4,6 +4,8 @@ import {
   createId,
   insertEdge,
   insertNode,
+  patchNodes,
+  type DataPatch,
   type DiagramEdge,
   removeEdge,
   removeNode,
@@ -46,16 +48,28 @@ export function moveNodeTo(doc: DiagramDocument, nodeId: string, to: Point): Com
   ]);
 }
 
-/** Flytter flere noder som ét undo-trin (bruges af auto-arrangering). */
+/**
+ * Flytter flere noder til punkter på gitteret som én kommando (ét undo-trin)
+ * og i ét gennemløb af dokumentet. null hvis ingen af dem flytter sig.
+ */
 export function moveNodes(
   doc: DiagramDocument,
   positions: ReadonlyMap<string, Point>,
   label = t('command.arrange'),
 ): Command | null {
-  const commands = [...positions]
-    .map(([id, p]) => moveNodeTo(doc, id, p))
-    .filter((c): c is Command => c !== null);
-  return commands.length > 0 ? composite(label, commands) : null;
+  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+  const patches = new Map<string, DataPatch>();
+  for (const [id, to] of positions) {
+    const node = byId.get(id);
+    if (!node) continue;
+    const from = nodePosition(node);
+    const x = snap(to.x);
+    const y = snap(to.y);
+    const placed = isFiniteNumber(node.data.x) && isFiniteNumber(node.data.y);
+    if (placed && from.x === x && from.y === y) continue;
+    patches.set(id, { x, y });
+  }
+  return patches.size > 0 ? patchNodes(patches, label) : null;
 }
 
 export interface NewNode {
