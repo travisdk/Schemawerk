@@ -42,6 +42,8 @@ pub struct MenuTexts {
     pub redo: &'static str,
     pub view: &'static str,
     pub fit: &'static str,
+    pub help: &'static str,
+    pub examples: &'static str,
     // Bruges kun i macOS-appmenuen.
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub about: &'static str,
@@ -87,6 +89,8 @@ pub const EN: MenuTexts = MenuTexts {
     redo: "Redo",
     view: "View",
     fit: "Fit to Screen",
+    help: "Help",
+    examples: "Examples",
     about: "About Schemawerk",
     preferences: "Settings…",
 };
@@ -128,6 +132,8 @@ pub const DA: MenuTexts = MenuTexts {
     redo: "Gentag",
     view: "Vis",
     fit: "Tilpas til skærm",
+    help: "Hjælp",
+    examples: "Eksempler",
     about: "Om Schemawerk",
     preferences: "Indstillinger…",
 };

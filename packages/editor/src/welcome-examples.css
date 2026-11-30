@@ -1,0 +1,81 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Velkomstskærmens eksempler: grupperet efter diagramtype, kort med forhåndsbillede. */
+.dmx-welcome-examples {
+  margin: 26px 0;
+}
+
+.dmx-examples-group {
+  margin-bottom: 14px;
+}
+
+.dmx-examples-type {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--dmx-muted);
+}
+
+.dmx-examples-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.dmx-example-card {
+  appearance: none;
+  font: inherit;
+  color: var(--dmx-ink);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 8px 12px;
+  border: 1px solid var(--dmx-line);
+  border-radius: 12px;
+  background: var(--dmx-surface);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.dmx-example-card:hover {
+  border-color: var(--dmx-accent);
+  background: var(--dmx-accent-soft);
+  box-shadow: var(--dmx-shadow);
+}
+
+.dmx-example-card:focus-visible {
+  outline: 2px solid var(--dmx-focus);
+  outline-offset: 2px;
+}
+
+.dmx-example-preview {
+  display: block;
+  height: 120px;
+  padding: 6px;
+  margin-bottom: 4px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--dmx-bg);
+}
+
+.dmx-example-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dmx-example-title {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.dmx-example-description {
+  padding: 0 4px;
+  color: var(--dmx-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}

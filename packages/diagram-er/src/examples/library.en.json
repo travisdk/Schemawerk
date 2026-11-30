@@ -1,0 +1,241 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-library",
+  "diagramType": "er",
+  "metadata": {
+    "title": "Library database",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "er.entity",
+      "text": "book",
+      "data": {
+        "x": -392,
+        "y": 0,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "isbn",
+            "type": "varchar(13)",
+            "unique": true,
+            "nullable": false
+          },
+          {
+            "name": "title",
+            "type": "varchar(200)",
+            "nullable": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "type": "er.entity",
+      "text": "author",
+      "data": {
+        "x": 208,
+        "y": 0,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "name",
+            "type": "varchar(100)",
+            "nullable": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "type": "er.entity",
+      "text": "book_author",
+      "data": {
+        "x": 160,
+        "y": 208,
+        "attributes": [
+          {
+            "name": "book_id",
+            "type": "int",
+            "pk": true,
+            "fk": true,
+            "relation": "e1",
+            "references": "id"
+          },
+          {
+            "name": "author_id",
+            "type": "int",
+            "pk": true,
+            "fk": true,
+            "relation": "e2",
+            "references": "id"
+          }
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "type": "er.entity",
+      "text": "copy",
+      "data": {
+        "x": -320,
+        "y": 208,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "book_id",
+            "type": "int",
+            "fk": true,
+            "nullable": false,
+            "relation": "e3",
+            "references": "id"
+          },
+          {
+            "name": "shelf",
+            "type": "varchar(20)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "type": "er.entity",
+      "text": "member",
+      "data": {
+        "x": -96,
+        "y": 0,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "email",
+            "type": "varchar(255)",
+            "unique": true,
+            "nullable": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "type": "er.entity",
+      "text": "loan",
+      "data": {
+        "x": -88,
+        "y": 408,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "member_id",
+            "type": "int",
+            "fk": true,
+            "nullable": false,
+            "relation": "e4",
+            "references": "id"
+          },
+          {
+            "name": "copy_id",
+            "type": "int",
+            "fk": true,
+            "nullable": false,
+            "relation": "e5",
+            "references": "id"
+          },
+          {
+            "name": "due",
+            "type": "date",
+            "nullable": false
+          },
+          {
+            "name": "returned",
+            "type": "date"
+          }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "er.identifying",
+      "source": "n1",
+      "target": "n3",
+      "data": {
+        "sourceCardinality": "one",
+        "targetCardinality": "zero-or-more",
+        "label": "written by"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "er.identifying",
+      "source": "n2",
+      "target": "n3",
+      "data": {
+        "sourceCardinality": "one",
+        "targetCardinality": "one-or-more",
+        "label": "written by"
+      }
+    },
+    {
+      "id": "e3",
+      "type": "er.non-identifying",
+      "source": "n1",
+      "target": "n4",
+      "data": {
+        "sourceCardinality": "one",
+        "targetCardinality": "one-or-more",
+        "label": "has copies"
+      }
+    },
+    {
+      "id": "e4",
+      "type": "er.non-identifying",
+      "source": "n5",
+      "target": "n6",
+      "data": {
+        "sourceCardinality": "one",
+        "targetCardinality": "zero-or-more",
+        "label": "borrows"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "er.non-identifying",
+      "source": "n4",
+      "target": "n6",
+      "data": {
+        "sourceCardinality": "one",
+        "targetCardinality": "zero-or-more",
+        "label": "lent as"
+      }
+    }
+  ],
+  "styles": {
+    "@document": {
+      "routing": "orthogonal"
+    }
+  }
+}

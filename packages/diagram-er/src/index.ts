@@ -15,3 +15,4 @@ export { fromPlantUmlEr, toPlantUmlEr } from './plantuml';
 export { fromSql } from './sql/import';
 export { toSql } from './sql/export';
 export { detectDialect, SQL_DIALECTS, type SqlDialect } from './sql/dialect';
+export { erExamples } from './examples';

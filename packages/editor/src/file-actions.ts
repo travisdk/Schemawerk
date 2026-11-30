@@ -1,12 +1,15 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
+  exampleDocument,
   FILE_EXTENSION,
+  getLocale,
   importResult,
   isLegacyFileName,
   OPENABLE_EXTENSIONS,
   parseDocument,
   serializeDocument,
   type DiagramDocument,
+  type DiagramExample,
   type ThemeName,
 } from '@schemawerk/core';
 import type { FileFilter, PlatformServices } from './platform';
@@ -71,6 +74,21 @@ export async function newDocument(
   const state = store.getState();
   const type = (typeId ? state.registry.get(typeId) : undefined) ?? state.registry.defaultType;
   state.loadDocument(type.createEmptyDocument());
+  return true;
+}
+
+/**
+ * Åbner et indbygget eksempel i brugerens sprog som et nyt, unavngivet
+ * dokument: eksemplet selv kan ikke overskrives, og Gem beder om et filnavn.
+ */
+export async function openExample(
+  store: EditorStore,
+  platform: PlatformServices,
+  example: DiagramExample,
+): Promise<boolean> {
+  if (!store.getState().registry.get(example.diagramType)) return false;
+  if (!(await confirmDiscard(store, platform))) return false;
+  store.getState().loadDocument(exampleDocument(example, getLocale()));
   return true;
 }
 

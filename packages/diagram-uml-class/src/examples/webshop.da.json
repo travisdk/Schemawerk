@@ -1,0 +1,226 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-webshop",
+  "diagramType": "uml-class",
+  "metadata": {
+    "title": "Webshop",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "uml.class",
+      "text": "Kunde",
+      "data": {
+        "x": 456,
+        "y": 0,
+        "attributes": [
+          "- navn: String",
+          "- email: String"
+        ],
+        "operations": []
+      }
+    },
+    {
+      "id": "n2",
+      "type": "uml.class",
+      "text": "Ordre",
+      "data": {
+        "x": -80,
+        "y": 0,
+        "attributes": [
+          "- afgivet: Date",
+          "- status: Ordrestatus"
+        ],
+        "operations": [
+          "+ total(): Beløb"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "type": "uml.class",
+      "text": "Ordrelinje",
+      "data": {
+        "x": 144,
+        "y": 224,
+        "attributes": [
+          "- antal: Int"
+        ],
+        "operations": [
+          "+ subtotal(): Beløb"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "type": "uml.class",
+      "text": "Produkt",
+      "data": {
+        "x": -288,
+        "y": 224,
+        "stereotype": "abstract",
+        "attributes": [
+          "- navn: String",
+          "- pris: Beløb"
+        ],
+        "operations": []
+      }
+    },
+    {
+      "id": "n5",
+      "type": "uml.class",
+      "text": "Bog",
+      "data": {
+        "x": 64,
+        "y": 432,
+        "attributes": [
+          "- isbn: String"
+        ],
+        "operations": []
+      }
+    },
+    {
+      "id": "n6",
+      "type": "uml.class",
+      "text": "Download",
+      "data": {
+        "x": -200,
+        "y": 432,
+        "attributes": [
+          "- url: String"
+        ],
+        "operations": []
+      }
+    },
+    {
+      "id": "n7",
+      "type": "uml.class",
+      "text": "Forsendbar",
+      "data": {
+        "x": 200,
+        "y": 0,
+        "stereotype": "interface",
+        "attributes": [],
+        "operations": [
+          "+ vægt(): Int"
+        ]
+      }
+    },
+    {
+      "id": "n8",
+      "type": "uml.class",
+      "text": "Kurv",
+      "data": {
+        "x": -336,
+        "y": 0,
+        "attributes": [],
+        "operations": []
+      }
+    },
+    {
+      "id": "n9",
+      "type": "uml.class",
+      "text": "Ordrestatus",
+      "data": {
+        "x": -600,
+        "y": 0,
+        "stereotype": "enumeration",
+        "attributes": [
+          "NY",
+          "BETALT",
+          "AFSENDT"
+        ],
+        "operations": []
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "uml.association",
+      "source": "n1",
+      "target": "n2",
+      "data": {
+        "label": "afgiver",
+        "sourceLabel": "1",
+        "targetLabel": "0..*"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "uml.composition",
+      "source": "n2",
+      "target": "n3",
+      "data": {
+        "label": "indeholder",
+        "sourceLabel": "1",
+        "targetLabel": "1..*"
+      }
+    },
+    {
+      "id": "e3",
+      "type": "uml.directed-association",
+      "source": "n3",
+      "target": "n4",
+      "data": {
+        "sourceLabel": "0..*",
+        "targetLabel": "1"
+      }
+    },
+    {
+      "id": "e4",
+      "type": "uml.generalization",
+      "source": "n5",
+      "target": "n4",
+      "data": {}
+    },
+    {
+      "id": "e5",
+      "type": "uml.generalization",
+      "source": "n6",
+      "target": "n4",
+      "data": {}
+    },
+    {
+      "id": "e6",
+      "type": "uml.realization",
+      "source": "n5",
+      "target": "n7",
+      "data": {}
+    },
+    {
+      "id": "e7",
+      "type": "uml.association",
+      "source": "n1",
+      "target": "n8",
+      "data": {
+        "sourceLabel": "1",
+        "targetLabel": "1"
+      }
+    },
+    {
+      "id": "e8",
+      "type": "uml.aggregation",
+      "source": "n8",
+      "target": "n4",
+      "data": {
+        "targetLabel": "0..*"
+      }
+    },
+    {
+      "id": "e9",
+      "type": "uml.directed-association",
+      "source": "n2",
+      "target": "n9",
+      "data": {}
+    }
+  ],
+  "styles": {
+    "@document": {
+      "routing": "orthogonal"
+    }
+  }
+}

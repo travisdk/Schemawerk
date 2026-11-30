@@ -5,7 +5,14 @@ import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { ask } from '@tauri-apps/plugin-dialog';
-import { createRegistry } from '@schemawerk/core';
+import { createExampleRegistry, createRegistry } from '@schemawerk/core';
+import { erExamples } from '@schemawerk/diagram-er';
+import { mindMapExamples } from '@schemawerk/diagram-mindmap';
+import { activityExamples } from '@schemawerk/diagram-uml-activity';
+import { classExamples } from '@schemawerk/diagram-uml-class';
+import { sequenceExamples } from '@schemawerk/diagram-uml-sequence';
+import { stateExamples } from '@schemawerk/diagram-uml-state';
+import { useCaseExamples } from '@schemawerk/diagram-uml-usecase';
 import { erDiagramType } from '@schemawerk/diagram-er/react';
 import { mindMapDiagramType } from '@schemawerk/diagram-mindmap/react';
 import { umlActivityDiagramType } from '@schemawerk/diagram-uml-activity/react';
@@ -44,6 +51,17 @@ const registry = createRegistry([
   umlSequenceDiagramType,
   erDiagramType,
 ]);
+/** De indbyggede eksempler; hver diagramtype leverer sine egne. */
+const examples = createExampleRegistry([
+  ...mindMapExamples,
+  ...classExamples,
+  ...useCaseExamples,
+  ...stateExamples,
+  ...activityExamples,
+  ...sequenceExamples,
+  ...erExamples,
+]);
+
 const platform = createTauriPlatform();
 /**
  * Kun macOS har en native menulinje (øverst på skærmen). På Linux og Windows
@@ -62,6 +80,10 @@ function runMenuCommand(api: EditorApi, id: string): void {
   }
   if (id.startsWith('import-')) {
     api.openImport(id.slice('import-'.length));
+    return;
+  }
+  if (id.startsWith('example-')) {
+    void api.openExample(id.slice('example-'.length));
     return;
   }
   switch (id) {
@@ -126,7 +148,15 @@ function App() {
   useEffect(() => {
     if (!isTauri()) return;
     // Den native menu (macOS) skal vise samme sprog som brugerfladen.
-    void invoke('set_menu_language', { language: activeLanguage() }).catch(() => undefined);
+    // Eksemplerne sendes med, så menuen Hjælp → Eksempler følger registreringen og sproget.
+    const menuExamples = examples.examples.map((e) => [
+      e.id,
+      e.title(),
+      registry.get(e.diagramType)?.displayName ?? e.diagramType,
+    ]);
+    void invoke('set_menu_language', { language: activeLanguage(), examples: menuExamples }).catch(
+      () => undefined,
+    );
     const window = getCurrentWindow();
     const unlistenMenu = listen<string>(MENU_EVENT, (event) => {
       if (api.current) runMenuCommand(api.current, event.payload);
@@ -165,6 +195,7 @@ function App() {
   return (
     <SchemawerkEditor
       registry={registry}
+      examples={examples}
       platform={platform}
       about={ABOUT}
       fileShortcuts={!isTauri() || !nativeMenu}

@@ -148,4 +148,7 @@ export const en = {
   'welcome.settings': 'Settings',
   'notice.languageOnRestart':
     'The language changes the next time Schemawerk starts (the document has unsaved changes).',
+  'toolbar.examples': 'Examples',
+  'toolbar.examplesTitle': 'Open a built-in example as a new document',
+  'welcome.examples': 'Examples',
 };

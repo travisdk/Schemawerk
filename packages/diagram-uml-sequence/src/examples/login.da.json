@@ -1,0 +1,194 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-login",
+  "diagramType": "uml-sequence",
+  "metadata": {
+    "title": "Login med token",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "uml.seq-actor",
+      "text": "Bruger",
+      "data": {}
+    },
+    {
+      "id": "n2",
+      "type": "uml.participant",
+      "text": "Webapp",
+      "data": {}
+    },
+    {
+      "id": "n3",
+      "type": "uml.participant",
+      "text": "Login-server",
+      "data": {}
+    },
+    {
+      "id": "n4",
+      "type": "uml.participant",
+      "text": "API",
+      "data": {}
+    },
+    {
+      "id": "n5",
+      "type": "uml.participant",
+      "text": "Database",
+      "data": {}
+    },
+    {
+      "id": "n6",
+      "type": "uml.fragment",
+      "text": "rigtig adgangskode",
+      "data": {
+        "operator": "alt"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "uml.else",
+      "text": "forkert adgangskode",
+      "data": {
+        "fragment": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "uml.fragment",
+      "text": "husk mig",
+      "data": {
+        "operator": "opt"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "uml.fragment",
+      "text": "hver forespørgsel",
+      "data": {
+        "operator": "loop"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "uml.sync-message",
+      "source": "n1",
+      "target": "n2",
+      "data": {
+        "label": "email og adgangskode"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "uml.sync-message",
+      "source": "n2",
+      "target": "n3",
+      "data": {
+        "label": "log ind"
+      }
+    },
+    {
+      "id": "e3",
+      "type": "uml.sync-message",
+      "source": "n3",
+      "target": "n5",
+      "data": {
+        "label": "find bruger"
+      }
+    },
+    {
+      "id": "e4",
+      "type": "uml.reply-message",
+      "source": "n5",
+      "target": "n3",
+      "data": {
+        "label": "bruger"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "uml.reply-message",
+      "source": "n3",
+      "target": "n2",
+      "data": {
+        "label": "adgangstoken",
+        "in": "n6"
+      }
+    },
+    {
+      "id": "e6",
+      "type": "uml.reply-message",
+      "source": "n3",
+      "target": "n2",
+      "data": {
+        "label": "fejl",
+        "in": "n7"
+      }
+    },
+    {
+      "id": "e7",
+      "type": "uml.sync-message",
+      "source": "n2",
+      "target": "n2",
+      "data": {
+        "label": "gem token",
+        "in": "n8",
+        "activate": false
+      }
+    },
+    {
+      "id": "e8",
+      "type": "uml.sync-message",
+      "source": "n2",
+      "target": "n4",
+      "data": {
+        "label": "forespørgsel med token",
+        "in": "n9"
+      }
+    },
+    {
+      "id": "e9",
+      "type": "uml.sync-message",
+      "source": "n4",
+      "target": "n3",
+      "data": {
+        "label": "tjek token",
+        "in": "n9"
+      }
+    },
+    {
+      "id": "e10",
+      "type": "uml.reply-message",
+      "source": "n3",
+      "target": "n4",
+      "data": {
+        "label": "gyldig",
+        "in": "n9"
+      }
+    },
+    {
+      "id": "e11",
+      "type": "uml.reply-message",
+      "source": "n4",
+      "target": "n2",
+      "data": {
+        "label": "data",
+        "in": "n9"
+      }
+    },
+    {
+      "id": "e12",
+      "type": "uml.reply-message",
+      "source": "n2",
+      "target": "n1",
+      "data": {
+        "label": "vis forsiden"
+      }
+    }
+  ],
+  "styles": {}
+}

@@ -1,0 +1,95 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-door",
+  "diagramType": "uml-state",
+  "metadata": {
+    "title": "Door",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "uml.state",
+      "text": "Closed",
+      "data": {
+        "x": 120,
+        "y": 120
+      }
+    },
+    {
+      "id": "n2",
+      "type": "uml.state",
+      "text": "Open",
+      "data": {
+        "x": 0,
+        "y": 256
+      }
+    },
+    {
+      "id": "n3",
+      "type": "uml.state",
+      "text": "Locked",
+      "data": {
+        "x": 240,
+        "y": 256
+      }
+    },
+    {
+      "id": "n4",
+      "type": "uml.initial",
+      "text": "",
+      "data": {
+        "x": 168,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "uml.transition",
+      "source": "n4",
+      "target": "n1",
+      "data": {}
+    },
+    {
+      "id": "e2",
+      "type": "uml.transition",
+      "source": "n1",
+      "target": "n2",
+      "data": {
+        "label": "open"
+      }
+    },
+    {
+      "id": "e3",
+      "type": "uml.transition",
+      "source": "n2",
+      "target": "n1",
+      "data": {
+        "label": "close"
+      }
+    },
+    {
+      "id": "e4",
+      "type": "uml.transition",
+      "source": "n1",
+      "target": "n3",
+      "data": {
+        "label": "lock"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "uml.transition",
+      "source": "n3",
+      "target": "n1",
+      "data": {
+        "label": "unlock"
+      }
+    }
+  ],
+  "styles": {}
+}

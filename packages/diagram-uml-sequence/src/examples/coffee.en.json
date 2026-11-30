@@ -1,0 +1,64 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-coffee",
+  "diagramType": "uml-sequence",
+  "metadata": {
+    "title": "Buying a coffee",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "uml.seq-actor",
+      "text": "Customer",
+      "data": {}
+    },
+    {
+      "id": "n2",
+      "type": "uml.participant",
+      "text": "Barista",
+      "data": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "uml.sync-message",
+      "source": "n1",
+      "target": "n2",
+      "data": {
+        "label": "a latte, please"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "uml.reply-message",
+      "source": "n2",
+      "target": "n1",
+      "data": {
+        "label": "35 kr."
+      }
+    },
+    {
+      "id": "e3",
+      "type": "uml.sync-message",
+      "source": "n1",
+      "target": "n2",
+      "data": {
+        "label": "pay by card"
+      }
+    },
+    {
+      "id": "e4",
+      "type": "uml.reply-message",
+      "source": "n2",
+      "target": "n1",
+      "data": {
+        "label": "latte"
+      }
+    }
+  ],
+  "styles": {}
+}

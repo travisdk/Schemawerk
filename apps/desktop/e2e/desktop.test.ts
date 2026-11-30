@@ -310,4 +310,34 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       /ALTER TABLE orders ADD CONSTRAINT fk_orders_customer_id FOREIGN KEY \(customer_id\) REFERENCES customer \(id\);/,
     );
   });
+
+  it('eksempler åbnes fra velkomstskærmen og menuen som nye dokumenter; Gem beder om et filnavn', async () => {
+    await start('goHome()');
+    await session.click(await session.find('button[data-example="uml-class:basics"]'));
+    const fromWelcome = await waitFor('eksempel fra velkomstskærmen', async () => {
+      const s = await state();
+      return s.title === 'Customer and order' ? s : null;
+    });
+    assert.equal(fromWelcome.fileName, null);
+    assert.ok(fromWelcome.nodes.length >= 2);
+
+    await session.click(await session.find('button', 'Examples'));
+    await session.click(await session.find('[role=menuitem]', 'Login with token'));
+    const fromMenu = await waitFor('eksempel fra menuen', async () => {
+      const s = await state();
+      return s.title === 'Login with token' ? s : null;
+    });
+    assert.equal(fromMenu.fileName, null);
+
+    // Gem går gennem gem-dialogen (eksemplet har intet filnavn), og eksemplet selv røres ikke.
+    const path = join(DIR, 'login.swerk');
+    const known = x11.windows(pid);
+    await start('save()');
+    await chooseFile(pid, known, path, 'save');
+    await waitFor('gemt eksempel', () => existsSync(path));
+    const saved = JSON.parse(readFileSync(path, 'utf8')) as { id: string; diagramType: string };
+    assert.equal(saved.diagramType, 'uml-sequence');
+    assert.notEqual(saved.id, 'example-login');
+    await waitFor('filnavn', async () => (await state()).fileName === 'login.swerk');
+  });
 });

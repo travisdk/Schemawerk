@@ -1,0 +1,148 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-coffee",
+  "diagramType": "uml-activity",
+  "metadata": {
+    "title": "Lav kaffe",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "uml.act-initial",
+      "text": "",
+      "data": {
+        "x": -8,
+        "y": 0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "uml.action",
+      "text": "Kog vand",
+      "data": {
+        "x": -56,
+        "y": 120
+      }
+    },
+    {
+      "id": "n3",
+      "type": "uml.action",
+      "text": "Mal bønner",
+      "data": {
+        "x": -56,
+        "y": 256
+      }
+    },
+    {
+      "id": "n4",
+      "type": "uml.action",
+      "text": "Bryg kaffe",
+      "data": {
+        "x": -56,
+        "y": 392
+      }
+    },
+    {
+      "id": "n5",
+      "type": "uml.decision",
+      "text": "",
+      "data": {
+        "x": -16,
+        "y": 528
+      }
+    },
+    {
+      "id": "n6",
+      "type": "uml.action",
+      "text": "Hæld mælk i",
+      "data": {
+        "x": -144,
+        "y": 656
+      }
+    },
+    {
+      "id": "n7",
+      "type": "uml.action",
+      "text": "Server",
+      "data": {
+        "x": -56,
+        "y": 792
+      }
+    },
+    {
+      "id": "n8",
+      "type": "uml.act-final",
+      "text": "",
+      "data": {
+        "x": -16,
+        "y": 928
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "uml.control-flow",
+      "source": "n1",
+      "target": "n2",
+      "data": {}
+    },
+    {
+      "id": "e2",
+      "type": "uml.control-flow",
+      "source": "n2",
+      "target": "n3",
+      "data": {}
+    },
+    {
+      "id": "e3",
+      "type": "uml.control-flow",
+      "source": "n3",
+      "target": "n4",
+      "data": {}
+    },
+    {
+      "id": "e4",
+      "type": "uml.control-flow",
+      "source": "n4",
+      "target": "n5",
+      "data": {}
+    },
+    {
+      "id": "e5",
+      "type": "uml.control-flow",
+      "source": "n5",
+      "target": "n6",
+      "data": {
+        "label": "ja"
+      }
+    },
+    {
+      "id": "e6",
+      "type": "uml.control-flow",
+      "source": "n5",
+      "target": "n7",
+      "data": {
+        "label": "nej"
+      }
+    },
+    {
+      "id": "e7",
+      "type": "uml.control-flow",
+      "source": "n6",
+      "target": "n7",
+      "data": {}
+    },
+    {
+      "id": "e8",
+      "type": "uml.control-flow",
+      "source": "n7",
+      "target": "n8",
+      "data": {}
+    }
+  ],
+  "styles": {}
+}

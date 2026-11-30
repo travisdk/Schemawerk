@@ -1,0 +1,58 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-basics",
+  "diagramType": "uml-class",
+  "metadata": {
+    "title": "Customer and order",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "uml.class",
+      "text": "Customer",
+      "data": {
+        "x": 48,
+        "y": 0,
+        "attributes": [
+          "- name: String",
+          "- email: String"
+        ],
+        "operations": [
+          "+ placeOrder(): Order"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "type": "uml.class",
+      "text": "Order",
+      "data": {
+        "x": -208,
+        "y": 0,
+        "attributes": [
+          "- date: Date"
+        ],
+        "operations": [
+          "+ total(): Money"
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "uml.association",
+      "source": "n1",
+      "target": "n2",
+      "data": {
+        "label": "places",
+        "sourceLabel": "1",
+        "targetLabel": "0..*"
+      }
+    }
+  ],
+  "styles": {}
+}

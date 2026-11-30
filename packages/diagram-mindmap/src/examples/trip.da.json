@@ -1,0 +1,178 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-trip",
+  "diagramType": "mindmap",
+  "metadata": {
+    "title": "Weekendtur",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "mindmap.root",
+      "text": "Weekend i København",
+      "data": {}
+    },
+    {
+      "id": "n2",
+      "type": "mindmap.topic",
+      "text": "Rejsen",
+      "data": {}
+    },
+    {
+      "id": "n3",
+      "type": "mindmap.topic",
+      "text": "Togbilletter",
+      "data": {}
+    },
+    {
+      "id": "n4",
+      "type": "mindmap.topic",
+      "text": "Leje cykel",
+      "data": {}
+    },
+    {
+      "id": "n5",
+      "type": "mindmap.topic",
+      "text": "Overnatning",
+      "data": {}
+    },
+    {
+      "id": "n6",
+      "type": "mindmap.topic",
+      "text": "Hotel ved banegården",
+      "data": {}
+    },
+    {
+      "id": "n7",
+      "type": "mindmap.topic",
+      "text": "Seværdigheder",
+      "data": {}
+    },
+    {
+      "id": "n8",
+      "type": "mindmap.topic",
+      "text": "Nyhavn",
+      "data": {}
+    },
+    {
+      "id": "n9",
+      "type": "mindmap.topic",
+      "text": "Rundetårn",
+      "data": {}
+    },
+    {
+      "id": "n10",
+      "type": "mindmap.topic",
+      "text": "Tivoli",
+      "data": {}
+    },
+    {
+      "id": "n11",
+      "type": "mindmap.topic",
+      "text": "Pakkeliste",
+      "data": {}
+    },
+    {
+      "id": "n12",
+      "type": "mindmap.topic",
+      "text": "Regnjakke",
+      "data": {}
+    },
+    {
+      "id": "n13",
+      "type": "mindmap.topic",
+      "text": "Oplader",
+      "data": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "mindmap.branch",
+      "source": "n1",
+      "target": "n2",
+      "data": {}
+    },
+    {
+      "id": "e2",
+      "type": "mindmap.branch",
+      "source": "n2",
+      "target": "n3",
+      "data": {}
+    },
+    {
+      "id": "e3",
+      "type": "mindmap.branch",
+      "source": "n2",
+      "target": "n4",
+      "data": {}
+    },
+    {
+      "id": "e4",
+      "type": "mindmap.branch",
+      "source": "n1",
+      "target": "n5",
+      "data": {}
+    },
+    {
+      "id": "e5",
+      "type": "mindmap.branch",
+      "source": "n5",
+      "target": "n6",
+      "data": {}
+    },
+    {
+      "id": "e6",
+      "type": "mindmap.branch",
+      "source": "n1",
+      "target": "n7",
+      "data": {}
+    },
+    {
+      "id": "e7",
+      "type": "mindmap.branch",
+      "source": "n7",
+      "target": "n8",
+      "data": {}
+    },
+    {
+      "id": "e8",
+      "type": "mindmap.branch",
+      "source": "n7",
+      "target": "n9",
+      "data": {}
+    },
+    {
+      "id": "e9",
+      "type": "mindmap.branch",
+      "source": "n7",
+      "target": "n10",
+      "data": {}
+    },
+    {
+      "id": "e10",
+      "type": "mindmap.branch",
+      "source": "n1",
+      "target": "n11",
+      "data": {}
+    },
+    {
+      "id": "e11",
+      "type": "mindmap.branch",
+      "source": "n11",
+      "target": "n12",
+      "data": {}
+    },
+    {
+      "id": "e12",
+      "type": "mindmap.branch",
+      "source": "n11",
+      "target": "n13",
+      "data": {}
+    }
+  ],
+  "styles": {}
+}

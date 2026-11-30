@@ -7,3 +7,5 @@ playwright-report
 apps/desktop/src-tauri/target
 apps/desktop/src-tauri/gen
 apps/desktop/src-tauri/icons
+# Genererede eksempler (.swerk-indhold); opdateres med vitest -u, se src/examples/examples.test.ts.
+packages/*/src/examples/*.json

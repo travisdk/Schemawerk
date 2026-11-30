@@ -1,0 +1,229 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-library",
+  "diagramType": "uml-usecase",
+  "metadata": {
+    "title": "Bibliotekssystem",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "uml.actor",
+      "text": "Låner",
+      "data": {
+        "x": 32,
+        "y": 192
+      }
+    },
+    {
+      "id": "n2",
+      "type": "uml.actor",
+      "text": "Studerende",
+      "data": {
+        "x": 24,
+        "y": 672
+      }
+    },
+    {
+      "id": "n3",
+      "type": "uml.actor",
+      "text": "Bibliotekar",
+      "data": {
+        "x": 24,
+        "y": 560
+      }
+    },
+    {
+      "id": "n4",
+      "type": "uml.actor",
+      "text": "Betalingstjeneste",
+      "data": {
+        "x": 0,
+        "y": 424
+      }
+    },
+    {
+      "id": "n5",
+      "type": "uml.system",
+      "text": "Bibliotekssystem",
+      "data": {
+        "x": 272,
+        "y": 0
+      }
+    },
+    {
+      "id": "n6",
+      "type": "uml.usecase",
+      "text": "Søg i kataloget",
+      "data": {
+        "x": 304,
+        "y": 64,
+        "system": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "uml.usecase",
+      "text": "Lån bog",
+      "data": {
+        "x": 320,
+        "y": 160,
+        "system": "n5"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "uml.usecase",
+      "text": "Reservér bog",
+      "data": {
+        "x": 312,
+        "y": 248,
+        "system": "n5"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "uml.usecase",
+      "text": "Forny lån",
+      "data": {
+        "x": 320,
+        "y": 344,
+        "system": "n5"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "uml.usecase",
+      "text": "Log ind",
+      "data": {
+        "x": 536,
+        "y": 248,
+        "system": "n5"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "uml.usecase",
+      "text": "Betal gebyr",
+      "data": {
+        "x": 320,
+        "y": 432,
+        "system": "n5"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "uml.usecase",
+      "text": "Opret låner",
+      "data": {
+        "x": 320,
+        "y": 528,
+        "system": "n5"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "uml.usecase",
+      "text": "Tilføj bog",
+      "data": {
+        "x": 320,
+        "y": 616,
+        "system": "n5"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "uml.uc-generalization",
+      "source": "n2",
+      "target": "n1",
+      "data": {}
+    },
+    {
+      "id": "e2",
+      "type": "uml.uc-association",
+      "source": "n1",
+      "target": "n6",
+      "data": {}
+    },
+    {
+      "id": "e3",
+      "type": "uml.uc-association",
+      "source": "n1",
+      "target": "n7",
+      "data": {}
+    },
+    {
+      "id": "e4",
+      "type": "uml.uc-association",
+      "source": "n1",
+      "target": "n8",
+      "data": {}
+    },
+    {
+      "id": "e5",
+      "type": "uml.uc-association",
+      "source": "n1",
+      "target": "n9",
+      "data": {}
+    },
+    {
+      "id": "e6",
+      "type": "uml.uc-association",
+      "source": "n3",
+      "target": "n12",
+      "data": {}
+    },
+    {
+      "id": "e7",
+      "type": "uml.uc-association",
+      "source": "n3",
+      "target": "n13",
+      "data": {}
+    },
+    {
+      "id": "e8",
+      "type": "uml.uc-association",
+      "source": "n4",
+      "target": "n11",
+      "data": {}
+    },
+    {
+      "id": "e9",
+      "type": "uml.include",
+      "source": "n7",
+      "target": "n10",
+      "data": {}
+    },
+    {
+      "id": "e10",
+      "type": "uml.include",
+      "source": "n8",
+      "target": "n10",
+      "data": {}
+    },
+    {
+      "id": "e11",
+      "type": "uml.include",
+      "source": "n9",
+      "target": "n10",
+      "data": {}
+    },
+    {
+      "id": "e12",
+      "type": "uml.extend",
+      "source": "n11",
+      "target": "n9",
+      "data": {}
+    }
+  ],
+  "styles": {
+    "@document": {
+      "routing": "orthogonal"
+    }
+  }
+}

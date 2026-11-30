@@ -11,6 +11,7 @@ import {
   type ColorChoice,
   type DiagramAction,
   type DiagramFragment,
+  type ExampleRegistry,
   type KeyInput,
   type Point,
   type TextImport,
@@ -27,6 +28,7 @@ import {
   importText,
   newDocument,
   openDocument,
+  openExample,
   saveDocument,
   type ExportKind,
 } from './file-actions';
@@ -68,6 +70,8 @@ export interface EditorApi {
   openPreferences(): void;
   /** Lukker dokumentet og viser velkomstskærmen (spørger ved ugemte ændringer). */
   goHome(): Promise<boolean>;
+  /** Åbner et indbygget eksempel som et nyt, unavngivet dokument. */
+  openExample(exampleId: string): Promise<boolean>;
   readonly store: EditorStore;
 }
 
@@ -95,6 +99,8 @@ export interface SchemawerkEditorProps {
   readonly about?: AboutInfo;
   /** Håndtér Ctrl/Cmd+N/O/S i editoren. Slås fra når værten har native menu-genveje. */
   readonly fileShortcuts?: boolean;
+  /** Indbyggede eksempler (velkomstskærmen og menuen «Eksempler»). */
+  readonly examples?: ExampleRegistry;
   onReady?(api: EditorApi): void;
   onStatusChange?(status: EditorStatus): void;
 }
@@ -168,6 +174,7 @@ function EditorShell({
   platform,
   about = { version: '' },
   fileShortcuts = true,
+  examples,
   onReady,
   onStatusChange,
   store,
@@ -223,9 +230,13 @@ function EditorShell({
       openAbout: () => setAboutOpen(true),
       openPreferences: () => setPrefsOpen(true),
       goHome: () => goHome(store, platform),
+      openExample: async (id) => {
+        const example = examples?.get(id);
+        return example ? after(openExample(store, platform, example)) : false;
+      },
       store,
     }),
-    [after, allImporters, platform, store],
+    [after, allImporters, examples, platform, store],
   );
 
   useEffect(() => {
@@ -569,6 +580,17 @@ function EditorShell({
     return Boolean(type.colorChoices?.some((c) => type.setColor?.(probe, c.id) != null));
   }, [type, doc, layout, selection]);
 
+  // Eksemplerne i menuen: grupperet efter diagramtype i registerets rækkefølge.
+  const exampleItems: MenuItem[] = registry.types.flatMap((type) =>
+    (examples?.forType(type.id) ?? []).map((example, i) => ({
+      id: example.id,
+      label: example.title(),
+      description: example.description(),
+      ...(i === 0 ? { section: type.displayName } : {}),
+      onSelect: () => void api.openExample(example.id),
+    })),
+  );
+
   const newItems: MenuItem[] = registry.types.map((t) => ({
     id: t.id,
     label: t.displayName,
@@ -684,6 +706,12 @@ function EditorShell({
           onNew={(typeId) => void api.newDocument(typeId)}
           onOpen={() => void api.open()}
           onImport={(id) => api.openImport(id)}
+          {...(examples
+            ? {
+                examples: examples.examples,
+                onOpenExample: (id: string) => void api.openExample(id),
+              }
+            : {})}
           onAbout={() => api.openAbout()}
           onPreferences={() => api.openPreferences()}
         />
@@ -820,6 +848,16 @@ function EditorShell({
               />
             )}
           </div>
+          {exampleItems.length > 0 && (
+            <Menu
+              label={t('toolbar.examples')}
+              icon="book-open"
+              title={t('toolbar.examplesTitle')}
+              items={exampleItems}
+              align="end"
+              wide
+            />
+          )}
           <ToolButton
             label={t('toolbar.settings')}
             icon="settings"

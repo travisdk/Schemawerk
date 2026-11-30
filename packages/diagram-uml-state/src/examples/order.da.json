@@ -1,0 +1,236 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-order",
+  "diagramType": "uml-state",
+  "metadata": {
+    "title": "En ordres livsforløb",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "uml.state",
+      "text": "Ny",
+      "data": {
+        "x": 120,
+        "y": 120,
+        "activities": [
+          "entry / reservér varer"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "type": "uml.state",
+      "text": "Under behandling",
+      "data": {
+        "x": 8,
+        "y": 280
+      }
+    },
+    {
+      "id": "n3",
+      "type": "uml.state",
+      "text": "Afventer betaling",
+      "data": {
+        "x": 32,
+        "y": 472,
+        "parent": "n2",
+        "activities": [
+          "do / send påmindelse"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "type": "uml.state",
+      "text": "Pakkes",
+      "data": {
+        "x": 40,
+        "y": 632,
+        "parent": "n2",
+        "activities": [
+          "entry / udskriv label"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "type": "uml.initial",
+      "text": "",
+      "data": {
+        "x": 112,
+        "y": 352,
+        "parent": "n2"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "uml.state",
+      "text": "Afsendt",
+      "data": {
+        "x": 0,
+        "y": 808,
+        "activities": [
+          "do / følg pakken"
+        ]
+      }
+    },
+    {
+      "id": "n7",
+      "type": "uml.state",
+      "text": "Leveret",
+      "data": {
+        "x": 32,
+        "y": 1096,
+        "activities": [
+          "entry / send kvittering"
+        ]
+      }
+    },
+    {
+      "id": "n8",
+      "type": "uml.state",
+      "text": "Annulleret",
+      "data": {
+        "x": 256,
+        "y": 808,
+        "activities": [
+          "entry / tilbagebetal"
+        ]
+      }
+    },
+    {
+      "id": "n9",
+      "type": "uml.choice",
+      "text": "",
+      "data": {
+        "x": 104,
+        "y": 968
+      }
+    },
+    {
+      "id": "n10",
+      "type": "uml.initial",
+      "text": "",
+      "data": {
+        "x": 192,
+        "y": 0
+      }
+    },
+    {
+      "id": "n11",
+      "type": "uml.final",
+      "text": "",
+      "data": {
+        "x": 184,
+        "y": 1256
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "uml.transition",
+      "source": "n5",
+      "target": "n3",
+      "data": {}
+    },
+    {
+      "id": "e2",
+      "type": "uml.transition",
+      "source": "n3",
+      "target": "n4",
+      "data": {
+        "label": "betalt"
+      }
+    },
+    {
+      "id": "e3",
+      "type": "uml.transition",
+      "source": "n10",
+      "target": "n1",
+      "data": {}
+    },
+    {
+      "id": "e4",
+      "type": "uml.transition",
+      "source": "n1",
+      "target": "n2",
+      "data": {
+        "label": "bekræft"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "uml.transition",
+      "source": "n2",
+      "target": "n6",
+      "data": {
+        "label": "til fragtfirma"
+      }
+    },
+    {
+      "id": "e6",
+      "type": "uml.transition",
+      "source": "n6",
+      "target": "n9",
+      "data": {
+        "label": "ankommer"
+      }
+    },
+    {
+      "id": "e7",
+      "type": "uml.transition",
+      "source": "n9",
+      "target": "n7",
+      "data": {
+        "label": "[kvitteret]"
+      }
+    },
+    {
+      "id": "e8",
+      "type": "uml.transition",
+      "source": "n9",
+      "target": "n6",
+      "data": {
+        "label": "[ikke hjemme]"
+      }
+    },
+    {
+      "id": "e9",
+      "type": "uml.transition",
+      "source": "n1",
+      "target": "n8",
+      "data": {
+        "label": "annullér"
+      }
+    },
+    {
+      "id": "e10",
+      "type": "uml.transition",
+      "source": "n2",
+      "target": "n8",
+      "data": {
+        "label": "annullér"
+      }
+    },
+    {
+      "id": "e11",
+      "type": "uml.transition",
+      "source": "n7",
+      "target": "n11",
+      "data": {}
+    },
+    {
+      "id": "e12",
+      "type": "uml.transition",
+      "source": "n8",
+      "target": "n11",
+      "data": {}
+    }
+  ],
+  "styles": {}
+}

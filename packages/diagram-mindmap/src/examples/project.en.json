@@ -1,0 +1,399 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-project",
+  "diagramType": "mindmap",
+  "metadata": {
+    "title": "Project plan",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "mindmap.root",
+      "text": "Launch the new website",
+      "data": {}
+    },
+    {
+      "id": "n2",
+      "type": "mindmap.topic",
+      "text": "Goals",
+      "data": {}
+    },
+    {
+      "id": "n3",
+      "type": "mindmap.topic",
+      "text": "More newsletter sign-ups",
+      "data": {}
+    },
+    {
+      "id": "n4",
+      "type": "mindmap.topic",
+      "text": "Faster pages on mobile",
+      "data": {}
+    },
+    {
+      "id": "n5",
+      "type": "mindmap.topic",
+      "text": "Fewer support emails",
+      "data": {}
+    },
+    {
+      "id": "n6",
+      "type": "mindmap.topic",
+      "text": "Team",
+      "data": {}
+    },
+    {
+      "id": "n7",
+      "type": "mindmap.topic",
+      "text": "Design",
+      "data": {}
+    },
+    {
+      "id": "n8",
+      "type": "mindmap.topic",
+      "text": "Development",
+      "data": {}
+    },
+    {
+      "id": "n9",
+      "type": "mindmap.topic",
+      "text": "Content",
+      "data": {}
+    },
+    {
+      "id": "n10",
+      "type": "mindmap.topic",
+      "text": "Testing",
+      "data": {}
+    },
+    {
+      "id": "n11",
+      "type": "mindmap.topic",
+      "text": "Plan",
+      "data": {}
+    },
+    {
+      "id": "n12",
+      "type": "mindmap.topic",
+      "text": "Phase 1: research",
+      "data": {}
+    },
+    {
+      "id": "n13",
+      "type": "mindmap.topic",
+      "text": "User interviews",
+      "data": {}
+    },
+    {
+      "id": "n14",
+      "type": "mindmap.topic",
+      "text": "Analytics review",
+      "data": {}
+    },
+    {
+      "id": "n15",
+      "type": "mindmap.topic",
+      "text": "Phase 2: build",
+      "data": {}
+    },
+    {
+      "id": "n16",
+      "type": "mindmap.topic",
+      "text": "Design system",
+      "data": {}
+    },
+    {
+      "id": "n17",
+      "type": "mindmap.topic",
+      "text": "Pages and forms",
+      "data": {}
+    },
+    {
+      "id": "n18",
+      "type": "mindmap.topic",
+      "text": "Phase 3: launch",
+      "data": {}
+    },
+    {
+      "id": "n19",
+      "type": "mindmap.topic",
+      "text": "Soft launch",
+      "data": {}
+    },
+    {
+      "id": "n20",
+      "type": "mindmap.topic",
+      "text": "Announcement",
+      "data": {}
+    },
+    {
+      "id": "n21",
+      "type": "mindmap.topic",
+      "text": "Budget",
+      "data": {}
+    },
+    {
+      "id": "n22",
+      "type": "mindmap.topic",
+      "text": "Licences",
+      "data": {}
+    },
+    {
+      "id": "n23",
+      "type": "mindmap.topic",
+      "text": "Hosting",
+      "data": {}
+    },
+    {
+      "id": "n24",
+      "type": "mindmap.topic",
+      "text": "Freelance help",
+      "data": {}
+    },
+    {
+      "id": "n25",
+      "type": "mindmap.topic",
+      "text": "Risks",
+      "data": {}
+    },
+    {
+      "id": "n26",
+      "type": "mindmap.topic",
+      "text": "Content not ready",
+      "data": {}
+    },
+    {
+      "id": "n27",
+      "type": "mindmap.topic",
+      "text": "Holiday season",
+      "data": {}
+    },
+    {
+      "id": "n28",
+      "type": "mindmap.topic",
+      "text": "Follow-up",
+      "data": {}
+    },
+    {
+      "id": "n29",
+      "type": "mindmap.topic",
+      "text": "Measure results",
+      "data": {}
+    },
+    {
+      "id": "n30",
+      "type": "mindmap.topic",
+      "text": "Retrospective",
+      "data": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "mindmap.branch",
+      "source": "n1",
+      "target": "n2",
+      "data": {}
+    },
+    {
+      "id": "e2",
+      "type": "mindmap.branch",
+      "source": "n2",
+      "target": "n3",
+      "data": {}
+    },
+    {
+      "id": "e3",
+      "type": "mindmap.branch",
+      "source": "n2",
+      "target": "n4",
+      "data": {}
+    },
+    {
+      "id": "e4",
+      "type": "mindmap.branch",
+      "source": "n2",
+      "target": "n5",
+      "data": {}
+    },
+    {
+      "id": "e5",
+      "type": "mindmap.branch",
+      "source": "n1",
+      "target": "n6",
+      "data": {}
+    },
+    {
+      "id": "e6",
+      "type": "mindmap.branch",
+      "source": "n6",
+      "target": "n7",
+      "data": {}
+    },
+    {
+      "id": "e7",
+      "type": "mindmap.branch",
+      "source": "n6",
+      "target": "n8",
+      "data": {}
+    },
+    {
+      "id": "e8",
+      "type": "mindmap.branch",
+      "source": "n6",
+      "target": "n9",
+      "data": {}
+    },
+    {
+      "id": "e9",
+      "type": "mindmap.branch",
+      "source": "n6",
+      "target": "n10",
+      "data": {}
+    },
+    {
+      "id": "e10",
+      "type": "mindmap.branch",
+      "source": "n1",
+      "target": "n11",
+      "data": {}
+    },
+    {
+      "id": "e11",
+      "type": "mindmap.branch",
+      "source": "n11",
+      "target": "n12",
+      "data": {}
+    },
+    {
+      "id": "e12",
+      "type": "mindmap.branch",
+      "source": "n12",
+      "target": "n13",
+      "data": {}
+    },
+    {
+      "id": "e13",
+      "type": "mindmap.branch",
+      "source": "n12",
+      "target": "n14",
+      "data": {}
+    },
+    {
+      "id": "e14",
+      "type": "mindmap.branch",
+      "source": "n11",
+      "target": "n15",
+      "data": {}
+    },
+    {
+      "id": "e15",
+      "type": "mindmap.branch",
+      "source": "n15",
+      "target": "n16",
+      "data": {}
+    },
+    {
+      "id": "e16",
+      "type": "mindmap.branch",
+      "source": "n15",
+      "target": "n17",
+      "data": {}
+    },
+    {
+      "id": "e17",
+      "type": "mindmap.branch",
+      "source": "n11",
+      "target": "n18",
+      "data": {}
+    },
+    {
+      "id": "e18",
+      "type": "mindmap.branch",
+      "source": "n18",
+      "target": "n19",
+      "data": {}
+    },
+    {
+      "id": "e19",
+      "type": "mindmap.branch",
+      "source": "n18",
+      "target": "n20",
+      "data": {}
+    },
+    {
+      "id": "e20",
+      "type": "mindmap.branch",
+      "source": "n1",
+      "target": "n21",
+      "data": {}
+    },
+    {
+      "id": "e21",
+      "type": "mindmap.branch",
+      "source": "n21",
+      "target": "n22",
+      "data": {}
+    },
+    {
+      "id": "e22",
+      "type": "mindmap.branch",
+      "source": "n21",
+      "target": "n23",
+      "data": {}
+    },
+    {
+      "id": "e23",
+      "type": "mindmap.branch",
+      "source": "n21",
+      "target": "n24",
+      "data": {}
+    },
+    {
+      "id": "e24",
+      "type": "mindmap.branch",
+      "source": "n1",
+      "target": "n25",
+      "data": {}
+    },
+    {
+      "id": "e25",
+      "type": "mindmap.branch",
+      "source": "n25",
+      "target": "n26",
+      "data": {}
+    },
+    {
+      "id": "e26",
+      "type": "mindmap.branch",
+      "source": "n25",
+      "target": "n27",
+      "data": {}
+    },
+    {
+      "id": "e27",
+      "type": "mindmap.branch",
+      "source": "n1",
+      "target": "n28",
+      "data": {}
+    },
+    {
+      "id": "e28",
+      "type": "mindmap.branch",
+      "source": "n28",
+      "target": "n29",
+      "data": {}
+    },
+    {
+      "id": "e29",
+      "type": "mindmap.branch",
+      "source": "n28",
+      "target": "n30",
+      "data": {}
+    }
+  ],
+  "styles": {}
+}

@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowRightLeft,
   ArrowUp,
+  BookOpen,
   Box,
   Database,
   KeyRound,
@@ -61,6 +62,7 @@ import {
 const ICONS: Readonly<Record<string, LucideIcon>> = {
   'arrow-down': ArrowDown,
   'arrow-up': ArrowUp,
+  'book-open': BookOpen,
   box: Box,
   database: Database,
   key: KeyRound,

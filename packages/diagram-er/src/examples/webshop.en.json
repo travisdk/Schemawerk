@@ -1,0 +1,325 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-webshop",
+  "diagramType": "er",
+  "metadata": {
+    "title": "Webshop database",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "er.entity",
+      "text": "customer",
+      "data": {
+        "x": -552,
+        "y": 0,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "email",
+            "type": "varchar(255)",
+            "unique": true,
+            "nullable": false
+          },
+          {
+            "name": "name",
+            "type": "varchar(100)",
+            "nullable": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "type": "er.entity",
+      "text": "loyalty_card",
+      "data": {
+        "x": -512,
+        "y": 208,
+        "attributes": [
+          {
+            "name": "customer_id",
+            "type": "int",
+            "pk": true,
+            "fk": true,
+            "relation": "e2",
+            "references": "id"
+          },
+          {
+            "name": "points",
+            "type": "int",
+            "nullable": false,
+            "default": "0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "type": "er.entity",
+      "text": "address",
+      "data": {
+        "x": -248,
+        "y": 0,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "street",
+            "type": "varchar(100)",
+            "nullable": false
+          },
+          {
+            "name": "city",
+            "type": "varchar(60)",
+            "nullable": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "type": "er.entity",
+      "text": "orders",
+      "data": {
+        "x": -216,
+        "y": 208,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "customer_id",
+            "type": "int",
+            "fk": true,
+            "nullable": false,
+            "relation": "e1",
+            "references": "id"
+          },
+          {
+            "name": "address_id",
+            "type": "int",
+            "fk": true,
+            "relation": "e3",
+            "references": "id"
+          },
+          {
+            "name": "status",
+            "type": "varchar(20)",
+            "nullable": false,
+            "default": "'new'"
+          }
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "type": "er.entity",
+      "text": "order_line",
+      "data": {
+        "x": -112,
+        "y": 432,
+        "attributes": [
+          {
+            "name": "order_id",
+            "type": "int",
+            "pk": true,
+            "fk": true,
+            "relation": "e4",
+            "references": "id"
+          },
+          {
+            "name": "line_no",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "product_sku",
+            "type": "varchar(20)",
+            "fk": true,
+            "nullable": false,
+            "relation": "e5",
+            "references": "sku"
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "nullable": false,
+            "default": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "type": "er.entity",
+      "text": "product",
+      "data": {
+        "x": 64,
+        "y": 0,
+        "attributes": [
+          {
+            "name": "sku",
+            "type": "varchar(20)",
+            "pk": true
+          },
+          {
+            "name": "name",
+            "type": "varchar(100)",
+            "nullable": false
+          },
+          {
+            "name": "price",
+            "type": "decimal(10,2)",
+            "nullable": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "n7",
+      "type": "er.entity",
+      "text": "category",
+      "data": {
+        "x": 376,
+        "y": 0,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "name",
+            "type": "varchar(60)",
+            "unique": true,
+            "nullable": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "n8",
+      "type": "er.entity",
+      "text": "product_category",
+      "data": {
+        "x": 288,
+        "y": 208,
+        "attributes": [
+          {
+            "name": "product_sku",
+            "type": "varchar(20)",
+            "pk": true,
+            "fk": true,
+            "relation": "e6",
+            "references": "sku"
+          },
+          {
+            "name": "category_id",
+            "type": "int",
+            "pk": true,
+            "fk": true,
+            "relation": "e7",
+            "references": "id"
+          }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "er.non-identifying",
+      "source": "n1",
+      "target": "n4",
+      "data": {
+        "sourceCardinality": "one",
+        "targetCardinality": "zero-or-more",
+        "label": "places"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "er.non-identifying",
+      "source": "n1",
+      "target": "n2",
+      "data": {
+        "sourceCardinality": "zero-or-one",
+        "targetCardinality": "zero-or-one",
+        "label": "holds"
+      }
+    },
+    {
+      "id": "e3",
+      "type": "er.non-identifying",
+      "source": "n4",
+      "target": "n3",
+      "data": {
+        "sourceCardinality": "zero-or-more",
+        "targetCardinality": "zero-or-one",
+        "label": "ships to"
+      }
+    },
+    {
+      "id": "e4",
+      "type": "er.identifying",
+      "source": "n4",
+      "target": "n5",
+      "data": {
+        "sourceCardinality": "one",
+        "targetCardinality": "one-or-more",
+        "label": "contains"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "er.non-identifying",
+      "source": "n6",
+      "target": "n5",
+      "data": {
+        "sourceCardinality": "one",
+        "targetCardinality": "zero-or-more",
+        "label": "ordered as"
+      }
+    },
+    {
+      "id": "e6",
+      "type": "er.identifying",
+      "source": "n6",
+      "target": "n8",
+      "data": {
+        "sourceCardinality": "one",
+        "targetCardinality": "zero-or-more",
+        "label": "grouped in"
+      }
+    },
+    {
+      "id": "e7",
+      "type": "er.identifying",
+      "source": "n7",
+      "target": "n8",
+      "data": {
+        "sourceCardinality": "one",
+        "targetCardinality": "zero-or-more",
+        "label": "grouped in"
+      }
+    }
+  ],
+  "styles": {
+    "@document": {
+      "routing": "orthogonal"
+    }
+  }
+}

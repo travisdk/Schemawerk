@@ -1,0 +1,94 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-cafe",
+  "diagramType": "uml-usecase",
+  "metadata": {
+    "title": "Café",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "uml.actor",
+      "text": "Kunde",
+      "data": {
+        "x": 0,
+        "y": 56
+      }
+    },
+    {
+      "id": "n2",
+      "type": "uml.actor",
+      "text": "Barista",
+      "data": {
+        "x": 0,
+        "y": 168
+      }
+    },
+    {
+      "id": "n3",
+      "type": "uml.system",
+      "text": "Café",
+      "data": {
+        "x": 208,
+        "y": 0
+      }
+    },
+    {
+      "id": "n4",
+      "type": "uml.usecase",
+      "text": "Bestil kaffe",
+      "data": {
+        "x": 240,
+        "y": 64,
+        "system": "n3"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "uml.usecase",
+      "text": "Betal",
+      "data": {
+        "x": 448,
+        "y": 64,
+        "system": "n3"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "uml.usecase",
+      "text": "Brygge kaffe",
+      "data": {
+        "x": 240,
+        "y": 160,
+        "system": "n3"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "uml.uc-association",
+      "source": "n1",
+      "target": "n4",
+      "data": {}
+    },
+    {
+      "id": "e2",
+      "type": "uml.include",
+      "source": "n4",
+      "target": "n5",
+      "data": {}
+    },
+    {
+      "id": "e3",
+      "type": "uml.uc-association",
+      "source": "n2",
+      "target": "n6",
+      "data": {}
+    }
+  ],
+  "styles": {}
+}

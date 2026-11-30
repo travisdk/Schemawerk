@@ -1,7 +1,14 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { StrictMode, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createRegistry } from '@schemawerk/core';
+import { createExampleRegistry, createRegistry } from '@schemawerk/core';
+import { erExamples } from '@schemawerk/diagram-er';
+import { mindMapExamples } from '@schemawerk/diagram-mindmap';
+import { activityExamples } from '@schemawerk/diagram-uml-activity';
+import { classExamples } from '@schemawerk/diagram-uml-class';
+import { sequenceExamples } from '@schemawerk/diagram-uml-sequence';
+import { stateExamples } from '@schemawerk/diagram-uml-state';
+import { useCaseExamples } from '@schemawerk/diagram-uml-usecase';
 import { erDiagramType } from '@schemawerk/diagram-er/react';
 import { mindMapDiagramType } from '@schemawerk/diagram-mindmap/react';
 import { umlActivityDiagramType } from '@schemawerk/diagram-uml-activity/react';
@@ -39,6 +46,17 @@ const registry = createRegistry([
   umlSequenceDiagramType,
   erDiagramType,
 ]);
+/** De indbyggede eksempler; hver diagramtype leverer sine egne. */
+const examples = createExampleRegistry([
+  ...mindMapExamples,
+  ...classExamples,
+  ...useCaseExamples,
+  ...stateExamples,
+  ...activityExamples,
+  ...sequenceExamples,
+  ...erExamples,
+]);
+
 const platform = createWebPlatform();
 const restored = loadAutosave(registry);
 const autosaver = createAutosaver();
@@ -70,6 +88,7 @@ function App() {
   return (
     <SchemawerkEditor
       registry={registry}
+      examples={examples}
       platform={platform}
       about={ABOUT}
       {...(restored

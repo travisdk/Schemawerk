@@ -156,3 +156,22 @@ describe('serialisering', () => {
     expect(unknownType.ok).toBe(false);
   });
 });
+
+describe('stilarter på dokumentniveau', () => {
+  it('en stil under en @-nøgle (fx linjeføring for hele diagrammet) kan gemmes og åbnes', () => {
+    const doc = createDocument({
+      id: 'doc',
+      diagramType: 'test',
+      title: 'T',
+      now: '2026-01-01T00:00:00.000Z',
+      nodes: [{ id: 'a', type: 't', text: 'A', data: {} }],
+    });
+    const styled = { ...doc, styles: { '@document': { routing: 'orthogonal' } } };
+    const parsed = parseDocument(serializeDocument(styled));
+    expect(parsed.ok && parsed.document.styles).toEqual({ '@document': { routing: 'orthogonal' } });
+    const unknown = parseDocument(
+      serializeDocument({ ...doc, styles: { ghost: { color: 'red' } } }),
+    );
+    expect(unknown.ok).toBe(false);
+  });
+});

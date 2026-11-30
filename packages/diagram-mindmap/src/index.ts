@@ -8,3 +8,4 @@ export * from './markdown';
 export * from './svg';
 export * from './validate';
 export * from './type';
+export { mindMapExamples } from './examples';

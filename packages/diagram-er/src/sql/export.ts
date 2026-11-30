@@ -62,7 +62,11 @@ function createTable(entity: ModelEntity, inline: readonly ForeignKey[], dialect
 
 export function toSql(doc: DiagramDocument, dialect: SqlDialect): string {
   const model = documentToModel(doc);
-  const fks = foreignKeys(model);
+  // I tabellernes rækkefølge (som importen læser dem), så en rundtur giver samme tekst.
+  const order = new Map(model.entities.map((e, i) => [e.name, i]));
+  const fks = foreignKeys(model).sort(
+    (a, b) => (order.get(a.holder) ?? 0) - (order.get(b.holder) ?? 0),
+  );
   const inline = dialect === 'sqlite';
   const parts = model.entities.map((entity) =>
     createTable(entity, inline ? fks.filter((fk) => fk.holder === entity.name) : [], dialect),

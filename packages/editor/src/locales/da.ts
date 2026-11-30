@@ -135,4 +135,7 @@ export const da: Translation<typeof en> = {
   'welcome.settings': 'Indstillinger',
   'notice.languageOnRestart':
     'Sproget skifter, næste gang Schemawerk starter (dokumentet har ugemte ændringer).',
+  'toolbar.examples': 'Eksempler',
+  'toolbar.examplesTitle': 'Åbn et indbygget eksempel som et nyt dokument',
+  'welcome.examples': 'Eksempler',
 };

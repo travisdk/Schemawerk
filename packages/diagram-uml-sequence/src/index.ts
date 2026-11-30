@@ -10,3 +10,4 @@ export * from './walk';
 export * from './svg';
 export * from './validate';
 export * from './type';
+export { sequenceExamples } from './examples';

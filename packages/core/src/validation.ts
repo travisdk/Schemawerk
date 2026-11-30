@@ -73,7 +73,8 @@ export function validateStructure(doc: DiagramDocument): ValidationIssue[] {
     }
   });
   for (const id of Object.keys(doc.styles)) {
-    if (!nodeIds.has(id) && !edgeIds.has(id)) {
+    // Nøgler der begynder med @, er dokumentets egne standarder (fx linjeføring for hele diagrammet).
+    if (!id.startsWith('@') && !nodeIds.has(id) && !edgeIds.has(id)) {
       issues.push({ path: `styles.${id}`, message: t('validation.styleForUnknown', { id }) });
     }
   }

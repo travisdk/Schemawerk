@@ -8,3 +8,4 @@ export * from './mermaid';
 export * from './svg';
 export * from './validate';
 export * from './type';
+export { classExamples } from './examples';

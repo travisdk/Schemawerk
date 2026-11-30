@@ -7,3 +7,4 @@ export * from './plantuml';
 export * from './svg';
 export * from './validate';
 export * from './type';
+export { useCaseExamples } from './examples';

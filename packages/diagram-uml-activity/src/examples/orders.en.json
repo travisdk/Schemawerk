@@ -1,0 +1,292 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 2,
+  "id": "example-orders",
+  "diagramType": "uml-activity",
+  "metadata": {
+    "title": "Order processing",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "uml.lane",
+      "text": "Customer",
+      "data": {
+        "x": 0,
+        "y": -64
+      }
+    },
+    {
+      "id": "n2",
+      "type": "uml.act-initial",
+      "text": "",
+      "data": {
+        "x": 96,
+        "y": 0,
+        "lane": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "uml.action",
+      "text": "Place order",
+      "data": {
+        "x": 56,
+        "y": 88,
+        "lane": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "uml.action",
+      "text": "Receive parcel",
+      "data": {
+        "x": 40,
+        "y": 848,
+        "lane": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "uml.action",
+      "text": "Pay invoice",
+      "data": {
+        "x": 56,
+        "y": 952,
+        "lane": "n1"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "uml.act-final",
+      "text": "",
+      "data": {
+        "x": 96,
+        "y": 1056,
+        "lane": "n1"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "uml.lane",
+      "text": "Sales",
+      "data": {
+        "x": 224,
+        "y": -64
+      }
+    },
+    {
+      "id": "n8",
+      "type": "uml.action",
+      "text": "Check order",
+      "data": {
+        "x": 272,
+        "y": 192,
+        "lane": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "uml.action",
+      "text": "Approve order",
+      "data": {
+        "x": 264,
+        "y": 392,
+        "lane": "n7"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "uml.fork",
+      "text": "",
+      "data": {
+        "x": 272,
+        "y": 496,
+        "lane": "n7"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "uml.action",
+      "text": "Send invoice",
+      "data": {
+        "x": 272,
+        "y": 568,
+        "lane": "n7"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "uml.fork",
+      "text": "",
+      "data": {
+        "x": 272,
+        "y": 672,
+        "lane": "n7"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "uml.lane",
+      "text": "Warehouse",
+      "data": {
+        "x": 440,
+        "y": -64
+      }
+    },
+    {
+      "id": "n14",
+      "type": "uml.decision",
+      "text": "",
+      "data": {
+        "x": 536,
+        "y": 296,
+        "lane": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "uml.action",
+      "text": "Order from supplier",
+      "data": {
+        "x": 472,
+        "y": 392,
+        "lane": "n13"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "uml.action",
+      "text": "Pack items",
+      "data": {
+        "x": 496,
+        "y": 568,
+        "lane": "n13"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "uml.action",
+      "text": "Ship parcel",
+      "data": {
+        "x": 496,
+        "y": 744,
+        "lane": "n13"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "uml.control-flow",
+      "source": "n2",
+      "target": "n3",
+      "data": {}
+    },
+    {
+      "id": "e2",
+      "type": "uml.control-flow",
+      "source": "n3",
+      "target": "n8",
+      "data": {}
+    },
+    {
+      "id": "e3",
+      "type": "uml.control-flow",
+      "source": "n8",
+      "target": "n14",
+      "data": {}
+    },
+    {
+      "id": "e4",
+      "type": "uml.control-flow",
+      "source": "n14",
+      "target": "n9",
+      "data": {
+        "label": "yes"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "uml.control-flow",
+      "source": "n14",
+      "target": "n15",
+      "data": {
+        "label": "no"
+      }
+    },
+    {
+      "id": "e6",
+      "type": "uml.control-flow",
+      "source": "n15",
+      "target": "n14",
+      "data": {}
+    },
+    {
+      "id": "e7",
+      "type": "uml.control-flow",
+      "source": "n9",
+      "target": "n10",
+      "data": {}
+    },
+    {
+      "id": "e8",
+      "type": "uml.control-flow",
+      "source": "n10",
+      "target": "n16",
+      "data": {}
+    },
+    {
+      "id": "e9",
+      "type": "uml.control-flow",
+      "source": "n10",
+      "target": "n11",
+      "data": {}
+    },
+    {
+      "id": "e10",
+      "type": "uml.control-flow",
+      "source": "n16",
+      "target": "n12",
+      "data": {}
+    },
+    {
+      "id": "e11",
+      "type": "uml.control-flow",
+      "source": "n11",
+      "target": "n12",
+      "data": {}
+    },
+    {
+      "id": "e12",
+      "type": "uml.control-flow",
+      "source": "n12",
+      "target": "n17",
+      "data": {}
+    },
+    {
+      "id": "e13",
+      "type": "uml.control-flow",
+      "source": "n17",
+      "target": "n4",
+      "data": {}
+    },
+    {
+      "id": "e14",
+      "type": "uml.control-flow",
+      "source": "n4",
+      "target": "n5",
+      "data": {}
+    },
+    {
+      "id": "e15",
+      "type": "uml.control-flow",
+      "source": "n5",
+      "target": "n6",
+      "data": {}
+    }
+  ],
+  "styles": {}
+}

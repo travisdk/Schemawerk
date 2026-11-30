@@ -1,20 +1,24 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useId } from 'react';
-import type { TextImport } from '@schemawerk/core';
+import type { DiagramExample, TextImport } from '@schemawerk/core';
 import { COPYRIGHT } from './AboutDialog';
 import { Icon } from './icons';
 import { Menu } from './Menu';
 import type { EditorDiagramType } from './types';
+import { WelcomeExamples } from './WelcomeExamples';
 import { t } from './messages';
 
 export interface WelcomeProps {
   readonly types: readonly EditorDiagramType[];
   readonly importers: readonly TextImport[];
+  /** Indbyggede eksempler (vises grupperet efter diagramtype). */
+  readonly examples?: readonly DiagramExample[];
   /** Genvejen til "Åbn" som den skal vises (fx "Ctrl+O"); udelades når editoren ikke håndterer den. */
   readonly openShortcut?: string;
   onNew(typeId: string): void;
   onOpen(): void;
   onImport(importerId: string): void;
+  onOpenExample?(exampleId: string): void;
   onAbout?(): void;
   onPreferences?(): void;
 }
@@ -23,10 +27,12 @@ export interface WelcomeProps {
 export function Welcome({
   types,
   importers,
+  examples = [],
   openShortcut,
   onNew,
   onOpen,
   onImport,
+  onOpenExample,
   onAbout,
   onPreferences,
 }: WelcomeProps) {
@@ -92,6 +98,9 @@ export function Welcome({
             />
           )}
         </div>
+        {onOpenExample && (
+          <WelcomeExamples types={types} examples={examples} onOpen={onOpenExample} />
+        )}
         <footer className="dmx-welcome-footer">
           <span>{COPYRIGHT}</span>
           <span className="dmx-welcome-footer-links">

@@ -24,8 +24,43 @@ fn item<R: Runtime>(
     }
 }
 
+/// Et eksempel i menuen: [id, navn, diagramtype] (sendt fra frontend, så menuen
+/// følger eksempelregistreringen og brugerens sprog).
+type MenuExample = Vec<String>;
+
+/// Hjælp → Eksempler, med en undermenu pr. diagramtype i den rækkefølge frontend sender.
+fn help_menu<R: Runtime>(
+    app: &AppHandle<R>,
+    tx: &i18n::MenuTexts,
+    examples: &[MenuExample],
+) -> tauri::Result<tauri::menu::Submenu<R>> {
+    let mut groups: Vec<(String, Vec<(String, String)>)> = Vec::new();
+    for example in examples {
+        let [id, label, group] = [0, 1, 2].map(|i| example.get(i).cloned().unwrap_or_default());
+        match groups.iter_mut().find(|(name, _)| *name == group) {
+            Some((_, items)) => items.push((id, label)),
+            None => groups.push((group, vec![(id, label)])),
+        }
+    }
+    let mut menu = SubmenuBuilder::new(app, tx.examples);
+    for (group, items) in &groups {
+        let mut sub = SubmenuBuilder::new(app, group);
+        for (id, label) in items {
+            sub = sub.item(&item(app, &format!("example-{id}"), label, None)?);
+        }
+        menu = menu.item(&sub.build()?);
+    }
+    SubmenuBuilder::new(app, tx.help)
+        .item(&menu.build()?)
+        .build()
+}
+
 /// Native menu. CmdOrCtrl giver Cmd på macOS og Ctrl på Windows/Linux.
-fn build_menu<R: Runtime>(app: &AppHandle<R>, language: &str) -> tauri::Result<Menu<R>> {
+fn build_menu<R: Runtime>(
+    app: &AppHandle<R>,
+    language: &str,
+    examples: &[MenuExample],
+) -> tauri::Result<Menu<R>> {
     let tx = i18n::menu_texts(language);
     let export = SubmenuBuilder::new(app, tx.export)
         .item(&item(app, "export-svg", tx.export_svg, None)?)
@@ -157,14 +192,22 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>, language: &str) -> tauri::Result<M
         menu = menu.item(&app_menu);
     }
     menu = menu.item(&file).item(&edit).item(&view);
+    if !examples.is_empty() {
+        menu = menu.item(&help_menu(app, tx, examples)?);
+    }
     menu.build()
 }
 
-/// Frontend melder brugerfladens sprog (fra Indstillinger), så menuen følger det.
+/// Frontend melder brugerfladens sprog (fra Indstillinger) og eksemplerne, så menuen følger dem.
 #[tauri::command]
-fn set_menu_language<R: Runtime>(app: AppHandle<R>, language: String) -> Result<(), String> {
+fn set_menu_language<R: Runtime>(
+    app: AppHandle<R>,
+    language: String,
+    examples: Option<Vec<MenuExample>>,
+) -> Result<(), String> {
     if cfg!(target_os = "macos") {
-        let menu = build_menu(&app, &language).map_err(|e| e.to_string())?;
+        let examples = examples.unwrap_or_default();
+        let menu = build_menu(&app, &language, &examples).map_err(|e| e.to_string())?;
         app.set_menu(menu).map_err(|e| e.to_string())?;
     }
     Ok(())
@@ -180,7 +223,7 @@ fn main() {
             if cfg!(target_os = "macos") {
                 // Systemets sprog indtil frontend melder brugerens valg (set_menu_language).
                 let language = std::env::var("LANG").unwrap_or_default();
-                let menu = build_menu(app.handle(), &language)?;
+                let menu = build_menu(app.handle(), &language, &[])?;
                 app.set_menu(menu)?;
             }
             Ok(())
