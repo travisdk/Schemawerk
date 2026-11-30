@@ -43,6 +43,25 @@ export default tseslint.config(
     },
   },
   {
+    // Størrelse og kompleksitet (se CLAUDE.md): advarsler, ikke fejl. `pnpm size:report` lister dem.
+    rules: {
+      'max-lines': ['warn', { max: 250, skipBlankLines: true, skipComments: true }],
+      'max-lines-per-function': ['warn', { max: 60, skipBlankLines: true, skipComments: true }],
+      complexity: ['warn', 15],
+    },
+  },
+  {
+    // Undtaget: tests, e2e, genererede filer og rene datatabeller (oversættelser).
+    files: [
+      '**/*.test.{ts,tsx,js,mjs}',
+      '**/*.spec.{ts,tsx,js,mjs}',
+      '**/e2e/**',
+      '**/gen/**',
+      '**/locales/**',
+    ],
+    rules: { 'max-lines': 'off', 'max-lines-per-function': 'off', complexity: 'off' },
+  },
+  {
     // Kernen og de rene diagram-dele må ikke afhænge af React eller DOM.
     files: ['packages/core/src/**/*.ts', 'packages/diagram-mindmap/src/*.ts'],
     languageOptions: { globals: {} },

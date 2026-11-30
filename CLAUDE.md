@@ -1,0 +1,38 @@
+# Schemawerk
+
+Diagramværktøj (web og desktop) i et pnpm-monorepo. `pnpm verify` skal være grøn før en opgave er
+færdig. Seneste gennemgang: `docs/review-2026-11.md`.
+
+## Arkitektur
+
+| Pakke                      | Ansvar                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| `packages/core`            | Ren TypeScript: dokumentmodel, kommandoer, undo/redo, serialisering, `DiagramType`, i18n. |
+| `packages/uml-common`      | Fælles UML-grundlag: geometri, relationer, routing, fri placering, arrangering, Mermaid.  |
+| `packages/diagram-*`       | Én diagramtype pr. pakke; `src/` er ren logik, `src/react/` er komponenterne.             |
+| `packages/editor`          | React-editoren: lærred, værktøjslinje, tastatur, store og `PlatformServices`-interfacet.  |
+| `apps/web`, `apps/desktop` | Værter: registrerer diagramtyperne og leverer `PlatformServices` (browser / Tauri v2).    |
+
+Afhængighedsretning:
+
+- `core` kender ikke til React, DOM, editor eller apps.
+- Diagramtyper afhænger kun af `core` og `uml-common` (React-delene af deres egne og
+  `uml-common/react`).
+- Editoren taler kun med diagramtyper gennem `DiagramType`; den importerer aldrig en diagrampakke.
+- Platformsforskelle ligger kun bag `PlatformServices` (og i apps).
+- Alle dokumentændringer går gennem kommandoer (`Command`) via storens `dispatch`, så undo/redo
+  virker. Skriv aldrig direkte i dokumentet.
+
+## Kodekonventioner
+
+- Filer bør holdes under 250 linjer kode, uden tomme linjer og kommentarer. Funktioner og
+  React-komponenter bør holdes under 60 linjer.
+- Når en fil eller funktion nærmer sig grænsen, skal den deles op efter ansvar, ikke efter
+  linjetal. Én fil skal have ét tydeligt ansvar.
+- Kunstig opdeling, hvor dele der kun giver mening sammen spredes i flere filer, er værre end at
+  overskride grænsen. Overskrides grænsen bevidst, skal der stå en kort kommentar øverst i filen
+  med begrundelsen.
+- Tests, genererede filer og rene datatabeller (fx `locales/`) er undtaget.
+- Nye diagramtyper skal følge samme mappestruktur og navngivning som de eksisterende pakker.
+- ESLint advarer om `max-lines`, `max-lines-per-function` og `complexity`; `pnpm size:report`
+  lister alt over grænserne.
