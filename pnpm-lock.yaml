@@ -151,6 +151,9 @@ importers:
       vite:
         specifier: 7.3.8
         version: 7.3.8(@types/node@24.10.13)
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@24.10.13)
 
   packages/core:
     devDependencies:

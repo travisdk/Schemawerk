@@ -123,9 +123,6 @@ export function placementPoint(ctx: EditorContext, size: { width: number; height
     : { x: 0, y: 0 };
 }
 
-/** Hvor meget et indsat udsnit forskydes pr. gang (diagramkoordinater). */
-export const PASTE_STEP = GRID * 2;
-
 /**
  * Kopiér: de valgte noder og forbindelserne mellem dem (kanter med begge
  * ender i udsnittet), plus deres stilarter.

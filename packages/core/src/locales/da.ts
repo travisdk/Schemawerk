@@ -18,7 +18,6 @@ export const da: Translation<typeof en> = {
   'error.edgeNotFound': 'Kant findes ikke: {id}',
   'error.nodeIdExists': 'Node-id findes allerede: {id}',
   'error.edgeIdExists': 'Kant-id findes allerede: {id}',
-  'error.unknownNode': 'Ukendt node: {id}',
   'error.unknownDiagramType': 'Ukendt diagramtype "{type}"',
   'validation.duplicateNodeId': 'Dublet node-id "{id}"',
   'validation.duplicateId': 'Dublet id "{id}"',

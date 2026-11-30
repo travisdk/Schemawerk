@@ -50,6 +50,7 @@ import type { PlatformServices } from './platform';
 import { createEditorStore, isDirty, selectedIds, type EditorStore } from './store';
 import type { EditorRegistry } from './types';
 import { t } from './messages';
+import { isMac, MOD } from './platform-keys';
 
 /** Handlinger værten (fx desktop-appens native menu) kan udløse. */
 export interface EditorApi {
@@ -98,9 +99,6 @@ export interface SchemawerkEditorProps {
   onReady?(api: EditorApi): void;
   onStatusChange?(status: EditorStatus): void;
 }
-
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
-const MOD = isMac ? '⌘' : 'Ctrl+';
 
 /**
  * Udklipsholder for diagramelementer, delt mellem editorer i samme vindue.

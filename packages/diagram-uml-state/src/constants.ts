@@ -10,8 +10,6 @@ export const FINAL_NODE = 'uml.final';
 export const CHOICE_NODE = 'uml.choice';
 export const TRANSITION = 'uml.transition';
 
-export const PSEUDO_STATES = new Set([INITIAL_NODE, FINAL_NODE, CHOICE_NODE]);
-
 export const TRANSITION_APPEARANCE: EdgeAppearance = {
   style: {
     line: 'solid',

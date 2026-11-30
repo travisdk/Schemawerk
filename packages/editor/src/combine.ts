@@ -31,7 +31,8 @@ export function independentIds(
   return ids.filter((id) => !carried.has(id));
 }
 
-const existsIn = (doc: DiagramDocument, id: string) =>
+/** Findes en node eller kant med id'et i dokumentet? */
+export const existsIn = (doc: DiagramDocument, id: string) =>
   doc.nodes.some((n) => n.id === id) || doc.edges.some((e) => e.id === id);
 
 /**

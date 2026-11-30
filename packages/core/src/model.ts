@@ -1,5 +1,4 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { t } from './messages';
 /** JSON-kompatible værdier, så dokumenter altid kan serialiseres tabsfrit. */
 export type JsonValue =
   string | number | boolean | null | readonly JsonValue[] | { readonly [key: string]: JsonValue };
@@ -46,16 +45,6 @@ export const CURRENT_SCHEMA_VERSION = 2;
 
 export function findNode(doc: DiagramDocument, id: string): DiagramNode | undefined {
   return doc.nodes.find((n) => n.id === id);
-}
-
-export function getNode(doc: DiagramDocument, id: string): DiagramNode {
-  const node = findNode(doc, id);
-  if (!node) throw new Error(t('error.unknownNode', { id }));
-  return node;
-}
-
-export function findEdge(doc: DiagramDocument, id: string): DiagramEdge | undefined {
-  return doc.edges.find((e) => e.id === id);
 }
 
 export interface NewDocumentInit {

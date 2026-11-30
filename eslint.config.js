@@ -62,13 +62,58 @@ export default tseslint.config(
     rules: { 'max-lines': 'off', 'max-lines-per-function': 'off', complexity: 'off' },
   },
   {
-    // Kernen og de rene diagram-dele må ikke afhænge af React eller DOM.
-    files: ['packages/core/src/**/*.ts', 'packages/diagram-mindmap/src/*.ts'],
+    // Kernen og de rene diagram-dele må ikke afhænge af React, DOM eller editoren.
+    files: [
+      'packages/core/src/**/*.ts',
+      'packages/uml-common/src/*.ts',
+      'packages/diagram-*/src/*.ts',
+    ],
     languageOptions: { globals: {} },
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: ['react', 'react-dom', '@xyflow/*', '@schemawerk/editor'] },
+        {
+          patterns: [
+            'react',
+            'react-dom',
+            '@xyflow/*',
+            '@schemawerk/editor',
+            '@schemawerk/editor/*',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Kernen kender ingen diagramtyper.
+    files: ['packages/core/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            'react',
+            'react-dom',
+            '@xyflow/*',
+            '@schemawerk/editor',
+            '@schemawerk/editor/*',
+            '@schemawerk/uml-common',
+            '@schemawerk/uml-common/*',
+            '@schemawerk/diagram-*',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Editoren taler kun med diagramtyper gennem DiagramType og importerer dem aldrig.
+    files: ['packages/editor/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: ['@schemawerk/diagram-*', '@schemawerk/uml-common', '@schemawerk/uml-common/*'],
+        },
       ],
     },
   },

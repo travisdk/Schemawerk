@@ -101,11 +101,6 @@ export function wrapInFragment(
   return { command: composite(t('command.newFrame'), commands), fragmentId };
 }
 
-/** Kan beskedens gren deles med en ny else-gren, der starter ved beskeden? */
-export function canAddElse(doc: DiagramDocument, messageId: string): boolean {
-  return addElse(doc, messageId) !== null;
-}
-
 /** Deler beskedens gren: beskeden og alt efter den i grenen flyttes til en ny else-gren. */
 export function addElse(
   doc: DiagramDocument,

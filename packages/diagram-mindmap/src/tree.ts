@@ -116,8 +116,3 @@ export function lighterSide(tree: MindMapTree, excludeId?: string): Side {
   }
   return counts.left < counts.right ? 'left' : 'right';
 }
-
-export function sideOf(tree: MindMapTree, id: string, sides = assignSides(tree)): Side | null {
-  const branch = branchOf(tree, id);
-  return branch === null ? null : (sides.get(branch) ?? 'right');
-}

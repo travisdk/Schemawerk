@@ -249,12 +249,6 @@ body {
   justify-content: center;
 }
 
-.dmx-button.dmx-small {
-  height: 26px;
-  padding: 0 8px;
-  font-size: 12.5px;
-}
-
 .dmx-button.dmx-primary {
   background: var(--dmx-accent);
   color: #fff;
@@ -392,10 +386,6 @@ body {
   transform-origin: top left;
 }
 
-.dmx-menu-end {
-  transform-origin: top right;
-}
-
 @keyframes dmx-pop {
   from {
     opacity: 0;
@@ -419,6 +409,7 @@ body {
 
 .dmx-menu-end {
   right: 0;
+  transform-origin: top right;
 }
 
 .dmx-menu-section {

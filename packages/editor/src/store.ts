@@ -20,10 +20,11 @@ import {
   type Rect,
   type TextMeasurer,
 } from '@schemawerk/core';
-import { combineEffects } from './combine';
+import { combineEffects, existsIn } from './combine';
 import type { FileRef } from './platform';
 import type { EditorDiagramType, EditorRegistry } from './types';
 import { t } from './messages';
+import { errorText } from './errors';
 
 export interface EditingState {
   readonly nodeId: string;
@@ -124,9 +125,6 @@ export function selectedIds(state: Pick<EditorState, 'selection' | 'multi'>): re
   return state.selection ? [state.selection] : [];
 }
 
-const existsIn = (doc: DiagramDocument, id: string) =>
-  doc.nodes.some((n) => n.id === id) || doc.edges.some((e) => e.id === id);
-
 export function isDirty(state: Pick<EditorState, 'doc' | 'savedDoc'>): boolean {
   if (state.savedDoc === null) return true;
   if (state.doc === state.savedDoc) return false;
@@ -214,7 +212,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
               selectionAfter: selection,
             }));
           } catch (error) {
-            get().notify('error', t('notice.actionFailed', { message: (error as Error).message }));
+            get().notify('error', t('notice.actionFailed', { message: errorText(error) }));
             return false;
           }
         }
@@ -343,7 +341,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
           });
         } catch (error) {
           set({ editing: null });
-          get().notify('error', (error as Error).message);
+          get().notify('error', errorText(error));
         }
       },
 

@@ -17,6 +17,7 @@ import {
   activeLanguage,
   applyTheme,
   getPreferences,
+  isMac,
   loadEditorFonts,
   type EditorApi,
   type EditorStatus,
@@ -46,7 +47,7 @@ const platform = createTauriPlatform();
  * Kun macOS har en native menulinje (øverst på skærmen). På Linux og Windows
  * bruges appens egen værktøjslinje, og editoren håndterer fil-genvejene.
  */
-const nativeMenu = navigator.userAgent.includes('Mac');
+const nativeMenu = isMac;
 
 /** Kommandoer fra den native menu (se src-tauri/src/main.rs). */
 const MENU_EVENT = 'schemawerk://menu';

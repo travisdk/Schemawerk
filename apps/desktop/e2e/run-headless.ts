@@ -21,7 +21,16 @@ const xvfb = spawn('Xvfb', [display, '-screen', '0', '1600x1000x24', '-nolisten'
 await new Promise((resolve) => setTimeout(resolve, 800));
 const result = spawnSync(process.execPath, ['--test', join(here, 'desktop.test.ts')], {
   stdio: 'inherit',
-  env: { ...process.env, DISPLAY: display, WAYLAND_DISPLAY: '', SCHEMAWERK_HEADLESS: '1' },
+  // Fast engelsk sprog: appen følger systemsproget, og testene leder efter engelske tekster.
+  env: {
+    ...process.env,
+    DISPLAY: display,
+    WAYLAND_DISPLAY: '',
+    SCHEMAWERK_HEADLESS: '1',
+    LANG: 'en_US.UTF-8',
+    LC_ALL: 'en_US.UTF-8',
+    LANGUAGE: 'en_US',
+  },
 });
 xvfb.kill();
 process.exit(result.status ?? 1);

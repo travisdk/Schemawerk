@@ -16,7 +16,6 @@ export const en = {
   'error.edgeNotFound': 'Edge does not exist: {id}',
   'error.nodeIdExists': 'Node id already exists: {id}',
   'error.edgeIdExists': 'Edge id already exists: {id}',
-  'error.unknownNode': 'Unknown node: {id}',
   'error.unknownDiagramType': 'Unknown diagram type "{type}"',
   'validation.duplicateNodeId': 'Duplicate node id "{id}"',
   'validation.duplicateId': 'Duplicate id "{id}"',

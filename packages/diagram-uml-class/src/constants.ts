@@ -101,8 +101,6 @@ export const RELATIONS = {
   },
 } as const satisfies Record<string, RelationDefinition>;
 
-export type RelationKind = keyof typeof RELATIONS;
-
 export function relationOf(type: string): RelationDefinition | undefined {
   return (RELATIONS as Record<string, RelationDefinition>)[type];
 }

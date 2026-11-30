@@ -494,8 +494,3 @@ export function layoutSequenceDiagram(
 export function isFrame(node: DiagramNode): boolean {
   return node.type === FRAGMENT_NODE || node.type === ELSE_NODE;
 }
-
-/** Beskedernes rækkefølge i tiden (id'er). */
-export function messageOrder(doc: DiagramDocument): string[] {
-  return sequenceStructure(doc).messages.map((e) => e.id);
-}

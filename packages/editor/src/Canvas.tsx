@@ -27,6 +27,7 @@ import { useEditor, useEditorStore } from './context';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './flow-elements';
 import type { EditingState } from './store';
 import { t } from './messages';
+import { isMac } from './platform-keys';
 import { usePreferences } from './preferences';
 
 /** Hvad der blev højreklikket på, og hvor. */
@@ -113,8 +114,6 @@ function clientPoint(event: MouseEvent | TouchEvent): { clientX: number; clientY
   }
   return event;
 }
-
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 function MarqueeBox({
   marquee,

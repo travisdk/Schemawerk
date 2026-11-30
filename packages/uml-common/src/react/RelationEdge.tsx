@@ -4,16 +4,11 @@ import { EdgeLabelRenderer } from '@xyflow/react';
 import { Icon, type DiagramEdgeProps } from '@schemawerk/editor';
 import type { Point } from '@schemawerk/core';
 import { DASH } from '../svg';
-import type { EndShape, RelationGeometry, RelationLabels } from '../relations';
+import type { EndShape, RelationGeometry } from '../relations';
 import { t } from '../messages';
 
 export function relationGeometry(props: DiagramEdgeProps): RelationGeometry {
   return props.edge.data as unknown as RelationGeometry;
-}
-
-/** Kanttekster sendes til diagramtypens editText som JSON. */
-export function encodeRelationLabels(labels: RelationLabels): string {
-  return JSON.stringify(labels);
 }
 
 function Shape({ shape }: { shape: EndShape }) {

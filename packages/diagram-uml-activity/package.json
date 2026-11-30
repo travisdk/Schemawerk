@@ -20,10 +20,14 @@
   },
   "peerDependencies": {
     "@schemawerk/editor": "workspace:*",
+    "@xyflow/react": "12.12.1",
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {
     "@schemawerk/editor": {
+      "optional": true
+    },
+    "@xyflow/react": {
       "optional": true
     },
     "react": {

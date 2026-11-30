@@ -11,13 +11,9 @@ import {
 import type { FileFilter, PlatformServices } from './platform';
 import { isDirty, type EditorStore } from './store';
 import { t } from './messages';
+import { errorText } from './errors';
 
 /** Gem: kun det nye format. */
-/** Fejltekst; platforme (fx Tauri) afviser også med en ren tekst i stedet for en Error. */
-export function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 export const DOCUMENT_FILTERS: readonly FileFilter[] = [
   { name: t('file.documentFilter'), extensions: [FILE_EXTENSION] },
 ];

@@ -11,11 +11,9 @@ import {
 import type { MenuItem } from './Menu';
 import { selectedIds, type EditorActions, type EditorState } from './store';
 import { t } from './messages';
+import { MOD } from './platform-keys';
 
 type State = EditorState & EditorActions;
-
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
-const MOD = isMac ? '⌘' : 'Ctrl+';
 
 const hasKey = (state: State, key: string) =>
   state.type.keyboard.some((b) => matchesKey(b, { key, shift: false, mod: false, alt: false }));

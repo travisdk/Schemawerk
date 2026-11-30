@@ -17,6 +17,13 @@ export function createRegistry<TNodeComponent, TEdgeComponent = unknown>(
     if (byId.has(type.id)) throw new Error(`Diagram type "${type.id}" is registered twice`);
     byId.set(type.id, type);
   }
+  // Editoren finder en importør på id'et alene, så det skal være unikt på tværs af typerne.
+  const importerIds = new Set<string>();
+  for (const importer of types.flatMap((type) => type.textImports ?? [])) {
+    if (importerIds.has(importer.id))
+      throw new Error(`Text importer "${importer.id}" is registered twice`);
+    importerIds.add(importer.id);
+  }
   return {
     types,
     get: (id) => byId.get(id),

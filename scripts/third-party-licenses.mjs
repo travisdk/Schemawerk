@@ -241,7 +241,7 @@ function standardTexts(items) {
     Unlicense: /^unlicense(\.(md|txt))?$/i,
   };
   const texts = new Map();
-  for (const item of [...items].sort((a, b) => key(a).localeCompare(key(b)))) {
+  for (const item of [...items].sort((a, b) => key(a).localeCompare(key(b), 'en'))) {
     for (const file of readdirSync(item.dir)) {
       for (const [id, pattern] of Object.entries(patterns)) {
         if (!texts.has(id) && pattern.test(file))
@@ -370,7 +370,9 @@ function selfTest() {
 
 const check = process.argv.includes('--check');
 selfTest();
-const items = [...npmPackages(), ...cratePackages()].sort((a, b) => key(a).localeCompare(key(b)));
+const items = [...npmPackages(), ...cratePackages()].sort((a, b) =>
+  key(a).localeCompare(key(b), 'en'),
+);
 const { text, problems } = render(items);
 
 if (check) {
