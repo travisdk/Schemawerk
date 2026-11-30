@@ -14,3 +14,4 @@ apps/desktop/src-tauri/*.diagrammix
 .DS_Store
 *.tsbuildinfo
 bench/.results/
+*.cpuprofile

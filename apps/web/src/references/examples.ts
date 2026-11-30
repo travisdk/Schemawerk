@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+// Bevidst over 250 linjer: filen er mest eksempeltekster (data) til testene, samlet ét sted.
 import type { DiagramDocument, DiagramType, JsonValue } from '@schemawerk/core';
 import { createMindMapType } from '@schemawerk/diagram-mindmap';
 import { createUmlActivityType } from '@schemawerk/diagram-uml-activity';
