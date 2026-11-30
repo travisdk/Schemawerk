@@ -5,7 +5,7 @@ import { classDiagram, type SyntheticDocument } from '../../../bench/src/synthet
 
 /**
  * Tid fra en ændring til færdig rendering i webappen (produktionsbuild,
- * Chromium): en klasse flyttes via storen, og tiden måles til næste billede
+ * Chromium): 400 klasser efter «Arrangér»; en klasse flyttes via storen, og tiden måles til næste billede
  * efter at nodens position er opdateret i DOM'en.
  */
 const results: Measurement[] = [];
@@ -21,6 +21,24 @@ async function load(page: Page, doc: SyntheticDocument) {
     api.store.getState().loadDocument(JSON.parse(json));
   }, JSON.stringify(doc));
   await page.locator('[data-node-id="c0"]').waitFor({ timeout: 600_000 });
+  // Som et importeret diagram: «Arrangér» lægger klasserne i lag efter relationerne.
+  await page.evaluate(() => {
+    const state = window.schemawerk?.store.getState();
+    const arrange = state?.type.actions?.find((a) => a.id === 'arrange');
+    if (!state || !arrange) throw new Error('Kan ikke arrangere');
+    state.dispatch(arrange.run(state.context()));
+  });
+}
+
+/** En klasse der er tegnet lige nu (lærredet kan undlade at tegne noder uden for skærmen). */
+function visibleClass(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const nodes = [...document.querySelectorAll('.react-flow__node')];
+    const middle = nodes[Math.floor(nodes.length / 2)];
+    const id = middle?.getAttribute('data-id');
+    if (!id) throw new Error('Ingen synlige noder');
+    return id;
+  });
 }
 
 /** Flytter klassen 20 punkter og måler til første billede med den nye position. */
@@ -55,8 +73,9 @@ for (const orthogonal of [false, true]) {
   test(`ændring til rendering, ${name}`, async ({ page }) => {
     test.setTimeout(30 * 60_000);
     await load(page, classDiagram(400, orthogonal));
+    const id = await visibleClass(page);
     const times: number[] = [];
-    for (let i = 0; i < RUNS; i++) times.push(await moveAndPaint(page, 'c210', i % 2 ? -20 : 20));
+    for (let i = 0; i < RUNS; i++) times.push(await moveAndPaint(page, id, i % 2 ? -20 : 20));
     results.push({
       group: 'Rendering i browseren (Chromium)',
       name: `Ændring til færdig rendering, ${name}`,

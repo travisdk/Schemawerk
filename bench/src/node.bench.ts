@@ -8,6 +8,7 @@ import type { EditorRegistry } from '@schemawerk/editor';
 import { createEditorStore } from '../../packages/editor/src/store';
 import { measure, toTable, writeResults, type Measurement } from './measure';
 import { finalMove, previewMove } from './moves';
+import { arrangedClassDiagram } from './arranged';
 import { classDiagram, firstClasses, mindMap } from './synthetic';
 
 /**
@@ -28,29 +29,20 @@ const SLOW = { runs: 3, warmup: 0, budgetMs: 1 };
 
 describe('layout', () => {
   for (const count of [100, 400, 1000]) {
-    it(`klassediagram ${count}, lige linjer`, () => {
-      const doc = asDoc(classDiagram(count));
-      record(
-        'Layout',
-        `Klassediagram ${count}, lige linjer`,
-        measure(
-          () => classType.layout(doc),
-          () => doc,
-        ),
+    const layout = (doc: DiagramDocument, options = {}) =>
+      measure(
+        () => classType.layout(doc),
+        () => doc,
+        options,
       );
-    });
-    it(`klassediagram ${count}, rette vinkler`, () => {
-      const doc = asDoc(classDiagram(count, true));
-      const options = count >= 400 ? SLOW : {};
-      record(
-        'Layout',
-        `Klassediagram ${count}, rette vinkler`,
-        measure(
-          () => classType.layout(doc),
-          () => doc,
-          options,
-        ),
-      );
+    it(`klassediagram ${count}`, () => {
+      const straight = arrangedClassDiagram(classType, count);
+      const orthogonal = arrangedClassDiagram(classType, count, true);
+      const grid = asDoc(classDiagram(count, true));
+      const slow = count >= 400 ? SLOW : {};
+      record('Layout', `Klassediagram ${count}, lige linjer`, layout(straight));
+      record('Layout', `Klassediagram ${count}, rette vinkler`, layout(orthogonal, slow));
+      record('Layout', `Klassediagram ${count}, rette vinkler, gitter`, layout(grid));
     });
   }
   for (const count of [500, 2000]) {
