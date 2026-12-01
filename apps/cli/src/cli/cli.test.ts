@@ -141,6 +141,7 @@ describe('import og export', () => {
     expect(JSON.parse((await cli(['info', file, '--json'])).out).counts).toEqual({
       elements: 2,
       relations: 1,
+      images: 0,
     });
     const sql = join(dir, 's.swerk');
     const r = await cli(

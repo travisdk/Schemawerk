@@ -69,7 +69,7 @@ describe('ER-diagram', () => {
       format: 'sql',
       text: 'CREATE TABLE a (id INT PRIMARY KEY); CREATE TABLE b (id INT PRIMARY KEY, a_id INT REFERENCES a(id));',
     });
-    expect(r.counts).toEqual({ elements: 2, relations: 1 });
+    expect(r.counts).toEqual({ elements: 2, relations: 1, images: 0 });
   });
 
   it('en ukendt kardinalitet giver en fejl', () => {

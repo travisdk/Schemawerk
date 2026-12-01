@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { createCodeExportService } from '@schemawerk/code';
 import {
   exportSvg,
-  exportText,
+  exportTextBundle,
   importBinary,
   importText,
   isBinaryImporter,
@@ -90,7 +90,8 @@ const importCommand: Command = {
     if (code) return importFromCode(code, input, { ...values, out: values.out }, io);
     if (isBinaryImporter(format))
       return importBinaryFile(format, input, values.sheet, values.out, io);
-    const { document, warnings } = importText(format, readInput(io, input));
+    const baseDir = input === '-' || input === '' ? undefined : dirname(input);
+    const { document, warnings } = importText(format, readInput(io, input), baseDir);
     writeDocumentFile(values.out, document);
     for (const w of warnings) io.err(line(`warning: ${w}`));
     io.out(line(`Imported ${document.nodes.length} element(s) into ${values.out}`));
@@ -137,6 +138,35 @@ async function exportCode(
   return 0;
 }
 
+/** Skriver teksten til --out, eller til stdout. */
+function writeTextOutput(text: string, out: string | undefined, io: Io): number {
+  if (out) {
+    try {
+      writeFileSync(out, text, 'utf8');
+    } catch (error) {
+      throw new UserError(`Cannot write ${out}: ${(error as Error).message}`);
+    }
+    io.out(line(`Wrote ${out}`));
+  } else io.out(text.endsWith('\n') ? text : `${text}\n`);
+  return 0;
+}
+
+/** Filer ved siden af (Images/…) skrives i mappen til --out. */
+function writeBundleFiles(
+  out: string,
+  files: readonly { path: string; bytes: Uint8Array }[],
+  io: Io,
+) {
+  const dir = dirname(out);
+  for (const f of files) {
+    const target = join(dir, f.path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, f.bytes);
+  }
+  if (files.length > 0)
+    io.out(line(`Wrote ${files.length} image file(s) to ${join(dir, 'Images')}`));
+}
+
 const exportCommand: Command = {
   name: 'export',
   summary: 'Export a document as text (Mermaid, PlantUML, SQL, Markdown) or SVG',
@@ -173,19 +203,17 @@ const exportCommand: Command = {
     }
     if (values.theme && values.theme !== 'light' && values.theme !== 'dark')
       throw new UserError('--theme must be "light" or "dark".');
-    const text =
-      values.format === 'svg'
-        ? exportSvg(doc, values.theme === 'dark' ? 'dark' : 'light')
-        : exportText(doc, values.format);
-    if (values.out) {
-      try {
-        writeFileSync(values.out, text, 'utf8');
-      } catch (error) {
-        throw new UserError(`Cannot write ${values.out}: ${(error as Error).message}`);
-      }
-      io.out(line(`Wrote ${values.out}`));
-    } else io.out(text.endsWith('\n') ? text : `${text}\n`);
-    return 0;
+    if (values.format === 'svg') {
+      const svg = exportSvg(doc, values.theme === 'dark' ? 'dark' : 'light');
+      return writeTextOutput(svg, values.out, io);
+    }
+    const bundle = exportTextBundle(doc, values.format);
+    for (const w of bundle.warnings) io.err(line(`warning: ${w}`));
+    if (bundle.files.length > 0 && !values.out)
+      throw new UserError('This format writes image files; use --out <file> to choose where.');
+    const code = writeTextOutput(bundle.text, values.out, io);
+    if (values.out) writeBundleFiles(values.out, bundle.files, io);
+    return code;
   },
 };
 

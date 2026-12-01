@@ -38,6 +38,7 @@ describe('værktøjer: oversigt', () => {
         'arrange',
         'create_document',
         'export_svg',
+        'set_image',
         'export_text',
         'import_text',
         'list_diagram_types',
@@ -207,7 +208,7 @@ describe('værktøjer: klassediagram', () => {
       text: 'classDiagram\n  Animal <|-- Dog',
     });
     expect(r.isError).toBe(false);
-    expect(r.json.counts).toEqual({ elements: 2, relations: 1 });
+    expect(r.json.counts).toEqual({ elements: 2, relations: 1, images: 0 });
     expect(
       call('import_text', { path: target, format: 'mermaid-class', text: 'classDiagram' }).isError,
     ).toBe(true);

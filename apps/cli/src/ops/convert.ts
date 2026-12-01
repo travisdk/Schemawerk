@@ -2,6 +2,7 @@
 import { importResult, type DiagramDocument, type ThemeName } from '@schemawerk/core';
 import { registry, typeById, UserError } from '../types';
 import { contextOf, applyEffect, workspaceOf } from './context';
+import { diskResources } from './resources';
 
 export interface ImportedDocument {
   readonly document: DiagramDocument;
@@ -23,12 +24,14 @@ export function listExporters(diagramType: string) {
   }));
 }
 
-export function importText(importerId: string, text: string): ImportedDocument {
+/** Tekst-import; `baseDir` er mappen filen ligger i, så relative billedstier kan findes. */
+export function importText(importerId: string, text: string, baseDir?: string): ImportedDocument {
   for (const type of registry.types) {
     const importer = type.textImports?.find((i) => i.id === importerId);
     if (!importer) continue;
     try {
-      return importResult(importer.import(text));
+      const resources = baseDir === undefined ? undefined : diskResources(baseDir);
+      return importResult(importer.import(text, { resources }));
     } catch (error) {
       throw new UserError(`Cannot read the text as ${importer.label}: ${(error as Error).message}`);
     }
@@ -66,7 +69,7 @@ export function importBinary(
   }
 }
 
-export function exportText(doc: DiagramDocument, formatId: string): string {
+function exporterOf(doc: DiagramDocument, formatId: string) {
   const type = typeById(doc.diagramType);
   const exporter = type.textExports?.find((e) => e.id === formatId);
   if (!exporter) {
@@ -75,7 +78,19 @@ export function exportText(doc: DiagramDocument, formatId: string): string {
       `Diagram type "${type.id}" cannot export "${formatId}". Valid formats: ${valid}.`,
     );
   }
-  return exporter.export(doc);
+  return exporter;
+}
+
+export function exportText(doc: DiagramDocument, formatId: string): string {
+  return exporterOf(doc, formatId).export(doc);
+}
+
+/** Tekst plus filer ved siden af (billeder i .mm), og det formatet ikke kan vise. */
+export function exportTextBundle(doc: DiagramDocument, formatId: string) {
+  const exporter = exporterOf(doc, formatId);
+  const bundle = exporter.exportFiles?.(doc) ?? { text: exporter.export(doc), files: [] };
+  const warnings = exporter.exportWarnings?.(doc) ?? [];
+  return { text: bundle.text, files: bundle.files, warnings };
 }
 
 export function exportSvg(doc: DiagramDocument, theme: ThemeName = 'light'): string {
