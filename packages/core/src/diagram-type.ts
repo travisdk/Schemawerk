@@ -127,8 +127,22 @@ export interface TextImport {
   readonly label: string;
   readonly extensions: readonly string[];
   readonly placeholder?: string;
+  /**
+   * Binær fil (fx en zip): værten læser bytes og kalder `importBytes` i stedet for `import`.
+   * Så kan `import` (tekst) bare kaste en fejl.
+   */
+  readonly binary?: boolean;
+  /** Om teksten er i dette format; bruges til automatisk valg af format når der indsættes tekst. */
+  detect?(text: string): boolean;
+  /** Ark i en binær fil med flere ark; importdialogen lader brugeren vælge (indeks = `sheet`). */
+  sheets?(bytes: Uint8Array): readonly string[];
   /** Kaster ved tekst der slet ikke kan læses; kan returnere advarsler for det, der blev sprunget over. */
   import(text: string): DiagramDocument | ImportResult;
+  /** Binære formater: læser filens bytes (og det valgte ark, hvis der er flere). */
+  importBytes?(
+    bytes: Uint8Array,
+    options: { readonly sheet?: number },
+  ): DiagramDocument | ImportResult;
 }
 
 /** Ensretter en importørs svar til dokument + advarsler. */

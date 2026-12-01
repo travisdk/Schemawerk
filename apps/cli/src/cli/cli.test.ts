@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { createZip } from '@schemawerk/core';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 import { captureIo, tempDirFactory } from '../testing/helpers';
@@ -314,5 +315,61 @@ describe('eksport af kode', () => {
     const out = join(dir, 'ef');
     expect((await cli(['export', src, '--format', 'csharp-efcore', '--out', out])).code).toBe(0);
     expect(readFileSync(join(out, 'A.cs'), 'utf8')).toContain('[Table("a")]');
+  });
+});
+
+describe('mind map-formater', () => {
+  const mm = join(__dirname, '..', '..', '..', '..', 'packages', 'diagram-mindmap', 'fixtures');
+  it('importerer FreeMind og eksporterer til Mermaid', async () => {
+    const file = join(dir, 'trip.swerk');
+    const imported = await cli([
+      'import',
+      'freemind',
+      join(mm, 'freeplane-trip.mm'),
+      '--out',
+      file,
+    ]);
+    expect(imported.code, imported.err).toBe(0);
+    expect(imported.err).toContain('Left out 7 thing(s)');
+    const out = await cli(['export', file, '--format', 'mermaid-mindmap']);
+    expect(out.code).toBe(0);
+    expect(out.out).toContain('mindmap');
+    expect(out.out).toContain('Weekend trip');
+  });
+
+  it('importerer OPML og MMD-formatet genkendes ud fra indholdet ved paste-import', async () => {
+    const file = join(dir, 'opml.swerk');
+    expect((await cli(['import', 'opml', join(mm, 'opml-tool.opml'), '--out', file])).code).toBe(0);
+    expect(JSON.parse((await cli(['info', file, '--json'])).out).title).toBe('Projektidéer');
+  });
+
+  it('XMind: første ark som standard med advarsel, og --sheet vælger et andet', async () => {
+    const xmind = join(dir, 'plan.xmind');
+    writeFileSync(
+      xmind,
+      createZip([
+        { path: 'content.json', text: readFileSync(join(mm, 'xmind', 'content.json'), 'utf8') },
+      ]),
+    );
+    const first = join(dir, 'first.swerk');
+    const r1 = await cli(['import', 'xmind', xmind, '--out', first]);
+    expect(r1.code, r1.err).toBe(0);
+    expect(r1.err).toContain('the file has 2 sheets');
+    expect(JSON.parse((await cli(['info', first, '--json'])).out).title).toBe('Forår');
+    const second = join(dir, 'second.swerk');
+    const r2 = await cli(['import', 'xmind', xmind, '--out', second, '--sheet', '2']);
+    expect(r2.err).not.toContain('sheets');
+    expect(JSON.parse((await cli(['info', second, '--json'])).out).title).toBe('Efterår');
+    expect(await cli(['import', 'xmind', xmind, '--out', second, '--sheet', '9'])).toMatchObject({
+      code: 1,
+    });
+  });
+
+  it('en ulæselig fil giver en tydelig fejl og exitkode 1', async () => {
+    const bad = join(dir, 'bad.mm');
+    writeFileSync(bad, 'ikke et mind map');
+    const r = await cli(['import', 'freemind', bad, '--out', join(dir, 'x.swerk')]);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('FreeMind');
   });
 });

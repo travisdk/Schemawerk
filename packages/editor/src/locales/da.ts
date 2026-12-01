@@ -174,4 +174,10 @@ export const da: Translation<typeof en> = {
   'toolbar.examples': 'Eksempler',
   'toolbar.examplesTitle': 'Åbn et indbygget eksempel som et nyt dokument',
   'welcome.examples': 'Eksempler',
+  'notice.importDetected': 'Teksten blev genkendt som {format} og importeret som det.',
+  'import.binaryIntro':
+    'Formatet er en binær fil (zip). Vælg filen; har den flere ark, vælges hvilket der importeres.',
+  'import.chooseFile': 'Vælg fil…',
+  'import.sheetLabel': 'Ark',
+  'import.noFileApi': 'Denne platform kan ikke åbne binære filer.',
 };

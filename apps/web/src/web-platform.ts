@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { pickSourceFiles } from './source-files';
 import type {
+  BinaryFile,
   ExportRequest,
   FileFilter,
   OpenedFile,
@@ -97,6 +98,8 @@ async function writeHandle(handle: FileSystemFileHandle, blob: Blob): Promise<vo
   await writable.close();
 }
 
+// Over 60 linjer bevidst: én metode pr. platformsfunktion (samme objekt); en opdeling ville sprede
+// det fælles fil-vælger-grundlag over flere filer.
 /**
  * PlatformServices for browseren. Bruger File System Access API hvor det findes
  * (Chromium), så "Gem" kan skrive tilbage til samme fil; ellers download og filvælger.
@@ -127,6 +130,25 @@ export function createWebPlatform(win: Window & FileSystemAccessWindow = window)
       }
       const file = await pickWithInput(filters);
       return file ? { name: file.name, text: await file.text(), ref: null } : null;
+    },
+
+    async openBinaryFile(filters): Promise<BinaryFile | null> {
+      if (fsa && win.showOpenFilePicker) {
+        try {
+          const [handle] = await win.showOpenFilePicker({
+            types: pickerTypes(filters),
+            multiple: false,
+          });
+          if (!handle) return null;
+          const file = await handle.getFile();
+          return { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) };
+        } catch (error) {
+          if (isAbort(error)) return null;
+          throw error;
+        }
+      }
+      const file = await pickWithInput(filters);
+      return file ? { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) } : null;
     },
 
     async saveTextFile(request: SaveRequest): Promise<SavedFile | null> {

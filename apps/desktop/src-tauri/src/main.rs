@@ -68,6 +68,11 @@ fn build_menu<R: Runtime>(
         .item(&item(app, "export-text", tx.export_text, None)?)
         .item(&item(app, "export-mermaid", tx.export_mermaid, None)?)
         .item(&item(app, "export-sql", tx.export_sql, None)?)
+        .separator()
+        .item(&item(app, "export-freemind", tx.export_freemind, None)?)
+        .item(&item(app, "export-opml", tx.export_opml, None)?)
+        .item(&item(app, "export-mermaid-mindmap", tx.export_mermaid_mindmap, None)?)
+        .item(&item(app, "export-plantuml-mindmap", tx.export_plantuml_mindmap, None)?)
         .build()?;
 
     let file = SubmenuBuilder::new(app, tx.file)
@@ -91,6 +96,11 @@ fn build_menu<R: Runtime>(
         .separator()
         .item(&export)
         .item(&item(app, "import-markdown", tx.import_markdown, None)?)
+        .item(&item(app, "import-freemind", tx.import_freemind, None)?)
+        .item(&item(app, "import-opml", tx.import_opml, None)?)
+        .item(&item(app, "import-mermaid-mindmap", tx.import_mermaid_mindmap, None)?)
+        .item(&item(app, "import-plantuml-mindmap", tx.import_plantuml_mindmap, None)?)
+        .item(&item(app, "import-xmind", tx.import_xmind, None)?)
         .item(&item(
             app,
             "import-plantuml",

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "sheet-1",
+    "class": "sheet",
+    "title": "Forår",
+    "rootTopic": {
+      "id": "root-1",
+      "class": "topic",
+      "title": "Havesæson",
+      "structureClass": "org.xmind.ui.map.unbalanced",
+      "children": {
+        "attached": [
+          {
+            "id": "t-1",
+            "title": "Jord",
+            "branch": "folded",
+            "style": { "properties": { "svg:fill": "#4f8a63" } },
+            "notes": { "plain": { "content": "Tjek pH" } },
+            "children": {
+              "attached": [
+                { "id": "t-2", "title": "Kompost" },
+                { "id": "t-3", "title": "Gødning", "href": "https://example.invalid/gødning" }
+              ]
+            }
+          },
+          {
+            "id": "t-4",
+            "title": "Planter",
+            "markers": [{ "markerId": "priority-1" }],
+            "children": {
+              "attached": [{ "id": "t-5", "title": "Tomat" }],
+              "summary": [{ "id": "s-1", "title": "Grøntsager" }]
+            }
+          }
+        ],
+        "detached": [{ "id": "f-1", "title": "Husk redskaber" }]
+      }
+    },
+    "relationships": [{ "id": "r-1", "end1Id": "t-2", "end2Id": "t-5", "title": "bruger" }],
+    "boundaries": [{ "id": "b-1", "range": "(0,1)", "title": "Ramme" }]
+  },
+  {
+    "id": "sheet-2",
+    "class": "sheet",
+    "title": "Efterår",
+    "rootTopic": {
+      "id": "root-2",
+      "title": "Efteråret",
+      "children": { "attached": [{ "id": "t-6", "title": "Høst" }] }
+    }
+  }
+]

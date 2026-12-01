@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { ask, open, save } from '@tauri-apps/plugin-dialog';
-import { readTextFile, writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
+import { readFile, readTextFile, writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import type { FileFilter, PlatformServices } from '@schemawerk/editor';
 import { createFileWatcher } from './file-watch';
 import { pickSourceFiles } from './source-files';
@@ -23,6 +23,7 @@ function withExtension(path: string, filters: readonly FileFilter[]): string {
 const dialogFilters = (filters: readonly FileFilter[]) =>
   filters.map((f) => ({ name: f.name, extensions: [...f.extensions] }));
 
+// Over 60 linjer bevidst: én metode pr. platformsfunktion (samme objekt), som web-platformen.
 /** PlatformServices for desktop via Tauri's dialog- og fs-plugins. Referencen er filstien. */
 export function createTauriPlatform(): PlatformServices {
   const watcher = createFileWatcher(readTextFile);
@@ -42,6 +43,16 @@ export function createTauriPlatform(): PlatformServices {
       const text = await readTextFile(path);
       watcher.remember(path, text);
       return { name: fileName(path), text, ref: path };
+    },
+
+    async openBinaryFile(filters) {
+      const path = await open({
+        multiple: false,
+        directory: false,
+        filters: dialogFilters(filters),
+      });
+      if (typeof path !== 'string') return null;
+      return { name: fileName(path), bytes: await readFile(path) };
     },
 
     async saveTextFile(request) {

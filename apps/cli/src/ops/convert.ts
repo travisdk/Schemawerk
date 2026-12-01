@@ -39,6 +39,33 @@ export function importText(importerId: string, text: string): ImportedDocument {
   throw new UserError(`Unknown import format "${importerId}". Valid formats: ${valid}.`);
 }
 
+/** Er importøren et binært format (fx XMind), som læses fra bytes? */
+export function isBinaryImporter(importerId: string): boolean {
+  return registry.types.some(
+    (type) => type.textImports?.some((i) => i.id === importerId && i.binary === true) === true,
+  );
+}
+
+/** Binære formater (fx XMind): filens bytes og det valgte ark (0-baseret). */
+export function importBinary(
+  importerId: string,
+  bytes: Uint8Array,
+  sheet: number,
+): ImportedDocument & { readonly sheets: readonly string[] } {
+  const importer = registry.types
+    .flatMap((type) => type.textImports ?? [])
+    .find((i) => i.id === importerId);
+  if (!importer) throw new UserError(`Unknown import format "${importerId}".`);
+  if (!importer.binary || !importer.importBytes)
+    throw new UserError(`${importer.label} is not a binary format.`);
+  try {
+    const sheets = importer.sheets?.(bytes) ?? [];
+    return { ...importResult(importer.importBytes(bytes, { sheet })), sheets };
+  } catch (error) {
+    throw new UserError(`Cannot read the file as ${importer.label}: ${(error as Error).message}`);
+  }
+}
+
 export function exportText(doc: DiagramDocument, formatId: string): string {
   const type = typeById(doc.diagramType);
   const exporter = type.textExports?.find((e) => e.id === formatId);

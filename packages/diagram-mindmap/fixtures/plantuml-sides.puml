@@ -1,0 +1,14 @@
+@startmindmap
+title Ideer til forår
+skinparam monochrome true
+' en kommentar
+* Forår
+** Havearbejde
++++ Planter
++++ Jord
+**[#ocean] Rejser [collapsed]
+--- Fly
+--- Tog
+++ Sol
+-- Regn
+@endmindmap

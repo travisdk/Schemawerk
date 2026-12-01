@@ -29,8 +29,24 @@ tilføjes uden at ændre kernen eller editoren.
 - Hver hovedgren får sin egen farve fra en palet, som efterkommerne arver. Farven kan ændres for en
   gren i værktøjslinjen («Auto» nulstiller).
 - Kanter tegnes som bløde kurver, tykkest tæt på centrum.
-- Filformatet er `.swerk` (JSON med `format: "schemawerk"` og `schemaVersion`). Eksport til SVG, PNG og
-  Markdown-outline; import fra Markdown-outline (Importér-dialogen eller indsæt).
+- Filformatet er `.swerk` (JSON med `format: "schemawerk"` og `schemaVersion`). Eksport til SVG og PNG
+  samt tekst (Markdown-outline, FreeMind/Freeplane, OPML, Mermaid-mindmap og PlantUML-mindmap).
+- Import af tekst og filer: Markdown-outline, FreeMind/Freeplane (`.mm`), OPML, Mermaid-mindmap,
+  PlantUML-mindmap og XMind (`.xmind`, både det nye format og XMind 8; ark vælges i dialogen). Indsat
+  tekst genkendes automatisk, så Mermaid og PlantUML virker også i Markdown-importen.
+
+| Format                   | Import | Eksport | Bemærkninger                                                                                |
+| ------------------------ | :----: | :-----: | ------------------------------------------------------------------------------------------- |
+| Markdown-outline         |   ✓    |    ✓    | Overskrift som rod, punktlister som grene                                                   |
+| FreeMind / Freeplane     |   ✓    |    ✓    | `TEXT`/HTML-indhold, `FOLDED`, `POSITION` for hovedgrene, farve fra kant/node               |
+| OPML 2.0                 |   ✓    |    ✓    | Side, folding og farve som `_side`, `_collapsed`, `_color` (andre ignorerer dem)            |
+| Mermaid `mindmap`        |   ✓    |    ✓    | Alle nodeformer; side, folding og farve som klasser `:::left`, `:::folded`, `:::color-<id>` |
+| PlantUML `@startmindmap` |   ✓    |    ✓    | `*`-niveauer, `+`/`-` for højre/venstre, `#`-overskrifter, `[#farve]`, `[collapsed]`        |
+| XMind (`.xmind`)         |   ✓    |    –    | Nyt format (content.json) og XMind 8 (content.xml); flere ark vælges                        |
+
+Ikke alt kan vises. Noter, links, ikoner, billeder, relationer på tværs, rammer, opsummeringer og
+flydende emner springes over, og importen siger hvad der blev udeladt og hvor mange.
+
 - Produktet hed tidligere Diagrammix. Filer fra dengang (`.diagrammix`, `format: "diagrammix"`,
   `schemaVersion` 0–1) kan stadig åbnes og migreres til `schemaVersion` 2. Gem skriver aldrig
   oven i en sådan fil: der vises en gem-dialog med en ny `.swerk`-fil i det nye format.

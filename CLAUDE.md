@@ -21,6 +21,14 @@ PlantUML og SQL). Den nyeste, `diagram-er`, følger den faste pakkeskabelon fra 
 reviewet (`selection.ts`, `actions.ts`, `keyboard.ts`, `type.ts`, `arrange.ts`, én fil pr.
 React-komponent, én test pr. modul, eksplicitte exports) og er forbilledet for nye typer.
 
+Mind map-formaterne (`diagram-mindmap/src/formats/`) er rene funktioner: hvert format har en importør og
+en eksportør, og alt går gennem `spec.ts` (træ med tekst, side, folding og farve), så frem-og-tilbage-tests
+kan sammenligne dem. Importørerne registreres som `textImports` og eksportørerne som `textExports` på typen;
+`TextImport` har valgfrit `detect` (automatisk valg ved indsæt), `binary`/`importBytes` (zip-filer såsom XMind)
+og `sheets` (ark der vælges i dialogen). XML læses kun med `xml-safe.ts` (ingen DTD eller entiteter) og zip
+kun med `zip-safe.ts` (grænser for antal filer, størrelse og forhold, så zip-bomber afvises). Udeladte ting
+samles i én advarsel via `skipped.ts`. Afhængigheder: `fast-xml-parser` (XML) og `fflate` (zip), begge MIT.
+
 `packages/code` er en forbruger af diagramtyperne (`diagram-uml-class`, `diagram-er`), ikke en
 diagramtype. Editoren kender kun kontrakterne i `core/src/code.ts` (`CodeImportService` m.fl.); værterne
 giver den implementeringen og wasm-filerne (`?url` i apps, `dist/wasm` i CLI'en) som separate

@@ -37,6 +37,8 @@ import { ImportDialog } from './ImportDialog';
 import { CodeImportDialog } from './CodeImportDialog';
 import { loadCodeImport } from './code-import-actions';
 import { CodeExportDialog } from './CodeExportDialog';
+import { BinaryImportDialog } from './BinaryImportDialog';
+import { importBytes } from './file-actions';
 import type { CodeExportService } from '@schemawerk/core';
 import { PreferencesDialog } from './PreferencesDialog';
 import {
@@ -196,6 +198,7 @@ function EditorShell({
 }: SchemawerkEditorProps & { store: EditorStore }) {
   const canvas = useRef<CanvasHandle>(null);
   const [importer, setImporter] = useState<TextImport | null>(null);
+  const [binaryImporter, setBinaryImporter] = useState<TextImport | null>(null);
   const [codeService, setCodeService] = useState<CodeImportService | null>(null);
   const [exportService, setExportService] = useState<CodeExportService | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -239,7 +242,9 @@ function EditorShell({
       exportAs: (kind) => after(exportDocument(store, platform, kind)),
       openImport: (importerId) => {
         const found = allImporters.find((i) => i.id === importerId) ?? allImporters[0];
-        if (found) setImporter(found);
+        if (!found) return;
+        if (found.binary) setBinaryImporter(found);
+        else setImporter(found);
       },
       openCodeImport: () => void codeImport?.().then(setCodeService),
       openCodeExport: () => void codeExport?.().then(setExportService),
@@ -718,6 +723,21 @@ function EditorShell({
     />
   );
 
+  const binaryDialog = binaryImporter && (
+    <BinaryImportDialog
+      importer={binaryImporter}
+      platform={platform}
+      onClose={() => {
+        setBinaryImporter(null);
+        refocus();
+      }}
+      onImport={(file, sheet) => {
+        setBinaryImporter(null);
+        void after(importBytes(store, platform, file.bytes, binaryImporter, sheet));
+      }}
+    />
+  );
+
   const aboutDialog = aboutOpen && (
     <AboutDialog
       info={about}
@@ -781,6 +801,7 @@ function EditorShell({
         {importDialog}
         {codeDialog}
         {exportDialog}
+        {binaryDialog}
         {aboutDialog}
         {preferencesDialog}
       </div>
@@ -1206,6 +1227,7 @@ function EditorShell({
       {importDialog}
       {codeDialog}
       {exportDialog}
+      {binaryDialog}
       {aboutDialog}
       {preferencesDialog}
       {contextMenu && (

@@ -187,4 +187,10 @@ export const en = {
   'toolbar.examples': 'Examples',
   'toolbar.examplesTitle': 'Open a built-in example as a new document',
   'welcome.examples': 'Examples',
+  'notice.importDetected': 'The text was recognised as {format} and imported as that.',
+  'import.binaryIntro':
+    'This format is a binary file (zip). Choose the file; if it has more than one sheet, choose which one to import.',
+  'import.chooseFile': 'Choose file…',
+  'import.sheetLabel': 'Sheet',
+  'import.noFileApi': 'This platform cannot open binary files.',
 };

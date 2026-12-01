@@ -26,6 +26,12 @@ import { renderMindMapSvg } from './svg';
 import { findRootId } from './tree';
 import { validateMindMap } from './validate';
 import { t } from './messages';
+import { firstContentLine } from './formats/detect';
+import { fromFreeMind, toFreeMind } from './formats/freemind';
+import { fromOpml, toOpml } from './formats/opml';
+import { fromMermaidMindmap, toMermaidMindmap } from './formats/mermaid-mindmap';
+import { fromPlantUmlMindmap, toPlantUmlMindmap } from './formats/plantuml-mindmap';
+import { fromXmind, xmindSheets } from './formats/xmind';
 
 function target(ctx: EditorContext): string | null {
   if (ctx.selection && ctx.doc.nodes.some((n) => n.id === ctx.selection)) return ctx.selection;
@@ -206,6 +212,34 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         mimeType: 'text/markdown',
         export: toMarkdownOutline,
       },
+      {
+        id: 'freemind',
+        label: t('format.freemind'),
+        extension: 'mm',
+        mimeType: 'application/x-freemind',
+        export: toFreeMind,
+      },
+      {
+        id: 'opml',
+        label: t('format.opml'),
+        extension: 'opml',
+        mimeType: 'text/x-opml',
+        export: toOpml,
+      },
+      {
+        id: 'mermaid-mindmap',
+        label: t('format.mermaidMindmap'),
+        extension: 'mmd',
+        mimeType: 'text/plain',
+        export: toMermaidMindmap,
+      },
+      {
+        id: 'plantuml-mindmap',
+        label: t('format.plantumlMindmap'),
+        extension: 'puml',
+        mimeType: 'text/plain',
+        export: toPlantUmlMindmap,
+      },
     ],
     textImports: [
       {
@@ -214,6 +248,49 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         extensions: ['md', 'markdown', 'txt'],
         placeholder: t('import.placeholder'),
         import: (text) => fromMarkdownOutline(text),
+      },
+      {
+        id: 'freemind',
+        label: t('format.freemind'),
+        extensions: ['mm'],
+        placeholder: t('import.freemindPlaceholder'),
+        detect: (text) => /<map[\s>]/.test(text) && /<node[\s>]/.test(text),
+        import: fromFreeMind,
+      },
+      {
+        id: 'opml',
+        label: t('format.opml'),
+        extensions: ['opml', 'xml'],
+        placeholder: t('import.opmlPlaceholder'),
+        detect: (text) => /<opml[\s>]/.test(text),
+        import: fromOpml,
+      },
+      {
+        id: 'mermaid-mindmap',
+        label: t('format.mermaidMindmap'),
+        extensions: ['mmd', 'mermaid'],
+        placeholder: t('import.mermaidMindmapPlaceholder'),
+        detect: (text) => firstContentLine(text) === 'mindmap',
+        import: fromMermaidMindmap,
+      },
+      {
+        id: 'plantuml-mindmap',
+        label: t('format.plantumlMindmap'),
+        extensions: ['puml', 'plantuml'],
+        placeholder: t('import.plantumlMindmapPlaceholder'),
+        detect: (text) => firstContentLine(text) === '@startmindmap',
+        import: fromPlantUmlMindmap,
+      },
+      {
+        id: 'xmind',
+        label: t('format.xmind'),
+        extensions: ['xmind'],
+        binary: true,
+        sheets: xmindSheets,
+        import: () => {
+          throw new Error(t('error.binaryFormat'));
+        },
+        importBytes: (bytes, options) => fromXmind(bytes, options),
       },
     ],
     renderSvg: renderMindMapSvg,
