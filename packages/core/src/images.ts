@@ -32,6 +32,10 @@ export type DocumentAssets = Readonly<Record<string, ImageAsset>>;
 export const MAX_IMAGE_BYTES = 2_000_000;
 /** Ved indsættelse nedskaleres den længste side til højst dette. */
 export const MAX_IMAGE_SIDE = 2048;
+/** Standardbredden et billede får i diagrammet ved indsættelse (i pixels i diagrammet). */
+export const DEFAULT_IMAGE_WIDTH = 240;
+/** Over denne størrelse komprimeres et billede ved indsættelse (fotos). */
+export const COMPRESS_ABOVE_BYTES = 500_000;
 
 export const assetIdFor = (hash: string) => `img-${hash.slice(0, 24)}`;
 

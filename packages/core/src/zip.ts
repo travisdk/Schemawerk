@@ -1,10 +1,9 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 
-/** Et arkiv med almindelige (ukomprimerede) filer: nok til at samle genereret kode i én zip-fil. */
-export interface ZipEntry {
-  readonly path: string;
-  readonly text: string;
-}
+/** En fil i arkivet: tekst (kode) eller bytes (billeder). */
+export type ZipEntry =
+  | { readonly path: string; readonly text: string }
+  | { readonly path: string; readonly bytes: Uint8Array };
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -30,7 +29,7 @@ export function createZip(entries: readonly ZipEntry[]): Uint8Array {
   let offset = 0;
   for (const entry of entries) {
     const name = encoder.encode(entry.path);
-    const data = encoder.encode(entry.text);
+    const data = 'bytes' in entry ? entry.bytes : encoder.encode(entry.text);
     const crc = crc32(data);
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true);
