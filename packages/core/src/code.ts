@@ -49,6 +49,12 @@ export interface GeneratedFile {
   readonly text: string;
 }
 
+/** Filerne en generator har lavet, og det den ikke kunne udtrykke (vises før eksport). */
+export interface CodeGenerated {
+  readonly files: readonly GeneratedFile[];
+  readonly warnings: readonly string[];
+}
+
 /** En indstilling i eksportdialogen (til/fra eller et valg mellem værdier). */
 export type CodeOption =
   | {
@@ -56,6 +62,12 @@ export type CodeOption =
       readonly id: string;
       readonly label: string;
       readonly default: boolean;
+    }
+  | {
+      readonly kind: 'text';
+      readonly id: string;
+      readonly label: string;
+      readonly default: string;
     }
   | {
       readonly kind: 'choice';
@@ -75,9 +87,10 @@ export interface CodeGenerator {
   generate(
     doc: DiagramDocument,
     settings: Readonly<Record<string, string | boolean>>,
-  ): readonly GeneratedFile[];
+  ): CodeGenerated;
 }
 
+/** Eksport af kode: generatorerne for en diagramtype. */
 export interface CodeExportService {
   generatorsFor(diagramType: string): readonly CodeGenerator[];
 }

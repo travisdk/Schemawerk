@@ -9,7 +9,15 @@ export {
   type Cardinality,
 } from './constants';
 export { emptyAttribute, type Attribute, type EntitySpec } from './entity';
-export { modelToDocument, type ErModel, type ModelEntity, type ModelRelation } from './model';
+export {
+  documentToModel,
+  modelToDocument,
+  type ErModel,
+  type ModelEntity,
+  type ModelRelation,
+} from './model';
+export { attributesOf } from './entity';
+export { CARDINALITIES as CARDINALITY_LIST } from './constants';
 export { createErType } from './type';
 export { fromMermaidEr, toMermaidEr } from './mermaid';
 export { fromPlantUmlEr, toPlantUmlEr } from './plantuml';

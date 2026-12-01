@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCodeExportService } from '@schemawerk/code';
 import {
   exportSvg,
   exportText,
@@ -62,19 +64,75 @@ const importCommand: Command = {
   },
 };
 
+/** Kode-eksport: skriver filerne til en mappe (--out) og siger hvad der ikke kan udtrykkes. */
+async function exportCode(
+  doc: ReturnType<typeof readDocumentFile>,
+  generatorId: string,
+  values: { out?: string | undefined; set: string[]; force?: boolean | undefined },
+  io: Io,
+): Promise<number> {
+  const generator = createCodeExportService()
+    .generatorsFor(doc.diagramType)
+    .find((g) => g.id === generatorId);
+  if (!generator)
+    throw new UserError(`${generatorId} cannot be generated from ${doc.diagramType}.`);
+  if (!values.out) throw new UserError('Code export needs --out <folder>.');
+  const settings: Record<string, string | boolean> = Object.fromEntries(
+    generator.options.map((o) => [o.id, o.default]),
+  );
+  for (const pair of values.set) {
+    const [key = '', ...rest] = pair.split('=');
+    if (!generator.options.some((o) => o.id === key))
+      throw new UserError(
+        `Unknown option "${key}". Options: ${generator.options.map((o) => o.id).join(', ')}.`,
+      );
+    settings[key] = rest.join('=');
+  }
+  const { files, warnings } = generator.generate(doc, settings);
+  if (!values.force) {
+    const taken = files.filter((f) => existsSync(join(values.out ?? '', f.path)));
+    if (taken.length > 0)
+      throw new UserError(
+        `${taken.map((f) => f.path).join(', ')} already exists. Use --force to replace them.`,
+      );
+  }
+  mkdirSync(values.out, { recursive: true });
+  for (const f of files) writeFileSync(join(values.out, f.path), f.text, 'utf8');
+  for (const w of warnings) io.err(line(`warning: ${w}`));
+  io.out(line(`Wrote ${files.length} file(s) to ${values.out}`));
+  return 0;
+}
+
 const exportCommand: Command = {
   name: 'export',
   summary: 'Export a document as text (Mermaid, PlantUML, SQL, Markdown) or SVG',
   usage:
     'schemawerk export <file.swerk> --format <id|svg> [--out <file>] [--theme light|dark]\n' +
+    '  code: --format csharp-classes|typescript-classes|csharp-efcore --out <folder> [--set key=value] [--force]\n' +
     '  formats depend on the diagram type; see "schemawerk types"',
   run(args, io) {
     const { positionals, values } = parse(
       args,
-      { format: { type: 'string' }, out: { type: 'string' }, theme: { type: 'string' } },
+      {
+        format: { type: 'string' },
+        out: { type: 'string' },
+        theme: { type: 'string' },
+        set: { type: 'string', multiple: true },
+        force: { type: 'boolean' },
+      },
       1,
     );
     const doc = readDocumentFile(positionals[0] ?? '');
+    const generatorIds = createCodeExportService()
+      .generatorsFor(doc.diagramType)
+      .map((g) => g.id);
+    if (values.format && generatorIds.includes(values.format))
+      return exportCode(
+        doc,
+        values.format,
+        { out: values.out, set: values.set ?? [], force: values.force },
+        io,
+      );
     if (!values.format) {
       const valid = [...listExporters(doc.diagramType).map((e) => e.id), 'svg'].join(', ');
       throw new UserError(`Missing --format. Valid formats for ${doc.diagramType}: ${valid}.`);

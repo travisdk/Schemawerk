@@ -36,6 +36,8 @@ import { AboutDialog, type AboutInfo } from './AboutDialog';
 import { ImportDialog } from './ImportDialog';
 import { CodeImportDialog } from './CodeImportDialog';
 import { loadCodeImport } from './code-import-actions';
+import { CodeExportDialog } from './CodeExportDialog';
+import type { CodeExportService } from '@schemawerk/core';
 import { PreferencesDialog } from './PreferencesDialog';
 import {
   applyTheme,
@@ -66,6 +68,8 @@ export interface EditorApi {
   openImport(importerId?: string): void;
   /** Åbner dialogen der læser C#- og TypeScript-kode som diagram. */
   openCodeImport(): void;
+  /** Åbner dialogen der eksporterer klassediagrammer, ER-diagrammer m.m. som kode. */
+  openCodeExport(): void;
   undo(): void;
   redo(): void;
   fitToScreen(): void;
@@ -108,6 +112,8 @@ export interface SchemawerkEditorProps {
   readonly examples?: ExampleRegistry;
   /** Kodeimport (C#/TypeScript); indlæses først når dialogen åbnes. Uden den vises ingen kodeimport. */
   readonly codeImport?: () => Promise<CodeImportService>;
+  /** Kodeeksport (C#/TypeScript/EF Core); indlæses først når dialogen åbnes. */
+  readonly codeExport?: () => Promise<CodeExportService>;
   onReady?(api: EditorApi): void;
   onStatusChange?(status: EditorStatus): void;
 }
@@ -183,6 +189,7 @@ function EditorShell({
   fileShortcuts = true,
   examples,
   codeImport,
+  codeExport,
   onReady,
   onStatusChange,
   store,
@@ -190,6 +197,7 @@ function EditorShell({
   const canvas = useRef<CanvasHandle>(null);
   const [importer, setImporter] = useState<TextImport | null>(null);
   const [codeService, setCodeService] = useState<CodeImportService | null>(null);
+  const [exportService, setExportService] = useState<CodeExportService | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const preferences = usePreferences();
@@ -234,6 +242,7 @@ function EditorShell({
         if (found) setImporter(found);
       },
       openCodeImport: () => void codeImport?.().then(setCodeService),
+      openCodeExport: () => void codeExport?.().then(setExportService),
       undo: () => store.getState().undo(),
       redo: () => store.getState().redo(),
       fitToScreen: () => canvas.current?.fit(),
@@ -246,7 +255,7 @@ function EditorShell({
       },
       store,
     }),
-    [after, allImporters, codeImport, examples, platform, store],
+    [after, allImporters, codeImport, codeExport, examples, platform, store],
   );
 
   useEffect(() => {
@@ -612,6 +621,17 @@ function EditorShell({
     onSelect: () => void api.newDocument(t.id),
   }));
   const exportItems: MenuItem[] = [
+    ...(codeExport
+      ? [
+          {
+            id: 'code',
+            label: t('code.exportMenu'),
+            icon: 'code',
+            section: t('export.codeSection'),
+            onSelect: () => api.openCodeExport(),
+          },
+        ]
+      : []),
     ...(type.renderSvg
       ? [
           {
@@ -685,6 +705,19 @@ function EditorShell({
     />
   );
 
+  const exportDialog = exportService && (
+    <CodeExportDialog
+      service={exportService}
+      diagramType={type.id}
+      doc={doc}
+      platform={platform}
+      onClose={() => {
+        setExportService(null);
+        refocus();
+      }}
+    />
+  );
+
   const aboutDialog = aboutOpen && (
     <AboutDialog
       info={about}
@@ -747,7 +780,7 @@ function EditorShell({
         </div>
         {importDialog}
         {codeDialog}
-        {codeDialog}
+        {exportDialog}
         {aboutDialog}
         {preferencesDialog}
       </div>
@@ -1172,6 +1205,7 @@ function EditorShell({
       </main>
       {importDialog}
       {codeDialog}
+      {exportDialog}
       {aboutDialog}
       {preferencesDialog}
       {contextMenu && (

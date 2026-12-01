@@ -24,7 +24,7 @@ React-komponent, én test pr. modul, eksplicitte exports) og er forbilledet for 
 `packages/code` er en forbruger af diagramtyperne (`diagram-uml-class`, `diagram-er`), ikke en
 diagramtype. Editoren kender kun kontrakterne i `core/src/code.ts` (`CodeImportService` m.fl.); værterne
 giver den implementeringen og wasm-filerne (`?url` i apps, `dist/wasm` i CLI'en) som separate
-registreringer, ikke som felter på `DiagramType`.
+registreringer, ikke som felter på `DiagramType`. Kodeeksport (`CodeExportService`) følger samme mønster.
 
 Afhængighedsretning:
 

@@ -54,6 +54,7 @@ export const en = {
   'export.svg': 'SVG image',
   'export.png': 'PNG image',
   'export.imageSection': 'Image',
+  'export.codeSection': 'Code',
   'export.textSection': 'Text',
   // Højreklikmenuen
   'menu.canvas': 'Canvas',
@@ -127,6 +128,18 @@ export const en = {
   'about.licensesError': 'The third-party licenses could not be loaded.',
   'about.close': 'Close',
   // Import-dialogen
+  'code.exportTitle': 'Export code',
+  'code.noGenerator': 'No code can be generated from this diagram type.',
+  'code.language': 'Language',
+  'code.files': 'Files',
+  'code.exportWarnings': '{count} thing(s) cannot be expressed in code and are not kept:',
+  'code.downloadZip': 'Download as zip',
+  'code.saveToFolder': 'Save to folder…',
+  'code.exportFailed': 'The code could not be exported: {message}',
+  'code.exportMenu': 'Code (C#, TypeScript)…',
+  'code.overwriteTitle': 'Replace existing files?',
+  'code.overwriteFiles':
+    'These files already exist in the folder and would be replaced: {files}. Replace them?',
   'code.title': 'Import code as a diagram',
   'code.intro':
     'Read C# or TypeScript source code and draw it as a class diagram, or an EF Core model as an ER diagram.',
