@@ -13,3 +13,4 @@ export * from './examples';
 export * from './i18n';
 export * from './replace';
 export * from './code';
+export * from './zip';

@@ -255,3 +255,64 @@ describe('import af kode', () => {
     expect((await cli(['import', 'csharp', domain, '--out', file, '--diagram', 'x'])).code).toBe(1);
   });
 });
+
+describe('eksport af kode', () => {
+  it('skriver C#-filerne til en mappe, og nægter at overskrive uden --force', async () => {
+    const src = join(dir, 'klasser.swerk');
+    await cli([
+      'import',
+      'csharp',
+      join(fixtures, 'csharp', 'Domain.cs'),
+      '--out',
+      src,
+      '--private',
+    ]);
+    const out = join(dir, 'kode');
+    const r = await cli([
+      'export',
+      src,
+      '--format',
+      'csharp-classes',
+      '--out',
+      out,
+      '--set',
+      'namespace=Lib',
+    ]);
+    expect(r.code, r.err).toBe(0);
+    expect(readFileSync(join(out, 'Item.cs'), 'utf8')).toContain('namespace Library.Domain;');
+    const again = await cli(['export', src, '--format', 'csharp-classes', '--out', out]);
+    expect(again.code).toBe(1);
+    expect(again.err).toContain('--force');
+    expect(
+      (await cli(['export', src, '--format', 'csharp-classes', '--out', out, '--force'])).code,
+    ).toBe(0);
+  });
+
+  it('ukendt indstilling og manglende --out giver en fejl', async () => {
+    const src = join(dir, 'k.swerk');
+    await cli(['new', 'uml-class', src]);
+    expect((await cli(['export', src, '--format', 'typescript-classes'])).err).toContain('--out');
+    const bad = await cli([
+      'export',
+      src,
+      '--format',
+      'typescript-classes',
+      '--out',
+      join(dir, 'ts'),
+      '--set',
+      'nope=1',
+    ]);
+    expect(bad.code).toBe(1);
+    expect(bad.err).toContain('Unknown option');
+  });
+
+  it('EF Core-generatoren eksporterer en ER-model fra SQL', async () => {
+    const sql = join(dir, 's.sql');
+    writeFileSync(sql, 'CREATE TABLE a (id INT PRIMARY KEY);');
+    const src = join(dir, 'er.swerk');
+    await cli(['import', 'sql', sql, '--out', src]);
+    const out = join(dir, 'ef');
+    expect((await cli(['export', src, '--format', 'csharp-efcore', '--out', out])).code).toBe(0);
+    expect(readFileSync(join(out, 'A.cs'), 'utf8')).toContain('[Table("a")]');
+  });
+});

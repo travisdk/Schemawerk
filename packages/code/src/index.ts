@@ -2,3 +2,4 @@
 // Offentligt API: det apps og andre pakker bruger. Tests importerer fra filerne direkte.
 export { createCodeImportService, languageOf, LANGUAGES } from './service';
 export type { WasmLoader, WasmName } from './wasm';
+export { createCodeExportService } from './gen-service';

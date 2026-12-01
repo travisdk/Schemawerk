@@ -61,6 +61,17 @@ export interface PlatformServices {
    * null hvis brugeren fortryder. Platforme uden filadgang udelader den.
    */
   openSourceFiles?(request: SourceFilesRequest): Promise<SourceFileSet | null>;
+  /**
+   * Lader brugeren vælge en mappe og gemmer filerne i den. Eksisterende filer overskrives kun efter
+   * bekræftelse. false hvis brugeren fortryder. Platforme uden filsystem udelader den.
+   */
+  saveFilesToDirectory?(files: readonly OutputFile[]): Promise<boolean>;
+}
+
+/** En fil der skal gemmes i en mappe (kodeeksport). */
+export interface OutputFile {
+  readonly path: string;
+  readonly text: string;
 }
 
 export interface SourceFilesRequest {

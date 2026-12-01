@@ -90,6 +90,7 @@ function App() {
       registry={registry}
       examples={examples}
       codeImport={() => import('./code-import').then((m) => m.loadCodeImportService())}
+      codeExport={() => import('./code-export').then((m) => m.loadCodeExportService())}
       platform={platform}
       about={ABOUT}
       {...(restored

@@ -314,6 +314,23 @@ men der laves ingen typeanalyse; typer matches på navn. Nullable reference type
 Ukendt EF Core-konfiguration (fx `HasData`, `OwnsOne`, konverteringer) springes over med en advarsel.
 Wasm-grammatikkerne (`tree-sitter-c-sharp`, `tree-sitter-typescript`, MIT) hentes aldrig fra nettet.
 
+### Diagram som kode
+
+**Eksport → Kode (C#, TypeScript)…** i web og desktop (eller `schemawerk export <fil> --format csharp-classes|typescript-classes|csharp-efcore --out <mappe>`)
+genererer kode fra diagrammet og viser forhåndsvisningen og advarslerne, før noget gemmes. Web henter filerne som zip;
+desktop gemmer i en mappe, og en eksisterende fil erstattes kun efter bekræftelse.
+
+| Diagram       | Genereres                                                                                                                                                                                                      | Valg                       |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Klassediagram | C#: klasser, abstrakte klasser, interfaces, records, structs, enums, properties med nullable reference types, metoder der kaster `NotImplementedException`, arv, implementering, navnerum og én fil pr. type   | navnerum for typer uden et |
+| Klassediagram | TypeScript: interfaces, klasser, enums (eller union-typer), valgfrie felter (`?`), og én fil pr. type eller alt i én fil                                                                                       | filer, enum-form, filnavn  |
+| ER-diagram    | C# med EF Core: entiteter med `[Table]`, nøgler, kolonner med `MaxLength`/`Required`/`TypeName`, navigationer, `DbContext` med `DbSet` og `OnModelCreating` (unikke indekser, standardværdier for tal og bool) | navnerum                   |
+
+Koden kan importeres igen med kodeimporten og giver det samme diagram (testet for alle tre). Ikke alt kan udtrykkes:
+relationsnavne i ER-diagrammer, kolonnekommentarer, ikke-numeriske standardværdier, `internal` i TypeScript og
+navnerum i TypeScript bevares ikke, og eksporten skriver en advarsel om det. C#-navne bliver til PascalCase.
+Compile-testene kører `dotnet build` (springes over uden dotnet) og `tsc`.
+
 ### Desktop
 
 Desktop-appen kræver Rust (stable) og Tauri v2's systemkrav. På Ubuntu/Debian:
