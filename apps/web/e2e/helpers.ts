@@ -126,3 +126,28 @@ export async function stableBox(locator: Locator) {
   }
   throw new Error('Elementets position blev ikke stabil');
 }
+
+/** Autosave-posten i IndexedDB (databasen schemawerk, lageret autosave, nøglen current); null hvis der ingen er. */
+export function readAutosave(page: Page): Promise<string | null> {
+  return page.evaluate(
+    () =>
+      new Promise<string | null>((resolve, reject) => {
+        const open = indexedDB.open('schemawerk');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          if (!db.objectStoreNames.contains('autosave')) {
+            db.close();
+            resolve(null);
+            return;
+          }
+          const get = db.transaction('autosave').objectStore('autosave').get('current');
+          get.onsuccess = () => {
+            db.close();
+            resolve((get.result as string | undefined) ?? null);
+          };
+          get.onerror = () => reject(get.error);
+        };
+      }),
+  );
+}

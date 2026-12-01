@@ -167,6 +167,8 @@ fn build_menu<R: Runtime>(
         .item(&item(app, "undo", tx.undo, None)?)
         .item(&item(app, "redo", tx.redo, None)?)
         .separator()
+        .item(&item(app, "insert-image", tx.insert_image, None)?)
+        .separator()
         .cut()
         .copy()
         .paste()

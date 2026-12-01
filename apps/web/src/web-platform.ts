@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { pickSourceFiles } from './source-files';
+import { readImportFilesInWeb } from './import-files';
 import type {
   BinaryFile,
   ExportRequest,
@@ -112,6 +113,9 @@ export function createWebPlatform(win: Window & FileSystemAccessWindow = window)
     kind: 'web',
 
     openSourceFiles: pickSourceFiles,
+
+    readImportFiles: (request) =>
+      readImportFilesInWeb(request, async (message) => win.confirm(message)),
 
     async openTextFile(filters): Promise<OpenedFile | null> {
       if (fsa && win.showOpenFilePicker) {

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { expect, test } from '@playwright/test';
-import { openApp, welcome } from './helpers';
+import { openApp, readAutosave, welcome } from './helpers';
 
 test('sproget skiftes i Indstillinger og huskes; "systemets sprog" går tilbage', async ({
   page,
@@ -50,12 +50,15 @@ test('tema og tips: Ctrl+, åbner Indstillinger, og valget gælder straks og eft
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
+  // Autosave skrives til IndexedDB efter en kort forsinkelse; vent på det, før siden genindlæses.
+  await expect.poll(() => readAutosave(page)).not.toBeNull();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Settings' }).click();
   await dialog.getByText('System', { exact: true }).click();
   await dialog.getByLabel('Show tips at the bottom').check();
   await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
   await expect(page.locator('.dmx-hints')).toBeVisible();
 });

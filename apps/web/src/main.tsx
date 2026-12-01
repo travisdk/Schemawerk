@@ -25,7 +25,8 @@ import {
   type EditorApi,
   type EditorStatus,
 } from '@schemawerk/editor';
-import { createAutosaver, loadAutosave } from './autosave';
+import { createAutosaver, indexedDbBackend, loadAutosave, type Restored } from './autosave';
+import { t } from './messages';
 import { createWebPlatform } from './web-platform';
 
 declare global {
@@ -36,6 +37,8 @@ declare global {
 }
 
 const ABOUT = { version: __APP_VERSION__ };
+/** Diagramtyper der kan have billeder (mind map i denne version). */
+const IMAGE_TYPES = ['mindmap'];
 
 const registry = createRegistry([
   mindMapDiagramType,
@@ -58,8 +61,16 @@ const examples = createExampleRegistry([
 ]);
 
 const platform = createWebPlatform();
-const restored = loadAutosave(registry);
-const autosaver = createAutosaver();
+// Autosave ligger i IndexedDB; det gemte dokument hentes før editoren vises (se nedenfor).
+const autosaver = createAutosaver(indexedDbBackend(), {
+  onError: (reason) => {
+    // Et fuldt lager er ikke en fejl i dokumentet: det er åbent, og brugeren får at vide at gemme det.
+    window.schemawerk?.store
+      .getState()
+      .notify('error', t(reason === 'quota' ? 'autosave.quota' : 'autosave.failed'));
+  },
+});
+let restored: Restored | null = null;
 // Gem altid det ventende, når fanen lukkes, genindlæses eller skjules (mobil lukker ofte uden pagehide).
 window.addEventListener('pagehide', () => autosaver.flush());
 window.addEventListener('beforeunload', () => autosaver.flush());
@@ -89,6 +100,7 @@ function App() {
     <SchemawerkEditor
       registry={registry}
       examples={examples}
+      imageDiagramTypes={IMAGE_TYPES}
       codeImport={() => import('./code-import').then((m) => m.loadCodeImportService())}
       codeExport={() => import('./code-export').then((m) => m.loadCodeExportService())}
       platform={platform}
@@ -114,7 +126,12 @@ const container = document.getElementById('root');
 if (!container) throw new Error('Missing #root');
 const root = createRoot(container);
 // Skriften indlæses først, så tekstmålingen (og dermed layoutet) passer fra start.
-void loadEditorFonts().then(() =>
+void Promise.all([
+  loadEditorFonts(),
+  loadAutosave(registry, indexedDbBackend(), localStorage).then((value) => {
+    restored = value;
+  }),
+]).then(() =>
   root.render(
     <StrictMode>
       <App />

@@ -5,6 +5,7 @@ import {
   expectOutline,
   node,
   outline,
+  readAutosave,
   typeAndCommit,
   useFallbackFileApi,
   welcome,
@@ -102,7 +103,7 @@ test('autosave gemmer ikke velkomstskærmens pladsholder', async ({ page }) => {
   await page.waitForTimeout(600);
   await page.reload();
   await expect(welcome(page)).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('schemawerk.autosave.v1'))).toBeNull();
+  expect(await readAutosave(page)).toBeNull();
   // Ctrl+N og indsæt gør intet på velkomstskærmen.
   await page.keyboard.press('Control+n');
   await expect(welcome(page)).toBeVisible();
@@ -147,9 +148,7 @@ test('Startside med ugemte ændringer spørger først og glemmer autosave', asyn
   await page.keyboard.press('Tab');
   await typeAndCommit(page, 'Ny gren');
   await expect(page.getByLabel('Unsaved changes')).toBeVisible();
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('schemawerk.autosave.v1')))
-    .not.toBeNull();
+  await expect.poll(() => readAutosave(page)).not.toBeNull();
 
   // Fortryd: dokumentet bliver.
   confirmAnswer = false;
@@ -161,7 +160,7 @@ test('Startside med ugemte ændringer spørger først og glemmer autosave', asyn
   confirmAnswer = true;
   await page.getByRole('button', { name: 'Start page' }).click();
   await expect(welcome(page)).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('schemawerk.autosave.v1'))).toBeNull();
+  expect(await readAutosave(page)).toBeNull();
   await page.waitForTimeout(600);
   await page.reload();
   await expect(welcome(page)).toBeVisible();
@@ -192,24 +191,17 @@ test('autosave fra før omdøbningen flyttes til den nye nøgle og gendannes', a
   await expect(welcome(page)).toHaveCount(0);
   await expect(node(page, 'Fra gammel autosave')).toBeVisible();
   await expect(page.getByTestId('document-title')).toHaveText('gammel.diagrammix');
-  const keys = await page.evaluate(() => ({
-    old: localStorage.getItem('diagrammix.autosave.v1'),
-    next: localStorage.getItem('schemawerk.autosave.v1'),
-  }));
-  expect(keys.old).toBeNull();
-  expect(keys.next).not.toBeNull();
+  // Den gamle nøgle er ryddet fra localStorage, og dokumentet ligger nu i IndexedDB.
+  expect(await page.evaluate(() => localStorage.getItem('diagrammix.autosave.v1'))).toBeNull();
+  expect(await readAutosave(page)).not.toBeNull();
   // Ved næste autosave skrives det nye format.
   await page.keyboard.press('Tab');
   await page.keyboard.type('Ny gren');
   await page.keyboard.press('Enter');
   await expect
-    .poll(async () =>
-      page.evaluate(() => {
-        const record = JSON.parse(localStorage.getItem('schemawerk.autosave.v1') ?? '{}') as {
-          document?: string;
-        };
-        return (JSON.parse(record.document ?? '{}') as { format?: string }).format;
-      }),
-    )
+    .poll(async () => {
+      const record = JSON.parse((await readAutosave(page)) ?? '{}') as { document?: string };
+      return (JSON.parse(record.document ?? '{}') as { format?: string }).format;
+    })
     .toBe('schemawerk');
 });
