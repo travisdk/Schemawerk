@@ -127,6 +127,23 @@ export const en = {
   'about.licensesError': 'The third-party licenses could not be loaded.',
   'about.close': 'Close',
   // Import-dialogen
+  'code.title': 'Import code as a diagram',
+  'code.intro':
+    'Read C# or TypeScript source code and draw it as a class diagram, or an EF Core model as an ER diagram.',
+  'code.menu': 'Code (C#, TypeScript)…',
+  'code.chooseFolder': 'Choose folder…',
+  'code.chooseFiles': 'Choose files…',
+  'code.noFiles': 'No C# or TypeScript files were found.',
+  'code.found': 'Found {csharp} C# file(s) and {typescript} TypeScript file(s).',
+  'code.languages': 'Languages',
+  'code.folders': 'Folders and files',
+  'code.includePrivate': 'Include private members',
+  'code.diagram': 'Diagram',
+  'code.classDiagram': 'Class diagram',
+  'code.erDiagram': 'ER diagram (EF Core, C# with a DbContext)',
+  'code.warningsIntro':
+    'The diagram was created. {count} thing(s) could not be read or were skipped:',
+  'code.close': 'Close',
   'import.title': 'Import {format}',
   'import.markdownIntro':
     'Paste an indented list. Each level of indentation becomes a level in the diagram.',

@@ -23,7 +23,8 @@ const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclud
 })
   .split('\n')
   .filter((f) => /^(packages|apps|scripts)\//.test(f) && EXTENSIONS.test(f))
-  .filter((f) => !f.includes('/gen/'));
+  // gen: genererede filer. fixtures: kildekode skrevet som testdata til kodeimporten.
+  .filter((f) => !f.includes('/gen/') && !f.includes('/fixtures/'));
 
 const header = (file) => (file.endsWith('.css') ? `/* ${NOTICE} */` : `// ${NOTICE}`);
 

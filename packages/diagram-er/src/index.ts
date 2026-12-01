@@ -8,7 +8,8 @@ export {
   NON_IDENTIFYING,
   type Cardinality,
 } from './constants';
-export type { Attribute, EntitySpec } from './entity';
+export { emptyAttribute, type Attribute, type EntitySpec } from './entity';
+export { modelToDocument, type ErModel, type ModelEntity, type ModelRelation } from './model';
 export { createErType } from './type';
 export { fromMermaidEr, toMermaidEr } from './mermaid';
 export { fromPlantUmlEr, toPlantUmlEr } from './plantuml';

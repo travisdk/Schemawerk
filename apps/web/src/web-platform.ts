@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { pickSourceFiles } from './source-files';
 import type {
   ExportRequest,
   FileFilter,
@@ -106,6 +107,8 @@ export function createWebPlatform(win: Window & FileSystemAccessWindow = window)
 
   return {
     kind: 'web',
+
+    openSourceFiles: pickSourceFiles,
 
     async openTextFile(filters): Promise<OpenedFile | null> {
       if (fsa && win.showOpenFilePicker) {

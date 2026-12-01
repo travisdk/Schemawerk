@@ -1,0 +1,83 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import type { DiagramDocument } from './model';
+import type { ImportResult } from './diagram-type';
+
+/**
+ * Kontrakten for kode ↔ diagram. Editoren kender kun disse typer; implementeringen ligger i
+ * `@schemawerk/code`, og værterne (web, desktop, kommandolinje) registrerer den ligesom eksemplerne.
+ */
+
+/** En kildefil: en sti (relativ, med / som skilletegn) og dens tekst. */
+export interface SourceFile {
+  readonly path: string;
+  readonly text: string;
+}
+
+export type CodeLanguage = 'csharp' | 'typescript';
+
+export interface CodeLanguageInfo {
+  readonly id: CodeLanguage;
+  readonly label: string;
+  readonly extensions: readonly string[];
+}
+
+export type CodeImportTarget = 'class' | 'er';
+
+export interface CodeImportOptions {
+  readonly languages: readonly CodeLanguage[];
+  /** Tag private (og private protected) medlemmer med. */
+  readonly includePrivate: boolean;
+  /** Klassediagram, eller ER-diagram af EF Core-modellen (kun C# med en DbContext). */
+  readonly target: CodeImportTarget;
+}
+
+/** Hvad en samling filer indeholder, så dialogen kan tilbyde de rigtige valg. */
+export interface CodeImportAnalysis {
+  readonly files: Readonly<Record<CodeLanguage, number>>;
+  readonly hasDbContext: boolean;
+}
+
+export interface CodeImportService {
+  readonly languages: readonly CodeLanguageInfo[];
+  analyze(files: readonly SourceFile[]): Promise<CodeImportAnalysis>;
+  /** Kaster, hvis ingen af filerne kan give et diagram; advarsler samles i resultatet. */
+  import(files: readonly SourceFile[], options: CodeImportOptions): Promise<ImportResult>;
+}
+
+export interface GeneratedFile {
+  readonly path: string;
+  readonly text: string;
+}
+
+/** En indstilling i eksportdialogen (til/fra eller et valg mellem værdier). */
+export type CodeOption =
+  | {
+      readonly kind: 'boolean';
+      readonly id: string;
+      readonly label: string;
+      readonly default: boolean;
+    }
+  | {
+      readonly kind: 'choice';
+      readonly id: string;
+      readonly label: string;
+      readonly default: string;
+      readonly choices: readonly { readonly id: string; readonly label: string }[];
+    };
+
+/** En kodegenerator for en diagramtype (fx «C#» for klassediagrammer). */
+export interface CodeGenerator {
+  readonly id: string;
+  readonly label: string;
+  readonly diagramType: string;
+  readonly options: readonly CodeOption[];
+  /** Genererer filerne; `settings` er indstillingernes værdier pr. id. */
+  generate(
+    doc: DiagramDocument,
+    settings: Readonly<Record<string, string | boolean>>,
+  ): readonly GeneratedFile[];
+}
+
+export interface CodeExportService {
+  generatorsFor(diagramType: string): readonly CodeGenerator[];
+}

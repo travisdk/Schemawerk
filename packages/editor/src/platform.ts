@@ -55,4 +55,19 @@ export interface PlatformServices {
    * adgang til filen (web) udelader den.
    */
   watchFile?(ref: FileRef, onChange: (text: string) => void): () => void;
+  /**
+   * Lader brugeren vælge en mappe (med undermapper) eller flere filer og læser de tekstfiler,
+   * der har en af endelserne. Stier er relative med / som skilletegn og begynder med mappens navn.
+   * null hvis brugeren fortryder. Platforme uden filadgang udelader den.
+   */
+  openSourceFiles?(request: SourceFilesRequest): Promise<SourceFileSet | null>;
+}
+
+export interface SourceFilesRequest {
+  readonly mode: 'directory' | 'files';
+  readonly extensions: readonly string[];
+}
+
+export interface SourceFileSet {
+  readonly files: readonly { readonly path: string; readonly text: string }[];
 }

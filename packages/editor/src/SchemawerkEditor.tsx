@@ -7,6 +7,7 @@ import {
   canRedo,
   canUndo,
   matchesKey,
+  type CodeImportService,
   type DiagramDocument,
   type ColorChoice,
   type DiagramAction,
@@ -33,6 +34,8 @@ import {
 import { exportDocument, type ExportKind } from './export-actions';
 import { AboutDialog, type AboutInfo } from './AboutDialog';
 import { ImportDialog } from './ImportDialog';
+import { CodeImportDialog } from './CodeImportDialog';
+import { loadCodeImport } from './code-import-actions';
 import { PreferencesDialog } from './PreferencesDialog';
 import {
   applyTheme,
@@ -61,6 +64,8 @@ export interface EditorApi {
   saveAs(): Promise<boolean>;
   exportAs(kind: ExportKind): Promise<boolean>;
   openImport(importerId?: string): void;
+  /** Åbner dialogen der læser C#- og TypeScript-kode som diagram. */
+  openCodeImport(): void;
   undo(): void;
   redo(): void;
   fitToScreen(): void;
@@ -101,6 +106,8 @@ export interface SchemawerkEditorProps {
   readonly fileShortcuts?: boolean;
   /** Indbyggede eksempler (velkomstskærmen og menuen «Eksempler»). */
   readonly examples?: ExampleRegistry;
+  /** Kodeimport (C#/TypeScript); indlæses først når dialogen åbnes. Uden den vises ingen kodeimport. */
+  readonly codeImport?: () => Promise<CodeImportService>;
   onReady?(api: EditorApi): void;
   onStatusChange?(status: EditorStatus): void;
 }
@@ -175,12 +182,14 @@ function EditorShell({
   about = { version: '' },
   fileShortcuts = true,
   examples,
+  codeImport,
   onReady,
   onStatusChange,
   store,
 }: SchemawerkEditorProps & { store: EditorStore }) {
   const canvas = useRef<CanvasHandle>(null);
   const [importer, setImporter] = useState<TextImport | null>(null);
+  const [codeService, setCodeService] = useState<CodeImportService | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const preferences = usePreferences();
@@ -224,6 +233,7 @@ function EditorShell({
         const found = allImporters.find((i) => i.id === importerId) ?? allImporters[0];
         if (found) setImporter(found);
       },
+      openCodeImport: () => void codeImport?.().then(setCodeService),
       undo: () => store.getState().undo(),
       redo: () => store.getState().redo(),
       fitToScreen: () => canvas.current?.fit(),
@@ -236,7 +246,7 @@ function EditorShell({
       },
       store,
     }),
-    [after, allImporters, examples, platform, store],
+    [after, allImporters, codeImport, examples, platform, store],
   );
 
   useEffect(() => {
@@ -663,6 +673,18 @@ function EditorShell({
     />
   );
 
+  const codeDialog = codeService && (
+    <CodeImportDialog
+      service={codeService}
+      platform={platform}
+      onImport={(result) => loadCodeImport(store, platform, result)}
+      onClose={() => {
+        setCodeService(null);
+        refocus();
+      }}
+    />
+  );
+
   const aboutDialog = aboutOpen && (
     <AboutDialog
       info={about}
@@ -724,6 +746,8 @@ function EditorShell({
           ))}
         </div>
         {importDialog}
+        {codeDialog}
+        {codeDialog}
         {aboutDialog}
         {preferencesDialog}
       </div>
@@ -799,13 +823,25 @@ function EditorShell({
               <Menu
                 label={t('toolbar.import')}
                 icon="upload"
-                items={allImporters.map((imp) => ({
-                  id: imp.id,
-                  label: imp.label,
-                  icon: 'list-tree',
-                  hint: `.${imp.extensions[0] ?? 'txt'}`,
-                  onSelect: () => api.openImport(imp.id),
-                }))}
+                items={[
+                  ...allImporters.map((imp) => ({
+                    id: imp.id,
+                    label: imp.label,
+                    icon: 'list-tree',
+                    hint: `.${imp.extensions[0] ?? 'txt'}`,
+                    onSelect: () => api.openImport(imp.id),
+                  })),
+                  ...(codeImport && platform.openSourceFiles
+                    ? [
+                        {
+                          id: 'code',
+                          label: t('code.menu'),
+                          icon: 'code',
+                          onSelect: () => api.openCodeImport(),
+                        },
+                      ]
+                    : []),
+                ]}
               />
             ) : allImporters.length === 1 ? (
               <ToolButton
@@ -1135,6 +1171,7 @@ function EditorShell({
         </div>
       </main>
       {importDialog}
+      {codeDialog}
       {aboutDialog}
       {preferencesDialog}
       {contextMenu && (

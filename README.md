@@ -214,6 +214,9 @@ packages/
   diagram-er/       ER-diagrammet: entiteter med attributter, crow's foot-relationer og
                     fremmednøgler; Mermaid, PlantUML og SQL (egen lexer/parser, tre dialekter).
                     Følger fase 4-skabelonen: selection, actions, keyboard, type, arrange.
+  code/             Kode til diagram: C# og TypeScript læses med web-tree-sitter (wasm, medfølger i
+                    buildet) til klassediagrammer, og EF Core (DbContext, DbSet, konventioner og
+                    OnModelCreating) til ER-diagrammer. Ren logik; værterne leverer wasm-filerne.
   editor/           React-editoren: lærred (React Flow), værktøjslinje, tastatur, Zustand-store
                     og PlatformServices-interfacet. Kender hverken web eller Tauri.
 apps/
@@ -291,6 +294,25 @@ claude mcp add schemawerk -- node "$PWD/apps/cli/dist/schemawerk.mjs" mcp
 `schemawerk mcp` lader Claude Code og Claude Desktop læse og redigere diagrammer. Åbnes den samme
 fil i desktop-appen, indlæses AI'ens ændringer live som ét fortryd-trin. Installation,
 konfiguration og alle værktøjer står i [docs/mcp.md](docs/mcp.md).
+
+### Kode som diagram
+
+**Import → Kode (C#, TypeScript)…** i web og desktop (eller `schemawerk import csharp|typescript|code
+<sti> --out f.swerk [--private] [--diagram class|er]`) læser en mappe eller flere filer og tegner dem.
+Dialogen vælger sprog, mapper/filer, om private medlemmer skal med, og klasse- eller ER-diagram
+(ER kræver C# med en `DbContext`). Resultatet arrangeres automatisk, og advarsler vises samlet bagefter.
+
+| Genkendes                                                                                                | Bemærkninger                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C#: class, abstract class, interface, record, struct, enum, felter, properties, metoder, konstruktører   | Generics, `static`/`abstract`, synlighed, arv og implementering, navnerum.                                                                                                                                                                                                                                                                                             |
+| TypeScript: class, abstract class, interface, enum, objekt-typealiasser, parameter-properties, accessors | `extends`/`implements`, `namespace`; navnerum og modul gemmes på elementerne.                                                                                                                                                                                                                                                                                          |
+| Associationer                                                                                            | Fra properties/felter hvis type er en anden indlæst klasse; multiplicitet fra `?`, samlinger (`List`, `IEnumerable`, `ICollection`, arrays, `Array<T>` m.fl.) og `[T, ...T[]]`. Gensidige properties bliver én association.                                                                                                                                            |
+| EF Core                                                                                                  | `DbContext`/`DbSet`, `[Key]`, `Id`/`NavnId`, `[ForeignKey]`, `[Required]`, `[MaxLength]`, `[Column]`, `[Table]`, nullable, navigationer, `HasKey`, `HasOne`/`HasMany`/`WithOne`/`WithMany`/`HasForeignKey`/`IsRequired`, `Property(...).HasMaxLength/HasColumnName`, `ToTable`, unikke indekser, `IEntityTypeConfiguration<T>`, mange-til-mange (implicit join-tabel). |
+
+Begrænsninger: koden skal ikke kunne kompileres (syntaksfejl giver en advarsel, og det læselige bruges),
+men der laves ingen typeanalyse; typer matches på navn. Nullable reference types regnes for slået til.
+Ukendt EF Core-konfiguration (fx `HasData`, `OwnsOne`, konverteringer) springes over med en advarsel.
+Wasm-grammatikkerne (`tree-sitter-c-sharp`, `tree-sitter-typescript`, MIT) hentes aldrig fra nettet.
 
 ### Desktop
 

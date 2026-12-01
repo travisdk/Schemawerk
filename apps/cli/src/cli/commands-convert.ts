@@ -10,21 +10,50 @@ import {
   writeDocumentFile,
 } from '../ops';
 import { UserError } from '../types';
+import { importCode, readSourceFiles } from '../code-import';
 import { parse, type Command } from './commands-doc';
-import { line, readInput } from './io';
+import { line, readInput, type Io } from './io';
+
+const CODE_FORMATS = ['csharp', 'typescript', 'code'] as const;
+
+/** C# og/eller TypeScript fra en fil eller mappe til klassediagram eller (EF Core) ER-diagram. */
+async function importFromCode(
+  format: (typeof CODE_FORMATS)[number],
+  input: string,
+  values: { out: string; private?: boolean | undefined; diagram?: string | undefined },
+  io: Io,
+): Promise<number> {
+  if (values.diagram !== undefined && values.diagram !== 'class' && values.diagram !== 'er')
+    throw new UserError('--diagram must be "class" or "er".');
+  const { document, warnings } = await importCode(readSourceFiles(input), {
+    languages: format === 'code' ? ['csharp', 'typescript'] : [format],
+    includePrivate: values.private === true,
+    target: values.diagram === 'er' ? 'er' : 'class',
+  });
+  writeDocumentFile(values.out, document);
+  for (const w of warnings) io.err(line(`warning: ${w}`));
+  io.out(line(`Imported ${document.nodes.length} element(s) into ${values.out}`));
+  return 0;
+}
 
 const importCommand: Command = {
   name: 'import',
-  summary: 'Create a document from Mermaid, PlantUML, SQL or a Markdown outline',
+  summary:
+    'Create a document from Mermaid, PlantUML, SQL, a Markdown outline, or C#/TypeScript code',
   usage:
     'schemawerk import <format> <input|-> --out <file.swerk>\n  formats: ' +
-    listImporters()
-      .map((i) => i.id)
-      .join(', '),
-  run(args, io) {
-    const { positionals, values } = parse(args, { out: { type: 'string' } }, 2);
+    [...listImporters().map((i) => i.id), ...CODE_FORMATS].join(', ') +
+    '\n  code (csharp, typescript, code): <input> is a file or folder; options --private (include private\n  members) and --diagram class|er (er: EF Core model from a DbContext)',
+  async run(args, io) {
+    const { positionals, values } = parse(
+      args,
+      { out: { type: 'string' }, private: { type: 'boolean' }, diagram: { type: 'string' } },
+      2,
+    );
     if (!values.out) throw new UserError('Missing --out <file.swerk>.');
     const [format = '', input = ''] = positionals;
+    const code = CODE_FORMATS.find((f) => f === format);
+    if (code) return importFromCode(code, input, { ...values, out: values.out }, io);
     const { document, warnings } = importText(format, readInput(io, input));
     writeDocumentFile(values.out, document);
     for (const w of warnings) io.err(line(`warning: ${w}`));

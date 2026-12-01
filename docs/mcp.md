@@ -40,7 +40,10 @@ den kræver kun Node 20+. Sproget i beskeder er engelsk; `SCHEMAWERK_LANG=da` gi
 Exitkoder: `0` ok, `1` fejl eller ugyldigt dokument (fejlen står på stderr), `2` forkert brug.
 Alle skrivninger sker atomisk (midlertidig fil + omdøbning).
 
-Importformater: `markdown`, `mermaid-class`, `plantuml`, `mermaid-state`, `plantuml-state`,
+Kode: `schemawerk import csharp|typescript|code <fil eller mappe> --out f.swerk` (`--private`, `--diagram class|er`).
+Grammatikkerne ligger i `dist/wasm`, så intet hentes fra nettet.
+
+Importformater (tekst): `markdown`, `mermaid-class`, `plantuml`, `mermaid-state`, `plantuml-state`,
 `mermaid-activity`, `mermaid-sequence`, `plantuml-sequence`, `plantuml-usecase`, `sql`,
 `mermaid-er`, `plantuml-er`. Eksportformater afhænger af typen (`schemawerk types`).
 
