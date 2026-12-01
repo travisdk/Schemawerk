@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = join(ROOT, 'THIRD_PARTY_LICENSES.txt');
-const APPS = ['apps/web', 'apps/desktop'];
+const APPS = ['apps/web', 'apps/desktop', 'apps/cli'];
 const TAURI_DIR = join(ROOT, 'apps/desktop/src-tauri');
 
 /**

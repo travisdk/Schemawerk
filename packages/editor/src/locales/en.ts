@@ -75,6 +75,12 @@ export const en = {
   'command.cut': 'Cut',
   'command.delete': 'Delete',
   'command.move': 'Move',
+  'command.external': 'Change from outside',
+  'notice.externalUpdated':
+    'The file was changed by another program and has been reloaded. Undo restores your previous version.',
+  'notice.externalInvalid': 'The file was changed by another program but cannot be read: {message}',
+  'confirm.external':
+    'The file was changed by another program, and you have unsaved changes here. Load the changes from the file? Your unsaved changes can be restored with undo.',
   // Beskeder
   'notice.cannotPaste': 'The elements cannot be pasted into this diagram type.',
   'notice.copied': { one: 'Copied', other: '{count} elements copied' },

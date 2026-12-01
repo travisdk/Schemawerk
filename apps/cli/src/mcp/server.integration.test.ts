@@ -1,0 +1,144 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseDocument } from '@schemawerk/core';
+import { tempDirFactory } from '../testing/helpers';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const bundle = join(root, 'dist', 'schemawerk.mjs');
+const tempDir = tempDirFactory();
+
+let client: Client;
+let dir: string;
+
+beforeAll(async () => {
+  execFileSync('node', ['build.mjs'], { cwd: root });
+  dir = tempDir();
+  client = new Client({ name: 'integration-test', version: '1.0.0' });
+  await client.connect(
+    new StdioClientTransport({ command: 'node', args: [bundle, 'mcp'], cwd: dir }),
+  );
+}, 60000);
+afterAll(async () => {
+  await client?.close();
+});
+
+async function call(name: string, args: Record<string, unknown>) {
+  const result = await client.callTool({ name, arguments: args });
+  const content = result.content as { type: string; text: string }[];
+  const text = content[0]?.text ?? '';
+  return { text, isError: result.isError === true, json: () => JSON.parse(text) };
+}
+
+function opens(file: string) {
+  const parsed = parseDocument(readFileSync(file, 'utf8'));
+  expect(parsed.ok).toBe(true);
+  return parsed.ok ? parsed.document : null;
+}
+
+describe('MCP-serveren som rigtig proces', () => {
+  it('annoncerer alle værktøjer', async () => {
+    const { tools } = await client.listTools();
+    const names = tools.map((t) => t.name);
+    for (const name of [
+      'list_diagram_types',
+      'create_document',
+      'read_document',
+      'add_elements',
+      'update_elements',
+      'remove_elements',
+      'add_relations',
+      'update_relations',
+      'remove_relations',
+      'arrange',
+      'validate',
+      'import_text',
+      'export_text',
+      'export_svg',
+    ])
+      expect(names).toContain(name);
+    expect(tools.find((t) => t.name === 'read_document')?.annotations?.readOnlyHint).toBe(true);
+  });
+
+  it('opretter et klassediagram, som kan åbnes og valideres', async () => {
+    const file = join(dir, 'classes.swerk');
+    expect(
+      (await call('create_document', { path: file, type: 'uml-class', title: 'Zoo' })).isError,
+    ).toBe(false);
+    const added = await call('add_elements', {
+      path: file,
+      elements: [
+        { kind: 'class', text: 'Animal\n--\n+ name: string\n--\n+ speak(): void' },
+        { kind: 'class', text: 'Dog' },
+      ],
+    });
+    expect(added.isError, added.text).toBe(false);
+    const rel = await call('add_relations', {
+      path: file,
+      relations: [{ source: 'Dog', target: 'Animal', kind: 'uml.generalization' }],
+    });
+    expect(rel.isError, rel.text).toBe(false);
+    expect((await call('arrange', { path: file })).isError).toBe(false);
+    expect((await call('validate', { path: file })).json().valid).toBe(true);
+    const doc = opens(file);
+    expect(doc?.diagramType).toBe('uml-class');
+    expect(doc?.nodes).toHaveLength(2);
+    expect(doc?.edges).toHaveLength(1);
+    expect((await call('export_text', { path: file, format: 'mermaid' })).text).toMatch(
+      /Dog --\|> Animal|Animal <\|-- Dog/,
+    );
+  });
+
+  it('opretter et ER-diagram, som kan åbnes og valideres', async () => {
+    const file = join(dir, 'shop.swerk');
+    await call('create_document', { path: file, type: 'er', title: 'Shop' });
+    const added = await call('add_elements', {
+      path: file,
+      elements: [
+        { text: 'customers\nid: int PK\nname: varchar(100) NN' },
+        { text: 'orders\nid: int PK\ncustomer_id: int FK NN' },
+      ],
+    });
+    expect(added.isError, added.text).toBe(false);
+    expect(
+      (
+        await call('add_relations', {
+          path: file,
+          relations: [{ source: 'orders', target: 'customers' }],
+        })
+      ).isError,
+    ).toBe(false);
+    expect((await call('validate', { path: file })).json().valid).toBe(true);
+    expect(opens(file)?.edges).toHaveLength(1);
+    expect((await call('export_text', { path: file, format: 'sql-sqlite' })).text).toContain(
+      'CREATE TABLE',
+    );
+  });
+
+  it('returnerer fejl som tekst uden at lukke forbindelsen', async () => {
+    const bad = await call('add_elements', {
+      path: join(dir, 'missing.swerk'),
+      elements: [{ text: 'x' }],
+    });
+    expect(bad.isError).toBe(true);
+    expect(bad.text).toContain('not found');
+    expect((await call('list_diagram_types', {})).isError).toBe(false);
+  });
+
+  it('afviser ugyldige argumenter med en skemafejl', async () => {
+    const result = await client.callTool({
+      name: 'add_elements',
+      arguments: { path: join(dir, 'x.swerk') },
+    });
+    expect(result.isError).toBe(true);
+  });
+
+  it('dist findes efter bygning', () => {
+    expect(existsSync(bundle)).toBe(true);
+  });
+});

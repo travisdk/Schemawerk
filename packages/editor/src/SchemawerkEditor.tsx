@@ -47,6 +47,7 @@ import { Icon } from './icons';
 import { Dropdown, Menu, MenuEntry, type MenuItem } from './Menu';
 import { Welcome } from './Welcome';
 import type { PlatformServices } from './platform';
+import { useExternalChanges } from './external-changes';
 import { createEditorStore, isDirty, selectedIds, type EditorStore } from './store';
 import type { EditorRegistry } from './types';
 import { t } from './messages';
@@ -241,6 +242,9 @@ function EditorShell({
   useEffect(() => {
     onReady?.(api);
   }, [api, onReady]);
+
+  // Desktop: en ændring af den åbne fil fra et andet program indlæses som ét undo-trin.
+  useExternalChanges(store, platform);
 
   useEffect(() => {
     onStatusChange?.({ title, fileName, dirty: !welcome && dirty, doc, welcome });

@@ -11,3 +11,4 @@ export * from './registry';
 export * from './bulk';
 export * from './examples';
 export * from './i18n';
+export * from './replace';

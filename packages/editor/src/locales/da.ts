@@ -70,6 +70,12 @@ export const da: Translation<typeof en> = {
   'command.cut': 'Klip',
   'command.delete': 'Slet',
   'command.move': 'Flyt',
+  'command.external': 'Ændring udefra',
+  'notice.externalUpdated':
+    'Filen er ændret af et andet program og er indlæst igen. Fortryd gendanner din tidligere version.',
+  'notice.externalInvalid': 'Filen er ændret af et andet program, men kan ikke læses: {message}',
+  'confirm.external':
+    'Filen er ændret af et andet program, og du har ugemte ændringer her. Vil du indlæse ændringerne fra filen? Dine ugemte ændringer kan gendannes med fortryd.',
   'notice.cannotPaste': 'Elementerne kan ikke indsættes i denne diagramtype.',
   'notice.copied': { one: 'Kopieret', other: '{count} elementer kopieret' },
   'notice.actionFailed': 'Handlingen kunne ikke udføres: {message}',

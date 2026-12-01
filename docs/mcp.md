@@ -1,0 +1,141 @@
+# Kommandolinje og MCP-server
+
+`schemawerk` (`apps/cli`) læser og redigerer `.swerk`-filer uden React og DOM. Den bruger de samme
+diagramtyper og kommandoer som appen, så alle regler gælder, og en fil kan altid åbnes i appen.
+Med `schemawerk mcp` kan AI-værktøjer som Claude Code og Claude Desktop læse og redigere
+diagrammer direkte.
+
+## Installér og byg
+
+Krav: Node 20+ og pnpm 10.
+
+```bash
+pnpm install
+pnpm build:cli                       # skriver apps/cli/dist/schemawerk.mjs (én selvstændig fil)
+node apps/cli/dist/schemawerk.mjs --help
+```
+
+For at få kommandoen `schemawerk` i terminalen:
+
+```bash
+cd apps/cli && pnpm link --global    # eller: npm link
+schemawerk --help
+```
+
+Filen `dist/schemawerk.mjs` indeholder alt (også MCP-SDK'et) og kan kopieres, hvorhen man vil;
+den kræver kun Node 20+. Sproget i beskeder er engelsk; `SCHEMAWERK_LANG=da` giver dansk.
+
+## Kommandoer
+
+| Kommando                                        | Gør                                                                    |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| `schemawerk new <type> <fil.swerk>`             | Nyt dokument (`--title`, `--force`). `schemawerk types` viser typerne. |
+| `schemawerk info <fil.swerk>`                   | Resumé; `--json` giver elementer og relationer med stabile id'er.      |
+| `schemawerk validate <fil.swerk>`               | Kontrol; exitkode 1 ved fejl (`--strict`: også ved advarsler).         |
+| `schemawerk arrange <fil.swerk>`                | Arrangér automatisk (`--out` for en kopi).                             |
+| `schemawerk import <format> <input\|-> --out f` | Fra Mermaid, PlantUML, SQL eller Markdown-outline (`-` = stdin).       |
+| `schemawerk export <fil.swerk> --format <id>`   | Til Mermaid, PlantUML, SQL, Markdown eller `svg` (`--out`, `--theme`). |
+| `schemawerk mcp`                                | MCP-server på stdio.                                                   |
+
+Exitkoder: `0` ok, `1` fejl eller ugyldigt dokument (fejlen står på stderr), `2` forkert brug.
+Alle skrivninger sker atomisk (midlertidig fil + omdøbning).
+
+Importformater: `markdown`, `mermaid-class`, `plantuml`, `mermaid-state`, `plantuml-state`,
+`mermaid-activity`, `mermaid-sequence`, `plantuml-sequence`, `plantuml-usecase`, `sql`,
+`mermaid-er`, `plantuml-er`. Eksportformater afhænger af typen (`schemawerk types`).
+
+## MCP-værktøjer
+
+Alle værktøjer tager `path` (sti til `.swerk`-filen). Fejl returneres som `isError` med en tekst,
+der siger hvad der er galt og hvad der er gyldigt (fx listen over elementtyper eller id'er).
+Ændringer sker i hukommelsen først; fejler ét element i et parti, ændres filen slet ikke.
+
+| Værktøj              | Gør                                                                                             |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `list_diagram_types` | Typer med elementtyper, relationstyper, farver og import-/eksportformater.                      |
+| `create_document`    | Ny fil (`type`, `title`, `overwrite`, `starter`).                                               |
+| `read_document`      | Elementer og relationer med stabile id'er, tekst og egenskaber (`format`: `json` eller `text`). |
+| `add_elements`       | Nye elementer: `kind`, `text`, `at`, `parent`, `color`. Returnerer id'er.                       |
+| `update_elements`    | Ny tekst, position eller farve.                                                                 |
+| `remove_elements`    | Slet elementer (deres relationer følger med).                                                   |
+| `add_relations`      | Forbind elementer: `source`, `target`, `kind`, `label`.                                         |
+| `update_relations`   | Type, tekst, multiplicitet (klasse) eller kardinalitet (ER).                                    |
+| `remove_relations`   | Slet relationer.                                                                                |
+| `arrange`            | Automatisk arrangering.                                                                         |
+| `validate`           | Fejl og advarsler.                                                                              |
+| `import_text`        | Ny fil fra Mermaid, PlantUML, SQL eller Markdown.                                               |
+| `export_text`        | Mermaid, PlantUML, SQL eller Markdown som tekst.                                                |
+| `export_svg`         | SVG som tekst.                                                                                  |
+
+Elementer og relationer kan angives med id **eller** med et entydigt navn (fx `"Order"`).
+Elementers `text` bruger diagramtypens tekstformat, som også står i værktøjsbeskrivelsen:
+
+- Klasse: `«interface»` (valgfri), navn, `--`, attributter (`+ navn: Type`), `--`, operationer
+  (`+ f(x: int): void`).
+- ER-entitet: navnet på første linje, derefter én attribut pr. linje: `navn: type PK FK UQ NN = standard -- kommentar`.
+- Øvrige typer: elementets tekst.
+
+## Tilføj serveren til Claude Code
+
+Med kommandoen (brug den absolutte sti til den byggede fil):
+
+```bash
+claude mcp add schemawerk -- node /sti/til/SchemaWerk/apps/cli/dist/schemawerk.mjs mcp
+```
+
+Tilføj `--scope user` for at have den i alle projekter, eller `--scope project` for at skrive den
+i projektets `.mcp.json`. Er `schemawerk` linket globalt, er kommandoen `claude mcp add schemawerk -- schemawerk mcp`.
+
+Eller direkte i `.mcp.json` i projektet:
+
+```json
+{
+  "mcpServers": {
+    "schemawerk": {
+      "command": "node",
+      "args": ["/sti/til/SchemaWerk/apps/cli/dist/schemawerk.mjs", "mcp"]
+    }
+  }
+}
+```
+
+Kontrollér med `claude mcp list` eller `/mcp` i en session. Relative filstier regnes fra den
+mappe, Claude Code blev startet i.
+
+## Tilføj serveren til Claude Desktop
+
+Redigér `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/`, Windows:
+`%APPDATA%\Claude\`, Linux: `~/.config/Claude/`) og genstart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "schemawerk": {
+      "command": "node",
+      "args": ["/sti/til/SchemaWerk/apps/cli/dist/schemawerk.mjs", "mcp"],
+      "env": { "SCHEMAWERK_LANG": "en" }
+    }
+  }
+}
+```
+
+Claude Desktop starter ikke i din arbejdsmappe, så brug absolutte filstier, når du beder om
+diagrammer (fx «opret `/home/mig/diagrammer/shop.swerk`»).
+
+## Se en AI arbejde i desktop-appen
+
+Åbn filen i Schemawerks desktop-app. Appen læser den åbne fil jævnligt, og når et andet program
+ændrer den (fx MCP-serveren), indlæses ændringen på lærredet uden at visning og markering
+nulstilles. Ændringen er **ét trin i fortryd-historikken**, så `Ctrl+Z` gendanner det, der var før.
+Har du ugemte ændringer, spørger appen, før de erstattes (og de kan stadig gendannes med fortryd).
+Webappen har ikke adgang til filen og følger den ikke.
+
+## Eksempel
+
+```text
+Opret et ER-diagram /tmp/shop.swerk med tabellerne customers (id, name) og orders (id,
+customer_id), forbind dem, arrangér og vis mig SQL til PostgreSQL.
+```
+
+giver værktøjskald som `create_document`, `add_elements` (to entiteter),
+`add_relations` (`orders` → `customers`), `arrange` og `export_text` (`sql-postgresql`).

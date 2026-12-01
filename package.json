@@ -14,6 +14,7 @@
     "dev:web": "pnpm --filter @schemawerk/web dev",
     "dev:desktop": "pnpm --filter @schemawerk/desktop tauri dev",
     "build:web": "pnpm --filter @schemawerk/web build",
+    "build:cli": "pnpm --filter @schemawerk/cli build",
     "build:desktop": "pnpm --filter @schemawerk/desktop tauri build --debug --no-bundle",
     "typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
     "lint": "eslint .",
