@@ -1,4 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+// Over 250 linjer bevidst: editorens skal (lærred, værktøjslinje, tastatur, dialoger, udklipsholder og billeder)
+// hænger sammen i ét komponenttræ med fælles tilstand; en opdeling ville sprede det uden at gøre det enklere.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import '@xyflow/react/dist/base.css';
@@ -38,6 +40,8 @@ import { CodeImportDialog } from './CodeImportDialog';
 import { loadCodeImport } from './code-import-actions';
 import { CodeExportDialog } from './CodeExportDialog';
 import { BinaryImportDialog } from './BinaryImportDialog';
+import { releaseUnusedAssetUrls } from './assets-view';
+import { insertImage, removeImage } from './image-insert';
 import { importBytes } from './file-actions';
 import type { CodeExportService } from '@schemawerk/core';
 import { PreferencesDialog } from './PreferencesDialog';
@@ -53,7 +57,7 @@ import { createCanvasMeasurer } from './measure';
 import { Icon } from './icons';
 import { Dropdown, Menu, MenuEntry, type MenuItem } from './Menu';
 import { Welcome } from './Welcome';
-import type { PlatformServices } from './platform';
+import type { FileRef, PlatformServices } from './platform';
 import { useExternalChanges } from './external-changes';
 import { createEditorStore, isDirty, selectedIds, type EditorStore } from './store';
 import type { EditorRegistry } from './types';
@@ -67,6 +71,8 @@ export interface EditorApi {
   save(): Promise<boolean>;
   saveAs(): Promise<boolean>;
   exportAs(kind: ExportKind): Promise<boolean>;
+  /** Vælger et billede fra disken og sætter det på den valgte node (som knappen i værktøjslinjen). */
+  insertImage(): void;
   openImport(importerId?: string): void;
   /** Åbner dialogen der læser C#- og TypeScript-kode som diagram. */
   openCodeImport(): void;
@@ -116,6 +122,8 @@ export interface SchemawerkEditorProps {
   readonly codeImport?: () => Promise<CodeImportService>;
   /** Kodeeksport (C#/TypeScript/EF Core); indlæses først når dialogen åbnes. */
   readonly codeExport?: () => Promise<CodeExportService>;
+  /** Diagramtyper der kan have billeder på elementer (fx mind map). Uden dem vises ingen billedhandlinger. */
+  readonly imageDiagramTypes?: readonly string[];
   onReady?(api: EditorApi): void;
   onStatusChange?(status: EditorStatus): void;
 }
@@ -192,6 +200,7 @@ function EditorShell({
   examples,
   codeImport,
   codeExport,
+  imageDiagramTypes,
   onReady,
   onStatusChange,
   store,
@@ -216,6 +225,9 @@ function EditorShell({
   const notices = useEditor((s) => s.notices);
   const welcome = useEditor((s) => s.welcome);
   const dirty = useMemo(() => isDirty({ doc, savedDoc }), [doc, savedDoc]);
+  const supportsImages = Boolean(imageDiagramTypes?.includes(type.id));
+  // Billeder der er fjernet fra dokumentet frigives (object URL'er).
+  useEffect(() => releaseUnusedAssetUrls(doc), [doc]);
   const title = welcome ? t('title.welcome') : displayName(fileName, doc);
 
   const refocus = useCallback(() => canvas.current?.focus(), []);
@@ -240,6 +252,7 @@ function EditorShell({
       save: () => after(saveDocument(store, platform, false)),
       saveAs: () => after(saveDocument(store, platform, true)),
       exportAs: (kind) => after(exportDocument(store, platform, kind)),
+      insertImage: () => imageAction.current(),
       openImport: (importerId) => {
         const found = allImporters.find((i) => i.id === importerId) ?? allImporters[0];
         if (!found) return;
@@ -284,6 +297,10 @@ function EditorShell({
   }, [welcome, refocus]);
 
   const pendingPaste = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Indsæt-billede-handlingen i API'et (sat efter at chooseImage er oprettet). */
+  const imageAction = useRef<() => void>(() => undefined);
+  /** Filen importteksten kom fra (så billeder ved siden af den kan findes). */
+  const importBase = useRef<FileRef | null>(null);
 
   /** Sletter flere elementer som ét undo-trin (diagramtypens deleteElements eller Delete-tasten). */
   const deleteElements = useCallback(
@@ -366,6 +383,19 @@ function EditorShell({
   }, []);
 
   /** Bygger og åbner højreklikmenuen for et element (den aktuelle markering) eller for lærredet. */
+  /** Vælger et billede fra disken og sætter det på den valgte node. */
+  const chooseImage = useCallback(async () => {
+    const picked = await platform.openBinaryFile?.([
+      { name: t('image.filter'), extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'] },
+    ]);
+    if (picked)
+      await insertImage(store, new Blob([picked.bytes as BlobPart]), store.getState().selection);
+    refocus();
+  }, [platform, refocus, store]);
+  useEffect(() => {
+    imageAction.current = () => void chooseImage();
+  }, [chooseImage]);
+
   const openContextMenu = useCallback(
     (target: ContextTarget) => {
       const state = store.getState();
@@ -383,6 +413,19 @@ function EditorShell({
               paste: () => clipboard && pasteFragment(clipboard.fragment),
               canPaste: Boolean(clipboard && state.type.paste),
               remove: (ids) => deleteElements(ids, t('command.delete')),
+              ...(supportsImages
+                ? {
+                    image: {
+                      choose: (id: string) => {
+                        store.getState().select(id);
+                        void chooseImage();
+                      },
+                      remove: (id: string) => removeImage(store, id),
+                      has: (id: string) =>
+                        Boolean(store.getState().doc.nodes.find((n) => n.id === id)?.data.image),
+                    },
+                  }
+                : {}),
             });
       if (items.length === 0) return;
       setContextMenu({
@@ -392,7 +435,15 @@ function EditorShell({
         items,
       });
     },
-    [copyElements, deleteElements, duplicateElements, pasteFragment, store],
+    [
+      chooseImage,
+      copyElements,
+      deleteElements,
+      duplicateElements,
+      pasteFragment,
+      store,
+      supportsImages,
+    ],
   );
 
   /** Menutasten eller Shift+F10: menuen for markeringen (eller lærredet). */
@@ -558,6 +609,14 @@ function EditorShell({
     const onPaste = (e: ClipboardEvent) => {
       if (isEditableTarget(e.target)) return;
       const state = store.getState();
+      const image = supportsImages
+        ? [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/'))
+        : undefined;
+      if (image && !state.welcome && !state.editing) {
+        e.preventDefault();
+        void insertImage(store, image, state.selection);
+        return;
+      }
       const text = e.clipboardData?.getData('text/plain');
       if (!text || state.welcome || state.editing) return;
       // Tekst fra systemet: annullér editorens reserve-indsæt.
@@ -588,6 +647,7 @@ function EditorShell({
     openContextMenuFromKeyboard,
     pasteFragment,
     store,
+    supportsImages,
   ]);
 
   const connectionKind = useEditor((s) => s.connectionKind);
@@ -689,11 +749,14 @@ function EditorShell({
         const file = await platform.openTextFile([
           { name: importer.label, extensions: importer.extensions },
         ]);
+        importBase.current = file?.ref ?? null;
         return file?.text ?? null;
       }}
       onImport={(text) => {
         setImporter(null);
-        void after(importText(store, platform, text, importer.id));
+        const base = importBase.current;
+        importBase.current = null;
+        void after(importText(store, platform, text, importer.id, base));
       }}
     />
   );
@@ -809,7 +872,22 @@ function EditorShell({
   }
 
   return (
-    <div className="dmx-app">
+    <div
+      className="dmx-app"
+      onDragOver={(e) => {
+        if (supportsImages && [...e.dataTransfer.files].some((f) => f.type.startsWith('image/')))
+          e.preventDefault();
+      }}
+      onDrop={(e) => {
+        if (!supportsImages) return;
+        const file = [...e.dataTransfer.files].find((f) => f.type.startsWith('image/'));
+        if (!file) return;
+        e.preventDefault();
+        // Slippes på en node, sættes billedet på den; ellers vises en besked.
+        const target = (e.target as HTMLElement).closest?.('[data-node-id]');
+        void insertImage(store, file, target?.getAttribute('data-node-id') ?? null);
+      }}
+    >
       <header className="dmx-toolbar" role="toolbar" aria-label={t('toolbar.label')}>
         <div className="dmx-toolbar-row">
           <div className="dmx-brand" aria-hidden="true">
@@ -905,6 +983,15 @@ function EditorShell({
                 onClick={() => api.openImport()}
               />
             ) : null}
+            {supportsImages && (
+              <ToolButton
+                label={t('toolbar.image')}
+                icon="image"
+                title={t('toolbar.imageTitle')}
+                disabled={!selection}
+                onClick={() => void chooseImage()}
+              />
+            )}
           </div>
           <div className="dmx-group">
             <ToolButton

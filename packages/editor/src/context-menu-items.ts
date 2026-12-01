@@ -95,6 +95,8 @@ function group(items: MenuItem[], previous: readonly MenuItem[]): MenuItem[] {
 }
 
 export interface ElementMenuOps {
+  /** Billedhandlinger, kun når diagramtypen understøtter billeder. */
+  readonly image?: { choose(id: string): void; remove(id: string): void; has(id: string): boolean };
   startEdit(id: string): void;
   copy(ids: readonly string[], cut: boolean): void;
   duplicate(ids: readonly string[]): void;
@@ -121,6 +123,23 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
       ...(hasKey(state, 'F2') ? { hint: 'F2' } : {}),
       onSelect: () => ops.startEdit(single),
     });
+  }
+
+  if (single && ops.image && !isEdge(single)) {
+    const has = ops.image.has(single);
+    items.push({
+      id: 'image',
+      label: has ? t('menu.replaceImage') : t('menu.addImage'),
+      icon: 'image',
+      onSelect: () => ops.image?.choose(single),
+    });
+    if (has)
+      items.push({
+        id: 'remove-image',
+        label: t('menu.removeImage'),
+        icon: 'trash',
+        onSelect: () => ops.image?.remove(single),
+      });
   }
 
   if (single) {

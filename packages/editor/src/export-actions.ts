@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { ThemeName } from '@schemawerk/core';
+import { createZip, type TextExport, type ThemeName } from '@schemawerk/core';
 import { errorText } from './errors';
 import { baseFileName } from './file-actions';
 import { t } from './messages';
@@ -49,6 +49,44 @@ export function renderSvg(store: EditorStore): string | null {
   return type.renderSvg ? type.renderSvg(doc, layout, { theme: currentTheme() }) : null;
 }
 
+/**
+ * Tekstformat: med filer (billeder) gemmes teksten og Images-mappen sammen; uden platformsstøtte pakkes de
+ * i en zip. Det formatet ikke kan vise, nævnes i en besked efter eksporten.
+ */
+async function exportTextFormat(
+  store: EditorStore,
+  platform: PlatformServices,
+  exporter: TextExport,
+  base: string,
+): Promise<boolean> {
+  const state = store.getState();
+  const bundle = exporter.exportFiles?.(state.doc);
+  const text = bundle ? bundle.text : exporter.export(state.doc);
+  const files = bundle?.files ?? [];
+  const name = `${base}.${exporter.extension}`;
+  const filters = [{ name: exporter.label, extensions: [exporter.extension] }];
+  const ok =
+    files.length === 0
+      ? await platform.exportFile({
+          data: text,
+          suggestedName: name,
+          mimeType: exporter.mimeType,
+          filters,
+        })
+      : platform.exportBundle
+        ? await platform.exportBundle({ text, suggestedName: name, filters, files })
+        : await platform.exportFile({
+            data: createZip([{ path: name, text }, ...files]),
+            suggestedName: `${base}.zip`,
+            mimeType: 'application/zip',
+            filters: [{ name: 'ZIP', extensions: ['zip'] }],
+          });
+  if (ok) state.notify('info', t('notice.exportedAs', { format: exporter.label }));
+  const warnings = exporter.exportWarnings?.(state.doc) ?? [];
+  if (ok && warnings.length > 0) state.notify('info', warnings.join(' '));
+  return ok;
+}
+
 export async function exportDocument(
   store: EditorStore,
   platform: PlatformServices,
@@ -83,14 +121,7 @@ export async function exportDocument(
     const id = kind.slice('text:'.length);
     const exporter = state.type.textExports?.find((e) => e.id === id);
     if (!exporter) return false;
-    const ok = await platform.exportFile({
-      data: exporter.export(state.doc),
-      suggestedName: `${base}.${exporter.extension}`,
-      mimeType: exporter.mimeType,
-      filters: [{ name: exporter.label, extensions: [exporter.extension] }],
-    });
-    if (ok) state.notify('info', t('notice.exportedAs', { format: exporter.label }));
-    return ok;
+    return await exportTextFormat(store, platform, exporter, base);
   } catch (error) {
     state.notify('error', t('notice.exportFailed', { message: errorText(error) }));
     return false;

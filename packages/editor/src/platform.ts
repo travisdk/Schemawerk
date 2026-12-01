@@ -1,4 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import type { ImportResources } from '@schemawerk/core';
+
 export interface FileFilter {
   readonly name: string;
   readonly extensions: readonly string[];
@@ -70,10 +72,34 @@ export interface PlatformServices {
    */
   openSourceFiles?(request: SourceFilesRequest): Promise<SourceFileSet | null>;
   /**
+   * Henter de filer en import refererer til (billeder i en FreeMind-fil). `paths` er relative stier; `base`
+   * er filen teksten kom fra (desktop: søges i dens mappe). Web lader brugeren vælge mappen eller filerne.
+   * null hvis intet kan hentes; filer der mangler giver en advarsel i importen.
+   */
+  readImportFiles?(request: ImportFilesRequest): Promise<ImportResources | null>;
+  /**
+   * Gemmer en tekstfil med filer ved siden af (desktop: en Images-mappe ved siden af .mm-filen). Platforme
+   * uden det får en zip-fil i stedet (se export-actions). false hvis fortrudt.
+   */
+  exportBundle?(request: BundleExportRequest): Promise<boolean>;
+  /**
    * Lader brugeren vælge en mappe og gemmer filerne i den. Eksisterende filer overskrives kun efter
    * bekræftelse. false hvis brugeren fortryder. Platforme uden filsystem udelader den.
    */
   saveFilesToDirectory?(files: readonly OutputFile[]): Promise<boolean>;
+}
+
+export interface ImportFilesRequest {
+  readonly paths: readonly string[];
+  readonly base: FileRef | null;
+}
+
+/** En tekstfil og de binære filer ved siden af den (fx billeder i en Images-mappe). */
+export interface BundleExportRequest {
+  readonly text: string;
+  readonly suggestedName: string;
+  readonly filters: readonly FileFilter[];
+  readonly files: readonly { readonly path: string; readonly bytes: Uint8Array }[];
 }
 
 /** En fil der skal gemmes i en mappe (kodeeksport). */
