@@ -4,7 +4,14 @@ import { t } from '../messages';
 import { paletteFromValue } from './color-match';
 import { SkipCounter, withWarnings } from './skipped';
 import { readZipEntries, isZip, UnsafeZipError } from './zip-safe';
-import { attr, childrenNamed, parseXml, plainTextOf, type XmlNode } from './xml-safe';
+import {
+  attr,
+  childrenNamed,
+  countElements,
+  parseXml,
+  plainTextOf,
+  type XmlNode,
+} from './xml-safe';
 import { rootFrom, topicOf, type RawTopic } from './topics';
 import { specToDocument, type MindMapSpec } from './spec';
 
@@ -28,6 +35,7 @@ function zenTopic(topic: JsonTopic, depth: number, skipped: SkipCounter): RawTop
   if (topic.href) skipped.add('link');
   if (Array.isArray(topic.markers)) for (const _ of topic.markers) skipped.add('marker');
   if (Array.isArray(topic.labels)) for (const _ of topic.labels) skipped.add('other');
+  if (topic.image) skipped.add('image');
   const children = (topic.children ?? {}) as Record<string, unknown>;
   for (const _ of Array.isArray(children.summary) ? children.summary : []) skipped.add('summary');
   for (const _ of Array.isArray(children.detached) ? children.detached : [])
@@ -60,7 +68,13 @@ function zenSheets(json: unknown): Sheet[] {
 
 function xmlTopic(el: XmlNode, depth: number, skipped: SkipCounter): RawTopic {
   if (childrenNamed(el, 'notes').length) skipped.add('note');
+  for (const _ of childrenNamed(el, 'labels')) skipped.add('other');
   if (attr(el, 'href')) skipped.add('link');
+  // Billeder i XMind 8 står som xhtml:img (med præfiks); begge former tælles.
+  skipped.add(
+    'image',
+    countElements(el, 'xhtml:img', 'children') + countElements(el, 'img', 'children'),
+  );
   for (const _ of childrenNamed(el, 'marker-refs')) skipped.add('marker');
   const children = childrenNamed(el, 'children');
   const topics = children.flatMap((c) => childrenNamed(c, 'topics'));
@@ -96,7 +110,10 @@ function xmlSheets(xml: Record<string, unknown>): Sheet[] {
       title: (titleEl ? plainTextOf(titleEl) : '') || t('import.sheet', { n: i + 1 }),
       build: (skipped) => xmlTopic(root, 0, skipped),
       skipSheetLevel: (skipped) => {
-        for (const _ of childrenNamed(sheet, 'relationships')) skipped.add('relation');
+        for (const rel of childrenNamed(sheet, 'relationships'))
+          skipped.add('relation', childrenNamed(rel, 'relationship').length);
+        for (const bnd of childrenNamed(sheet, 'boundaries'))
+          skipped.add('boundary', childrenNamed(bnd, 'boundary').length);
       },
     };
   });

@@ -17,6 +17,7 @@ const OUTLINE = 'outline';
 function readOutline(el: XmlNode, skipped: SkipCounter, depth: number): RawTopic {
   if (attr(el, '_note')) skipped.add('note');
   if (attr(el, 'url') || attr(el, 'htmlUrl')) skipped.add('link');
+  if (attr(el, 'description')) skipped.add('note');
   const side = depth === 1 ? attr(el, '_side') : undefined;
   const color = paletteFromValue(attr(el, '_color'));
   return {

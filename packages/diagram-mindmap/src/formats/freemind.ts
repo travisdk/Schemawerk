@@ -2,7 +2,15 @@
 import type { DiagramDocument, ImportResult } from '@schemawerk/core';
 import { type Side } from '../constants';
 import { hexFor, paletteFromValue } from './color-match';
-import { attr, childrenNamed, escapeXml, parseXml, plainTextOf, type XmlNode } from './xml-safe';
+import {
+  attr,
+  childrenNamed,
+  countElements,
+  escapeXml,
+  parseXml,
+  plainTextOf,
+  type XmlNode,
+} from './xml-safe';
 import { SkipCounter, withWarnings, type SkipKind } from './skipped';
 import { rootFrom, topicOf, type RawTopic } from './topics';
 import { specOf, specToDocument, type MindMapSpec, type TopicSpec } from './spec';
@@ -18,7 +26,6 @@ const SKIP_CHILD: Record<string, SkipKind> = {
   arrowlink: 'link',
   linktarget: 'link',
   cloud: 'cloud',
-  hook: 'hook',
   attribute: 'attribute',
   attribute_layout: 'attribute',
   visible_attribute: 'attribute',
@@ -42,6 +49,12 @@ function readNode(el: XmlNode, skipped: SkipCounter, depth: number): RawTopic {
   for (const [key, kind] of Object.entries(SKIP_CHILD)) {
     for (const _ of childrenNamed(el, key)) skipped.add(kind);
   }
+  // Et node-attribut LINK er et hyperlink på noden.
+  if (attr(el, 'LINK')) skipped.add('link');
+  // Billeder: et ExternalObject-hook på noden, og <img> i HTML-indholdet (richcontent). Andre hooks er formler m.m.
+  for (const hook of childrenNamed(el, 'hook'))
+    skipped.add(attr(hook, 'NAME') === 'ExternalObject' ? 'image' : 'hook');
+  for (const rich of richcontents) skipped.add('image', countElements(rich, 'img'));
   const side = depth === 1 ? sideOf(attr(el, 'POSITION')) : null;
   const children = childrenNamed(el, NODE)
     .filter((c) => !isSummary(c, skipped))
