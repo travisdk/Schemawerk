@@ -43,6 +43,8 @@ Alle skrivninger sker atomisk (midlertidig fil + omdøbning).
 Kode: `schemawerk import csharp|typescript|code <fil eller mappe> --out f.swerk` (`--private`, `--diagram class|er`).
 Grammatikkerne ligger i `dist/wasm`, så intet hentes fra nettet.
 
+Mind map-formater: `freemind`, `opml`, `mermaid-mindmap`, `plantuml-mindmap` (import og eksport), og `xmind` (kun import; `--sheet n` vælger ark, første ark er standard med en advarsel).
+
 Importformater (tekst): `markdown`, `mermaid-class`, `plantuml`, `mermaid-state`, `plantuml-state`,
 `mermaid-activity`, `mermaid-sequence`, `plantuml-sequence`, `plantuml-usecase`, `sql`,
 `mermaid-er`, `plantuml-er`. Eksportformater afhænger af typen (`schemawerk types`).
