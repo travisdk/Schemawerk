@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCodeExportService } from '@schemawerk/code';
 import {
   exportSvg,
   exportText,
+  importBinary,
   importText,
+  isBinaryImporter,
   listExporters,
   listImporters,
   readDocumentFile,
@@ -38,6 +40,31 @@ async function importFromCode(
   return 0;
 }
 
+/** Binær fil: første ark som standard, med en advarsel hvis der er flere. */
+function importBinaryFile(
+  format: string,
+  input: string,
+  sheetArg: string | undefined,
+  out: string,
+  io: Io,
+): number {
+  const sheet = sheetArg === undefined ? 1 : Number(sheetArg);
+  if (!Number.isInteger(sheet) || sheet < 1)
+    throw new UserError('--sheet must be a sheet number from 1.');
+  const bytes = readFileSync(input);
+  const { document, warnings, sheets } = importBinary(format, new Uint8Array(bytes), sheet - 1);
+  if (sheetArg === undefined && sheets.length > 1)
+    io.err(
+      line(
+        `warning: the file has ${sheets.length} sheets (${sheets.join(', ')}); using the first. Use --sheet to choose.`,
+      ),
+    );
+  writeDocumentFile(out, document);
+  for (const w of warnings) io.err(line(`warning: ${w}`));
+  io.out(line(`Imported ${document.nodes.length} element(s) into ${out}`));
+  return 0;
+}
+
 const importCommand: Command = {
   name: 'import',
   summary:
@@ -49,13 +76,20 @@ const importCommand: Command = {
   async run(args, io) {
     const { positionals, values } = parse(
       args,
-      { out: { type: 'string' }, private: { type: 'boolean' }, diagram: { type: 'string' } },
+      {
+        out: { type: 'string' },
+        private: { type: 'boolean' },
+        diagram: { type: 'string' },
+        sheet: { type: 'string' },
+      },
       2,
     );
     if (!values.out) throw new UserError('Missing --out <file.swerk>.');
     const [format = '', input = ''] = positionals;
     const code = CODE_FORMATS.find((f) => f === format);
     if (code) return importFromCode(code, input, { ...values, out: values.out }, io);
+    if (isBinaryImporter(format))
+      return importBinaryFile(format, input, values.sheet, values.out, io);
     const { document, warnings } = importText(format, readInput(io, input));
     writeDocumentFile(values.out, document);
     for (const w of warnings) io.err(line(`warning: ${w}`));
