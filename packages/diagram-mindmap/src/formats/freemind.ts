@@ -43,7 +43,9 @@ function readNode(el: XmlNode, skipped: SkipCounter, depth: number): RawTopic {
     for (const _ of childrenNamed(el, key)) skipped.add(kind);
   }
   const side = depth === 1 ? sideOf(attr(el, 'POSITION')) : null;
-  const children = childrenNamed(el, NODE).map((c) => readNode(c, skipped, depth + 1));
+  const children = childrenNamed(el, NODE)
+    .filter((c) => !isSummary(c, skipped))
+    .map((c) => readNode(c, skipped, depth + 1));
   return {
     text,
     side,
@@ -51,6 +53,14 @@ function readNode(el: XmlNode, skipped: SkipCounter, depth: number): RawTopic {
     color,
     children,
   };
+}
+
+/** En opsummering (klamme) i Freeplane er en node med hook SummaryNode: den springes over, og det tælles. */
+function isSummary(el: XmlNode, skipped: SkipCounter): boolean {
+  const hooks = childrenNamed(el, 'hook');
+  if (!hooks.some((h) => attr(h, 'NAME') === 'SummaryNode')) return false;
+  skipped.add('summary');
+  return true;
 }
 
 function sideOf(value: string | undefined): Side | null {
