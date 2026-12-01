@@ -85,3 +85,17 @@ export function escapeXml(text: string): string {
 export function childrenNamed(node: XmlNode | undefined, name: string): XmlNode[] {
   return list<XmlNode>(node?.[name] as XmlNode | XmlNode[] | undefined);
 }
+
+/** Antal elementer med navnet `name` i hele træet under node (attributter medregnes ikke). */
+export function countElements(node: unknown, name: string, skip?: string): number {
+  if (!node || typeof node !== 'object') return 0;
+  let count = 0;
+  for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
+    if (key.startsWith('@_') || key === skip) continue;
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (key === name) count++;
+      count += countElements(item, name, skip);
+    }
+  }
+  return count;
+}

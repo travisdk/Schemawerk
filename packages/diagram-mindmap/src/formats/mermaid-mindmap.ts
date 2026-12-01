@@ -92,6 +92,11 @@ function buildTree(body: readonly string[], skipped: SkipCounter): RawTopic[] {
       skipped.add('icon');
       continue;
     }
+    // Andre ::-direktiver (fx ::style) er ikke noder; de springes over i stedet for at blive til tekst.
+    if (content.startsWith('::')) {
+      skipped.add('other');
+      continue;
+    }
     const indent = rawLine.length - rawLine.trimStart().length;
     const topic = topicFromLine(content, skipped);
     while (stack.length > 0 && (stack[stack.length - 1]?.indent ?? 0) >= indent) stack.pop();

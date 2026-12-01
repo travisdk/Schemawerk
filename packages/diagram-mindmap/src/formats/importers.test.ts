@@ -37,7 +37,7 @@ describe('FreeMind / Freeplane', () => {
   it('springer noter, links, ikoner, skyer, hooks og attributter over med én samlet advarsel', () => {
     const w = warnings(fromFreeMind(fixture('freeplane-trip.mm')));
     expect(w).toBe(
-      'Left out 7 thing(s) that the mind map cannot show: 1 note(s), 2 link(s), 1 icon(s), 1 cloud(s), 1 hook(s), 1 attribute(s).',
+      'Left out 7 thing(s) that the mind map cannot show: 1 note(s), 2 link(s), 1 icon(s), 1 cloud(s), 1 attribute(s), 1 hook(s).',
     );
   });
 

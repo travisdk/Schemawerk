@@ -98,8 +98,15 @@ export function fromPlantUmlMindmap(text: string): ImportResult {
       continue;
     }
     const parsed = parseLine(line);
-    if (parsed) place(parsed, stack, tops, warnings);
-    else skipped.add('other');
+    if (!parsed) {
+      skipped.add('other');
+      continue;
+    }
+    // PlantUML-billeder: <img:sti> i teksten. Billedet vises ikke, og teksten renses for det.
+    const images = parsed.topic.text.match(/<img:[^>]*>/g) ?? [];
+    skipped.add('image', images.length);
+    const text = parsed.topic.text.replace(/<img:[^>]*>/g, '').trim();
+    place({ ...parsed, topic: { ...parsed.topic, text } }, stack, tops, warnings);
   }
   if (tops.length === 0)
     throw new Error(t('error.unreadable', { format: 'PlantUML', message: t('error.noNodes') }));
