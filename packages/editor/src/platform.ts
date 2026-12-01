@@ -49,4 +49,10 @@ export interface PlatformServices {
   exportFile(request: ExportRequest): Promise<boolean>;
   /** Spørger brugeren om bekræftelse. */
   confirm(message: string): Promise<boolean>;
+  /**
+   * Følger en fil og kalder `onChange` med den nye tekst, når et andet program ændrer den (ikke
+   * når editoren selv gemmer). Returnerer en funktion der stopper overvågningen. Platforme uden
+   * adgang til filen (web) udelader den.
+   */
+  watchFile?(ref: FileRef, onChange: (text: string) => void): () => void;
 }

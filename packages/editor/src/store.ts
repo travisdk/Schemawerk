@@ -12,6 +12,7 @@ import {
   existsIn,
   moveElements,
   redo,
+  replaceDocument,
   serializeDocument,
   undo,
   type DiagramDocument,
@@ -96,6 +97,12 @@ export interface EditorActions {
     file?: { name: string | null; ref: FileRef | null; dirty?: boolean },
   ): void;
   markSaved(doc: DiagramDocument, name: string, ref: FileRef | null): void;
+  /**
+   * Indlæser en ændring af den åbne fil udefra som ét undo-trin, bevarer visning og markering,
+   * og regner dokumentet for gemt (det er det samme som filen). Skifter diagramtypen,
+   * indlæses filen som et nyt dokument.
+   */
+  applyExternal(doc: DiagramDocument, label: string): void;
   /** Lukker dokumentet og viser velkomstskærmen (bekræftelse sker i file-actions). */
   showWelcome(): void;
   notify(kind: Notice['kind'], message: string): void;
@@ -388,6 +395,18 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
           connectionKind:
             type === get().type ? get().connectionKind : (type.connectionKinds?.[0]?.id ?? null),
         });
+      },
+
+      applyExternal(doc, label) {
+        const state = get();
+        if (doc.diagramType !== state.doc.diagramType) {
+          state.loadDocument(doc, { name: state.fileName, ref: state.fileRef });
+          return;
+        }
+        if (!state.dispatch({ command: replaceDocument(doc, label) })) return;
+        // Markeringen bevares hvis elementet stadig findes; ellers typens standard.
+        const { doc: next } = get();
+        set({ savedDoc: next, selection: validSelection(state.type, next, state.selection) });
       },
 
       showWelcome() {

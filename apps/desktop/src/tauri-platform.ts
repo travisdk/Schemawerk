@@ -2,6 +2,7 @@
 import { ask, open, save } from '@tauri-apps/plugin-dialog';
 import { readTextFile, writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import type { FileFilter, PlatformServices } from '@schemawerk/editor';
+import { createFileWatcher } from './file-watch';
 import { t } from './messages';
 
 function fileName(path: string): string {
@@ -22,6 +23,7 @@ const dialogFilters = (filters: readonly FileFilter[]) =>
 
 /** PlatformServices for desktop via Tauri's dialog- og fs-plugins. Referencen er filstien. */
 export function createTauriPlatform(): PlatformServices {
+  const watcher = createFileWatcher(readTextFile);
   return {
     kind: 'desktop',
 
@@ -32,7 +34,9 @@ export function createTauriPlatform(): PlatformServices {
         filters: dialogFilters(filters),
       });
       if (typeof path !== 'string') return null;
-      return { name: fileName(path), text: await readTextFile(path), ref: path };
+      const text = await readTextFile(path);
+      watcher.remember(path, text);
+      return { name: fileName(path), text, ref: path };
     },
 
     async saveTextFile(request) {
@@ -50,6 +54,7 @@ export function createTauriPlatform(): PlatformServices {
       if (!chosen) return null;
       const path = withExtension(chosen, request.filters);
       await writeTextFile(path, request.text);
+      watcher.remember(path, request.text);
       return { name: fileName(path), ref: path };
     },
 
@@ -64,6 +69,9 @@ export function createTauriPlatform(): PlatformServices {
       else await writeFile(path, request.data);
       return true;
     },
+
+    watchFile: (ref, onChange) =>
+      typeof ref === 'string' ? watcher.watch(ref, onChange) : () => undefined,
 
     confirm(message) {
       return ask(message, {

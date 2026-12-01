@@ -340,4 +340,35 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     assert.notEqual(saved.id, 'example-login');
     await waitFor('filnavn', async () => (await state()).fileName === 'login.swerk');
   });
+  it('en ændring af den åbne fil udefra (fx en AI) indlæses på lærredet som ét undo-trin', async () => {
+    // Det forrige eksempel er gemt som login.swerk og er stadig åbent.
+    const path = join(DIR, 'login.swerk');
+    const before = await state();
+    assert.equal(before.fileName, 'login.swerk');
+    const file = JSON.parse(readFileSync(path, 'utf8')) as {
+      nodes: { type: string; text: string }[];
+    };
+    const target = file.nodes.find((n) => n.type === 'uml.participant');
+    assert.ok(target);
+    const oldText = target.text;
+    target.text = 'Skrevet udefra';
+    writeFileSync(path, JSON.stringify(file));
+
+    await waitFor('ændringen i dokumentet', async () =>
+      (await state()).nodes.some((n) => n.text === 'Skrevet udefra'),
+    );
+    assert.ok(await session.find('.react-flow__node', 'Skrevet udefra'));
+    // Filen er det samme som dokumentet: intet ændringsmærke, og ingen ny fil er skrevet.
+    assert.ok(!x11.name(main).startsWith('•'));
+
+    // Ét undo gendanner den tidligere version (og dokumentet er så ændret i forhold til filen).
+    await session.execute('window.schemawerk.store.getState().undo(); return true;');
+    await waitFor('fortrudt ændring', async () => {
+      const s = await state();
+      return (
+        s.nodes.some((n) => n.text === oldText) && !s.nodes.some((n) => n.text === 'Skrevet udefra')
+      );
+    });
+    await waitFor('ændringsmærke efter fortryd', () => x11.name(main).startsWith('•'));
+  });
 });

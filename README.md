@@ -217,6 +217,9 @@ packages/
   editor/           React-editoren: lærred (React Flow), værktøjslinje, tastatur, Zustand-store
                     og PlatformServices-interfacet. Kender hverken web eller Tauri.
 apps/
+  cli/              Kommandolinjen `schemawerk` og MCP-serveren (`schemawerk mcp`): arbejder på
+                    .swerk-filer uden React og DOM med de samme diagramtyper og kommandoer.
+                    Bundles med esbuild til én fil. Se docs/mcp.md.
   web/              Vite-app. PlatformServices via File System Access API med fallback til
                     download og filvælger. Autosave til localStorage. Playwright-tests i e2e/.
   desktop/          Tauri v2-app der genbruger editoren. PlatformServices via plugin-dialog og
@@ -269,11 +272,25 @@ pnpm dev:desktop    # desktop-appen (Tauri) med hot reload
 | `pnpm test:e2e`        | Bygger webappen og kører Playwright-testene                                       |
 | `pnpm test:desktop`    | Desktop-e2e på en virtuel skærm (Xvfb); springes over uden Xvfb                   |
 | `pnpm build:web`       | Produktionsbuild af webappen (`apps/web/dist`)                                    |
+| `pnpm build:cli`       | Bygger kommandolinjen og MCP-serveren (`apps/cli/dist/schemawerk.mjs`)            |
 | `pnpm build:desktop`   | Debug-build af Tauri-appen (uden installationspakker)                             |
 | `pnpm typecheck`       | TypeScript strict på alle pakker                                                  |
 | `pnpm lint` / `format` | ESLint / Prettier                                                                 |
 
 Første gang Playwright bruges: `pnpm --filter @schemawerk/web exec playwright install chromium webkit`.
+
+### Kommandolinje og MCP-server
+
+```bash
+pnpm build:cli
+node apps/cli/dist/schemawerk.mjs new er shop.swerk
+claude mcp add schemawerk -- node "$PWD/apps/cli/dist/schemawerk.mjs" mcp
+```
+
+`schemawerk` opretter, validerer, arrangerer, importerer og eksporterer `.swerk`-filer, og
+`schemawerk mcp` lader Claude Code og Claude Desktop læse og redigere diagrammer. Åbnes den samme
+fil i desktop-appen, indlæses AI'ens ændringer live som ét fortryd-trin. Installation,
+konfiguration og alle værktøjer står i [docs/mcp.md](docs/mcp.md).
 
 ### Desktop
 

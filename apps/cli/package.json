@@ -1,0 +1,36 @@
+{
+  "name": "@schemawerk/cli",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Henrik Juhl",
+  "type": "module",
+  "description": "schemawerk: kommandolinje og MCP-server til .swerk-filer (ingen React eller DOM).",
+  "bin": {
+    "schemawerk": "./dist/schemawerk.mjs"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@schemawerk/core": "workspace:*",
+    "@schemawerk/diagram-er": "workspace:*",
+    "@schemawerk/diagram-mindmap": "workspace:*",
+    "@schemawerk/diagram-uml-activity": "workspace:*",
+    "@schemawerk/diagram-uml-class": "workspace:*",
+    "@schemawerk/diagram-uml-sequence": "workspace:*",
+    "@schemawerk/diagram-uml-state": "workspace:*",
+    "@schemawerk/diagram-uml-usecase": "workspace:*",
+    "@schemawerk/uml-common": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.13",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}
