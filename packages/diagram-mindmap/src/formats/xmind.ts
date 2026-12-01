@@ -1,41 +1,40 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { ImportResult } from '@schemawerk/core';
+import type { ImportResult, ImportResources } from '@schemawerk/core';
 import { t } from '../messages';
 import { paletteFromValue } from './color-match';
 import { SkipCounter, withWarnings } from './skipped';
 import { readZipEntries, isZip, UnsafeZipError } from './zip-safe';
-import {
-  attr,
-  childrenNamed,
-  countElements,
-  parseXml,
-  plainTextOf,
-  type XmlNode,
-} from './xml-safe';
+import { attr, childrenNamed, findNamed, parseXml, plainTextOf, type XmlNode } from './xml-safe';
 import { rootFrom, topicOf, type RawTopic } from './topics';
 import { specToDocument, type MindMapSpec } from './spec';
+import { pickImage, type ImportCtx, type ImageRef } from './images-import';
 
 /**
  * XMind (kun import). Både det nye format (zip med content.json) og XMind 8 (zip med content.xml).
- * Ark vælges af brugeren; uden valg bruges det første. Noter, links, markeringer, flydende emner, opsummeringer,
- * rammer og relationer springes over med en samlet advarsel.
+ * Billeder hentes fra zip-filens resources-mappe. Ark vælges af brugeren; uden valg bruges det første.
+ * Noter, links, markeringer, flydende emner, opsummeringer, rammer og relationer springes over med en samlet advarsel.
  */
 
 interface Sheet {
   readonly title: string;
-  readonly build: (skipped: SkipCounter) => RawTopic;
+  readonly build: (ctx: ImportCtx) => RawTopic;
   readonly skipSheetLevel: (skipped: SkipCounter) => void;
 }
 
 type JsonTopic = Record<string, unknown>;
 
 // Komplekst bevidst: én læsning af et emne i det nye XMind-format med alle de ting der springes over.
-function zenTopic(topic: JsonTopic, depth: number, skipped: SkipCounter): RawTopic {
+function zenTopic(topic: JsonTopic, depth: number, ctx: ImportCtx): RawTopic {
+  const { skipped } = ctx;
   if (topic.notes) skipped.add('note');
   if (topic.href) skipped.add('link');
   if (Array.isArray(topic.markers)) for (const _ of topic.markers) skipped.add('marker');
   if (Array.isArray(topic.labels)) for (const _ of topic.labels) skipped.add('other');
-  if (topic.image) skipped.add('image');
+  const src =
+    typeof (topic.image as JsonTopic | undefined)?.src === 'string'
+      ? String((topic.image as JsonTopic).src)
+      : '';
+  const image = src ? pickImage([{ src }], ctx) : null;
   const children = (topic.children ?? {}) as Record<string, unknown>;
   for (const _ of Array.isArray(children.summary) ? children.summary : []) skipped.add('summary');
   for (const _ of Array.isArray(children.detached) ? children.detached : [])
@@ -47,7 +46,8 @@ function zenTopic(topic: JsonTopic, depth: number, skipped: SkipCounter): RawTop
     text: String(topic.title ?? ''),
     collapsed: topic.branch === 'folded',
     color: depth === 1 ? paletteFromValue(typeof fill === 'string' ? fill : undefined) : null,
-    children: attached.map((c) => zenTopic(c, depth + 1, skipped)),
+    image,
+    children: attached.map((c) => zenTopic(c, depth + 1, ctx)),
   };
 }
 
@@ -56,7 +56,7 @@ function zenSheets(json: unknown): Sheet[] {
     throw new Error(t('error.unreadable', { format: 'XMind', message: t('error.notMap') }));
   return json.map((sheet: JsonTopic, i) => ({
     title: String(sheet.title ?? '') || t('import.sheet', { n: i + 1 }),
-    build: (skipped) => zenTopic((sheet.rootTopic ?? {}) as JsonTopic, 0, skipped),
+    build: (ctx) => zenTopic((sheet.rootTopic ?? {}) as JsonTopic, 0, ctx),
     skipSheetLevel: (skipped) => {
       for (const _ of Array.isArray(sheet.relationships) ? sheet.relationships : [])
         skipped.add('relation');
@@ -66,15 +66,20 @@ function zenSheets(json: unknown): Sheet[] {
   }));
 }
 
-function xmlTopic(el: XmlNode, depth: number, skipped: SkipCounter): RawTopic {
+/** Billedreferencer i et XMind 8-emne: xhtml:img (med præfiks) eller img, uden for børnene. */
+function xmlImageRefs(el: XmlNode): ImageRef[] {
+  const own = { ...el, children: undefined };
+  return [...findNamed(own, 'xhtml:img'), ...findNamed(own, 'img')]
+    .map((img) => ({ src: attr(img, 'src') ?? '' }))
+    .filter((r) => r.src !== '');
+}
+
+function xmlTopic(el: XmlNode, depth: number, ctx: ImportCtx): RawTopic {
+  const { skipped } = ctx;
   if (childrenNamed(el, 'notes').length) skipped.add('note');
   for (const _ of childrenNamed(el, 'labels')) skipped.add('other');
   if (attr(el, 'href')) skipped.add('link');
-  // Billeder i XMind 8 står som xhtml:img (med præfiks); begge former tælles.
-  skipped.add(
-    'image',
-    countElements(el, 'xhtml:img', 'children') + countElements(el, 'img', 'children'),
-  );
+  const image = pickImage(xmlImageRefs(el), ctx);
   for (const _ of childrenNamed(el, 'marker-refs')) skipped.add('marker');
   const children = childrenNamed(el, 'children');
   const topics = children.flatMap((c) => childrenNamed(c, 'topics'));
@@ -92,9 +97,10 @@ function xmlTopic(el: XmlNode, depth: number, skipped: SkipCounter): RawTopic {
         .join(' ') || (typeof el['#text'] === 'string' ? el['#text'] : ''),
     collapsed: attr(el, 'branch') === 'folded',
     color: null,
+    image,
     children: attached
       .flatMap((x) => childrenNamed(x, 'topic'))
-      .map((c) => xmlTopic(c, depth + 1, skipped)),
+      .map((c) => xmlTopic(c, depth + 1, ctx)),
   };
 }
 
@@ -108,7 +114,7 @@ function xmlSheets(xml: Record<string, unknown>): Sheet[] {
     const root = childrenNamed(sheet, 'topic')[0] ?? {};
     return {
       title: (titleEl ? plainTextOf(titleEl) : '') || t('import.sheet', { n: i + 1 }),
-      build: (skipped) => xmlTopic(root, 0, skipped),
+      build: (ctx) => xmlTopic(root, 0, ctx),
       skipSheetLevel: (skipped) => {
         for (const rel of childrenNamed(sheet, 'relationships'))
           skipped.add('relation', childrenNamed(rel, 'relationship').length);
@@ -119,21 +125,30 @@ function xmlSheets(xml: Record<string, unknown>): Sheet[] {
   });
 }
 
-/** Ark-titler i en XMind-fil (til valg i importdialogen). Fejl for filer der ikke er XMind. */
-export function xmindSheets(bytes: Uint8Array): string[] {
-  return loadSheets(bytes).map((s) => s.title);
+interface Loaded {
+  readonly sheets: Sheet[];
+  readonly resources: ImportResources;
 }
 
-function loadSheets(bytes: Uint8Array): Sheet[] {
+/** Ressourcerne i zip-filen: `xap:resources/x.png` findes som `resources/x.png`. */
+function resourcesOf(entries: Map<string, Uint8Array>): ImportResources {
+  return { resolve: (path) => entries.get(path) ?? null };
+}
+
+function loadSheets(bytes: Uint8Array): Loaded {
   if (!isZip(bytes))
     throw new Error(t('error.unreadable', { format: 'XMind', message: t('error.notZip') }));
   let entries: Map<string, Uint8Array>;
   try {
-    entries = readZipEntries(bytes, (name) => name === 'content.json' || name === 'content.xml');
+    entries = readZipEntries(
+      bytes,
+      (name) => name === 'content.json' || name === 'content.xml' || name.startsWith('resources/'),
+    );
   } catch (error) {
     const message = error instanceof UnsafeZipError ? error.message : t('error.notZip');
     throw new Error(t('error.unreadable', { format: 'XMind', message }));
   }
+  const resources = resourcesOf(entries);
   const json = entries.get('content.json');
   if (json) {
     let parsed: unknown;
@@ -142,12 +157,12 @@ function loadSheets(bytes: Uint8Array): Sheet[] {
     } catch {
       throw new Error(t('error.unreadable', { format: 'XMind', message: t('error.notMap') }));
     }
-    return zenSheets(parsed);
+    return { sheets: zenSheets(parsed), resources };
   }
   const xml = entries.get('content.xml');
   if (xml) {
     try {
-      return xmlSheets(parseXml(new TextDecoder().decode(xml)));
+      return { sheets: xmlSheets(parseXml(new TextDecoder().decode(xml))), resources };
     } catch (error) {
       throw new Error(
         t('error.unreadable', { format: 'XMind', message: (error as Error).message }),
@@ -157,21 +172,27 @@ function loadSheets(bytes: Uint8Array): Sheet[] {
   throw new Error(t('error.unreadable', { format: 'XMind', message: t('error.noContent') }));
 }
 
+/** Ark-titler i en XMind-fil (til valg i importdialogen). Fejl for filer der ikke er XMind. */
+export function xmindSheets(bytes: Uint8Array): string[] {
+  return loadSheets(bytes).sheets.map((s) => s.title);
+}
+
 /** Importerer ét ark (indeks, standard 0) af en XMind-fil. */
 export function fromXmind(
   bytes: Uint8Array,
   options: { readonly sheet?: number } = {},
 ): ImportResult {
-  const sheets = loadSheets(bytes);
+  const { sheets, resources } = loadSheets(bytes);
   const sheet = sheets[options.sheet ?? 0];
   if (!sheet) throw new Error(t('error.noSheet', { n: (options.sheet ?? 0) + 1 }));
   const skipped = new SkipCounter();
+  const problems: string[] = [];
   sheet.skipSheetLevel(skipped);
-  const top = sheet.build(skipped);
+  const top = sheet.build({ skipped, resources, problems });
   const { root } = rootFrom([top], sheet.title || t('type.fallbackTitle'));
   const spec: MindMapSpec = {
     title: sheet.title || root.text || t('type.fallbackTitle'),
     root: topicOf(root),
   };
-  return { document: specToDocument(spec), warnings: withWarnings([], skipped) };
+  return { document: specToDocument(spec), warnings: withWarnings(problems, skipped) };
 }

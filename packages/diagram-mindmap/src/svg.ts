@@ -7,6 +7,7 @@ import {
 } from '@schemawerk/core';
 import { paletteColor, THEME_COLORS } from './constants';
 import { branchPath, mindMapEdgeData, mindMapNodeData } from './layout';
+import { IMAGE_GAP } from './image';
 
 export function escapeXml(text: string): string {
   return text
@@ -25,7 +26,7 @@ const r = (n: number) => Math.round(n * 100) / 100;
 
 /** Tegner mind mappet som en selvstændig SVG-fil ud fra layoutet. */
 export function renderMindMapSvg(
-  _doc: DiagramDocument,
+  doc: DiagramDocument,
   layout: LayoutResult,
   options: SvgRenderOptions,
 ): string {
@@ -81,8 +82,20 @@ export function renderMindMapSvg(
     }
     const textX =
       anchor === 'middle' ? textArea.x + textArea.width / 2 : textArea.x + data.paddingX;
+    // Billedet står øverst i noden (centreret); teksten følger under det.
+    const image = data.image;
+    const asset = image ? doc.assets?.[image.id] : undefined;
+    if (image && asset) {
+      const x = node.x + (node.width - image.width) / 2;
+      const y = node.y + data.paddingY;
+      out.push(
+        `<image href="data:${asset.mime};base64,${asset.data}" x="${r(x)}" y="${r(y)}" width="${image.width}" height="${image.height}" preserveAspectRatio="xMidYMid meet"/>`,
+      );
+    }
+    const textTop =
+      node.y + data.paddingY + (image ? image.height + (data.lines.length > 0 ? IMAGE_GAP : 0) : 0);
     data.lines.forEach((line, i) => {
-      const y = node.y + data.paddingY + data.lineHeight * (i + 0.5);
+      const y = textTop + data.lineHeight * (i + 0.5);
       out.push(
         `<text x="${r(textX)}" y="${r(y)}" dominant-baseline="central" text-anchor="${anchor}" font-size="${data.font.size}" font-weight="${data.font.weight}" fill="${fill}">${escapeXml(line)}</text>`,
       );

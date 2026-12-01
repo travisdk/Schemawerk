@@ -1,4 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+// Over 250 linjer bevidst: layoutet af mind map'et (træ, sider, folding og billedernes størrelse) bruger én
+// beregning af nodernes mål; billedmålene hører med og splittes ikke ud.
 import { hierarchy, tree as d3Tree, type HierarchyPointNode } from 'd3-hierarchy';
 import {
   estimateTextWidth,
@@ -12,6 +14,7 @@ import {
   type Point,
 } from '@schemawerk/core';
 import { BRANCH_PALETTE, paletteColor, type Side } from './constants';
+import { IMAGE_GAP, nodeImage, type NodeImage } from './image';
 import {
   assignSides,
   buildTree,
@@ -41,6 +44,8 @@ export interface MindMapNodeData {
   readonly hiddenCount: number;
   /** Bredden der er reserveret til fold-indikatoren (0 hvis ikke foldet). */
   readonly badgeWidth: number;
+  /** Billedet over teksten, hvis noden har et. */
+  readonly image: NodeImage | null;
 }
 
 export interface MindMapEdgeData {
@@ -190,13 +195,24 @@ export function layoutMindMap(doc: DiagramDocument, options: LayoutOptions = {})
     const style = VARIANT_STYLES[variant];
     const lineHeight = lineHeightFor(style.font);
     const empty = node.text.length === 0;
-    const lines = empty ? [''] : wrapText(node.text, style.maxTextWidth, style.font, measure);
+    const image = nodeImage(doc, node);
+    // Et billede uden tekst får ingen placeholder; tekst og billede stables med et mellemrum.
+    const lines =
+      empty && !image
+        ? ['']
+        : empty
+          ? []
+          : wrapText(node.text, style.maxTextWidth, style.font, measure);
     const textWidth = Math.max(0, ...lines.map((l) => Math.ceil(measure(l, style.font))));
     const kids = childrenOf(tree, id);
     const collapsed = isCollapsed(node) && kids.length > 0;
     const badgeWidth = collapsed ? LAYOUT_GAPS.badge : 0;
-    const width = Math.max(style.minWidth, textWidth + 2 * style.paddingX + 2) + badgeWidth;
-    const height = lines.length * lineHeight + 2 * style.paddingY;
+    const imageWidth = image ? image.width + 2 * style.paddingX : 0;
+    const width =
+      Math.max(style.minWidth, textWidth + 2 * style.paddingX + 2, imageWidth) + badgeWidth;
+    const textHeight = lines.length * lineHeight;
+    const imageHeight = image ? image.height + (textHeight > 0 ? IMAGE_GAP : 0) : 0;
+    const height = imageHeight + textHeight + 2 * style.paddingY;
     sized.set(id, {
       id,
       width,
@@ -216,6 +232,7 @@ export function layoutMindMap(doc: DiagramDocument, options: LayoutOptions = {})
         collapsed,
         hiddenCount: collapsed ? descendants(tree, id).length : 0,
         badgeWidth,
+        image,
       },
     });
   }
