@@ -2,12 +2,20 @@
 import assert from 'node:assert/strict';
 import type { ChildProcess } from 'node:child_process';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { chooseFile, missingTools, Session, startDriver, waitFor, x11 } from './driver.ts';
+import {
+  chooseDirectory,
+  chooseFile,
+  missingTools,
+  Session,
+  startDriver,
+  waitFor,
+  x11,
+} from './driver.ts';
 
 /**
  * End-to-end-tests af den rigtige desktop-app (Tauri + WebKitGTK) via
@@ -370,5 +378,33 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       );
     });
     await waitFor('ændringsmærke efter fortryd', () => x11.name(main).startsWith('•'));
+  });
+  it('kodeimport: vælger en mappe med EF Core-kode og får et ER-diagram', async () => {
+    const project = join(DIR, 'shopcode');
+    cpSync(resolve(here, '../../../packages/code/fixtures/efcore'), project, { recursive: true });
+    // Det forrige trin efterlod et ændret dokument; markér det som gemt, så der ikke spørges.
+    await session.execute(
+      'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
+    );
+    await start('openCodeImport()');
+    const known = x11.windows(pid);
+    await session.click(await session.find('button', 'Choose folder…'));
+    await chooseDirectory(pid, known, project);
+    await session.find('[data-testid=code-summary]', 'Found 2 C# file(s)');
+    await session.execute(
+      "document.querySelectorAll('input[name=code-target]')[1].click(); return true;",
+    );
+    await waitFor('ER valgt', () =>
+      session.execute<boolean>(
+        "return document.querySelectorAll('input[name=code-target]')[1].checked",
+      ),
+    );
+    await session.click(await session.find('[role=dialog] button.dmx-primary', 'Import'));
+    const built = await waitFor('ER-diagram fra kode', async () => {
+      const s = await state();
+      return s.nodes.some((n) => n.type === 'er.entity' && n.text === 'Customers') ? s : null;
+    });
+    assert.equal(built.nodes.length, 5);
+    assert.equal(built.edges.length, 4);
   });
 });

@@ -199,3 +199,27 @@ export async function chooseFile(
   x11.key('Return');
   await waitFor('dialogen lukker', () => !x11.windows(pid).includes(dialog));
 }
+
+/**
+ * Som `chooseFile`, men til en mappe: stien skrives i placeringsfeltet, og Enter åbner mappen;
+ * står dialogen stadig, vælges mappen med endnu et Enter.
+ */
+export async function chooseDirectory(
+  pid: number,
+  known: readonly string[],
+  path: string,
+): Promise<void> {
+  const dialog = await waitFor('mappedialog', () =>
+    x11.windows(pid).find((w) => !known.includes(w)),
+  );
+  x11.activate(dialog);
+  await sleep(400);
+  x11.key('ctrl+l');
+  await sleep(150);
+  x11.type(`${path}/`);
+  await sleep(250);
+  x11.key('Return');
+  await sleep(600);
+  if (x11.windows(pid).includes(dialog)) x11.key('Return');
+  await waitFor('dialogen lukker', () => !x11.windows(pid).includes(dialog));
+}

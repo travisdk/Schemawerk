@@ -138,6 +138,14 @@ describe('MCP-serveren som rigtig proces', () => {
     expect(result.isError).toBe(true);
   });
 
+  it('den byggede kommando læser C# med de medfølgende grammatikker', () => {
+    const file = join(dir, 'fromcode.swerk');
+    const source = join(root, '..', '..', 'packages', 'code', 'fixtures', 'efcore');
+    execFileSync('node', [bundle, 'import', 'csharp', source, '--out', file, '--diagram', 'er']);
+    expect(opens(file)?.diagramType).toBe('er');
+    expect(existsSync(join(root, 'dist', 'wasm', 'tree-sitter-c_sharp.wasm'))).toBe(true);
+  });
+
   it('dist findes efter bygning', () => {
     expect(existsSync(bundle)).toBe(true);
   });

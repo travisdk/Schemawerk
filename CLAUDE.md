@@ -5,19 +5,26 @@ færdig. Seneste gennemgang: `docs/review-2026-11.md`.
 
 ## Arkitektur
 
-| Pakke                      | Ansvar                                                                                    |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `packages/core`            | Ren TypeScript: dokumentmodel, kommandoer, undo/redo, serialisering, `DiagramType`, i18n. |
-| `packages/uml-common`      | Fælles UML-grundlag: geometri, relationer, routing, fri placering, arrangering, Mermaid.  |
-| `packages/diagram-*`       | Én diagramtype pr. pakke; `src/` er ren logik, `src/react/` er komponenterne.             |
-| `packages/editor`          | React-editoren: lærred, værktøjslinje, tastatur, store og `PlatformServices`-interfacet.  |
-| `apps/web`, `apps/desktop` | Værter: registrerer diagramtyperne og leverer `PlatformServices` (browser / Tauri v2).    |
+| Pakke                      | Ansvar                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| `packages/core`            | Ren TypeScript: dokumentmodel, kommandoer, undo/redo, serialisering, `DiagramType`, i18n.         |
+| `packages/uml-common`      | Fælles UML-grundlag: geometri, relationer, routing, fri placering, arrangering, Mermaid.          |
+| `packages/diagram-*`       | Én diagramtype pr. pakke; `src/` er ren logik, `src/react/` er komponenterne.                     |
+| `packages/code`            | Kode ↔ diagram: C#/TypeScript (web-tree-sitter, wasm) til klasse- og ER-diagrammer inkl. EF Core. |
+| `packages/editor`          | React-editoren: lærred, værktøjslinje, tastatur, store og `PlatformServices`-interfacet.          |
+| `apps/web`, `apps/desktop` | Værter: registrerer diagramtyperne og leverer `PlatformServices` (browser / Tauri v2).            |
+| `apps/cli`                 | Kommandolinjen `schemawerk` og MCP-serveren; bruger diagramtyperne uden React og DOM.             |
 
 Diagramtyperne er `diagram-mindmap` og de frit placerede `diagram-uml-class`, `-usecase`,
 `-state`, `-activity`, `-sequence` og `diagram-er` (databaser i crow's foot med Mermaid,
 PlantUML og SQL). Den nyeste, `diagram-er`, følger den faste pakkeskabelon fra fase 4 i
 reviewet (`selection.ts`, `actions.ts`, `keyboard.ts`, `type.ts`, `arrange.ts`, én fil pr.
 React-komponent, én test pr. modul, eksplicitte exports) og er forbilledet for nye typer.
+
+`packages/code` er en forbruger af diagramtyperne (`diagram-uml-class`, `diagram-er`), ikke en
+diagramtype. Editoren kender kun kontrakterne i `core/src/code.ts` (`CodeImportService` m.fl.); værterne
+giver den implementeringen og wasm-filerne (`?url` i apps, `dist/wasm` i CLI'en) som separate
+registreringer, ikke som felter på `DiagramType`.
 
 Afhængighedsretning:
 

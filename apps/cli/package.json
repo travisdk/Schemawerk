@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
+    "@schemawerk/code": "workspace:*",
     "@schemawerk/core": "workspace:*",
     "@schemawerk/diagram-er": "workspace:*",
     "@schemawerk/diagram-mindmap": "workspace:*",
@@ -25,6 +26,9 @@
     "@schemawerk/diagram-uml-state": "workspace:*",
     "@schemawerk/diagram-uml-usecase": "workspace:*",
     "@schemawerk/uml-common": "workspace:*",
+    "tree-sitter-c-sharp": "0.24.0",
+    "tree-sitter-typescript": "0.23.2",
+    "web-tree-sitter": "0.27.2",
     "zod": "4.6.7"
   },
   "devDependencies": {

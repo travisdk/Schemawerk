@@ -89,6 +89,7 @@ function App() {
     <SchemawerkEditor
       registry={registry}
       examples={examples}
+      codeImport={() => import('./code-import').then((m) => m.loadCodeImportService())}
       platform={platform}
       about={ABOUT}
       {...(restored

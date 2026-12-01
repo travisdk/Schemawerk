@@ -115,6 +115,23 @@ export const da: Translation<typeof en> = {
   'about.licenses': 'Tredjepartslicenser',
   'about.licensesError': 'Tredjepartslicenserne kunne ikke indlæses.',
   'about.close': 'Luk',
+  'code.title': 'Importér kode som diagram',
+  'code.intro':
+    'Læs C#- eller TypeScript-kildekode og tegn den som klassediagram, eller en EF Core-model som ER-diagram.',
+  'code.menu': 'Kode (C#, TypeScript)…',
+  'code.chooseFolder': 'Vælg mappe…',
+  'code.chooseFiles': 'Vælg filer…',
+  'code.noFiles': 'Der blev ikke fundet C#- eller TypeScript-filer.',
+  'code.found': 'Fandt {csharp} C#-fil(er) og {typescript} TypeScript-fil(er).',
+  'code.languages': 'Sprog',
+  'code.folders': 'Mapper og filer',
+  'code.includePrivate': 'Tag private medlemmer med',
+  'code.diagram': 'Diagram',
+  'code.classDiagram': 'Klassediagram',
+  'code.erDiagram': 'ER-diagram (EF Core, C# med en DbContext)',
+  'code.warningsIntro':
+    'Diagrammet er oprettet. {count} ting kunne ikke læses eller blev sprunget over:',
+  'code.close': 'Luk',
   'import.title': 'Importér {format}',
   'import.markdownIntro':
     'Indsæt en indrykket liste. Hvert niveau af indrykning bliver et niveau i diagrammet.',

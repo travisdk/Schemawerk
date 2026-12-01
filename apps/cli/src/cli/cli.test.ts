@@ -1,9 +1,15 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it } from 'vitest';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 import { captureIo, tempDirFactory } from '../testing/helpers';
 import { run } from './run';
+
+const fixtures = join(__dirname, '..', '..', '..', '..', 'packages', 'code', 'fixtures');
 
 const tempDir = tempDirFactory();
 let dir: string;
@@ -185,5 +191,67 @@ describe('import og export', () => {
     expect(
       (await cli(['export', file, '--format', 'mermaid', '--out', join(dir, 'no', 'x.mmd')])).code,
     ).toBe(1);
+  });
+});
+
+describe('import af kode', () => {
+  it('importerer en C#-mappe som klassediagram', async () => {
+    const file = join(dir, 'code.swerk');
+    const r = await cli(['import', 'csharp', join(fixtures, 'csharp'), '--out', file]);
+    expect(r.code, r.err).toBe(0);
+    expect(r.err).toContain('Broken.cs');
+    const info = JSON.parse((await cli(['info', file, '--json'])).out);
+    expect(info.diagramType).toBe('uml-class');
+    expect(info.elements.map((e: { text: string }) => e.text)).toContain('Item');
+    expect((await cli(['validate', file])).code).toBe(0);
+  });
+
+  it('importerer TypeScript og blandet kode fra en enkelt fil', async () => {
+    const file = join(dir, 'ts.swerk');
+    const ts = join(fixtures, 'typescript', 'library.ts');
+    expect((await cli(['import', 'typescript', ts, '--out', file])).code).toBe(0);
+    expect(
+      (await cli(['import', 'code', join(fixtures, 'csharp', 'Domain.cs'), '--out', file])).code,
+    ).toBe(0);
+  });
+
+  it('EF Core: --diagram er giver et ER-diagram; uden DbContext en fejl', async () => {
+    const file = join(dir, 'er.swerk');
+    const r = await cli([
+      'import',
+      'csharp',
+      join(fixtures, 'efcore'),
+      '--out',
+      file,
+      '--diagram',
+      'er',
+    ]);
+    expect(r.code, r.err).toBe(0);
+    expect(JSON.parse((await cli(['info', file, '--json'])).out).diagramType).toBe('er');
+    const bad = await cli([
+      'import',
+      'csharp',
+      join(fixtures, 'csharp'),
+      '--out',
+      file,
+      '--diagram',
+      'er',
+    ]);
+    expect(bad.code).toBe(1);
+    expect(bad.err).toContain('DbContext');
+  });
+
+  it('--private tager private medlemmer med; fejl for ukendt sti, tom mappe og ukendt --diagram', async () => {
+    const file = join(dir, 'p.swerk');
+    const domain = join(fixtures, 'csharp', 'Domain.cs');
+    await cli(['import', 'csharp', domain, '--out', file, '--private']);
+    expect(JSON.stringify(JSON.parse((await cli(['info', file, '--json'])).out))).toContain('_pin');
+    expect((await cli(['import', 'csharp', join(dir, 'nope'), '--out', file])).err).toContain(
+      'not found',
+    );
+    expect((await cli(['import', 'csharp', dir, '--out', file])).err).toContain(
+      'No C# or TypeScript files',
+    );
+    expect((await cli(['import', 'csharp', domain, '--out', file, '--diagram', 'x'])).code).toBe(1);
   });
 });

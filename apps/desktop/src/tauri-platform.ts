@@ -3,6 +3,7 @@ import { ask, open, save } from '@tauri-apps/plugin-dialog';
 import { readTextFile, writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import type { FileFilter, PlatformServices } from '@schemawerk/editor';
 import { createFileWatcher } from './file-watch';
+import { pickSourceFiles } from './source-files';
 import { t } from './messages';
 
 function fileName(path: string): string {
@@ -26,6 +27,8 @@ export function createTauriPlatform(): PlatformServices {
   const watcher = createFileWatcher(readTextFile);
   return {
     kind: 'desktop',
+
+    openSourceFiles: pickSourceFiles,
 
     async openTextFile(filters) {
       const path = await open({
