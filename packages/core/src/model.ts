@@ -1,4 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import type { DocumentAssets } from './images';
+
 /** JSON-kompatible værdier, så dokumenter altid kan serialiseres tabsfrit. */
 export type JsonValue =
   string | number | boolean | null | readonly JsonValue[] | { readonly [key: string]: JsonValue };
@@ -38,10 +40,12 @@ export interface DiagramDocument {
   readonly edges: readonly DiagramEdge[];
   readonly styles: { readonly [elementId: string]: ElementStyle };
   readonly metadata: DocumentMetadata;
+  /** Billeder der bruges af elementerne (id → billede); se images.ts. */
+  readonly assets?: DocumentAssets;
 }
 
 /** Nuværende version af filformatet. Hæves ved inkompatible ændringer, med en migrering. */
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 export function findNode(doc: DiagramDocument, id: string): DiagramNode | undefined {
   return doc.nodes.find((n) => n.id === id);

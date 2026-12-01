@@ -1,6 +1,6 @@
 {
   "format": "schemawerk",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "example-project",
   "diagramType": "mindmap",
   "metadata": {

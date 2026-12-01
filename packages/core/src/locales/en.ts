@@ -33,4 +33,11 @@ export const en = {
   'file.tooNew':
     'The file was made with a newer version of Schemawerk (schema {version}); this version supports up to {supported}',
   'file.noMigration': 'No migration from version {version}',
+  'image.mustBeObject': 'The image must be an object',
+  'image.badMime': 'The image type is not supported',
+  'image.badSize': 'The image size is invalid',
+  'image.badData': 'The image data is not valid base64',
+  'image.tooLarge': 'The image is larger than 2 MB',
+  'image.hashMismatch': 'The image does not match its id (the file may be damaged)',
+  'image.notCleanSvg': 'The SVG has not been cleaned of scripts and external references',
 };
