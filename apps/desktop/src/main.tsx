@@ -102,13 +102,16 @@ const COMMANDS: Record<string, (api: EditorApi) => void> = {
 const PREFIXED: readonly [string, (api: EditorApi, id: string) => void][] = [
   ['new-', (api, id) => void api.newDocument(id)],
   ['import-', (api, id) => api.openImport(id)],
+  ['export-', (api, id) => void api.exportAs(`text:${id}`)],
   ['example-', (api, id) => void api.openExample(id)],
 ];
 
 function runMenuCommand(api: EditorApi, id: string): void {
+  // Faste id'er først (fx export-svg); ellers præfiks (fx import-<format>).
+  const command = COMMANDS[id];
+  if (command) return command(api);
   const prefixed = PREFIXED.find(([prefix]) => id.startsWith(prefix));
   if (prefixed) prefixed[1](api, id.slice(prefixed[0].length));
-  else COMMANDS[id]?.(api);
 }
 
 function App() {

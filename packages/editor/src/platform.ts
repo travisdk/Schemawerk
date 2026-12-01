@@ -7,6 +7,12 @@ export interface FileFilter {
 /** Uigennemsigtig reference til en fil (en FileSystemFileHandle på web, en sti på desktop). */
 export type FileRef = unknown;
 
+/** En binær fil (fx en zip) læst som bytes. */
+export interface BinaryFile {
+  readonly name: string;
+  readonly bytes: Uint8Array;
+}
+
 export interface OpenedFile {
   readonly name: string;
   readonly text: string;
@@ -43,6 +49,8 @@ export interface PlatformServices {
   readonly kind: 'web' | 'desktop' | 'test';
   /** Viser en åbn-dialog og læser filen som tekst. null hvis brugeren fortryder. */
   openTextFile(filters: readonly FileFilter[]): Promise<OpenedFile | null>;
+  /** Viser en åbn-dialog og læser filen som bytes (binære formater, fx XMind). null hvis fortrudt. */
+  openBinaryFile?(filters: readonly FileFilter[]): Promise<BinaryFile | null>;
   /** Gemmer tekst; viser en gem-dialog hvis der ikke er en reference. null hvis fortrudt. */
   saveTextFile(request: SaveRequest): Promise<SavedFile | null>;
   /** Gemmer en eksporteret fil (altid via dialog eller download). false hvis fortrudt. */

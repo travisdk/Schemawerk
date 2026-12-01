@@ -407,4 +407,53 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     assert.equal(built.nodes.length, 5);
     assert.equal(built.edges.length, 4);
   });
+  it('mind map-formater: FreeMind, OPML og XMind importeres fra fil, og mind map eksporteres til Mermaid', async () => {
+    const mindmapFixtures = resolve(here, '../../../packages/diagram-mindmap/fixtures');
+    // Dokumentet skal være gemt, så importen ikke spørger med en native bekræftelse.
+    const markSaved = () =>
+      session.execute(
+        "const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? 'x', s.fileRef); return true;",
+      );
+    const importFile = async (format: string, path: string, pick: string) => {
+      await markSaved();
+      await session.click(await session.find('button', 'Import'));
+      await session.click(await session.find('[role=menuitem]', format));
+      const known = x11.windows(pid);
+      await session.click(await session.find('[role=dialog] button', pick));
+      await chooseFile(pid, known, path, 'open');
+    };
+
+    await importFile('FreeMind', join(mindmapFixtures, 'freeplane-trip.mm'), 'From file…');
+    await session.click(await session.find('[role=dialog] button.dmx-primary', 'Import'));
+    const trip = await waitFor('FreeMind-dokument', async () => {
+      const s = await state();
+      return s.nodes.some((n) => n.text === 'Things to see') ? s : null;
+    });
+    assert.ok(trip.nodes.length >= 10);
+
+    await importFile('OPML', join(mindmapFixtures, 'opml-tool.opml'), 'From file…');
+    await session.click(await session.find('[role=dialog] button.dmx-primary', 'Import'));
+    await waitFor('OPML-dokument', async () => (await state()).title === 'Projektidéer');
+
+    // XMind: en zip med content.json, fra en midlertidig mappe (python3 pakker zip uden afhængigheder).
+    const xmindDir = join(DIR, 'xmind');
+    mkdirSync(xmindDir, { recursive: true });
+    cpSync(join(mindmapFixtures, 'xmind', 'content.json'), join(xmindDir, 'content.json'));
+    execFileSync('python3', ['-m', 'zipfile', '-c', join(DIR, 'plan.xmind'), 'content.json'], {
+      cwd: xmindDir,
+    });
+    await importFile('XMind', join(DIR, 'plan.xmind'), 'Choose file…');
+    await session.click(await session.find('[role=dialog] button.dmx-primary', 'Import'));
+    await waitFor('XMind-dokument', async () => (await state()).title === 'Forår');
+
+    const mmd = join(DIR, 'forår.mmd');
+    const known = x11.windows(pid);
+    await start("exportAs('text:mermaid-mindmap')");
+    await chooseFile(pid, known, mmd, 'save');
+    const text = await waitFor(
+      'Mermaid mindmap-fil',
+      () => existsSync(mmd) && readFileSync(mmd, 'utf8'),
+    );
+    assert.match(text, /^---\ntitle: Forår\n---\nmindmap\n/);
+  });
 });

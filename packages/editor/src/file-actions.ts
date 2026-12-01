@@ -12,7 +12,9 @@ import {
   type DiagramExample,
 } from '@schemawerk/core';
 import type { FileFilter, PlatformServices } from './platform';
-import { isDirty, type EditorStore } from './store';
+import type { EditorRegistry } from './types';
+import type { TextImport } from '@schemawerk/core';
+import { isDirty, type EditorActions, type EditorState, type EditorStore } from './store';
 import { t } from './messages';
 import { errorText } from './errors';
 
@@ -171,6 +173,22 @@ export async function saveDocument(
   }
 }
 
+/**
+ * Den importør der skal bruges: den valgte, medmindre teksten tydeligt er et andet af de kendte formater
+ * (fx Mermaid-mindmap indsat i en Markdown-import). Så genkendes indsat tekst automatisk.
+ */
+export function resolveTextImporter(
+  registry: EditorRegistry,
+  importerId: string,
+  text: string,
+): { importer: TextImport; detected: boolean } | null {
+  const all = registry.types.flatMap((type) => type.textImports ?? []);
+  const chosen = all.find((i) => i.id === importerId);
+  const match = all.find((i) => i.detect?.(text) === true);
+  if (match && match !== chosen) return { importer: match, detected: true };
+  return chosen ? { importer: chosen, detected: false } : null;
+}
+
 /** Opretter et nyt dokument fra tekst via en af diagramtypernes importører. */
 export async function importText(
   store: EditorStore,
@@ -180,22 +198,55 @@ export async function importText(
 ): Promise<boolean> {
   if (!(await confirmDiscard(store, platform))) return false;
   const state = store.getState();
-  for (const type of state.registry.types) {
-    const importer = type.textImports?.find((i) => i.id === importerId);
-    if (!importer) continue;
-    try {
-      const { document, warnings } = importResult(importer.import(text));
-      state.loadDocument(document, { name: null, ref: null, dirty: true });
-      if (warnings.length > 0)
-        state.notify(
-          'info',
-          t('notice.importWarnings', { count: warnings.length, first: warnings[0] ?? '' }),
-        );
-      return true;
-    } catch (error) {
-      state.notify('error', t('notice.importFailed', { message: errorText(error) }));
-      return false;
-    }
+  const resolved = resolveTextImporter(state.registry, importerId, text);
+  if (!resolved) return false;
+  try {
+    const { document, warnings } = importResult(resolved.importer.import(text));
+    return finishImport(
+      state,
+      document,
+      warnings,
+      resolved.detected ? resolved.importer.label : null,
+    );
+  } catch (error) {
+    state.notify('error', t('notice.importFailed', { message: errorText(error) }));
+    return false;
   }
-  return false;
+}
+
+/** Opretter et dokument fra bytes (binære formater) med det valgte ark. */
+export async function importBytes(
+  store: EditorStore,
+  platform: PlatformServices,
+  bytes: Uint8Array,
+  importer: TextImport,
+  sheet: number,
+): Promise<boolean> {
+  if (!(await confirmDiscard(store, platform))) return false;
+  const state = store.getState();
+  try {
+    const result = importer.importBytes?.(bytes, { sheet });
+    if (!result) return false;
+    const { document, warnings } = importResult(result);
+    return finishImport(state, document, warnings, null);
+  } catch (error) {
+    state.notify('error', t('notice.importFailed', { message: errorText(error) }));
+    return false;
+  }
+}
+
+function finishImport(
+  state: EditorState & EditorActions,
+  document: DiagramDocument,
+  warnings: readonly string[],
+  detectedAs: string | null,
+): boolean {
+  state.loadDocument(document, { name: null, ref: null, dirty: true });
+  if (detectedAs) state.notify('info', t('notice.importDetected', { format: detectedAs }));
+  if (warnings.length > 0)
+    state.notify(
+      'info',
+      t('notice.importWarnings', { count: warnings.length, first: warnings[0] ?? '' }),
+    );
+  return true;
 }
