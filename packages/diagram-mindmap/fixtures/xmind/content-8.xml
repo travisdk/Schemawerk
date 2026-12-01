@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xmap-content xmlns="urn:xmind:xmap:xmlns:content:2.0" xmlns:svg="http://www.w3.org/2000/svg" version="2.0">
+  <sheet id="sheet-a">
+    <title>Gammel plan</title>
+    <topic id="root">
+      <title>Bil</title>
+      <children>
+        <topics type="attached">
+          <topic id="a" branch="folded">
+            <title>Motor</title>
+            <children>
+              <topics type="attached">
+                <topic id="a1"><title>Olie</title></topic>
+                <topic id="a2"><title>Filter</title><notes><plain>Skift hver 10.000 km</plain></notes></topic>
+              </topics>
+            </children>
+          </topic>
+          <topic id="b"><title>Hjul</title></topic>
+        </topics>
+        <topics type="detached">
+          <topic id="f"><title>Ekstraudstyr</title></topic>
+        </topics>
+      </children>
+      <marker-refs><marker-ref marker-id="flag-red"/></marker-refs>
+    </topic>
+  </sheet>
+</xmap-content>

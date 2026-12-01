@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>Projektidéer</title>
+    <dateCreated>Tue, 01 Dec 2026 10:00:00 GMT</dateCreated>
+  </head>
+  <body>
+    <outline text="Projekt &amp; mål" _collapsed="true">
+      <outline text="Marked" _side="right" _color="ocean">
+        <outline text="Kunder" _note="Vigtigst af alt"/>
+        <outline text="Konkurrenter" url="https://example.invalid/konkurrence"/>
+      </outline>
+      <outline text="Team" _side="left" _color="clay">
+        <outline text="Udvikling"/>
+        <outline text="Design" _collapsed="true">
+          <outline text="Farver"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>
