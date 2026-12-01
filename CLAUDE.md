@@ -44,6 +44,23 @@ Afhængighedsretning:
 - Alle dokumentændringer går gennem kommandoer (`Command`) via storens `dispatch`, så undo/redo
   virker. Skriv aldrig direkte i dokumentet.
 
+## Filformat og billeder
+
+`.swerk` er JSON med `format: "schemawerk"` og `schemaVersion` (nu 3). Version 3 tilføjer sektionen
+`assets`: billeder nøglet på id (`img-` + 24 hex af SHA-256), med `mime`, `width`, `height`, `hash` og
+`data` (base64). Noder peger med `data.image` og `data.imageWidth`. Ved gem fjernes ubrugte billeder
+(`pruneAssets`), og `assets` skrives kun når der er billeder. Migrering fra version 2 ligger i
+`serialization.ts`.
+
+- Billedkoden ligger i `packages/core` (`images*.ts`, `svg-sanitize.ts`, `sha256.ts`); billedet læses og
+  valideres i `images-parse.ts`, og SVG renses både ved indlæsning og ved indsættelse.
+- Billeder ændres kun med kommandoerne `addImageCommand` og `setNodeImageCommand` (via `dispatch`), så
+  fortryd og gentag virker. Indsættelse og nedskalering i editoren er `image-insert.ts`.
+- Import af billedfiler går gennem `TextImport.references` og `TextImportOptions.resources`; eksport af
+  filer ved siden af teksten går gennem `TextExport.exportFiles`, og `exportWarnings` nævner det formatet
+  ikke kan vise. Værterne leverer filerne (`PlatformServices.readImportFiles`, `exportBundle`).
+- Nye billedfelter skal med i `describeDocument` (CLI og MCP) og må aldrig vise selve dataen.
+
 ## Kodekonventioner
 
 - Filer bør holdes under 250 linjer kode, uden tomme linjer og kommentarer. Funktioner og
