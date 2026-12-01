@@ -100,4 +100,15 @@ export const en = {
   'error.zipTooManyFiles': 'the archive contains too many files',
   'error.zipTooLarge': 'the unpacked size is too large',
   'error.zipBomb': 'a file expands far too much when unpacked (zip bomb)',
+  'command.resizeImage': 'Resize image',
+  'node.resizeImage': 'Drag to resize the image',
+  'command.setImage': 'Set image',
+  'command.removeImage': 'Remove image',
+  'image.remote': 'Image at an internet address was not loaded: {src}',
+  'image.missing': 'Image file not found: {src}',
+  'image.unreadable': 'Image could not be read: {src}',
+  'image.tooLarge': 'Image is larger than 2 MB and was left out: {src}',
+  'image.extra':
+    'Node has more than one image; only the first is used. {count} other image(s) left out.',
+  'export.imagesLeftOut': '{count} image(s) cannot be shown in {format} and were left out.',
 };

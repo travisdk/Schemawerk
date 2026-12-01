@@ -203,7 +203,7 @@ describe('filhandlinger via PlatformServices', () => {
     expect(saved?.filters[0]?.extensions).toEqual(['swerk']);
     expect(JSON.parse(saved?.text ?? '{}')).toMatchObject({
       format: 'schemawerk',
-      schemaVersion: 2,
+      schemaVersion: 3,
     });
     expect(store.getState().fileName).toBe('plan.swerk');
     expect(store.getState().notices.at(-1)?.message).toMatch(/new format as plan\.swerk/);

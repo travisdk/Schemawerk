@@ -180,4 +180,17 @@ export const da: Translation<typeof en> = {
   'import.chooseFile': 'Vælg fil…',
   'import.sheetLabel': 'Ark',
   'import.noFileApi': 'Denne platform kan ikke åbne binære filer.',
+  'image.badType': 'Filen er ikke et understøttet billede (PNG, JPEG, WebP, GIF eller SVG)',
+  'image.tooLargeAfter':
+    'Billedet er stadig større end 2 MB efter komprimering. Vælg et mindre billede.',
+  'image.selectNode': 'Vælg en node at sætte billedet på',
+  'image.failed': 'Billedet kunne ikke tilføjes: {message}',
+  'command.setImage': 'Sæt billede',
+  'command.removeImage': 'Fjern billede',
+  'toolbar.image': 'Billede',
+  'toolbar.imageTitle': 'Sæt et billede på det valgte emne (eller slip/indsæt et billede på det)',
+  'menu.addImage': 'Tilføj billede…',
+  'menu.replaceImage': 'Udskift billede…',
+  'menu.removeImage': 'Fjern billede',
+  'image.filter': 'Billeder',
 };

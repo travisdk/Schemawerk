@@ -2,7 +2,15 @@
 import assert from 'node:assert/strict';
 import type { ChildProcess } from 'node:child_process';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -251,7 +259,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       schemaVersion: number;
     };
     assert.equal(saved.format, 'schemawerk');
-    assert.equal(saved.schemaVersion, 2);
+    assert.equal(saved.schemaVersion, 3);
     assert.equal(readFileSync(legacyPath, 'utf8'), legacyText);
     await waitFor('filnavn .swerk', async () => (await state()).fileName === 'gammel.swerk');
   });
@@ -455,5 +463,75 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       () => existsSync(mmd) && readFileSync(mmd, 'utf8'),
     );
     assert.match(text, /^---\ntitle: Forår\n---\nmindmap\n/);
+  });
+  it('billede på en mind map-node: indsættes via udklipsholderen, fortrydes, gemmes, åbnes og eksporteres', async () => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="#3a7"/></svg>';
+    const hasImage = (s: { nodes: { data: Record<string, unknown> }[] }) =>
+      s.nodes.some((n) => n.data.image !== undefined);
+    const root = (await state()).nodes[0]?.text ?? '';
+    await session.click(await session.find('[data-testid="diagram-node"]', root));
+    await session.execute(
+      `const data = new DataTransfer();
+       data.items.add(new File([${JSON.stringify(svg)}], 'pic.svg', { type: 'image/svg+xml' }));
+       window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data }));
+       return true;`,
+    );
+    await waitFor('billede på noden', async () => (hasImage(await state()) ? true : null));
+    await start('undo()');
+    await waitFor('billedet fortrudt', async () => (hasImage(await state()) ? null : true));
+    await start('redo()');
+    await waitFor('billedet gendannet', async () => (hasImage(await state()) ? true : null));
+
+    const swerk = join(DIR, 'billede.swerk');
+    let known = x11.windows(pid);
+    await start('saveAs()');
+    await chooseFile(pid, known, swerk, 'save');
+    await waitFor(
+      'gemt med billede',
+      () => existsSync(swerk) && readFileSync(swerk, 'utf8').includes('"assets"'),
+    );
+
+    const svgOut = join(DIR, 'billede.svg');
+    known = x11.windows(pid);
+    await start("exportAs('svg')");
+    await chooseFile(pid, known, svgOut, 'save');
+    const svgText = await waitFor(
+      'SVG med billede',
+      () => existsSync(svgOut) && readFileSync(svgOut, 'utf8'),
+    );
+    assert.match(svgText, /<image href="data:image\/svg\+xml;base64,/);
+
+    const pngOut = join(DIR, 'billede.png');
+    known = x11.windows(pid);
+    await start("exportAs('png')");
+    await chooseFile(pid, known, pngOut, 'save');
+    const bytes = await waitFor(
+      'PNG med billede',
+      () => existsSync(pngOut) && readFileSync(pngOut),
+    );
+    assert.deepEqual([...bytes.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+
+    known = x11.windows(pid);
+    await start('open()');
+    await chooseFile(pid, known, swerk, 'open');
+    const reopened = await waitFor('genåbnet med billede', async () => {
+      const s = await state();
+      return hasImage(s) && s.fileName === 'billede.swerk' ? s : null;
+    });
+    assert.ok(hasImage(reopened));
+
+    // FreeMind-eksport: .mm-filen og en Images-mappe med billedet ved siden af den.
+    const mm = join(DIR, 'billede.mm');
+    known = x11.windows(pid);
+    await start("exportAs('text:freemind')");
+    await chooseFile(pid, known, mm, 'save');
+    const mmText = await waitFor(
+      '.mm med billede',
+      () => existsSync(mm) && readFileSync(mm, 'utf8'),
+    );
+    assert.match(mmText, /NAME="ExternalObject"/);
+    const [image] = readdirSync(join(DIR, 'Images'));
+    assert.match(image ?? '', /\.svg$/);
   });
 });

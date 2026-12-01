@@ -16,6 +16,8 @@ import {
   type ValidationIssue,
 } from './validation';
 import { t } from './messages';
+import { pruneAssets } from './images';
+import { parseAssets } from './images-parse';
 
 export const FILE_FORMAT = 'schemawerk';
 export const FILE_EXTENSION = 'swerk';
@@ -62,18 +64,24 @@ export const migrations: Readonly<Record<number, (raw: RawDocument) => RawDocume
   }),
   // Omdøbningen: format-feltet skifter fra det gamle produktnavn til schemawerk.
   1: (raw) => ({ ...raw, schemaVersion: 2, format: FILE_FORMAT }),
+  // Version 3 tilføjer billeder (assets); eksisterende filer har ingen, og får et tomt sæt.
+  2: (raw) => ({ ...raw, schemaVersion: 3 }),
 };
 
 export function serializeDocument(doc: DiagramDocument): string {
+  // Ubrugte billeder fjernes ved gem; ellers skrives sektionen kun når der er billeder.
+  const pruned = pruneAssets(doc);
+  const assets = pruned.assets ?? {};
   const file = {
     format: FILE_FORMAT,
-    schemaVersion: doc.schemaVersion,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     id: doc.id,
     diagramType: doc.diagramType,
     metadata: doc.metadata,
     nodes: doc.nodes,
     edges: doc.edges,
     styles: doc.styles,
+    ...(Object.keys(assets).length > 0 ? { assets } : {}),
   };
   return `${JSON.stringify(file, null, 2)}\n`;
 }
@@ -225,6 +233,7 @@ export function parseDocument(
       }
     }
   }
+  const assets = parseAssets(migrated.assets, issues);
   if (issues.length > 0) return { ok: false, errors: issues };
 
   const document: DiagramDocument = {
@@ -235,6 +244,7 @@ export function parseDocument(
     edges,
     styles,
     metadata,
+    ...(Object.keys(assets).length > 0 ? { assets } : {}),
   };
   const structural = validateStructure(document);
   if (structural.length > 0) return { ok: false, errors: structural };

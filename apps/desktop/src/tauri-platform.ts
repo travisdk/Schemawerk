@@ -5,6 +5,7 @@ import type { FileFilter, PlatformServices } from '@schemawerk/editor';
 import { createFileWatcher } from './file-watch';
 import { pickSourceFiles } from './source-files';
 import { saveFilesToDirectory } from './export-files';
+import { readImportFilesFromDisk, saveBundleToDisk } from './bundle-files';
 import { t } from './messages';
 
 function fileName(path: string): string {
@@ -32,6 +33,15 @@ export function createTauriPlatform(): PlatformServices {
 
     openSourceFiles: pickSourceFiles,
     saveFilesToDirectory,
+    readImportFiles: readImportFilesFromDisk,
+    async exportBundle(request) {
+      const chosen = await save({
+        defaultPath: request.suggestedName,
+        filters: dialogFilters(request.filters),
+      });
+      if (!chosen) return false;
+      return saveBundleToDisk(withExtension(chosen, request.filters), request);
+    },
 
     async openTextFile(filters) {
       const path = await open({

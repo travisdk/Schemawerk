@@ -6,7 +6,9 @@ import {
   type DiagramEdge,
   type DiagramNode,
   type ElementStyle,
+  type ImageAsset,
 } from '@schemawerk/core';
+import { nodeImage } from '../image';
 import { assignSides, buildTree, childrenOf, isCollapsed } from '../tree';
 import {
   BRANCH_EDGE,
@@ -32,6 +34,15 @@ export interface TopicSpec {
   readonly collapsed: boolean;
   /** Palet-id (fx "ocean"), eller null. */
   readonly color: string | null;
+  /** Billedet der vises i emnet, eller null. */
+  readonly image: ImageSpec | null;
+}
+
+/** Et billede i specen: id'et (fra indholdet), selve billedet og bredden i diagrammet. */
+export interface ImageSpec {
+  readonly id: string;
+  readonly asset: ImageAsset;
+  readonly width: number;
 }
 
 export interface MindMapSpec {
@@ -47,12 +58,15 @@ export function specOf(doc: DiagramDocument): MindMapSpec {
     const node = tree.nodes.get(id);
     const style = doc.styles[id] as ElementStyle | undefined;
     const color = typeof style?.color === 'string' ? style.color : null;
+    const image = nodeImage(doc, node);
+    const asset = image ? doc.assets?.[image.id] : undefined;
     return {
       text: node?.text ?? '',
       children: childrenOf(tree, id).map((c) => build(c, depth + 1)),
       side: depth === 1 ? (sides.get(id) ?? null) : null,
       collapsed: isCollapsed(node),
       color: paletteColor(color) ? color : null,
+      image: image && asset ? { id: image.id, asset, width: image.width } : null,
     };
   };
   const root = build(tree.rootId, 0);
@@ -67,10 +81,16 @@ export function specToDocument(
   const nodes: DiagramNode[] = [];
   const edges: DiagramEdge[] = [];
   const styles: Record<string, ElementStyle> = {};
+  const assets: Record<string, ImageAsset> = {};
   const visit = (topic: TopicSpec, id: string, depth: number) => {
     const data: Record<string, unknown> = {};
     if (depth === 1 && topic.side) data.side = topic.side;
     if (topic.collapsed) data.collapsed = true;
+    if (topic.image) {
+      data.image = topic.image.id;
+      data.imageWidth = topic.image.width;
+      assets[topic.image.id] = topic.image.asset;
+    }
     nodes.push({
       id,
       type: depth === 0 ? ROOT_NODE : TOPIC_NODE,
@@ -93,7 +113,7 @@ export function specToDocument(
     nodes,
     edges,
   });
-  return { ...doc, styles };
+  return Object.keys(assets).length > 0 ? { ...doc, styles, assets } : { ...doc, styles };
 }
 
 /** Teksten en node må have: én linje med normaliseret mellemrum. */
@@ -111,3 +131,18 @@ export function describeSpec(spec: TopicSpec, depth = 0): string[] {
 }
 
 export type { DiagramDocument, DiagramNode };
+
+/** Antal billeder i dokumentet (til advarsler i formater der ikke kan vise dem). */
+export function countImages(doc: DiagramDocument): number {
+  return specOf(doc).root ? imagesIn(specOf(doc).root) : 0;
+}
+
+function imagesIn(topic: TopicSpec): number {
+  return (topic.image ? 1 : 0) + topic.children.reduce((n, c) => n + imagesIn(c), 0);
+}
+
+/** Advarsel om billeder der ikke kan eksporteres til formatet, eller ingen advarsel. */
+export function imagesLeftOutWarning(doc: DiagramDocument, format: string): string[] {
+  const count = countImages(doc);
+  return count > 0 ? [t('export.imagesLeftOut', { count, format })] : [];
+}

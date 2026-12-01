@@ -1,14 +1,25 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CSSProperties } from 'react';
 import { cssFont } from '@schemawerk/core';
-import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
+import { NodeTextEditor, useAssetUrl, type DiagramNodeProps } from '@schemawerk/editor';
 import { paletteColor } from '../constants';
 import { mindMapNodeData } from '../layout';
+import { IMAGE_GAP } from '../image';
+import { ImageHandle } from './ImageHandle';
 import { t } from '../messages';
 
 export function branchColorValue(colorId: string | null): string {
   const color = paletteColor(colorId);
   return color ? `light-dark(${color.light}, ${color.dark})` : 'var(--dmx-muted)';
+}
+
+/** Nodens billede over teksten; URL'en hentes fra dokumentets billeder. */
+function NodeImage({ id, width, height }: { id: string; width: number; height: number }) {
+  const url = useAssetUrl(id);
+  if (!url) return null;
+  return (
+    <img className="mm-image" src={url} alt="" draggable={false} width={width} height={height} />
+  );
 }
 
 export function MindMapNode(props: DiagramNodeProps) {
@@ -38,9 +49,19 @@ export function MindMapNode(props: DiagramNodeProps) {
       data-variant={d.variant}
       data-collapsed={d.collapsed ? 'true' : undefined}
     >
+      {d.image && (
+        <div className="mm-image-box" style={{ top: d.paddingY, height: d.image.height }}>
+          <div className="mm-image-wrap" style={{ width: d.image.width, height: d.image.height }}>
+            <NodeImage id={d.image.id} width={d.image.width} height={d.image.height} />
+            {selected && <ImageHandle layout={layout} onResize={props.onResize} />}
+          </div>
+        </div>
+      )}
       <div
         className="mm-text"
         style={{
+          // Teksten starter under billedet (layoutet regner med samme afstand).
+          top: d.image ? d.image.height + (d.empty ? 0 : IMAGE_GAP) : 0,
           left: textInset.left,
           right: textInset.right,
           padding: `${d.paddingY}px ${d.paddingX}px`,
@@ -49,7 +70,7 @@ export function MindMapNode(props: DiagramNodeProps) {
           textAlign: d.variant === 'leaf' ? 'left' : 'center',
         }}
       >
-        {d.empty ? (
+        {d.empty && d.image ? null : d.empty ? (
           <div className="mm-placeholder">…</div>
         ) : (
           d.lines.map((line, i) => (

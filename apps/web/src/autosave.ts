@@ -6,23 +6,109 @@ import {
   type DiagramTypeRegistry,
 } from '@schemawerk/core';
 
+/**
+ * Autosave af det åbne dokument. Gemmes i IndexedDB, så store dokumenter med billeder kan gemmes (localStorage
+ * har en lille kvote). Et autosave fra localStorage (også fra før omdøbningen) flyttes automatisk over og ryddes.
+ */
+
 export const AUTOSAVE_KEY = 'schemawerk.autosave.v1';
 /** Nøglen fra før omdøbningen; et dokument dér flyttes til den nye nøgle. */
 export const LEGACY_AUTOSAVE_KEY = 'diagrammix.autosave.v1';
+const DB_NAME = 'schemawerk';
+const STORE = 'autosave';
+const RECORD = 'current';
+
+/** Hvor autosave gemmes: en enkel nøgle/værdi-lagring (IndexedDB i appen, en hukommelsesbaseret i tests). */
+export interface AutosaveBackend {
+  get(): Promise<string | null>;
+  set(value: string): Promise<void>;
+  remove(): Promise<void>;
+}
+
+interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+/** IndexedDB-lagringen. `factory` kan erstattes i tests (fake-indexeddb). */
+export function indexedDbBackend(factory: IDBFactory = indexedDB): AutosaveBackend {
+  // Forbindelsen åbnes én gang og genbruges. Så starter en skrivning ved pagehide straks (samme opgave), i
+  // stedet for først efter en åbning, som browseren kan nå at afbryde ved lukning af fanen.
+  let connection: Promise<IDBDatabase> | null = null;
+  const open = () => {
+    connection ??= new Promise<IDBDatabase>((resolve, reject) => {
+      const request = factory.open(DB_NAME, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore(STORE);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => {
+        connection = null;
+        reject(request.error);
+      };
+    });
+    return connection;
+  };
+  const run = async <T>(
+    mode: IDBTransactionMode,
+    action: (store: IDBObjectStore) => IDBRequest<T>,
+  ): Promise<T> => {
+    const db = await open();
+    return new Promise<T>((resolve, reject) => {
+      const tx = db.transaction(STORE, mode);
+      const request = action(tx.objectStore(STORE));
+      tx.oncomplete = () => resolve(request.result);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  };
+  return {
+    async get() {
+      const value = await run<unknown>('readonly', (s) => s.get(RECORD));
+      return typeof value === 'string' ? value : null;
+    },
+    async set(value) {
+      await run('readwrite', (s) => s.put(value, RECORD));
+    },
+    async remove() {
+      await run('readwrite', (s) => s.delete(RECORD));
+    },
+  };
+}
+
+/** En lagring i en localStorage-nøgle (bruges kun til at flytte det gamle autosave over). */
+export function localStorageBackend(storage: StorageLike, key = AUTOSAVE_KEY): AutosaveBackend {
+  return {
+    async get() {
+      return storage.getItem(key);
+    },
+    async set(value) {
+      storage.setItem(key, value);
+    },
+    async remove() {
+      storage.removeItem(key);
+    },
+  };
+}
 
 /**
- * Flytter et autosave fra den gamle nøgle til den nye, så intet går tabt ved
- * omdøbningen. Findes der allerede et under den nye nøgle, vinder det, og det
- * gamle fjernes.
+ * Flytter et autosave fra localStorage (den gamle eller den nye nøgle) over i IndexedDB og rydder localStorage.
+ * Findes der allerede et i IndexedDB, vinder det. Fejl ignoreres: der er intet at flytte, eller lageret er blokeret.
  */
-export function migrateLegacyAutosave(storage: Storage = localStorage): void {
+export async function migrateLocalStorage(
+  target: AutosaveBackend,
+  storage: StorageLike,
+): Promise<void> {
   try {
     const legacy = storage.getItem(LEGACY_AUTOSAVE_KEY);
-    if (legacy === null) return;
-    if (storage.getItem(AUTOSAVE_KEY) === null) storage.setItem(AUTOSAVE_KEY, legacy);
-    storage.removeItem(LEGACY_AUTOSAVE_KEY);
+    const current = storage.getItem(AUTOSAVE_KEY);
+    const value = current ?? legacy;
+    if (value !== null && (await target.get()) === null) await target.set(value);
+    if (value !== null) {
+      storage.removeItem(AUTOSAVE_KEY);
+      storage.removeItem(LEGACY_AUTOSAVE_KEY);
+    }
   } catch {
-    // Blokeret lager: intet at flytte.
+    // Blokeret lager eller IndexedDB: intet at flytte.
   }
 }
 
@@ -39,13 +125,15 @@ export interface Restored {
   readonly dirty: boolean;
 }
 
-export function loadAutosave(
+/** Henter det gemte dokument; først flyttes et eventuelt localStorage-autosave over. Intet gemt giver null. */
+export async function loadAutosave(
   registry: DiagramTypeRegistry<unknown, unknown>,
-  storage: Storage = localStorage,
-): Restored | null {
-  migrateLegacyAutosave(storage);
+  backend: AutosaveBackend,
+  storage?: StorageLike,
+): Promise<Restored | null> {
+  if (storage) await migrateLocalStorage(backend, storage);
   try {
-    const raw = storage.getItem(AUTOSAVE_KEY);
+    const raw = await backend.get();
     if (!raw) return null;
     const record = JSON.parse(raw) as Partial<AutosaveRecord>;
     if (typeof record.document !== 'string') return null;
@@ -74,16 +162,24 @@ export interface AutosaverOptions {
   readonly maxWait?: number;
   /** Serialiseringen (kan erstattes i tests). */
   readonly serialize?: (doc: DiagramDocument) => string;
+  /**
+   * Kaldes når et autosave ikke kunne gemmes. `quota` betyder at lageret er fuldt; dokumentet er stadig åbent,
+   * og intet går tabt, men det bør gemmes til en fil.
+   */
+  readonly onError?: (reason: 'quota' | 'failed') => void;
 }
 
+const isQuota = (error: unknown) =>
+  error instanceof DOMException &&
+  (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+
 /**
- * Gemmer løbende det åbne dokument i localStorage. Ændringer samles: der
- * gemmes, når der har været ro i `delay` ms, dog senest efter `maxWait` ms.
- * Dokumentet serialiseres først, når der faktisk gemmes, ikke ved hver ændring.
- * `flush` gemmer straks (fx når fanen lukkes eller skjules).
+ * Gemmer løbende det åbne dokument. Ændringer samles: der gemmes, når der har været ro i `delay` ms, dog senest
+ * efter `maxWait` ms. Dokumentet serialiseres først, når der faktisk gemmes. `flush` gemmer straks (fx når fanen
+ * lukkes eller skjules).
  */
-export function createAutosaver(storage: Storage = localStorage, options: AutosaverOptions = {}) {
-  const { delay = 1000, maxWait = 5000, serialize = serializeDocument } = options;
+export function createAutosaver(backend: AutosaveBackend, options: AutosaverOptions = {}) {
+  const { delay = 1000, maxWait = 5000, serialize = serializeDocument, onError } = options;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let firstPending = 0;
   let pending: Pending | null = null;
@@ -91,21 +187,23 @@ export function createAutosaver(storage: Storage = localStorage, options: Autosa
     if (timer) clearTimeout(timer);
     timer = null;
   };
-  const flush = () => {
+  const flush = async () => {
     stop();
-    if (!pending) return;
+    const current = pending;
+    if (!current) return;
+    pending = null;
     try {
       const record: AutosaveRecord = {
-        document: serialize(pending.doc),
-        fileName: pending.fileName,
-        dirty: pending.dirty,
+        document: serialize(current.doc),
+        fileName: current.fileName,
+        dirty: current.dirty,
         savedAt: new Date().toISOString(),
       };
-      storage.setItem(AUTOSAVE_KEY, JSON.stringify(record));
-    } catch {
-      // Fuldt eller blokeret lager: autosave er en bekvemmelighed, ikke kritisk.
+      await backend.set(JSON.stringify(record));
+    } catch (error) {
+      // Autosave er en bekvemmelighed: det åbne dokument er intakt i editoren.
+      onError?.(isQuota(error) ? 'quota' : 'failed');
     }
-    pending = null;
   };
   return {
     schedule(doc: DiagramDocument, fileName: string | null, dirty: boolean) {
@@ -113,15 +211,18 @@ export function createAutosaver(storage: Storage = localStorage, options: Autosa
       if (!pending) firstPending = now;
       pending = { doc, fileName, dirty };
       stop();
-      timer = setTimeout(flush, Math.max(0, Math.min(delay, firstPending + maxWait - now)));
+      timer = setTimeout(
+        () => void flush(),
+        Math.max(0, Math.min(delay, firstPending + maxWait - now)),
+      );
     },
     flush,
     /** Glemmer det gemte dokument (og et ventende), fx når brugeren lukker det via Startside. */
-    clear() {
+    async clear() {
       stop();
       pending = null;
       try {
-        storage.removeItem(AUTOSAVE_KEY);
+        await backend.remove();
       } catch {
         // Blokeret lager: intet at rydde.
       }

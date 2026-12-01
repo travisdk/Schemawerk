@@ -10,6 +10,7 @@ import {
   openApp,
   outline,
   useFallbackFileApi,
+  readAutosave,
 } from './helpers';
 
 async function downloadVia(page: Page, action: () => Promise<void>) {
@@ -35,7 +36,7 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     expect(saved.name).toBe('Projekt.swerk');
     const json = JSON.parse(saved.content.toString('utf8'));
     expect(json.format).toBe('schemawerk');
-    expect(json.schemaVersion).toBe(2);
+    expect(json.schemaVersion).toBe(3);
     expect(json.diagramType).toBe('mindmap');
     await expect(page.getByTestId('document-title')).toHaveText('Projekt.swerk');
     await expect(page.getByLabel('Unsaved changes')).toHaveCount(0);
@@ -99,7 +100,7 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     const saved = await downloadVia(page, () => page.keyboard.press('Control+s'));
     expect(saved.name).toBe('gammel-plan.swerk');
     const json = JSON.parse(saved.content.toString('utf8'));
-    expect(json).toMatchObject({ format: 'schemawerk', schemaVersion: 2, diagramType: 'mindmap' });
+    expect(json).toMatchObject({ format: 'schemawerk', schemaVersion: 3, diagramType: 'mindmap' });
     await expect(page.getByTestId('document-title')).toHaveText('gammel-plan.swerk');
     await expect(page.getByRole('status')).toContainText('new format as gammel-plan.swerk');
   });
@@ -205,7 +206,8 @@ test('autosave gendanner dokumentet efter genindlæsning', async ({ page }) => {
   await page.keyboard.press('Enter');
   const expected = SAMPLE.replace('- C\n', '- Gemt automatisk\n');
   await expectOutline(page, expected);
-  await page.waitForTimeout(600);
+  // Autosave er debounced og skriver til IndexedDB; vent på at det er der, før der genindlæses.
+  await expect.poll(() => readAutosave(page)).toContain('Gemt automatisk');
   await page.reload();
   await expect(node(page, 'Gemt automatisk')).toBeVisible();
   await expectOutline(page, expected);

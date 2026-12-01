@@ -3,9 +3,14 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { documentTools } from './tools-document';
 import { editTools } from './tools-edit';
+import { imageTools } from './tools-image';
 import { asText, errorText, type Tool } from './tool';
 
-export const allTools: readonly Tool[] = [...documentTools, ...editTools] as readonly Tool[];
+export const allTools: readonly Tool[] = [
+  ...documentTools,
+  ...editTools,
+  ...imageTools,
+] as readonly Tool[];
 
 /** Kører et værktøj og pakker svaret; fejl bliver til isError med en forklarende tekst. */
 export function callTool(tool: Tool, args: unknown): { text: string; isError: boolean } {

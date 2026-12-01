@@ -90,11 +90,11 @@ describe('serialisering', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.migratedFrom).toBe(1);
-    expect(result.document.schemaVersion).toBe(2);
+    expect(result.document.schemaVersion).toBe(3);
     expect(result.document.nodes).toEqual(sampleDoc().nodes);
     // Gemmes i det nye format.
     const saved = JSON.parse(serializeDocument(result.document));
-    expect(saved).toMatchObject({ format: 'schemawerk', schemaVersion: 2 });
+    expect(saved).toMatchObject({ format: 'schemawerk', schemaVersion: 3 });
   });
 
   it('det gamle format-felt accepteres kun i de gamle versioner', () => {

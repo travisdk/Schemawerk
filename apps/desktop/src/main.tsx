@@ -41,6 +41,8 @@ declare global {
 }
 
 const ABOUT = { version: __APP_VERSION__ };
+/** Diagramtyper der kan have billeder (mind map i denne version). */
+const IMAGE_TYPES = ['mindmap'];
 
 const registry = createRegistry([
   mindMapDiagramType,
@@ -84,6 +86,7 @@ const COMMANDS: Record<string, (api: EditorApi) => void> = {
   open: (api) => void api.open(),
   save: (api) => void api.save(),
   'save-as': (api) => void api.saveAs(),
+  'insert-image': (api) => api.insertImage(),
   'export-svg': (api) => void api.exportAs('svg'),
   'export-png': (api) => void api.exportAs('png'),
   // Den aktuelle types første tekstformat (Markdown for mind map, PlantUML/Mermaid for UML).
@@ -169,6 +172,7 @@ function App() {
     <SchemawerkEditor
       registry={registry}
       examples={examples}
+      imageDiagramTypes={IMAGE_TYPES}
       codeImport={() => import('./code-import').then((m) => m.loadCodeImportService())}
       codeExport={() => import('./code-export').then((m) => m.loadCodeExportService())}
       platform={platform}

@@ -16,7 +16,7 @@ describe('billeder tælles som billeder (ikke som hooks)', () => {
     const r = fromFreeMind(
       '<map version="freeplane 1.12.1"><node TEXT="A"><hook URI="Images/x.png" SIZE="0.4" NAME="ExternalObject"/></node></map>',
     );
-    expect(warnings(r)).toBe('Left out 1 thing(s) that the mind map cannot show: 1 image(s).');
+    expect(warnings(r)).toContain('Image file not found: Images/x.png');
   });
 
   it('FreeMind: <img> i richcontent er et billede, også når det ligger i en note', () => {
@@ -24,7 +24,7 @@ describe('billeder tælles som billeder (ikke som hooks)', () => {
       '<map version="freeplane 1.12.1"><node TEXT="A"><richcontent TYPE="NODE"><html><body><p>Tekst</p><img src="a.png"/></body></html></richcontent></node></map>',
     );
     expect(r.document.nodes[1]?.text ?? r.document.nodes[0]?.text).toBe('A');
-    expect(warnings(r)).toBe('Left out 1 thing(s) that the mind map cannot show: 1 image(s).');
+    expect(warnings(r)).toContain('Image file not found: a.png');
   });
 
   it('andre hooks (fx formler) tælles stadig som hook', () => {
@@ -54,11 +54,11 @@ describe('billeder tælles som billeder (ikke som hooks)', () => {
       },
     ]);
     const r = fromXmind(zipSync({ 'content.json': strToU8(json) }));
-    expect(warnings(r)).toBe('Left out 1 thing(s) that the mind map cannot show: 1 image(s).');
+    expect(warnings(r)).toContain('Image file not found: resources/a.png');
     const xml =
-      '<?xml version="1.0"?><xmap-content><sheet><topic><title>R</title><children><topics type="attached"><topic><title>B</title><xhtml:img src="xap:x.png"/></topic></topics></children></topic></sheet></xmap-content>';
+      '<?xml version="1.0"?><xmap-content><sheet><topic><title>R</title><children><topics type="attached"><topic><title>B</title><xhtml:img src="xap:resources/x.png"/></topic></topics></children></topic></sheet></xmap-content>';
     const r2 = fromXmind(zipSync({ 'content.xml': strToU8(xml) }));
-    expect(warnings(r2)).toBe('Left out 1 thing(s) that the mind map cannot show: 1 image(s).');
+    expect(warnings(r2)).toContain('Image file not found: resources/x.png');
   });
 });
 

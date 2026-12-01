@@ -193,4 +193,17 @@ export const en = {
   'import.chooseFile': 'Choose file…',
   'import.sheetLabel': 'Sheet',
   'import.noFileApi': 'This platform cannot open binary files.',
+  'image.badType': 'The file is not a supported image (PNG, JPEG, WebP, GIF or SVG)',
+  'image.tooLargeAfter':
+    'The image is still larger than 2 MB after compression. Choose a smaller image.',
+  'image.selectNode': 'Select a node to put the image on',
+  'image.failed': 'The image could not be added: {message}',
+  'command.setImage': 'Set image',
+  'command.removeImage': 'Remove image',
+  'toolbar.image': 'Image',
+  'toolbar.imageTitle': 'Add an image to the selected topic (or drop/paste an image onto it)',
+  'menu.addImage': 'Add image…',
+  'menu.replaceImage': 'Replace image…',
+  'menu.removeImage': 'Remove image',
+  'image.filter': 'Images',
 };

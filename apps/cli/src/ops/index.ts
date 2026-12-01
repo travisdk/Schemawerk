@@ -6,3 +6,5 @@ export * from './relations';
 export * from './describe';
 export * from './convert';
 export * from './resolve';
+export * from './images';
+export * from './resources';

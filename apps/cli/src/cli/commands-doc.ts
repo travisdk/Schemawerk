@@ -81,6 +81,13 @@ const typesCommand: Command = {
   },
 };
 
+/** Samlet størrelse af billederne, fx " (1.2 MB)"; tom når der ingen billeder er. */
+function imagesTotal(images: readonly { bytes: number }[]): string {
+  if (images.length === 0) return '';
+  const total = images.reduce((sum, i) => sum + i.bytes, 0);
+  return ` (${total < 1_000_000 ? `${Math.round(total / 1000)} kB` : `${(total / 1_000_000).toFixed(1)} MB`})`;
+}
+
 const infoCommand: Command = {
   name: 'info',
   summary: 'Show a summary of a document',
@@ -98,6 +105,7 @@ const infoCommand: Command = {
     io.out(line(`Type:      ${typeById(doc.diagramType).displayName} (${d.diagramType})`));
     io.out(line(`Elements:  ${d.counts.elements}`));
     io.out(line(`Relations: ${d.counts.relations}`));
+    io.out(line(`Images:    ${d.counts.images}${imagesTotal(d.images)}`));
     io.out(line(`Modified:  ${doc.metadata.modifiedAt}`));
     const errors = issues.filter((i) => i.severity === 'error').length;
     io.out(line(`Issues:    ${errors} error(s), ${issues.length - errors} warning(s)`));

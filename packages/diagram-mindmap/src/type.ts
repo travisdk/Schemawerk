@@ -1,5 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+// Over 250 linjer bevidst: mind map-typen samler kommandoer, handlinger og tastatur på ét sted efter skabelonen
+// (eksplicitte exports); billedhandlingerne hører til samme objekt.
 import {
+  setNodeData,
   createDocument,
   createId,
   type DiagramAction,
@@ -19,6 +22,7 @@ import {
   toggleCollapse,
 } from './commands';
 import { BRANCH_PALETTE, MINDMAP_TYPE_ID, ROOT_NODE, TOPIC_NODE } from './constants';
+import { clampImageWidth, nodeImage } from './image';
 import { layoutMindMap, mindMapNodeData } from './layout';
 import { fromMarkdownOutline, parseOutline, toMarkdownOutline } from './markdown';
 import { navigate, selectionAfterDelete, type Direction } from './navigation';
@@ -27,7 +31,8 @@ import { findRootId } from './tree';
 import { validateMindMap } from './validate';
 import { t } from './messages';
 import { firstContentLine } from './formats/detect';
-import { fromFreeMind, toFreeMind } from './formats/freemind';
+import { freeMindReferences, fromFreeMind, toFreeMind, toFreeMindBundle } from './formats/freemind';
+import { imagesLeftOutWarning } from './formats/spec';
 import { fromOpml, toOpml } from './formats/opml';
 import { fromMermaidMindmap, toMermaidMindmap } from './formats/mermaid-mindmap';
 import { fromPlantUmlMindmap, toPlantUmlMindmap } from './formats/plantuml-mindmap';
@@ -190,6 +195,16 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
       const result = insertOutline(ctx.doc, parent, parseOutline(text));
       return result ? { command: result.command, select: result.nodeIds[0] ?? parent } : null;
     },
+    // Billedets bredde ændres med hjørnehåndtaget; højden følger billedets forhold.
+    resizeNode(ctx, nodeId, bounds) {
+      const node = ctx.doc.nodes.find((n) => n.id === nodeId);
+      const current = ctx.layout.nodes.get(nodeId);
+      const image = nodeImage(ctx.doc, node);
+      if (!node || !current || !image) return null;
+      const width = clampImageWidth(image.width + (bounds.width - current.width));
+      if (width === image.width) return null;
+      return { command: setNodeData(nodeId, 'imageWidth', width, t('command.resizeImage')) };
+    },
     colorChoices: BRANCH_PALETTE,
     currentColor(ctx) {
       if (!ctx.selection) return null;
@@ -211,6 +226,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         extension: 'md',
         mimeType: 'text/markdown',
         export: toMarkdownOutline,
+        exportWarnings: (doc) => imagesLeftOutWarning(doc, t('format.markdownOutline')),
       },
       {
         id: 'freemind',
@@ -218,6 +234,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         extension: 'mm',
         mimeType: 'application/x-freemind',
         export: toFreeMind,
+        exportFiles: toFreeMindBundle,
       },
       {
         id: 'opml',
@@ -225,6 +242,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         extension: 'opml',
         mimeType: 'text/x-opml',
         export: toOpml,
+        exportWarnings: (doc) => imagesLeftOutWarning(doc, t('format.opml')),
       },
       {
         id: 'mermaid-mindmap',
@@ -232,6 +250,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         extension: 'mmd',
         mimeType: 'text/plain',
         export: toMermaidMindmap,
+        exportWarnings: (doc) => imagesLeftOutWarning(doc, t('format.mermaidMindmap')),
       },
       {
         id: 'plantuml-mindmap',
@@ -239,6 +258,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         extension: 'puml',
         mimeType: 'text/plain',
         export: toPlantUmlMindmap,
+        exportWarnings: (doc) => imagesLeftOutWarning(doc, t('format.plantumlMindmap')),
       },
     ],
     textImports: [
@@ -255,6 +275,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         extensions: ['mm'],
         placeholder: t('import.freemindPlaceholder'),
         detect: (text) => /<map[\s>]/.test(text) && /<node[\s>]/.test(text),
+        references: freeMindReferences,
         import: fromFreeMind,
       },
       {

@@ -99,3 +99,17 @@ export function countElements(node: unknown, name: string, skip?: string): numbe
   }
   return count;
 }
+
+/** Alle elementer med navnet `name` i hele træet under node, i dokumentrækkefølge. */
+export function findNamed(node: unknown, name: string): XmlNode[] {
+  if (!node || typeof node !== 'object') return [];
+  const found: XmlNode[] = [];
+  for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
+    if (key.startsWith('@_')) continue;
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (key === name && item && typeof item === 'object') found.push(item as XmlNode);
+      found.push(...findNamed(item, name));
+    }
+  }
+  return found;
+}

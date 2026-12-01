@@ -44,16 +44,48 @@ tilføjes uden at ændre kernen eller editoren.
 | PlantUML `@startmindmap` |   ✓    |    ✓    | `*`-niveauer, `+`/`-` for højre/venstre, `#`-overskrifter, `[#farve]`, `[collapsed]`        |
 | XMind (`.xmind`)         |   ✓    |    –    | Nyt format (content.json) og XMind 8 (content.xml); flere ark vælges                        |
 
-Ikke alt kan vises. Noter, links, ikoner, billeder, relationer på tværs, rammer, opsummeringer og
-flydende emner springes over, og importen siger hvad der blev udeladt og hvor mange.
+Ikke alt kan vises. Noter, links, ikoner, relationer på tværs, rammer, opsummeringer og flydende
+emner springes over, og importen siger hvad der blev udeladt og hvor mange.
+
+### Billeder i mind map
+
+- Hvert emne kan have **ét billede**, der vises over teksten. Indsæt det ved at indsætte (`Ctrl+V`)
+  et billede, trække et billede ind på emnet, vælge «Indsæt billede» i værktøjslinjen eller i
+  højreklikmenuen. Billedet kan udskiftes eller fjernes der samme sted.
+- Hjørnehåndtaget skalerer billedet med bevaret sideforhold; layoutet tager højden med. Fortryd og
+  gentag virker på alt.
+- Formater: PNG, JPEG, WebP, GIF (første billede) og SVG. SVG renses ved indlæsning: scripts,
+  eventattributter, `foreignObject` og eksterne referencer fjernes.
+- Længste side må højst være 2048 px, og et billede må højst fylde 2 MB efter komprimering. Fotos
+  nedskaleres og komprimeres automatisk i webappen og på desktop; gennemsigtighed bevares for PNG og WebP.
+  Er billedet stadig for stort, får du en besked om det.
+- Samme billede på flere emner gemmes én gang i filen.
+- Import: FreeMind/Freeplane tager `ExternalObject`-hooks og `<img>` i indholdet, og relative stier
+  slås op i forhold til `.mm`-filen. XMind-filens billeder hentes fra zip-filen. `data:`-adresser
+  importeres direkte. Adresser på `http`/`https` hentes aldrig; de nævnes i advarslen. Mangler en fil,
+  nævnes den i advarslen. Har et emne flere billeder, bruges det første.
+- Eksport: SVG og PNG indeholder billederne. FreeMind/Freeplane (`.mm`) skriver en `Images`-mappe ved
+  siden af filen (i webappen: en zip med `.mm` og `Images`). XMind-eksport findes ikke. OPML, Markdown,
+  Mermaid og PlantUML har ingen billeder og nævner antallet, der udelades.
+- Kommandolinjen og MCP-serveren kan vise og sætte billeder: `schemawerk info` viser id, type og størrelse
+  (aldrig selve dataen), `schemawerk set-image <fil> <node> <billede>` og værktøjet `set_image`.
+
+**Filformatet** har fra version 3 en sektion `assets` med billederne, nøglet på id (`img-` + de første
+24 hex-tegn af SHA-256-hashen). Hvert billede har `mime`, `width`, `height`, `hash` og `data` (base64).
+Noder refererer med `data.image` (id) og `data.imageWidth` (bredde i diagrammet). Ubrugte billeder fjernes
+ved gem, og en fil uden billeder skriver ingen `assets`-sektion. En version 2-fil migreres automatisk.
+Base64 gør billedet ca. en tredjedel større i filen (et 200 kB-billede fylder ca. 270 kB), og en lille SVG fylder kun få kB.
 
 - Produktet hed tidligere Diagrammix. Filer fra dengang (`.diagrammix`, `format: "diagrammix"`,
   `schemaVersion` 0–1) kan stadig åbnes og migreres til `schemaVersion` 2. Gem skriver aldrig
   oven i en sådan fil: der vises en gem-dialog med en ny `.swerk`-fil i det nye format.
 - Lyst og mørkt tema følger systemet.
-- Webappen gemmer løbende det åbne dokument i `localStorage` (`schemawerk.autosave.v1`) og
-  gendanner det ved genindlæsning. Et autosave under den gamle nøgle `diagrammix.autosave.v1`
-  flyttes automatisk til den nye.
+- Webappen gemmer løbende det åbne dokument i IndexedDB (databasen `schemawerk`, så der er plads til
+  billeder) og gendanner det ved genindlæsning. Et autosave fra `localStorage` (den gamle nøgle
+  `diagrammix.autosave.v1` eller `schemawerk.autosave.v1`) flyttes automatisk over og ryddes op.
+  Er lageret fuldt, bliver dokumentet åbent, og brugeren får besked om at gemme det til en fil.
+  Skrivningen sker efter en kort forsinkelse. Lukkes fanen lige efter en ændring, kan de sidste
+  sekunders ændringer gå tabt, fordi IndexedDB ikke kan garantere at afslutte en skrivning under lukning.
 
 ## Funktioner i UML-klassediagram
 

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { normalizeText } from '../commands';
+import type { ImageSpec } from './spec';
 import type { Side } from '../constants';
 import type { TopicSpec } from './spec';
 
@@ -9,6 +10,7 @@ export interface RawTopic {
   readonly side?: Side | null;
   readonly collapsed?: boolean;
   readonly color?: string | null;
+  readonly image?: ImageSpec | null;
   readonly children?: readonly RawTopic[];
 }
 
@@ -18,6 +20,7 @@ export const topicOf = (raw: RawTopic, depth = 0): TopicSpec => ({
   side: depth === 1 ? (raw.side ?? null) : null,
   collapsed: raw.collapsed === true,
   color: raw.color ?? null,
+  image: raw.image ?? null,
 });
 
 /** Én rod: den eneste øverste node, ellers en samlet rod med titlen (og en advarsel). */

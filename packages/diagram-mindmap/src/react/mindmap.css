@@ -135,3 +135,41 @@
   fill: none;
   stroke-linecap: round;
 }
+
+/* Billede i en node: over teksten, centreret, med samme afrunding som noden. */
+.mm-image-box {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  /* Over teksten (som dækker hele noden), så hjørnehåndtaget kan trækkes. */
+  z-index: 1;
+}
+
+.mm-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Hjørnehåndtaget på et valgt billede. */
+.mm-image-handle {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--dmx-focus, #3a74b0);
+  cursor: nwse-resize;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.mm-image-wrap {
+  position: relative;
+}

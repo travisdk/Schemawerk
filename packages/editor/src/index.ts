@@ -16,3 +16,5 @@ export type * from './platform';
 export type * from './types';
 export { activeLanguage, applyTheme, getPreferences } from './preferences';
 export type { Preferences, ThemePreference } from './preferences';
+export { useAssetUrl, assetUrlCount } from './assets-view';
+export { useCanvasZoom } from './canvas-zoom';

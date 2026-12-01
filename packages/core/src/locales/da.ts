@@ -35,4 +35,11 @@ export const da: Translation<typeof en> = {
   'file.tooNew':
     'Filen er lavet med en nyere version af Schemawerk (schema {version}); denne version understøtter op til {supported}',
   'file.noMigration': 'Ingen migrering fra version {version}',
+  'image.mustBeObject': 'Billedet skal være et objekt',
+  'image.badMime': 'Billedtypen understøttes ikke',
+  'image.badSize': 'Billedets størrelse er ugyldig',
+  'image.badData': 'Billedets data er ikke gyldig base64',
+  'image.tooLarge': 'Billedet er større end 2 MB',
+  'image.hashMismatch': 'Billedet passer ikke til sit id (filen kan være beskadiget)',
+  'image.notCleanSvg': 'SVG-filen er ikke renset for scripts og eksterne referencer',
 };

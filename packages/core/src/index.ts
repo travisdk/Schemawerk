@@ -14,3 +14,8 @@ export * from './i18n';
 export * from './replace';
 export * from './code';
 export * from './zip';
+export * from './images';
+export * from './images-commands';
+export { sha256Hex } from './sha256';
+export { sanitizeSvg, sanitizeSvgReport } from './svg-sanitize';
+export { imageDimensions } from './images-dims';

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { UserError } from '../types';
 import { convertCommands } from './commands-convert';
+import { imageCommands } from './commands-image';
 import { documentCommands, UsageError, type Command } from './commands-doc';
 import { line, type Io } from './io';
 
@@ -21,7 +22,12 @@ const mcpCommand: Command = {
   },
 };
 
-export const commands: readonly Command[] = [...documentCommands, ...convertCommands, mcpCommand];
+export const commands: readonly Command[] = [
+  ...documentCommands,
+  ...convertCommands,
+  ...imageCommands,
+  mcpCommand,
+];
 
 function help(io: Io, version: string): void {
   io.out(line(`schemawerk ${version}: read and edit .swerk diagrams`));

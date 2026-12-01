@@ -11,7 +11,7 @@ import {
   type DiagramDocument,
   type DiagramExample,
 } from '@schemawerk/core';
-import type { FileFilter, PlatformServices } from './platform';
+import type { FileFilter, FileRef, PlatformServices } from './platform';
 import type { EditorRegistry } from './types';
 import type { TextImport } from '@schemawerk/core';
 import { isDirty, type EditorActions, type EditorState, type EditorStore } from './store';
@@ -195,13 +195,21 @@ export async function importText(
   platform: PlatformServices,
   text: string,
   importerId: string,
+  base: FileRef | null = null,
 ): Promise<boolean> {
   if (!(await confirmDiscard(store, platform))) return false;
   const state = store.getState();
   const resolved = resolveTextImporter(state.registry, importerId, text);
   if (!resolved) return false;
   try {
-    const { document, warnings } = importResult(resolved.importer.import(text));
+    const refs = resolved.importer.references?.(text) ?? [];
+    const resources =
+      refs.length > 0 && platform.readImportFiles
+        ? await platform.readImportFiles({ paths: refs, base })
+        : null;
+    const { document, warnings } = importResult(
+      resolved.importer.import(text, resources ? { resources } : {}),
+    );
     return finishImport(
       state,
       document,
