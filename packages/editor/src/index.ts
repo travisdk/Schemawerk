@@ -18,3 +18,6 @@ export { activeLanguage, applyTheme, getPreferences } from './preferences';
 export type { Preferences, ThemePreference } from './preferences';
 export { useAssetUrl, assetUrlCount } from './assets-view';
 export { useCanvasZoom } from './canvas-zoom';
+// Til tests i værterne: menuens opbygning og storen uden React (ingen ny adfærd).
+export { createEditorStore } from './store';
+export { canvasMenuItems, elementMenuItems } from './context-menu-items';

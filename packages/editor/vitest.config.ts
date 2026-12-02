@@ -6,6 +6,6 @@ export default defineProject({
     name: 'editor',
     setupFiles: ['../../vitest.setup.ts'],
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 });
