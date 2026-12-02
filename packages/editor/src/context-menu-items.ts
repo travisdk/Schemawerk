@@ -97,6 +97,8 @@ function group(items: MenuItem[], previous: readonly MenuItem[]): MenuItem[] {
 export interface ElementMenuOps {
   /** Billedhandlinger, kun når diagramtypen understøtter billeder. */
   readonly image?: { choose(id: string): void; remove(id: string): void; has(id: string): boolean };
+  /** Noter, kun når diagramtypen understøtter dem. */
+  readonly note?: { edit(id: string): void };
   startEdit(id: string): void;
   copy(ids: readonly string[], cut: boolean): void;
   duplicate(ids: readonly string[]): void;
@@ -122,6 +124,15 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
       icon: 'pencil',
       ...(hasKey(state, 'F2') ? { hint: 'F2' } : {}),
       onSelect: () => ops.startEdit(single),
+    });
+  }
+
+  if (single && ops.note && !isEdge(single)) {
+    items.push({
+      id: 'note',
+      label: t('menu.note'),
+      icon: 'pencil',
+      onSelect: () => ops.note?.edit(single),
     });
   }
 

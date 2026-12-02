@@ -23,19 +23,33 @@ const shape = (doc: DiagramDocument): TopicSpec => specOf(doc).root;
 
 /** Formaterne der går tur uden tab; hvert har en eksport og en import. */
 const FORMATS = [
-  { id: 'freemind', exporter: toFreeMind, importer: (text: string) => fromFreeMind(text) },
-  { id: 'opml', exporter: toOpml, importer: (text: string) => fromOpml(text) },
+  {
+    id: 'freemind',
+    keepsNotes: true,
+    exporter: toFreeMind,
+    importer: (text: string) => fromFreeMind(text),
+  },
+  { id: 'opml', keepsNotes: false, exporter: toOpml, importer: (text: string) => fromOpml(text) },
   {
     id: 'mermaid-mindmap',
+    keepsNotes: false,
     exporter: toMermaidMindmap,
     importer: (text: string) => fromMermaidMindmap(text),
   },
   {
     id: 'plantuml-mindmap',
+    keepsNotes: false,
     exporter: toPlantUmlMindmap,
     importer: (text: string) => fromPlantUmlMindmap(text),
   },
 ] as const;
+
+/** Uden noter: de formater der ikke kan gemme dem, sammenlignes uden dem (de nævnes i en advarsel). */
+const withoutNotes = (t: TopicSpec): TopicSpec => ({
+  ...t,
+  note: null,
+  children: t.children.map(withoutNotes),
+});
 
 describe('frem-og-tilbage: mind map-formaterne', () => {
   for (const [source, name] of [
@@ -49,7 +63,7 @@ describe('frem-og-tilbage: mind map-formaterne', () => {
         const doc = source().document;
         const exported = format.exporter(doc);
         const back = format.importer(exported).document;
-        expect(shape(back)).toEqual(shape(doc));
+        expect(shape(back)).toEqual(format.keepsNotes ? shape(doc) : withoutNotes(shape(doc)));
       });
     }
   }

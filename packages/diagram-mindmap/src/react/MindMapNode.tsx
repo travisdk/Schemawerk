@@ -80,6 +80,7 @@ export function MindMapNode(props: DiagramNodeProps) {
           ))
         )}
       </div>
+      {d.note && <span className="mm-note" title={d.note} aria-label={t('node.note')} />}
       {d.collapsed && (
         <span
           className="mm-badge"

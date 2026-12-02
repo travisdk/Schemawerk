@@ -110,5 +110,8 @@ export const en = {
   'image.tooLarge': 'Image is larger than 2 MB and was left out: {src}',
   'image.extra':
     'Node has more than one image; only the first is used. {count} other image(s) left out.',
-  'export.imagesLeftOut': '{count} image(s) cannot be shown in {format} and were left out.',
+  'node.note': 'Note',
+  'export.itemsImages': '{count} image(s)',
+  'export.itemsNotes': '{count} note(s)',
+  'export.leftOut': '{items} cannot be shown in {format} and were left out.',
 };

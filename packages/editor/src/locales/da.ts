@@ -193,4 +193,10 @@ export const da: Translation<typeof en> = {
   'menu.replaceImage': 'Udskift billede…',
   'menu.removeImage': 'Fjern billede',
   'image.filter': 'Billeder',
+  'note.title': 'Note',
+  'note.intro': 'Detaljer der hører til dette emne. Tom tekst fjerner noten. Ctrl+Enter gemmer.',
+  'note.save': 'Gem',
+  'note.cancel': 'Annuller',
+  'note.command': 'Redigér note',
+  'menu.note': 'Note…',
 };

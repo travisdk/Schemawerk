@@ -18,6 +18,7 @@ import {
   type KeyInput,
   type Point,
   type TextImport,
+  setNodeData,
 } from '@schemawerk/core';
 import { Canvas, type CanvasHandle, type ContextTarget } from './Canvas';
 import { ContextMenu } from './ContextMenu';
@@ -36,6 +37,7 @@ import {
 import { exportDocument, type ExportKind } from './export-actions';
 import { AboutDialog, type AboutInfo } from './AboutDialog';
 import { ImportDialog } from './ImportDialog';
+import { NoteDialog } from './NoteDialog';
 import { CodeImportDialog } from './CodeImportDialog';
 import { loadCodeImport } from './code-import-actions';
 import { CodeExportDialog } from './CodeExportDialog';
@@ -124,6 +126,8 @@ export interface SchemawerkEditorProps {
   readonly codeExport?: () => Promise<CodeExportService>;
   /** Diagramtyper der kan have billeder på elementer (fx mind map). Uden dem vises ingen billedhandlinger. */
   readonly imageDiagramTypes?: readonly string[];
+  /** Diagramtyper der kan have noter (detaljetekst på et emne). */
+  readonly noteDiagramTypes?: readonly string[];
   onReady?(api: EditorApi): void;
   onStatusChange?(status: EditorStatus): void;
 }
@@ -201,6 +205,7 @@ function EditorShell({
   codeImport,
   codeExport,
   imageDiagramTypes,
+  noteDiagramTypes,
   onReady,
   onStatusChange,
   store,
@@ -226,6 +231,9 @@ function EditorShell({
   const welcome = useEditor((s) => s.welcome);
   const dirty = useMemo(() => isDirty({ doc, savedDoc }), [doc, savedDoc]);
   const supportsImages = Boolean(imageDiagramTypes?.includes(type.id));
+  const supportsNotes = Boolean(noteDiagramTypes?.includes(type.id));
+  /** Emnet hvis note redigeres i dialogen (null når ingen dialog er åben). */
+  const [noteFor, setNoteFor] = useState<string | null>(null);
   // Billeder der er fjernet fra dokumentet frigives (object URL'er).
   useEffect(() => releaseUnusedAssetUrls(doc), [doc]);
   const title = welcome ? t('title.welcome') : displayName(fileName, doc);
@@ -413,6 +421,7 @@ function EditorShell({
               paste: () => clipboard && pasteFragment(clipboard.fragment),
               canPaste: Boolean(clipboard && state.type.paste),
               remove: (ids) => deleteElements(ids, t('command.delete')),
+              ...(supportsNotes ? { note: { edit: (id: string) => setNoteFor(id) } } : {}),
               ...(supportsImages
                 ? {
                     image: {
@@ -443,6 +452,7 @@ function EditorShell({
       pasteFragment,
       store,
       supportsImages,
+      supportsNotes,
     ],
   );
 
@@ -801,6 +811,24 @@ function EditorShell({
     />
   );
 
+  const noteDialog = noteFor !== null && (
+    <NoteDialog
+      initial={String(store.getState().doc.nodes.find((n) => n.id === noteFor)?.data.note ?? '')}
+      onSave={(text) => {
+        const trimmed = text.trim() === '' ? undefined : text;
+        store.getState().dispatch({
+          command: setNodeData(noteFor, 'note', trimmed, t('note.command')),
+        });
+        setNoteFor(null);
+        refocus();
+      }}
+      onClose={() => {
+        setNoteFor(null);
+        refocus();
+      }}
+    />
+  );
+
   const aboutDialog = aboutOpen && (
     <AboutDialog
       info={about}
@@ -865,6 +893,7 @@ function EditorShell({
         {codeDialog}
         {exportDialog}
         {binaryDialog}
+        {noteDialog}
         {aboutDialog}
         {preferencesDialog}
       </div>
@@ -1315,6 +1344,7 @@ function EditorShell({
       {codeDialog}
       {exportDialog}
       {binaryDialog}
+      {noteDialog}
       {aboutDialog}
       {preferencesDialog}
       {contextMenu && (

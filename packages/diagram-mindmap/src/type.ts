@@ -32,7 +32,7 @@ import { validateMindMap } from './validate';
 import { t } from './messages';
 import { firstContentLine } from './formats/detect';
 import { freeMindReferences, fromFreeMind, toFreeMind, toFreeMindBundle } from './formats/freemind';
-import { imagesLeftOutWarning } from './formats/spec';
+import { leftOutWarning } from './formats/spec';
 import { fromOpml, toOpml } from './formats/opml';
 import { fromMermaidMindmap, toMermaidMindmap } from './formats/mermaid-mindmap';
 import { fromPlantUmlMindmap, toPlantUmlMindmap } from './formats/plantuml-mindmap';
@@ -226,7 +226,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         extension: 'md',
         mimeType: 'text/markdown',
         export: toMarkdownOutline,
-        exportWarnings: (doc) => imagesLeftOutWarning(doc, t('format.markdownOutline')),
+        exportWarnings: (doc) => leftOutWarning(doc, t('format.markdownOutline')),
       },
       {
         id: 'freemind',
@@ -242,7 +242,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         extension: 'opml',
         mimeType: 'text/x-opml',
         export: toOpml,
-        exportWarnings: (doc) => imagesLeftOutWarning(doc, t('format.opml')),
+        exportWarnings: (doc) => leftOutWarning(doc, t('format.opml')),
       },
       {
         id: 'mermaid-mindmap',
@@ -250,7 +250,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         extension: 'mmd',
         mimeType: 'text/plain',
         export: toMermaidMindmap,
-        exportWarnings: (doc) => imagesLeftOutWarning(doc, t('format.mermaidMindmap')),
+        exportWarnings: (doc) => leftOutWarning(doc, t('format.mermaidMindmap')),
       },
       {
         id: 'plantuml-mindmap',
@@ -258,7 +258,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
         extension: 'puml',
         mimeType: 'text/plain',
         export: toPlantUmlMindmap,
-        exportWarnings: (doc) => imagesLeftOutWarning(doc, t('format.plantumlMindmap')),
+        exportWarnings: (doc) => leftOutWarning(doc, t('format.plantumlMindmap')),
       },
     ],
     textImports: [

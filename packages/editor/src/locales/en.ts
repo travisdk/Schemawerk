@@ -206,4 +206,10 @@ export const en = {
   'menu.replaceImage': 'Replace image…',
   'menu.removeImage': 'Remove image',
   'image.filter': 'Images',
+  'note.title': 'Note',
+  'note.intro': 'Details kept with this topic. Leave empty to remove the note. Ctrl+Enter saves.',
+  'note.save': 'Save',
+  'note.cancel': 'Cancel',
+  'note.command': 'Edit note',
+  'menu.note': 'Note…',
 };
