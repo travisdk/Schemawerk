@@ -54,6 +54,8 @@ export const en = {
   'validation.cycle': 'The edges form a loop at "{text}"',
   'validation.unknownColor': 'Unknown color "{color}"',
   'import.skipped': 'Left out {total} thing(s) that the mind map cannot show: {list}.',
+  'import.floatingAttached':
+    'Floating topic(s) were attached under the root, because a mind map cannot have loose topics: {count}.',
   'skip.note': 'note(s)',
   'skip.link': 'link(s)',
   'skip.icon': 'icon(s)',

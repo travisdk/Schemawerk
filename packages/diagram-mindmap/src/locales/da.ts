@@ -56,6 +56,8 @@ export const da: Translation<typeof en> = {
   'validation.cycle': 'Kanterne danner en løkke ved "{text}"',
   'validation.unknownColor': 'Ukendt farve "{color}"',
   'import.skipped': 'Udeladt {total} ting, som mind mappet ikke kan vise: {list}.',
+  'import.floatingAttached':
+    'Flydende emne(r) er hængt under rodemnet, fordi et mind map ikke kan have løsrevne emner: {count}.',
   'skip.note': 'note(r)',
   'skip.link': 'link(s)',
   'skip.icon': 'ikon(er)',

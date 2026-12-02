@@ -129,7 +129,7 @@
     "key": "complexity packages/diagram-mindmap/src/formats/xmind.ts zenTopic #1",
     "rule": "complexity",
     "path": "packages/diagram-mindmap/src/formats/xmind.ts",
-    "size": 20
+    "size": 17
   },
   {
     "key": "max-lines-per-function packages/diagram-mindmap/src/layout.ts layoutMindMap #1",

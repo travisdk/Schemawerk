@@ -4,7 +4,16 @@ import { t } from '../messages';
 import { paletteFromValue } from './color-match';
 import { SkipCounter, withWarnings } from './skipped';
 import { readZipEntries, isZip, UnsafeZipError } from './zip-safe';
-import { attr, childrenNamed, findNamed, parseXml, plainTextOf, type XmlNode } from './xml-safe';
+import {
+  attr,
+  childrenNamed,
+  findNamed,
+  htmlParagraphs,
+  parseXml,
+  plainTextOf,
+  textOf,
+  type XmlNode,
+} from './xml-safe';
 import { rootFrom, topicOf, type RawTopic } from './topics';
 import { specToDocument, type MindMapSpec } from './spec';
 import { pickImage, type ImportCtx, type ImageRef } from './images-import';
@@ -24,7 +33,8 @@ function markersFrom(ids: readonly string[], skipped: SkipCounter): string[] {
 /**
  * XMind (kun import). Både det nye format (zip med content.json) og XMind 8 (zip med content.xml).
  * Billeder hentes fra zip-filens resources-mappe. Ark vælges af brugeren; uden valg bruges det første.
- * Noter, links, markører der ikke findes i tabellen, flydende emner, opsummeringer, rammer og relationer springes over med en samlet advarsel.
+ * Noter læses som tekst (ren tekst, og i XMind 8 også HTML). Links, markører der ikke findes i tabellen,
+ * flydende emner, opsummeringer, rammer og relationer springes over med en samlet advarsel.
  */
 
 interface Sheet {
@@ -35,10 +45,31 @@ interface Sheet {
 
 type JsonTopic = Record<string, unknown>;
 
+/** Noten i det nye format: ren tekst. Kun HTML (uden ren tekst) springes over og tælles. */
+function zenNote(topic: JsonTopic, skipped: SkipCounter): string | null {
+  const notes = topic.notes as { plain?: { content?: unknown }; html?: unknown } | undefined;
+  const plain = notes?.plain?.content;
+  if (typeof plain === 'string' && plain.trim() !== '') return plain;
+  if (notes?.html) skipped.add('note');
+  return null;
+}
+
+/** Flydende emner hænges under rodnoden, fordi et mind map ikke kan have løsrevne emner; dybere ned springes de over. */
+function zenFloating(children: Record<string, unknown>, depth: number, ctx: ImportCtx): RawTopic[] {
+  const detached = (Array.isArray(children.detached) ? children.detached : []) as JsonTopic[];
+  if (detached.length === 0) return [];
+  if (depth > 0) {
+    for (const _ of detached) ctx.skipped.add('floating');
+    return [];
+  }
+  ctx.problems.push(t('import.floatingAttached', { count: detached.length }));
+  return detached.map((d) => zenTopic(d, 1, ctx));
+}
+
 // Komplekst bevidst: én læsning af et emne i det nye XMind-format med alle de ting der springes over.
 function zenTopic(topic: JsonTopic, depth: number, ctx: ImportCtx): RawTopic {
   const { skipped } = ctx;
-  if (topic.notes) skipped.add('note');
+  const note = zenNote(topic, skipped);
   if (topic.href) skipped.add('link');
   const markerIds = Array.isArray(topic.markers)
     ? topic.markers.map((m) => String((m as JsonTopic).markerId ?? ''))
@@ -52,8 +83,6 @@ function zenTopic(topic: JsonTopic, depth: number, ctx: ImportCtx): RawTopic {
   const image = src ? pickImage([{ src }], ctx) : null;
   const children = (topic.children ?? {}) as Record<string, unknown>;
   for (const _ of Array.isArray(children.summary) ? children.summary : []) skipped.add('summary');
-  for (const _ of Array.isArray(children.detached) ? children.detached : [])
-    skipped.add('floating');
   const style = (topic.style ?? {}) as { properties?: Record<string, unknown> };
   const fill = style.properties?.['svg:fill'];
   const attached = Array.isArray(children.attached) ? (children.attached as JsonTopic[]) : [];
@@ -62,8 +91,12 @@ function zenTopic(topic: JsonTopic, depth: number, ctx: ImportCtx): RawTopic {
     collapsed: topic.branch === 'folded',
     color: depth === 1 ? paletteFromValue(typeof fill === 'string' ? fill : undefined) : null,
     image,
+    note,
     markers,
-    children: attached.map((c) => zenTopic(c, depth + 1, ctx)),
+    children: [
+      ...attached.map((c) => zenTopic(c, depth + 1, ctx)),
+      ...zenFloating(children, depth, ctx),
+    ],
   };
 }
 
@@ -90,9 +123,36 @@ function xmlImageRefs(el: XmlNode): ImageRef[] {
     .filter((r) => r.src !== '');
 }
 
+/** Noten i XMind 8: `<plain>` (ren tekst) foretrækkes; `<html>` bruges når der ikke er ren tekst. */
+function xmlNote(el: XmlNode, skipped: SkipCounter): string | null {
+  const [notes] = childrenNamed(el, 'notes');
+  const [plain] = childrenNamed(notes, 'plain');
+  const text = textOf(plain);
+  if (text.trim() !== '') return text;
+  const [html] = childrenNamed(notes, 'html');
+  const htmlText = html ? htmlParagraphs(html) : '';
+  if (htmlText.trim() !== '') return htmlText;
+  if (html) skipped.add('note');
+  return null;
+}
+
+/** Flydende emner i XMind 8 hænges under rodnoden (se zenFloating); dybere ned springes de over. */
+function xmlFloating(topics: XmlNode[], depth: number, ctx: ImportCtx): RawTopic[] {
+  const floating = topics
+    .filter((x) => attr(x, 'type') === 'detached')
+    .flatMap((x) => childrenNamed(x, 'topic'));
+  if (floating.length === 0) return [];
+  if (depth > 0) {
+    for (const _ of floating) ctx.skipped.add('floating');
+    return [];
+  }
+  ctx.problems.push(t('import.floatingAttached', { count: floating.length }));
+  return floating.map((c) => xmlTopic(c, 1, ctx));
+}
+
 function xmlTopic(el: XmlNode, depth: number, ctx: ImportCtx): RawTopic {
   const { skipped } = ctx;
-  if (childrenNamed(el, 'notes').length) skipped.add('note');
+  const note = xmlNote(el, skipped);
   for (const _ of childrenNamed(el, 'labels')) skipped.add('other');
   if (attr(el, 'href')) skipped.add('link');
   const image = pickImage(xmlImageRefs(el), ctx);
@@ -105,8 +165,6 @@ function xmlTopic(el: XmlNode, depth: number, ctx: ImportCtx): RawTopic {
   const attached = topics.filter(
     (x) => attr(x, 'type') !== 'detached' && attr(x, 'type') !== 'summary',
   );
-  for (const x of topics.filter((x) => attr(x, 'type') === 'detached'))
-    for (const _ of childrenNamed(x, 'topic')) skipped.add('floating');
   for (const x of topics.filter((x) => attr(x, 'type') === 'summary'))
     for (const _ of childrenNamed(x, 'topic')) skipped.add('summary');
   return {
@@ -117,10 +175,12 @@ function xmlTopic(el: XmlNode, depth: number, ctx: ImportCtx): RawTopic {
     collapsed: attr(el, 'branch') === 'folded',
     color: null,
     image,
+    note,
     markers,
-    children: attached
-      .flatMap((x) => childrenNamed(x, 'topic'))
-      .map((c) => xmlTopic(c, depth + 1, ctx)),
+    children: [
+      ...attached.flatMap((x) => childrenNamed(x, 'topic')).map((c) => xmlTopic(c, depth + 1, ctx)),
+      ...xmlFloating(topics, depth, ctx),
+    ],
   };
 }
 
