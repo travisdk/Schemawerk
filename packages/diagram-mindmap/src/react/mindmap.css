@@ -173,3 +173,15 @@
 .mm-image-wrap {
   position: relative;
 }
+
+/* Notemærket: en lille prik i hjørnet, med noten som tooltip. Påvirker ikke layoutet. */
+.mm-note {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--branch);
+  box-shadow: 0 0 0 2px var(--dmx-bg);
+}

@@ -39,6 +39,8 @@ declare global {
 const ABOUT = { version: __APP_VERSION__ };
 /** Diagramtyper der kan have billeder (mind map i denne version). */
 const IMAGE_TYPES = ['mindmap'];
+/** Diagramtyper med noter (detaljetekst på et emne). */
+const NOTE_TYPES = ['mindmap'];
 
 const registry = createRegistry([
   mindMapDiagramType,
@@ -101,6 +103,7 @@ function App() {
       registry={registry}
       examples={examples}
       imageDiagramTypes={IMAGE_TYPES}
+      noteDiagramTypes={NOTE_TYPES}
       codeImport={() => import('./code-import').then((m) => m.loadCodeImportService())}
       codeExport={() => import('./code-export').then((m) => m.loadCodeExportService())}
       platform={platform}

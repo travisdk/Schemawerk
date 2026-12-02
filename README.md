@@ -44,8 +44,16 @@ tilføjes uden at ændre kernen eller editoren.
 | PlantUML `@startmindmap` |   ✓    |    ✓    | `*`-niveauer, `+`/`-` for højre/venstre, `#`-overskrifter, `[#farve]`, `[collapsed]`        |
 | XMind (`.xmind`)         |   ✓    |    –    | Nyt format (content.json) og XMind 8 (content.xml); flere ark vælges                        |
 
-Ikke alt kan vises. Noter, links, ikoner, relationer på tværs, rammer, opsummeringer og flydende
+Ikke alt kan vises. Links, ikoner, relationer på tværs, rammer, opsummeringer og flydende
 emner springes over, og importen siger hvad der blev udeladt og hvor mange.
+
+### Noter i mind map
+
+- Et emne kan have en **note**: detaljer der hører til emnet. Højreklik på emnet og vælg «Note…»;
+  tom tekst fjerner noten. Et lille mærke i hjørnet viser, at der er en note, og noten vises som tooltip.
+- FreeMind/Freeplane læser og skriver noter (`richcontent TYPE="NOTE"`), med ét linjeskift pr. afsnit.
+  Andre formater (OPML, Markdown, Mermaid, PlantUML) kan ikke vise noter, og eksporten nævner antallet.
+  XMind-noter importeres ikke endnu.
 
 ### Billeder i mind map
 

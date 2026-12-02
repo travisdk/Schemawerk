@@ -72,6 +72,26 @@ export function plainTextOf(node: unknown): string {
     .trim();
 }
 
+/** Tekst fra HTML-indhold med ét linjeskift pr. afsnit (<p>); uden afsnit bruges plainTextOf. */
+export function htmlParagraphs(node: unknown): string {
+  // Et <p> med ren tekst er en streng i den parsede XML, så både strenge og objekter tages med.
+  const paragraphs: unknown[] = [];
+  const visit = (n: unknown): void => {
+    if (!n || typeof n !== 'object') return;
+    for (const [key, value] of Object.entries(n as Record<string, unknown>)) {
+      if (key.startsWith('@_')) continue;
+      for (const item of Array.isArray(value) ? value : [value]) {
+        if (key === 'p') paragraphs.push(item);
+        else visit(item);
+      }
+    }
+  };
+  visit(node);
+  return paragraphs.length > 0
+    ? paragraphs.map((p) => plainTextOf(p)).join('\n')
+    : plainTextOf(node);
+}
+
 export function escapeXml(text: string): string {
   return text
     .replace(/&/g, '&amp;')

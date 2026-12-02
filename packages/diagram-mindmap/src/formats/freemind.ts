@@ -7,6 +7,7 @@ import {
   childrenNamed,
   escapeXml,
   findNamed,
+  htmlParagraphs,
   parseXml,
   plainTextOf,
   type XmlNode,
@@ -47,13 +48,14 @@ function imageRefsOf(el: XmlNode, nodeRich: XmlNode | undefined): ImageRef[] {
 function readNode(el: XmlNode, ctx: ImportCtx, depth: number): RawTopic {
   const { skipped } = ctx;
   const richcontents = childrenNamed(el, 'richcontent');
-  const noteRich = richcontents.filter(
-    (r) => attr(r, 'TYPE') === 'NOTE' || attr(r, 'TYPE') === 'DETAILS',
-  );
-  for (const rich of noteRich) {
+  // Noten (TYPE NOTE) læses som tekst; detaljer (DETAILS) springes over.
+  const noteRich = richcontents.find((r) => attr(r, 'TYPE') === 'NOTE');
+  const note = noteRich ? htmlParagraphs(noteRich) : null;
+  for (const rich of richcontents.filter((r) => attr(r, 'TYPE') === 'DETAILS')) {
     skipped.add('note');
     for (const _ of findNamed(rich, 'img')) skipped.add('image');
   }
+  for (const _ of findNamed(noteRich ?? {}, 'img')) skipped.add('image');
   const nodeRich = richcontents.find(
     (r) => attr(r, 'TYPE') === 'NODE' || attr(r, 'TYPE') === undefined,
   );
@@ -79,6 +81,7 @@ function readNode(el: XmlNode, ctx: ImportCtx, depth: number): RawTopic {
     collapsed: attr(el, 'FOLDED') === 'true',
     color,
     image,
+    note: note && note !== '' ? note : null,
     children,
   };
 }
@@ -149,15 +152,24 @@ function writeNode(spec: TopicSpec, depth: number, indent: string, out: string[]
   if (depth === 1 && spec.side) attrs.push(`POSITION="${spec.side}"`);
   if (spec.collapsed) attrs.push('FOLDED="true"');
   const color = COLOR_ATTR(spec);
+  // Noten skrives som richcontent TYPE="NOTE" med ett afsnit pr. linje, så den læses igen ens.
+  const note = spec.note
+    ? [
+        `${indent}  <richcontent TYPE="NOTE"><html><head></head><body>`,
+        ...spec.note.split('\n').map((line) => `${indent}    <p>${escapeXml(line)}</p>`),
+        `${indent}  </body></html></richcontent>`,
+      ]
+    : [];
   // Billedet skrives som ExternalObject-hook, med SIZE som brøkdel af billedets naturlige bredde.
   const hook = spec.image
     ? `${indent}  <hook URI="Images/${imageFileName(spec.image.asset)}" SIZE="${Number((spec.image.width / spec.image.asset.width).toFixed(6))}" NAME="ExternalObject"/>`
     : null;
-  if (spec.children.length === 0 && !color && !hook) {
+  if (spec.children.length === 0 && !color && !hook && note.length === 0) {
     out.push(`${indent}<node ${attrs.join(' ')}/>`);
     return;
   }
   out.push(`${indent}<node ${attrs.join(' ')}>`);
+  out.push(...note);
   if (color) out.push(`${indent}  <edge COLOR="${color}"/>`);
   if (hook) out.push(hook);
   for (const child of spec.children) writeNode(child, depth + 1, `${indent}  `, out);

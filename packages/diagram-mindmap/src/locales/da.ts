@@ -113,5 +113,8 @@ export const da: Translation<typeof en> = {
   'image.tooLarge': 'Billedet er større end 2 MB og er udeladt: {src}',
   'image.extra':
     'Noden har flere billeder; kun det første bruges. {count} andet/andre billede(r) er udeladt.',
-  'export.imagesLeftOut': '{count} billede(r) kan ikke vises i {format} og er udeladt.',
+  'node.note': 'Note',
+  'export.itemsImages': '{count} billede(r)',
+  'export.itemsNotes': '{count} note(r)',
+  'export.leftOut': '{items} kan ikke vises i {format} og er udeladt.',
 };

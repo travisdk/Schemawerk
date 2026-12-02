@@ -46,6 +46,8 @@ export interface MindMapNodeData {
   readonly badgeWidth: number;
   /** Billedet over teksten, hvis noden har et. */
   readonly image: NodeImage | null;
+  /** Noten (detaljetekst) på emnet, eller null; vises som et mærke og ikke i layoutet. */
+  readonly note: string | null;
 }
 
 export interface MindMapEdgeData {
@@ -233,6 +235,7 @@ export function layoutMindMap(doc: DiagramDocument, options: LayoutOptions = {})
         hiddenCount: collapsed ? descendants(tree, id).length : 0,
         badgeWidth,
         image,
+        note: typeof node.data.note === 'string' && node.data.note !== '' ? node.data.note : null,
       },
     });
   }

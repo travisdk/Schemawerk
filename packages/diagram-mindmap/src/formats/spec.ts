@@ -36,6 +36,8 @@ export interface TopicSpec {
   readonly color: string | null;
   /** Billedet der vises i emnet, eller null. */
   readonly image: ImageSpec | null;
+  /** Noten (detaljetekst), eller null. */
+  readonly note?: string | null;
 }
 
 /** Et billede i specen: id'et (fra indholdet), selve billedet og bredden i diagrammet. */
@@ -67,6 +69,7 @@ export function specOf(doc: DiagramDocument): MindMapSpec {
       collapsed: isCollapsed(node),
       color: paletteColor(color) ? color : null,
       image: image && asset ? { id: image.id, asset, width: image.width } : null,
+      note: typeof node?.data.note === 'string' && node.data.note !== '' ? node.data.note : null,
     };
   };
   const root = build(tree.rootId, 0);
@@ -86,6 +89,7 @@ export function specToDocument(
     const data: Record<string, unknown> = {};
     if (depth === 1 && topic.side) data.side = topic.side;
     if (topic.collapsed) data.collapsed = true;
+    if (topic.note) data.note = topic.note;
     if (topic.image) {
       data.image = topic.image.id;
       data.imageWidth = topic.image.width;
@@ -133,16 +137,19 @@ export function describeSpec(spec: TopicSpec, depth = 0): string[] {
 export type { DiagramDocument, DiagramNode };
 
 /** Antal billeder i dokumentet (til advarsler i formater der ikke kan vise dem). */
-export function countImages(doc: DiagramDocument): number {
-  return specOf(doc).root ? imagesIn(specOf(doc).root) : 0;
+/** Antal af et slags indhold (billeder eller noter) i træet. */
+function countIn(topic: TopicSpec, has: (t: TopicSpec) => boolean): number {
+  return (has(topic) ? 1 : 0) + topic.children.reduce((n, c) => n + countIn(c, has), 0);
 }
 
-function imagesIn(topic: TopicSpec): number {
-  return (topic.image ? 1 : 0) + topic.children.reduce((n, c) => n + imagesIn(c), 0);
-}
-
-/** Advarsel om billeder der ikke kan eksporteres til formatet, eller ingen advarsel. */
-export function imagesLeftOutWarning(doc: DiagramDocument, format: string): string[] {
-  const count = countImages(doc);
-  return count > 0 ? [t('export.imagesLeftOut', { count, format })] : [];
+/** Advarsel om billeder og noter der ikke kan eksporteres til formatet; tom liste hvis intet mistes. */
+export function leftOutWarning(doc: DiagramDocument, format: string): string[] {
+  const root = specOf(doc).root;
+  const images = countIn(root, (t) => t.image !== null);
+  const notes = countIn(root, (t) => Boolean(t.note));
+  const parts = [
+    images > 0 ? t('export.itemsImages', { count: images }) : '',
+    notes > 0 ? t('export.itemsNotes', { count: notes }) : '',
+  ].filter(Boolean);
+  return parts.length > 0 ? [t('export.leftOut', { items: parts.join(', '), format })] : [];
 }
