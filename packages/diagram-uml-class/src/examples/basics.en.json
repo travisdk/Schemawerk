@@ -1,6 +1,6 @@
 {
   "format": "schemawerk",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "example-basics",
   "diagramType": "uml-class",
   "metadata": {

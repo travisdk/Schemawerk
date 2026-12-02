@@ -1,6 +1,6 @@
 {
   "format": "schemawerk",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "example-login",
   "diagramType": "uml-sequence",
   "metadata": {
