@@ -1,0 +1,76 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Forbindelser (frit placerede diagrammer) */
+.react-flow__handle.dmx-connector {
+  width: 11px;
+  height: 11px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--dmx-accent);
+  background: var(--dmx-surface);
+  opacity: 0;
+  cursor: crosshair;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+  z-index: 2;
+}
+
+.react-flow__node:hover .dmx-connector,
+.dmx-node-shell[data-selected] .dmx-connector {
+  opacity: 1;
+}
+
+.react-flow__handle.dmx-connector:hover {
+  background: var(--dmx-accent);
+}
+
+.dmx-connecting .react-flow__handle.dmx-connector {
+  opacity: 0;
+}
+
+.dmx-node-shell[data-connect-target] {
+  outline: 2px solid var(--dmx-accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Under træk: målnodens forbindelsespunkter vises, og det nærmeste lyser op. */
+.dmx-connecting .dmx-node-shell[data-connect-target] .react-flow__handle.dmx-connector {
+  opacity: 1;
+}
+
+.dmx-node-shell[data-connect-target='top'] .react-flow__handle.dmx-connector-top,
+.dmx-node-shell[data-connect-target='right'] .react-flow__handle.dmx-connector-right,
+.dmx-node-shell[data-connect-target='bottom'] .react-flow__handle.dmx-connector-bottom,
+.dmx-node-shell[data-connect-target='left'] .react-flow__handle.dmx-connector-left {
+  width: 17px;
+  height: 17px;
+  background: var(--dmx-accent);
+  border-color: var(--dmx-surface);
+  box-shadow: 0 0 0 4px var(--dmx-accent-soft);
+}
+
+.react-flow__connection-path {
+  stroke: var(--dmx-accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  fill: none;
+}
+
+textarea.dmx-text-input {
+  display: block;
+  padding: 4px 8px;
+}
+
+/* Rammer (fx systemgrænser): klik går igennem, undtagen på .dmx-hit-elementer. */
+/* React Flow sætter pointer-events som inline-stil, derfor !important. */
+.react-flow__node.dmx-pass-through,
+.react-flow__node.dmx-pass-through .dmx-node-shell {
+  pointer-events: none !important;
+}
+
+.react-flow__node.dmx-pass-through .dmx-hit,
+.react-flow__node.dmx-pass-through .react-flow__handle.dmx-connector {
+  pointer-events: auto;
+}

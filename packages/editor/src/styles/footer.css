@@ -1,0 +1,25 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+.dmx-welcome-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--dmx-line);
+  color: var(--dmx-muted);
+  font-size: 12px;
+}
+
+.dmx-link-button {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--dmx-accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

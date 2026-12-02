@@ -1,0 +1,10 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Markeringsfirkant (flervalg) */
+.dmx-marquee {
+  position: absolute;
+  z-index: 25;
+  pointer-events: none;
+  border: 1px solid var(--dmx-focus);
+  background: color-mix(in srgb, var(--dmx-focus) 10%, transparent);
+  border-radius: 2px;
+}

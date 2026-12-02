@@ -1,0 +1,108 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+:root {
+  color-scheme: light dark;
+  /* Platformens brugerfladeskrift; samme liste som FONT_FAMILY i core/src/text.ts. */
+  --dmx-font:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', 'Noto Sans',
+    Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
+  --dmx-bg: #f5f6f8;
+  --dmx-surface: #ffffff;
+  --dmx-surface-2: #f0f2f5;
+  --dmx-hover: rgba(16, 24, 40, 0.055);
+  --dmx-pressed: rgba(16, 24, 40, 0.09);
+  --dmx-ink: #18202e;
+  --dmx-ink-2: #344054;
+  --dmx-muted: #667085;
+  --dmx-line: #e3e6eb;
+  --dmx-line-strong: #d0d5dd;
+  --dmx-grid: #cfd4dc;
+  --dmx-accent: #137a71;
+  --dmx-accent-soft: rgba(19, 122, 113, 0.12);
+  --dmx-focus: #2e7dd7;
+  --dmx-danger: #c0392f;
+  --dmx-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -4px rgba(16, 24, 40, 0.1);
+  --dmx-shadow-lg: 0 2px 4px rgba(16, 24, 40, 0.06), 0 16px 40px -8px rgba(16, 24, 40, 0.18);
+  --dmx-root-fill: #18202e;
+  --dmx-root-ink: #f5f6f8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --dmx-bg: #111318;
+    --dmx-surface: #191c22;
+    --dmx-surface-2: #21252c;
+    --dmx-hover: rgba(255, 255, 255, 0.06);
+    --dmx-pressed: rgba(255, 255, 255, 0.1);
+    --dmx-ink: #eceef2;
+    --dmx-ink-2: #cdd2da;
+    --dmx-muted: #98a2b3;
+    --dmx-line: #2a2f37;
+    --dmx-line-strong: #3a404a;
+    --dmx-grid: #2c313a;
+    --dmx-accent: #5cc2b4;
+    --dmx-accent-soft: rgba(92, 194, 180, 0.16);
+    --dmx-focus: #6aa9ef;
+    --dmx-danger: #f0877e;
+    --dmx-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+    --dmx-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.35), 0 18px 44px -8px rgba(0, 0, 0, 0.6);
+    --dmx-root-fill: #eceef2;
+    --dmx-root-ink: #111318;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --dmx-bg: #111318;
+  --dmx-surface: #191c22;
+  --dmx-surface-2: #21252c;
+  --dmx-hover: rgba(255, 255, 255, 0.06);
+  --dmx-pressed: rgba(255, 255, 255, 0.1);
+  --dmx-ink: #eceef2;
+  --dmx-ink-2: #cdd2da;
+  --dmx-muted: #98a2b3;
+  --dmx-line: #2a2f37;
+  --dmx-line-strong: #3a404a;
+  --dmx-grid: #2c313a;
+  --dmx-accent: #5cc2b4;
+  --dmx-accent-soft: rgba(92, 194, 180, 0.16);
+  --dmx-focus: #6aa9ef;
+  --dmx-danger: #f0877e;
+  --dmx-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+  --dmx-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.35), 0 18px 44px -8px rgba(0, 0, 0, 0.6);
+  --dmx-root-fill: #eceef2;
+  --dmx-root-ink: #111318;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--dmx-bg);
+  color: var(--dmx-ink);
+  font-family: var(--dmx-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.dmx-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--dmx-bg);
+  color: var(--dmx-ink);
+  font-family: var(--dmx-font);
+  font-size: 13.5px;
+}
+
+.dmx-icon {
+  flex: none;
+}

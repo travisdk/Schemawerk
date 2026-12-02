@@ -1,0 +1,27 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Kodeimport-dialogen */
+.dmx-code-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.dmx-code-fieldset {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--dmx-border, rgba(128, 128, 128, 0.4));
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+.dmx-code-fieldset label,
+.dmx-code-options > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dmx-code-list {
+  max-height: 240px;
+  overflow: auto;
+  margin: 0 0 8px;
+  padding-left: 20px;
+  font-size: 13px;
+}

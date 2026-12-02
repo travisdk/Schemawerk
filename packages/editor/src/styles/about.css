@@ -1,0 +1,47 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Om-dialog */
+.dmx-about-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.dmx-about-head h2 {
+  margin: 0;
+}
+
+.dmx-about-version {
+  margin: 2px 0 0;
+  color: var(--dmx-muted);
+}
+
+.dmx-about-copyright {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.dmx-about-wide {
+  width: min(820px, calc(100vw - 32px));
+}
+
+.dmx-about-licenses {
+  max-height: min(55vh, 520px);
+  overflow: auto;
+  margin: 10px 0 0;
+  padding: 12px;
+  background: var(--dmx-bg);
+  border: 1px solid var(--dmx-line);
+  border-radius: 8px;
+  font:
+    11.5px/1.45 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dmx-about-error {
+  color: var(--dmx-danger);
+}
