@@ -2,6 +2,7 @@
 import { UserError } from '../types';
 import { convertCommands } from './commands-convert';
 import { imageCommands } from './commands-image';
+import { decorCommands } from './commands-decor';
 import { documentCommands, UsageError, type Command } from './commands-doc';
 import { line, type Io } from './io';
 
@@ -26,6 +27,7 @@ export const commands: readonly Command[] = [
   ...documentCommands,
   ...convertCommands,
   ...imageCommands,
+  ...decorCommands,
   mcpCommand,
 ];
 

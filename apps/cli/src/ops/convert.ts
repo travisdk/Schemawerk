@@ -1,5 +1,11 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { importResult, type DiagramDocument, type ThemeName } from '@schemawerk/core';
+import {
+  importResult,
+  lucideNamesIn,
+  type DiagramDocument,
+  type ThemeName,
+} from '@schemawerk/core';
+import { lucideMarkupFor } from './lucide-markup';
 import { registry, typeById, UserError } from '../types';
 import { contextOf, applyEffect, workspaceOf } from './context';
 import { diskResources } from './resources';
@@ -96,7 +102,9 @@ export function exportTextBundle(doc: DiagramDocument, formatId: string) {
 export function exportSvg(doc: DiagramDocument, theme: ThemeName = 'light'): string {
   const type = typeById(doc.diagramType);
   if (!type.renderSvg) throw new UserError(`Diagram type "${type.id}" cannot export SVG.`);
-  return type.renderSvg(doc, type.layout(doc), { theme });
+  // Ikoner tegnes som vektorer (Lucide-geometrien), så SVG'en ser ud som i editoren.
+  const icons = lucideMarkupFor(lucideNamesIn(doc.nodes));
+  return type.renderSvg(doc, type.layout(doc), { theme, icons });
 }
 
 /** Arrangerer med typens egen "arrange"-handling; typer uden (mindmap, sekvens) er altid ordnet. */

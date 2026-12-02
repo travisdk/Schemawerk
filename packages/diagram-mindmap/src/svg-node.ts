@@ -2,7 +2,7 @@
 import type { DiagramDocument, NodeLayout } from '@schemawerk/core';
 import type { MindMapNodeData } from './layout';
 import type { THEME_COLORS } from './constants';
-import { edgeStrokeWidth, escapeXml, r } from './svg-util';
+import { edgeStrokeWidth, r } from './svg-util';
 
 export type ThemeColors = (typeof THEME_COLORS)[keyof typeof THEME_COLORS];
 
