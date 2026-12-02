@@ -113,5 +113,7 @@ export const en = {
   'node.note': 'Note',
   'export.itemsImages': '{count} image(s)',
   'export.itemsNotes': '{count} note(s)',
+  'export.itemsIcons': '{count} icon(s)',
   'export.leftOut': '{items} cannot be shown in {format} and were left out.',
+  'hint.decor': 'Alt+1–9 priority · Alt+P progress · Alt+I icons',
 };

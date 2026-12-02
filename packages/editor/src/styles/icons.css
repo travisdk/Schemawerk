@@ -1,0 +1,155 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Ikonvælgeren: faner, søgning, kategorier og et gitter af ikoner og markører. */
+
+.dmx-icon-picker {
+  width: min(640px, calc(100vw - 32px));
+}
+
+.dmx-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--dmx-line);
+  margin-bottom: 12px;
+}
+
+.dmx-tab {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--dmx-muted);
+  font: inherit;
+  padding: 8px 12px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.dmx-tab[aria-selected='true'] {
+  color: var(--dmx-ink);
+  border-bottom-color: var(--dmx-accent);
+}
+
+.dmx-tab:focus-visible {
+  outline: 2px solid var(--dmx-focus);
+  outline-offset: 2px;
+}
+
+.dmx-decor-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dmx-decor-search {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--dmx-line-strong);
+  border-radius: 8px;
+  background: var(--dmx-bg);
+  color: var(--dmx-ink);
+  font: inherit;
+}
+
+.dmx-decor-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.dmx-decor-label {
+  color: var(--dmx-muted);
+  font-size: 12px;
+  margin-right: 6px;
+}
+
+.dmx-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+.dmx-icon-button,
+.dmx-marker-button {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--dmx-ink);
+  cursor: pointer;
+}
+
+.dmx-icon-button:hover:not(:disabled),
+.dmx-marker-button:hover:not(:disabled) {
+  background: var(--dmx-hover);
+  border-color: var(--dmx-line);
+}
+
+.dmx-icon-button:focus-visible,
+.dmx-marker-button:focus-visible {
+  outline: 2px solid var(--dmx-focus);
+  outline-offset: 1px;
+}
+
+.dmx-icon-button:disabled,
+.dmx-marker-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dmx-icon-pending {
+  display: inline-block;
+  border-radius: 4px;
+  background: var(--dmx-hover);
+}
+
+.dmx-segmented {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.dmx-segmented .dmx-button[aria-pressed='true'] {
+  background: var(--dmx-pressed);
+  border-color: var(--dmx-line-strong);
+}
+
+.dmx-marker-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--dmx-line);
+}
+
+.dmx-marker-row-label {
+  color: var(--dmx-muted);
+  font-size: 13px;
+}
+
+.dmx-marker-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.dmx-marker-button[aria-pressed='true'] {
+  background: var(--dmx-pressed);
+  border-color: var(--dmx-line-strong);
+}
+
+.dmx-marker-clear {
+  margin-left: 6px;
+  min-width: 32px;
+}

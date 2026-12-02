@@ -126,34 +126,28 @@
     "size": 17
   },
   {
-    "key": "complexity packages/diagram-mindmap/src/formats/plantuml-mindmap.ts fromPlantUmlMindmap #1",
-    "rule": "complexity",
-    "path": "packages/diagram-mindmap/src/formats/plantuml-mindmap.ts",
-    "size": 16
-  },
-  {
     "key": "complexity packages/diagram-mindmap/src/formats/xmind.ts zenTopic #1",
     "rule": "complexity",
     "path": "packages/diagram-mindmap/src/formats/xmind.ts",
-    "size": 21
+    "size": 20
   },
   {
     "key": "max-lines-per-function packages/diagram-mindmap/src/layout.ts layoutMindMap #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-mindmap/src/layout.ts",
-    "size": 147
+    "size": 103
   },
   {
     "key": "complexity packages/diagram-mindmap/src/layout.ts layoutMindMap #1",
     "rule": "complexity",
     "path": "packages/diagram-mindmap/src/layout.ts",
-    "size": 37
+    "size": 23
   },
   {
     "key": "max-lines packages/diagram-mindmap/src/layout.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-mindmap/src/layout.ts",
-    "size": 297
+    "size": 293
   },
   {
     "key": "complexity packages/diagram-mindmap/src/markdown.ts parseOutline #1",
@@ -168,40 +162,10 @@
     "size": 18
   },
   {
-    "key": "max-lines-per-function packages/diagram-mindmap/src/react/MindMapNode.tsx MindMapNode #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/diagram-mindmap/src/react/MindMapNode.tsx",
-    "size": 85
-  },
-  {
-    "key": "complexity packages/diagram-mindmap/src/react/MindMapNode.tsx MindMapNode #1",
-    "rule": "complexity",
-    "path": "packages/diagram-mindmap/src/react/MindMapNode.tsx",
-    "size": 23
-  },
-  {
-    "key": "max-lines-per-function packages/diagram-mindmap/src/svg.ts renderMindMapSvg #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/diagram-mindmap/src/svg.ts",
-    "size": 86
-  },
-  {
-    "key": "complexity packages/diagram-mindmap/src/svg.ts renderMindMapSvg #1",
-    "rule": "complexity",
-    "path": "packages/diagram-mindmap/src/svg.ts",
-    "size": 16
-  },
-  {
     "key": "max-lines-per-function packages/diagram-mindmap/src/type.ts createMindMapType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-mindmap/src/type.ts",
-    "size": 160
-  },
-  {
-    "key": "max-lines packages/diagram-mindmap/src/type.ts  #1",
-    "rule": "max-lines",
-    "path": "packages/diagram-mindmap/src/type.ts",
-    "size": 299
+    "size": 69
   },
   {
     "key": "max-lines-per-function packages/diagram-mindmap/src/validate.ts validateMindMap #1",
@@ -603,19 +567,13 @@
     "key": "max-lines-per-function packages/editor/src/context-menu-items.ts elementMenuItems #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/context-menu-items.ts",
-    "size": 135
+    "size": 68
   },
   {
     "key": "complexity packages/editor/src/context-menu-items.ts elementMenuItems #1",
     "rule": "complexity",
     "path": "packages/editor/src/context-menu-items.ts",
-    "size": 40
-  },
-  {
-    "key": "max-lines packages/editor/src/context-menu-items.ts  #1",
-    "rule": "max-lines",
-    "path": "packages/editor/src/context-menu-items.ts",
-    "size": 259
+    "size": 26
   },
   {
     "key": "max-lines-per-function packages/editor/src/ContextMenu.tsx ContextMenu #1",
@@ -642,16 +600,10 @@
     "size": 261
   },
   {
-    "key": "max-lines-per-function packages/editor/src/EditorDialogs.tsx EditorDialogs #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/editor/src/EditorDialogs.tsx",
-    "size": 120
-  },
-  {
     "key": "max-lines-per-function packages/editor/src/EditorShell.tsx EditorShell #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/EditorShell.tsx",
-    "size": 160
+    "size": 151
   },
   {
     "key": "max-lines-per-function packages/editor/src/flow-elements.tsx DiagramNodeViewImpl #1",
@@ -664,12 +616,6 @@
     "rule": "complexity",
     "path": "packages/editor/src/image-insert.ts",
     "size": 17
-  },
-  {
-    "key": "complexity packages/editor/src/keyboard-actions.ts resolveKey #1",
-    "rule": "complexity",
-    "path": "packages/editor/src/keyboard-actions.ts",
-    "size": 32
   },
   {
     "key": "complexity packages/editor/src/keyboard-actions.ts multiAction #1",
@@ -714,28 +660,10 @@
     "size": 21
   },
   {
-    "key": "max-lines-per-function packages/editor/src/useContextMenu.ts useContextMenu #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/editor/src/useContextMenu.ts",
-    "size": 81
-  },
-  {
     "key": "max-lines-per-function packages/editor/src/useDragPreview.ts useDragPreview #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/useDragPreview.ts",
     "size": 128
-  },
-  {
-    "key": "complexity packages/editor/src/useKeyboardShortcuts.ts execute #1",
-    "rule": "complexity",
-    "path": "packages/editor/src/useKeyboardShortcuts.ts",
-    "size": 16
-  },
-  {
-    "key": "max-lines-per-function packages/editor/src/useKeyboardShortcuts.ts useKeyboardShortcuts #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/editor/src/useKeyboardShortcuts.ts",
-    "size": 63
   },
   {
     "key": "complexity packages/editor/src/useKeyboardShortcuts.ts (anonym) #1",

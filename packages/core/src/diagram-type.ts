@@ -181,6 +181,11 @@ export type ThemeName = 'light' | 'dark';
 export interface SvgRenderOptions {
   readonly theme: ThemeName;
   readonly padding?: number;
+  /**
+   * Geometrien for de ikoner der bruges (navn → SVG-indhold i et 24×24-felt). Værten henter den før
+   * eksport, så eksporten kan tegne ikonerne som vektorer; ukendte ikoner udelades.
+   */
+  readonly icons?: ReadonlyMap<string, string>;
 }
 
 /** En type forbindelse brugeren kan trække mellem noder (fx en UML-relation). */
@@ -283,6 +288,11 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
    * slettes/flyttes samlet. Standard: ja for typer med moveNode.
    */
   readonly multiSelect?: boolean;
+  /**
+   * Elementerne kan have ikoner og markører (prioritet, fremdrift, flag m.m.). Editoren viser
+   * ikonvælgeren, menupunkter og Alt-genveje for dem.
+   */
+  readonly decor?: boolean;
   /** Kopiér elementerne (og forbindelserne mellem dem) til udklipsholderen. */
   copy?(doc: DiagramDocument, ids: readonly string[]): DiagramFragment | null;
   /** Indsæt et kopieret udsnit, forskudt med `offset`; nye elementer markeres. */

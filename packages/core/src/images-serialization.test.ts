@@ -54,7 +54,7 @@ describe('filformatet med billeder', () => {
     expect(Object.keys(saved.assets)).toEqual([makeAsset(PNG, 'image/png', 10, 10).id]);
   });
 
-  it('en fil fra version 2 (uden billeder) migreres til version 3 med tomt billedsæt', () => {
+  it('en fil fra version 2 (uden billeder) migreres til nuværende version med tomt billedsæt', () => {
     const v2 = JSON.stringify({
       format: 'schemawerk',
       schemaVersion: 2,
@@ -68,7 +68,7 @@ describe('filformatet med billeder', () => {
     const parsed = parseDocument(v2);
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
-      expect(parsed.document.schemaVersion).toBe(3);
+      expect(parsed.document.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
       expect(parsed.document.assets).toBeUndefined();
       expect(parsed.migratedFrom).toBe(2);
     }

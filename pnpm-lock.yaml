@@ -83,6 +83,9 @@ importers:
       '@schemawerk/uml-common':
         specifier: workspace:*
         version: link:../../packages/uml-common
+      lucide:
+        specifier: 1.84.0
+        version: 1.84.0
       tree-sitter-c-sharp:
         specifier: 0.24.0
         version: 0.24.0
@@ -2102,6 +2105,9 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
+
+  lucide@1.84.0:
+    resolution: {integrity: sha512-V3+9TKw/0DkvgvdNgm3pYg1utGXFKdnB5edmZ+y4EajFam5MwxHnZfsOsvm3VXVWKeroLISh3R2mFoFHBNfMvQ==}
 
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
@@ -4239,6 +4245,8 @@ snapshots:
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.3
+
+  lucide@1.84.0: {}
 
   lz-string@1.5.0: {}
 

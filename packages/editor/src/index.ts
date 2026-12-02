@@ -21,3 +21,8 @@ export { useCanvasZoom } from './canvas-zoom';
 // Til tests i værterne: menuens opbygning og storen uden React (ingen ny adfærd).
 export { createEditorStore } from './store';
 export { canvasMenuItems, elementMenuItems } from './context-menu-items';
+// Til diagramtypernes ikoner og markører på skærmen: de samme komponenter og opslag som ikonvælgeren bruger.
+export { useEditor } from './context';
+export { LucideIcon } from './LucideIcon';
+export { MarkerGlyph } from './MarkerGlyph';
+export { lucideMarkupFor, preloadLucide } from './lucide-library';

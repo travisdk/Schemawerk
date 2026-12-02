@@ -8,11 +8,23 @@ import { attr, childrenNamed, findNamed, parseXml, plainTextOf, type XmlNode } f
 import { rootFrom, topicOf, type RawTopic } from './topics';
 import { specToDocument, type MindMapSpec } from './spec';
 import { pickImage, type ImportCtx, type ImageRef } from './images-import';
+import { markerForName } from './icon-table';
+
+/** XMind-markører (markerId) oversættes til Schemawerks markører; ukendte springes over og tælles. */
+function markersFrom(ids: readonly string[], skipped: SkipCounter): string[] {
+  const markers: string[] = [];
+  for (const id of ids) {
+    const marker = markerForName('xmind', id);
+    if (marker) markers.push(marker);
+    else skipped.add('marker');
+  }
+  return markers;
+}
 
 /**
  * XMind (kun import). Både det nye format (zip med content.json) og XMind 8 (zip med content.xml).
  * Billeder hentes fra zip-filens resources-mappe. Ark vælges af brugeren; uden valg bruges det første.
- * Noter, links, markeringer, flydende emner, opsummeringer, rammer og relationer springes over med en samlet advarsel.
+ * Noter, links, markører der ikke findes i tabellen, flydende emner, opsummeringer, rammer og relationer springes over med en samlet advarsel.
  */
 
 interface Sheet {
@@ -28,7 +40,10 @@ function zenTopic(topic: JsonTopic, depth: number, ctx: ImportCtx): RawTopic {
   const { skipped } = ctx;
   if (topic.notes) skipped.add('note');
   if (topic.href) skipped.add('link');
-  if (Array.isArray(topic.markers)) for (const _ of topic.markers) skipped.add('marker');
+  const markerIds = Array.isArray(topic.markers)
+    ? topic.markers.map((m) => String((m as JsonTopic).markerId ?? ''))
+    : [];
+  const markers = markersFrom(markerIds, skipped);
   if (Array.isArray(topic.labels)) for (const _ of topic.labels) skipped.add('other');
   const src =
     typeof (topic.image as JsonTopic | undefined)?.src === 'string'
@@ -47,6 +62,7 @@ function zenTopic(topic: JsonTopic, depth: number, ctx: ImportCtx): RawTopic {
     collapsed: topic.branch === 'folded',
     color: depth === 1 ? paletteFromValue(typeof fill === 'string' ? fill : undefined) : null,
     image,
+    markers,
     children: attached.map((c) => zenTopic(c, depth + 1, ctx)),
   };
 }
@@ -80,7 +96,10 @@ function xmlTopic(el: XmlNode, depth: number, ctx: ImportCtx): RawTopic {
   for (const _ of childrenNamed(el, 'labels')) skipped.add('other');
   if (attr(el, 'href')) skipped.add('link');
   const image = pickImage(xmlImageRefs(el), ctx);
-  for (const _ of childrenNamed(el, 'marker-refs')) skipped.add('marker');
+  const markerIds = childrenNamed(el, 'marker-refs')
+    .flatMap((refs) => childrenNamed(refs, 'marker-ref'))
+    .map((ref) => attr(ref, 'marker-id') ?? '');
+  const markers = markersFrom(markerIds, skipped);
   const children = childrenNamed(el, 'children');
   const topics = children.flatMap((c) => childrenNamed(c, 'topics'));
   const attached = topics.filter(
@@ -98,6 +117,7 @@ function xmlTopic(el: XmlNode, depth: number, ctx: ImportCtx): RawTopic {
     collapsed: attr(el, 'branch') === 'folded',
     color: null,
     image,
+    markers,
     children: attached
       .flatMap((x) => childrenNamed(x, 'topic'))
       .map((c) => xmlTopic(c, depth + 1, ctx)),

@@ -15,6 +15,7 @@ import {
 import { normalizePath, pickImage, type ImageRef, type ImportCtx } from './images-import';
 import { base64ToBytes, type ImageAsset } from '@schemawerk/core';
 import { SkipCounter, withWarnings, type SkipKind } from './skipped';
+import { markerForName, markerNameIn } from './icon-table';
 import { rootFrom, topicOf, type RawTopic } from './topics';
 import { specOf, specToDocument, type MindMapSpec, type TopicSpec } from './spec';
 import { t } from '../messages';
@@ -22,7 +23,6 @@ import type { TextImportOptions } from '@schemawerk/core';
 
 /** Elementer der ikke vises, og hvad de tælles som (ét sted, så tællingen er ens for alle noder). */
 const SKIP_CHILD: Record<string, SkipKind> = {
-  icon: 'icon',
   arrowlink: 'link',
   linktarget: 'link',
   cloud: 'cloud',
@@ -42,6 +42,17 @@ function imageRefsOf(el: XmlNode, nodeRich: XmlNode | undefined): ImageRef[] {
     ? findNamed(nodeRich, 'img').map((img) => ({ src: attr(img, 'src') ?? '' }))
     : [];
   return [...hooks, ...inline].filter((r) => r.src !== '');
+}
+
+/** Freeplane-ikoner (<icon BUILTIN>) oversættes til markører; ukendte navne springes over og tælles. */
+function markersOf(el: XmlNode, skipped: SkipCounter): string[] {
+  const markers: string[] = [];
+  for (const icon of childrenNamed(el, 'icon')) {
+    const marker = markerForName('freemind', attr(icon, 'BUILTIN') ?? '');
+    if (marker) markers.push(marker);
+    else skipped.add('icon');
+  }
+  return markers;
 }
 
 /** Læser et <node>-element (rekursivt) og tæller det der springes over. */
@@ -71,6 +82,7 @@ function readNode(el: XmlNode, ctx: ImportCtx, depth: number): RawTopic {
   for (const hook of childrenNamed(el, 'hook'))
     if (attr(hook, 'NAME') !== 'ExternalObject') skipped.add('hook');
   const image = pickImage(imageRefsOf(el, nodeRich), ctx);
+  const markers = markersOf(el, skipped);
   const side = depth === 1 ? sideOf(attr(el, 'POSITION')) : null;
   const children = childrenNamed(el, NODE)
     .filter((c) => !isSummary(c, skipped))
@@ -82,6 +94,7 @@ function readNode(el: XmlNode, ctx: ImportCtx, depth: number): RawTopic {
     color,
     image,
     note: note && note !== '' ? note : null,
+    markers,
     children,
   };
 }
@@ -164,12 +177,17 @@ function writeNode(spec: TopicSpec, depth: number, indent: string, out: string[]
   const hook = spec.image
     ? `${indent}  <hook URI="Images/${imageFileName(spec.image.asset)}" SIZE="${Number((spec.image.width / spec.image.asset.width).toFixed(6))}" NAME="ExternalObject"/>`
     : null;
-  if (spec.children.length === 0 && !color && !hook && note.length === 0) {
+  // Markører skrives som Freeplane-ikoner med de navne formatet kender (andre udelades, se advarslen).
+  const icons = (spec.markers ?? []).flatMap((m) => {
+    const name = markerNameIn('freemind', m);
+    return name ? [`${indent}  <icon BUILTIN="${escapeXml(name)}"/>`] : [];
+  });
+  if (spec.children.length === 0 && !color && !hook && note.length === 0 && icons.length === 0) {
     out.push(`${indent}<node ${attrs.join(' ')}/>`);
     return;
   }
   out.push(`${indent}<node ${attrs.join(' ')}>`);
-  out.push(...note);
+  out.push(...note, ...icons);
   if (color) out.push(`${indent}  <edge COLOR="${color}"/>`);
   if (hook) out.push(hook);
   for (const child of spec.children) writeNode(child, depth + 1, `${indent}  `, out);

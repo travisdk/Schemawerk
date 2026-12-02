@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { matchesKey, type KeyInput } from '@schemawerk/core';
 import type { EditorDiagramType } from './types';
+import type { DecorOp } from './decor-ops';
 
 type KeyBinding = EditorDiagramType['keyboard'][number];
 
@@ -13,6 +14,8 @@ export interface KeyPress {
   readonly meta: boolean;
   /** Fokus er på en knap: Enter og mellemrum aktiverer knappen, ikke en genvej. */
   readonly onButton: boolean;
+  /** Den fysiske tast (fx "Digit1", "KeyP"), så Alt-genveje virker også hvor Alt giver specialtegn. */
+  readonly code?: string;
 }
 
 /** Det editoren ved om tilstanden, da tasten trykkes. */
@@ -32,6 +35,8 @@ export interface KeyContext {
   readonly multiCount: number;
   readonly editOnType: boolean;
   readonly keyboard: readonly KeyBinding[];
+  /** Diagramtypen kan have ikoner og markører (så Alt-genvejene til dem gælder). */
+  readonly decor: boolean;
 }
 
 export type FileAction = 'open' | 'save' | 'saveAs' | 'new';
@@ -52,7 +57,9 @@ export type KeyAction =
   | { readonly kind: 'groupDelete' }
   | { readonly kind: 'groupBinding'; readonly binding: KeyBinding }
   | { readonly kind: 'binding'; readonly binding: KeyBinding }
-  | { readonly kind: 'startEdit'; readonly nodeId: string; readonly text: string };
+  | { readonly kind: 'startEdit'; readonly nodeId: string; readonly text: string }
+  | { readonly kind: 'decor'; readonly op: DecorOp }
+  | { readonly kind: 'iconPicker' };
 
 const NONE: KeyAction = { kind: 'none' };
 
@@ -75,21 +82,43 @@ export function resolveKey(press: KeyPress, ctx: KeyContext): KeyAction {
   const mod = ctx.isMac ? press.meta : press.ctrl;
   const key = press.key.toLowerCase();
   if (mod && !press.alt && !press.shift && press.key === ',') return { kind: 'preferences' };
-  if (ctx.welcome) {
-    // Intet dokument endnu: kun "Åbn" giver mening (Ny vælges på skærmen).
-    return ctx.fileShortcuts && mod && !press.alt && !press.shift && key === 'o'
-      ? { kind: 'file', action: 'open' }
-      : NONE;
+  if (ctx.welcome) return welcomeAction(press, ctx, mod, key);
+  return (
+    firstAction([
+      () => (mod && !press.alt ? modifierAction(key, press.shift, ctx.fileShortcuts) : null),
+      () => decorAction(press, ctx),
+      () => contextMenuAction(press),
+      () => multiAction(press, key, mod, ctx),
+      () => (press.onButton && (press.key === 'Enter' || press.key === ' ') ? NONE : null),
+      () => bindingAction(press, ctx, mod),
+    ]) ?? NONE
+  );
+}
+
+/** Det første resolveren giver en handling for (NONE tæller også, og stopper søgningen). */
+function firstAction(resolvers: readonly (() => KeyAction | null)[]): KeyAction | null {
+  for (const resolve of resolvers) {
+    const action = resolve();
+    if (action) return action;
   }
-  if (mod && !press.alt) {
-    const shortcut = modifierAction(key, press.shift, ctx.fileShortcuts);
-    if (shortcut) return shortcut;
-  }
-  if (press.key === 'ContextMenu' || (press.key === 'F10' && press.shift))
-    return { kind: 'contextMenu' };
-  const multi = multiAction(press, key, mod, ctx);
-  if (multi) return multi;
-  if (press.onButton && (press.key === 'Enter' || press.key === ' ')) return NONE;
+  return null;
+}
+
+/** Intet dokument endnu: kun "Åbn" giver mening (Ny vælges på skærmen). */
+function welcomeAction(press: KeyPress, ctx: KeyContext, mod: boolean, key: string): KeyAction {
+  return ctx.fileShortcuts && mod && !press.alt && !press.shift && key === 'o'
+    ? { kind: 'file', action: 'open' }
+    : NONE;
+}
+
+function contextMenuAction(press: KeyPress): KeyAction | null {
+  return press.key === 'ContextMenu' || (press.key === 'F10' && press.shift)
+    ? { kind: 'contextMenu' }
+    : null;
+}
+
+/** Bindinger fra diagramtypen, og ellers et tastetryk der starter redigering af det valgte element. */
+function bindingAction(press: KeyPress, ctx: KeyContext, mod: boolean): KeyAction | null {
   const input: KeyInput = { key: press.key, shift: press.shift, mod, alt: press.alt };
   const binding = ctx.keyboard.find((b) => matchesKey(b, input));
   if (binding) return { kind: 'binding', binding };
@@ -97,7 +126,7 @@ export function resolveKey(press: KeyPress, ctx: KeyContext): KeyAction {
     press.key.length === 1 && press.key !== ' ' && !mod && !press.ctrl && !press.meta && !press.alt;
   if (printable && ctx.selection && ctx.editOnType)
     return { kind: 'startEdit', nodeId: ctx.selection, text: press.key };
-  return NONE;
+  return null;
 }
 
 /** Fortryd, gentag og filgenveje (Ctrl/Cmd + tast). */
@@ -110,6 +139,27 @@ function modifierAction(key: string, shift: boolean, fileShortcuts: boolean): Ke
   // Ctrl+Shift+O og Ctrl+Shift+N er ikke filgenveje.
   if (!action || (key !== 's' && shift)) return null;
   return { kind: 'file', action };
+}
+
+/**
+ * Alt+tal sætter prioritet (Alt+0 fjerner den), Alt+P skifter fremdrift og Alt+Shift+P fjerner den,
+ * og Alt+I åbner ikonvælgeren. Gælder de markerede elementer, også flere af dem.
+ */
+function decorAction(press: KeyPress, ctx: KeyContext): KeyAction | null {
+  if (!ctx.decor || !press.alt || press.ctrl || press.meta) return null;
+  const code = press.code ?? '';
+  const digit = /^Digit([0-9])$/.exec(code)?.[1];
+  if (digit !== undefined && !press.shift) {
+    return digit === '0'
+      ? { kind: 'decor', op: { kind: 'clearCategory', category: 'priority' } }
+      : { kind: 'decor', op: { kind: 'marker', markerId: `priority:${digit}` } };
+  }
+  if (code === 'KeyP')
+    return press.shift
+      ? { kind: 'decor', op: { kind: 'clearCategory', category: 'progress' } }
+      : { kind: 'decor', op: { kind: 'cycle', category: 'progress' } };
+  if (code === 'KeyI' && !press.shift) return { kind: 'iconPicker' };
+  return null;
 }
 
 /** Kopi, indsæt, flere markerede elementer og taster for en flervalgsmarkering. */

@@ -185,3 +185,33 @@
   background: var(--branch);
   box-shadow: 0 0 0 2px var(--dmx-bg);
 }
+
+/* Ikoner og markører foran teksten: en række på første linje. */
+.mm-decor {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.mm-decor > * {
+  flex: none;
+}
+
+.mm-emoji {
+  font-size: 14px;
+  line-height: 16px;
+}
+
+/* Fremhævning af en markør: de emner der har den står frem, resten dæmpes. */
+.mm-node.mm-dimmed {
+  opacity: 0.28;
+  transition: opacity 0.15s ease;
+}
+
+.mm-node.mm-match {
+  outline: 2px solid var(--dmx-focus, currentColor);
+  outline-offset: 3px;
+  border-radius: 10px;
+}

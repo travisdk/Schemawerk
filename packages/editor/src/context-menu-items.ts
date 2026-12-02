@@ -12,6 +12,9 @@ import type { MenuItem } from './Menu';
 import { selectedIds, type EditorActions, type EditorState } from './store';
 import { t } from './messages';
 import { MOD } from './platform-keys';
+import { decorMenuItems, type DecorMenuOps } from './decor-menu-items';
+import { relationMenuItems } from './relation-menu-items';
+import { clipboardMenuItems } from './clipboard-menu-items';
 
 type State = EditorState & EditorActions;
 
@@ -105,6 +108,7 @@ export interface ElementMenuOps {
   paste(): void;
   readonly canPaste: boolean;
   remove(ids: readonly string[]): void;
+  readonly decor?: DecorMenuOps;
 }
 
 /** Menuen for den aktuelle markering (ét eller flere elementer). */
@@ -161,80 +165,11 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
     items = items.concat(group(actionItems(state, actions, ctx, null), items));
   }
 
-  // Relationstype for en enkelt relation.
-  const kinds = state.type.connectionKinds;
-  const setKind = state.type.setConnectionKind?.bind(state.type);
-  if (single && isEdge(single) && kinds && kinds.length > 1 && setKind) {
-    const current = state.type.selectedConnectionKind?.(ctx) ?? null;
-    items = items.concat(
-      kinds
-        .filter((kind) => setKind(ctx, kind.id) !== null || kind.id === current)
-        .map((kind, i) => ({
-          id: `kind:${kind.id}`,
-          label: kind.label,
-          checked: kind.id === current,
-          ...(i === 0 ? { section: t('menu.relationType') } : {}),
-          onSelect: () => {
-            state.setConnectionKind(kind.id);
-            state.dispatch(setKind(ctx, kind.id));
-          },
-        })),
-    );
-  }
+  if (single && isEdge(single)) items = items.concat(relationMenuItems(state, ctx));
 
-  // Linjeføring for en enkelt relation.
-  const lineStyles = state.type.lineStyles;
-  const setLine = state.type.setLineStyle?.bind(state.type);
-  if (single && isEdge(single) && lineStyles && setLine) {
-    const current = state.type.currentLineStyle?.(ctx) ?? null;
-    items = items.concat(
-      lineStyles.map((option, i) => ({
-        id: `line:${option.id}`,
-        label: option.label,
-        checked: option.id === current,
-        ...(i === 0 ? { section: t('menu.lineStyle') } : {}),
-        onSelect: () => state.dispatch(setLine(ctx, option.id)),
-      })),
-    );
-  }
+  if (state.type.copy && hasNode) items = items.concat(group(clipboardMenuItems(ops, ids), items));
 
-  if (state.type.copy && hasNode) {
-    const clip: MenuItem[] = [
-      {
-        id: 'cut',
-        label: t('menu.cut'),
-        icon: 'scissors',
-        hint: `${MOD}X`,
-        onSelect: () => ops.copy(ids, true),
-      },
-      {
-        id: 'copy',
-        label: t('menu.copy'),
-        icon: 'copy',
-        hint: `${MOD}C`,
-        onSelect: () => ops.copy(ids, false),
-      },
-      {
-        id: 'duplicate',
-        label: t('menu.duplicate'),
-        icon: 'copy-plus',
-        hint: `${MOD}D`,
-        onSelect: () => ops.duplicate(ids),
-      },
-      ...(ops.canPaste
-        ? [
-            {
-              id: 'paste',
-              label: t('menu.paste'),
-              icon: 'clipboard',
-              hint: `${MOD}V`,
-              onSelect: () => ops.paste(),
-            },
-          ]
-        : []),
-    ];
-    items = items.concat(group(clip, items));
-  }
+  items = items.concat(group(decorMenuItems(state, ops.decor), items));
 
   if (hasKey(state, 'Delete')) {
     items = items.concat(

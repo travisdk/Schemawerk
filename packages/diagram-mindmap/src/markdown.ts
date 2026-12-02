@@ -9,6 +9,7 @@ import {
 import { normalizeText, type OutlineNode } from './commands';
 import { BRANCH_EDGE, MINDMAP_TYPE_ID, ROOT_NODE, TOPIC_NODE } from './constants';
 import { buildTree, childrenOf } from './tree';
+import { decorDataOf, decorEmojis, splitLeadingEmojis, withEmojis } from './formats/emoji-decor';
 import { t } from './messages';
 
 export type { OutlineNode };
@@ -19,10 +20,14 @@ export type { OutlineNode };
  */
 export function toMarkdownOutline(doc: DiagramDocument): string {
   const tree = buildTree(doc);
-  const lines = [`# ${tree.nodes.get(tree.rootId)?.text ?? ''}`.trimEnd()];
+  const label = (id: string) => {
+    const node = tree.nodes.get(id);
+    return withEmojis(node?.text ?? '', decorEmojis(node));
+  };
+  const lines = [`# ${label(tree.rootId)}`.trimEnd()];
   const visit = (id: string, level: number) => {
     for (const child of childrenOf(tree, id)) {
-      lines.push(`${'  '.repeat(level)}- ${tree.nodes.get(child)?.text ?? ''}`.trimEnd());
+      lines.push(`${'  '.repeat(level)}- ${label(child)}`.trimEnd());
       visit(child, level + 1);
     }
   };
@@ -106,11 +111,13 @@ export function fromMarkdownOutline(
   const nodes: DiagramNode[] = [];
   const edges: DiagramEdge[] = [];
   const rootId = createId('n');
-  nodes.push({ id: rootId, type: ROOT_NODE, text: root.text, data: {} });
+  const rootSplit = splitLeadingEmojis(root.text);
+  nodes.push({ id: rootId, type: ROOT_NODE, text: rootSplit.text, data: decorDataOf(rootSplit) });
   const visit = (parentId: string, children: readonly OutlineNode[]) => {
     for (const child of children) {
       const id = createId('n');
-      nodes.push({ id, type: TOPIC_NODE, text: child.text, data: {} });
+      const split = splitLeadingEmojis(child.text);
+      nodes.push({ id, type: TOPIC_NODE, text: split.text, data: decorDataOf(split) });
       edges.push({ id: createId('e'), type: BRANCH_EDGE, source: parentId, target: id, data: {} });
       visit(id, child.children);
     }
@@ -119,7 +126,7 @@ export function fromMarkdownOutline(
   return createDocument({
     id: options.id ?? createId('doc'),
     diagramType: MINDMAP_TYPE_ID,
-    title: root.text || t('type.fallbackTitle'),
+    title: rootSplit.text || t('type.fallbackTitle'),
     nodes,
     edges,
   });

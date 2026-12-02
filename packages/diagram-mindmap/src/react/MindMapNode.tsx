@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CSSProperties } from 'react';
-import { cssFont } from '@schemawerk/core';
+import { normalizeMarkers, type DiagramNode } from '@schemawerk/core';
 import { NodeTextEditor, useAssetUrl, type DiagramNodeProps } from '@schemawerk/editor';
 import { paletteColor } from '../constants';
 import { mindMapNodeData } from '../layout';
-import { IMAGE_GAP } from '../image';
 import { ImageHandle } from './ImageHandle';
+import { NodeText } from './NodeText';
+import { nodeClassName } from './node-class';
+import { useHighlight } from './highlight';
 import { t } from '../messages';
 
 export function branchColorValue(colorId: string | null): string {
@@ -22,32 +24,25 @@ function NodeImage({ id, width, height }: { id: string; width: number; height: n
   );
 }
 
+/** Markørerne på noden som tilgængelig tekst (til skærmlæsere og tests). */
+function markersOf(node: DiagramNode): string {
+  return normalizeMarkers(node.data.markers).join(' ');
+}
+
 export function MindMapNode(props: DiagramNodeProps) {
   const { node, layout, selected, editing, dropTarget, onCommitText, onCancelEdit, onTabFromEdit } =
     props;
   const d = mindMapNodeData(layout);
   const side = d.side ?? 'center';
-  const textInset = {
-    left: side === 'left' ? d.badgeWidth : 0,
-    right: side === 'left' ? 0 : d.badgeWidth,
-  };
-  const className = [
-    'mm-node',
-    `mm-${d.variant}`,
-    `mm-side-${side}`,
-    selected ? 'mm-selected' : '',
-    dropTarget ? 'mm-drop' : '',
-    d.collapsed ? 'mm-collapsed' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const highlight = useHighlight(normalizeMarkers(node.data.markers));
 
   return (
     <div
-      className={className}
+      className={nodeClassName(d, { selected, dropTarget: Boolean(dropTarget), highlight })}
       style={{ '--branch': branchColorValue(d.color) } as CSSProperties}
       data-variant={d.variant}
       data-collapsed={d.collapsed ? 'true' : undefined}
+      data-markers={markersOf(node) || undefined}
     >
       {d.image && (
         <div className="mm-image-box" style={{ top: d.paddingY, height: d.image.height }}>
@@ -57,29 +52,7 @@ export function MindMapNode(props: DiagramNodeProps) {
           </div>
         </div>
       )}
-      <div
-        className="mm-text"
-        style={{
-          // Teksten starter under billedet (layoutet regner med samme afstand).
-          top: d.image ? d.image.height + (d.empty ? 0 : IMAGE_GAP) : 0,
-          left: textInset.left,
-          right: textInset.right,
-          padding: `${d.paddingY}px ${d.paddingX}px`,
-          font: cssFont(d.font),
-          lineHeight: `${d.lineHeight}px`,
-          textAlign: d.variant === 'leaf' ? 'left' : 'center',
-        }}
-      >
-        {d.empty && d.image ? null : d.empty ? (
-          <div className="mm-placeholder">…</div>
-        ) : (
-          d.lines.map((line, i) => (
-            <div key={i} className="mm-line">
-              {line}
-            </div>
-          ))
-        )}
-      </div>
+      <NodeText d={d} side={side} />
       {d.note && <span className="mm-note" title={d.note} aria-label={t('node.note')} />}
       {d.collapsed && (
         <span

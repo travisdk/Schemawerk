@@ -7,6 +7,7 @@ import { SkipCounter, withWarnings } from './skipped';
 import { firstContentLine } from './detect';
 import { specOf, specToDocument, type MindMapSpec, type TopicSpec } from './spec';
 import { rootFrom, topicOf, type RawTopic } from './topics';
+import { markerForName, markerNameIn } from './icon-table';
 
 /**
  * PlantUML `@startmindmap`. Niveauet er antallet af tegn i markøren: `*`, `**`, … (og `#`, `##` i den
@@ -23,6 +24,7 @@ interface Line {
 
 const LINE = /^(\*+|\++|-+|#+)(\[#[^\]]*\])?\s*(.*?)\s*$/;
 const COLLAPSED = /\s*\[collapsed\]$/;
+const ICON = /<&([\w-]+)>/g;
 
 function sideOfMarker(marker: string): Side | null {
   if (marker[0] === '+') return 'right';
@@ -45,6 +47,7 @@ function parseLine(raw: string): Line | null {
       side: null,
       collapsed,
       color: paletteFromValue(m[2] ? m[2].slice(2, -1) : undefined),
+      markers: [],
       children: [],
     },
   };
@@ -70,6 +73,23 @@ function place(parsed: Line, stack: Placed[], tops: Placed[], warnings: string[]
     parent.topic.children.push(entry.topic);
   } else tops.push(entry);
   stack.push(entry);
+}
+
+/**
+ * Teksten uden billeder (<img:sti>, der ikke vises) og uden OpenIconic-ikoner (<&navn>), som oversættes til
+ * markører; ukendte navne springes over og tælles.
+ */
+function contentOf(raw: string, skipped: SkipCounter): { text: string; markers: string[] } {
+  const images = raw.match(/<img:[^>]*>/g) ?? [];
+  skipped.add('image', images.length);
+  const withoutImages = raw.replace(/<img:[^>]*>/g, '');
+  const markers: string[] = [];
+  for (const [, name] of withoutImages.matchAll(ICON)) {
+    const marker = name ? markerForName('plantuml', name) : null;
+    if (marker) markers.push(marker);
+    else skipped.add('icon');
+  }
+  return { text: withoutImages.replace(ICON, '').trim(), markers };
 }
 
 export function fromPlantUmlMindmap(text: string): ImportResult {
@@ -102,11 +122,8 @@ export function fromPlantUmlMindmap(text: string): ImportResult {
       skipped.add('other');
       continue;
     }
-    // PlantUML-billeder: <img:sti> i teksten. Billedet vises ikke, og teksten renses for det.
-    const images = parsed.topic.text.match(/<img:[^>]*>/g) ?? [];
-    skipped.add('image', images.length);
-    const text = parsed.topic.text.replace(/<img:[^>]*>/g, '').trim();
-    place({ ...parsed, topic: { ...parsed.topic, text } }, stack, tops, warnings);
+    const { text, markers } = contentOf(parsed.topic.text, skipped);
+    place({ ...parsed, topic: { ...parsed.topic, text, markers } }, stack, tops, warnings);
   }
   if (tops.length === 0)
     throw new Error(t('error.unreadable', { format: 'PlantUML', message: t('error.noNodes') }));
@@ -133,7 +150,11 @@ function writeTopic(spec: TopicSpec, depth: number, branchSide: Side | null, out
   const marker = depth === 0 ? '*' : markerFor(depth + 1, side, false);
   const color = spec.color ? `[${hexFor(spec.color) ?? ''}]` : '';
   const collapsed = spec.collapsed ? ' [collapsed]' : '';
-  out.push(`${marker}${color} ${spec.text}${collapsed}`);
+  const icons = (spec.markers ?? []).flatMap((m) => {
+    const name = markerNameIn('plantuml', m);
+    return name ? [`<&${name}> `] : [];
+  });
+  out.push(`${marker}${color} ${icons.join('')}${spec.text}${collapsed}`);
   for (const child of spec.children) writeTopic(child, depth + 1, side, out);
 }
 

@@ -12,6 +12,7 @@ import { resolveKey } from './keyboard-actions';
 import { clipboardEntry, fragmentForPaste } from './clipboard';
 import { copyElements, duplicateElements, pasteFragment } from './clipboard-actions';
 import { insertImage } from './image-insert';
+import { runDecor } from './decor-actions';
 
 export interface KeyboardShortcutOptions {
   readonly store: EditorStore;
@@ -21,6 +22,7 @@ export interface KeyboardShortcutOptions {
   readonly supportsImages: boolean;
   readonly openPreferences: () => void;
   readonly openContextMenuFromKeyboard: () => void;
+  readonly openIconPicker: () => void;
 }
 
 /** Felt- og dialogtaster hører til dem selv; genveje og indsæt gælder ikke der. */
@@ -69,6 +71,7 @@ function keyContext(store: EditorStore, fileShortcuts: boolean): KeyContext {
     multiCount: state.multi.length,
     editOnType: state.type.editOnType !== false,
     keyboard: state.type.keyboard,
+    decor: state.type.decor === true,
   };
 }
 
@@ -85,26 +88,18 @@ function execute(
   opts: KeyboardShortcutOptions,
   schedulePaste: () => void,
 ): boolean {
-  const { store, api } = opts;
+  return executeSelection(action, opts, schedulePaste) ?? executeCommand(action, opts) ?? false;
+}
+
+/** Handlinger der ændrer markering, udklip, elementer eller tekst. Null for de andre. */
+function executeSelection(
+  action: KeyAction,
+  opts: KeyboardShortcutOptions,
+  schedulePaste: () => void,
+): boolean | null {
+  const { store } = opts;
   const state = store.getState();
   switch (action.kind) {
-    case 'none':
-      return false;
-    case 'preferences':
-      opts.openPreferences();
-      return true;
-    case 'file':
-      void fileAction(api, action.action);
-      return true;
-    case 'undo':
-      state.undo();
-      return true;
-    case 'redo':
-      state.redo();
-      return true;
-    case 'contextMenu':
-      opts.openContextMenuFromKeyboard();
-      return true;
     case 'selectAll':
       state.selectMany(state.doc.nodes.map((n) => n.id));
       return true;
@@ -130,7 +125,54 @@ function execute(
     case 'startEdit':
       state.startEdit(action.nodeId, action.text);
       return true;
+    default:
+      return null;
   }
+}
+
+/** Handlinger der kører en kommando, åbner en dialog eller menu, eller ikke gør noget. Null for de andre. */
+function executeCommand(action: KeyAction, opts: KeyboardShortcutOptions): boolean | null {
+  const state = opts.store.getState();
+  switch (action.kind) {
+    case 'none':
+      return false;
+    case 'preferences':
+      opts.openPreferences();
+      return true;
+    case 'file':
+      void fileAction(opts.api, action.action);
+      return true;
+    case 'undo':
+      state.undo();
+      return true;
+    case 'redo':
+      state.redo();
+      return true;
+    case 'contextMenu':
+      opts.openContextMenuFromKeyboard();
+      return true;
+    case 'decor':
+      runDecor(opts.store, action.op);
+      return true;
+    case 'iconPicker':
+      opts.openIconPicker();
+      return true;
+    default:
+      return null;
+  }
+}
+
+/** Tastetrykket som resolveKey læser det (også fra en knap, så Enter og mellemrum kan passe til knappen). */
+function pressOf(e: KeyboardEvent): KeyPress {
+  return {
+    key: e.key,
+    shift: e.shiftKey,
+    alt: e.altKey,
+    ctrl: e.ctrlKey,
+    meta: e.metaKey,
+    onButton: e.target instanceof HTMLButtonElement,
+    code: e.code,
+  };
 }
 
 /** Globale tastegenveje og indsæt (tekst, diagramudsnit og billeder) for editoren. */
@@ -154,16 +196,8 @@ export function useKeyboardShortcuts(opts: KeyboardShortcutOptions): void {
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing || isEditableTarget(e.target)) return;
-      const press: KeyPress = {
-        key: e.key,
-        shift: e.shiftKey,
-        alt: e.altKey,
-        ctrl: e.ctrlKey,
-        meta: e.metaKey,
-        onButton: e.target instanceof HTMLButtonElement,
-      };
       const current = optsRef.current;
-      const action = resolveKey(press, keyContext(store, current.fileShortcuts));
+      const action = resolveKey(pressOf(e), keyContext(store, current.fileShortcuts));
       if (execute(action, current, schedulePaste)) e.preventDefault();
     };
     const onPaste = (e: ClipboardEvent) => {

@@ -24,6 +24,7 @@ const base: KeyContext = {
   multiCount: 0,
   editOnType: true,
   keyboard: [],
+  decor: false,
 };
 
 function press(key: string, mods: Partial<Omit<KeyPress, 'key'>> = {}): KeyPress {
@@ -217,5 +218,41 @@ describe('resolveKey: flervalg', () => {
     const b = binding('ArrowLeft');
     const single = { ...multi, multiCount: 0, keyboard: [b] };
     expect(resolveKey(press('ArrowLeft'), single)).toEqual({ kind: 'binding', binding: b });
+  });
+});
+
+describe('resolveKey: ikoner og markører (kun når typen kan have dem)', () => {
+  const decorCtx: KeyContext = { ...base, decor: true };
+  const alt = (code: string, mods: Partial<KeyPress> = {}) =>
+    press(mods.key ?? '', { alt: true, code, ...mods });
+
+  it('Alt+1…9 sætter prioritet, Alt+0 fjerner den', () => {
+    expect(resolveKey(alt('Digit3', { key: '3' }), decorCtx)).toEqual({
+      kind: 'decor',
+      op: { kind: 'marker', markerId: 'priority:3' },
+    });
+    expect(resolveKey(alt('Digit0', { key: '0' }), decorCtx)).toEqual({
+      kind: 'decor',
+      op: { kind: 'clearCategory', category: 'priority' },
+    });
+  });
+
+  it('Alt+P skifter fremdrift, Alt+Shift+P fjerner den, Alt+I åbner ikonvælgeren', () => {
+    expect(resolveKey(alt('KeyP', { key: 'p' }), decorCtx)).toEqual({
+      kind: 'decor',
+      op: { kind: 'cycle', category: 'progress' },
+    });
+    expect(resolveKey(alt('KeyP', { key: 'P', shift: true }), decorCtx)).toEqual({
+      kind: 'decor',
+      op: { kind: 'clearCategory', category: 'progress' },
+    });
+    expect(resolveKey(alt('KeyI', { key: 'i' }), decorCtx)).toEqual({ kind: 'iconPicker' });
+  });
+
+  it('genvejene gælder ikke for typer uden ikoner, og ikke mens man redigerer tekst', () => {
+    expect(resolveKey(alt('Digit3', { key: '3' }), base)).toEqual({ kind: 'none' });
+    expect(resolveKey(alt('Digit3', { key: '3' }), { ...decorCtx, editing: true })).toEqual({
+      kind: 'none',
+    });
   });
 });

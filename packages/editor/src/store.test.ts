@@ -1,6 +1,12 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
-import { createRegistry, handleKey, removeNode, serializeDocument } from '@schemawerk/core';
+import {
+  CURRENT_SCHEMA_VERSION,
+  createRegistry,
+  handleKey,
+  removeNode,
+  serializeDocument,
+} from '@schemawerk/core';
 import { exportDocument } from './export-actions';
 import { goHome, importText, newDocument, openDocument, saveDocument } from './file-actions';
 import type { ExportRequest, FileFilter, PlatformServices, SaveRequest } from './platform';
@@ -203,7 +209,7 @@ describe('filhandlinger via PlatformServices', () => {
     expect(saved?.filters[0]?.extensions).toEqual(['swerk']);
     expect(JSON.parse(saved?.text ?? '{}')).toMatchObject({
       format: 'schemawerk',
-      schemaVersion: 3,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
     });
     expect(store.getState().fileName).toBe('plan.swerk');
     expect(store.getState().notices.at(-1)?.message).toMatch(/new format as plan\.swerk/);

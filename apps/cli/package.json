@@ -26,6 +26,7 @@
     "@schemawerk/diagram-uml-state": "workspace:*",
     "@schemawerk/diagram-uml-usecase": "workspace:*",
     "@schemawerk/uml-common": "workspace:*",
+    "lucide": "1.84.0",
     "tree-sitter-c-sharp": "0.24.0",
     "tree-sitter-typescript": "0.23.2",
     "web-tree-sitter": "0.27.2",

@@ -1,4 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { normalizeIcons } from './icons';
+import { normalizeMarkers } from './markers';
 import type { DiagramTypeRegistry } from './registry';
 import {
   CURRENT_SCHEMA_VERSION,
@@ -66,7 +68,25 @@ export const migrations: Readonly<Record<number, (raw: RawDocument) => RawDocume
   1: (raw) => ({ ...raw, schemaVersion: 2, format: FILE_FORMAT }),
   // Version 3 tilføjer billeder (assets); eksisterende filer har ingen, og får et tomt sæt.
   2: (raw) => ({ ...raw, schemaVersion: 3 }),
+  // Version 4 tilføjer ikoner og markører på elementer (data.icons, data.markers). Felterne renses
+  // her, så ukendte eller ugyldige værdier fra nyere versioner ikke flyder med ind i editoren.
+  3: (raw) => ({
+    ...raw,
+    schemaVersion: 4,
+    nodes: Array.isArray(raw.nodes) ? raw.nodes.map(cleanDecor) : raw.nodes,
+  }),
 };
+
+/** Renser ikon- og markørfelterne på ét element; andre felter røres ikke. */
+function cleanDecor(node: unknown): unknown {
+  if (!isPlainObject(node) || !isPlainObject(node.data)) return node;
+  const { icons, markers } = node.data;
+  if (icons === undefined && markers === undefined) return node;
+  const data = { ...node.data };
+  if (icons !== undefined) data.icons = normalizeIcons(icons);
+  if (markers !== undefined) data.markers = normalizeMarkers(markers);
+  return { ...node, data };
+}
 
 export function serializeDocument(doc: DiagramDocument): string {
   // Ubrugte billeder fjernes ved gem; ellers skrives sektionen kun når der er billeder.

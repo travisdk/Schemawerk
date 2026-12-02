@@ -53,6 +53,7 @@ import {
   Workflow,
   X,
   ZoomIn,
+  SmilePlus,
   ZoomOut,
   type LucideIcon,
 } from 'lucide-react';
@@ -110,6 +111,7 @@ const ICONS: Readonly<Record<string, LucideIcon>> = {
   undo: Undo2,
   upload: Upload,
   user: User,
+  'smile-plus': SmilePlus,
   'user-plus': UserPlus,
   users: Users,
   workflow: Workflow,

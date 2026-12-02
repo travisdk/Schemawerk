@@ -331,7 +331,7 @@ describe('mind map-formater', () => {
       file,
     ]);
     expect(imported.code, imported.err).toBe(0);
-    expect(imported.err).toContain('Left out 6 thing(s)');
+    expect(imported.err).toContain('Left out 5 thing(s)');
     const out = await cli(['export', file, '--format', 'mermaid-mindmap']);
     expect(out.code).toBe(0);
     expect(out.out).toContain('mindmap');

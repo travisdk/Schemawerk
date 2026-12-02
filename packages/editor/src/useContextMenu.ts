@@ -1,10 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { useCallback, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { CanvasHandle, ContextTarget } from './Canvas';
-import { canvasMenuItems, elementMenuItems } from './context-menu-items';
-import { clipboardEntry } from './clipboard';
-import { copyElements, duplicateElements, pasteFromClipboard } from './clipboard-actions';
-import { removeImage } from './image-insert';
+import { menuItemsFor } from './context-menu-ops';
 import type { MenuItem } from './Menu';
 import { t } from './messages';
 import type { EditorStore } from './store';
@@ -26,11 +23,18 @@ export interface ContextMenuOptions {
   readonly editNote: (id: string) => void;
   /** Lukning: fokus tilbage til lærredet, medmindre menupunktet åbnede en dialog. */
   readonly refocus: () => void;
+  /** Åbner ikonvælgeren (for diagramtyper med ikoner). */
+  readonly openIconPicker: () => void;
 }
 
 /** Højreklikmenuen (lærred og elementer) og menutasten; menuens punkter bygges af context-menu-items. */
 export function useContextMenu(opts: ContextMenuOptions) {
-  const { store, canvas, supportsImages, supportsNotes, chooseImageFor, editNote } = opts;
+  const { store, canvas } = opts;
+  // Menuen bygges med de nyeste indstillinger, uden at åbne-funktionerne skifter ved hver visning.
+  const optsRef = useRef(opts);
+  useEffect(() => {
+    optsRef.current = opts;
+  });
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
 
   const closeContextMenu = useCallback(() => {
@@ -49,35 +53,7 @@ export function useContextMenu(opts: ContextMenuOptions) {
   /** Bygger og åbner højreklikmenuen for et element (den aktuelle markering) eller for lærredet. */
   const openContextMenu = useCallback(
     (target: ContextTarget) => {
-      const state = store.getState();
-      const clipboard = clipboardEntry();
-      const canPaste = Boolean(clipboard && state.type.paste);
-      const items =
-        target.kind === 'pane'
-          ? canvasMenuItems(state, target.point, {
-              paste: (at) => pasteFromClipboard(store, at),
-              canPaste,
-              fit: () => canvas.current?.fit(),
-            })
-          : elementMenuItems(state, {
-              startEdit: (id) => store.getState().startEdit(id),
-              copy: (ids, cut) => copyElements(store, ids, cut),
-              duplicate: (ids) => duplicateElements(store, ids),
-              paste: () => pasteFromClipboard(store),
-              canPaste,
-              remove: (ids) => store.getState().deleteElements(ids, t('command.delete')),
-              ...(supportsNotes ? { note: { edit: editNote } } : {}),
-              ...(supportsImages
-                ? {
-                    image: {
-                      choose: chooseImageFor,
-                      remove: (id: string) => removeImage(store, id),
-                      has: (id: string) =>
-                        Boolean(store.getState().doc.nodes.find((n) => n.id === id)?.data.image),
-                    },
-                  }
-                : {}),
-            });
+      const items = menuItemsFor(target, optsRef.current, canvas);
       if (items.length === 0) return;
       setContextMenu({
         x: target.clientX,
@@ -86,7 +62,7 @@ export function useContextMenu(opts: ContextMenuOptions) {
         items,
       });
     },
-    [canvas, chooseImageFor, editNote, store, supportsImages, supportsNotes],
+    [canvas],
   );
 
   /** Menutasten eller Shift+F10: menuen for markeringen (eller lærredet). */

@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
   errorsOf,
+  normalizeIcons,
+  normalizeMarkers,
+  parseIcon,
   validateStructure,
   type DiagramDocument,
   type JsonObject,
@@ -10,12 +13,29 @@ import {
 import { creationActions } from './elements';
 import { typeById } from '../types';
 
-/** Placeringsfelter hører til layoutet og vises som `position`, ikke som egenskaber. Billedfelter vises som `image`. */
-const LAYOUT_KEYS = new Set(['x', 'y', 'image', 'imageWidth']);
+/**
+ * Felter der vises som egne felter (position, image, icons og markers), ikke som egenskaber.
+ */
+const LAYOUT_KEYS = new Set(['x', 'y', 'image', 'imageWidth', 'icons', 'markers']);
 
 function properties(data: JsonObject): JsonObject | undefined {
   const entries = Object.entries(data).filter(([key]) => !LAYOUT_KEYS.has(key));
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+}
+
+/** Ikon-navnene (Lucide-navn eller emoji) som de vises; selve ikonerne er bare navne. */
+function iconNames(value: unknown): string[] | undefined {
+  const names = normalizeIcons(value).map((ref) => {
+    const icon = parseIcon(ref);
+    return icon?.kind === 'lucide' ? icon.name : icon?.kind === 'emoji' ? icon.text : ref;
+  });
+  return names.length > 0 ? names : undefined;
+}
+
+/** Markør-id'erne (fx "priority:3"). */
+function markerIds(value: unknown): string[] | undefined {
+  const ids = normalizeMarkers(value);
+  return ids.length > 0 ? ids : undefined;
 }
 
 const position = (data: JsonObject) =>
@@ -79,6 +99,8 @@ export function describeDocument(doc: DiagramDocument): DocumentDescription {
       properties: properties(n.data),
       color: doc.styles[n.id]?.color,
       image: imageSummaryOf(doc, n.data.image),
+      icons: iconNames(n.data.icons),
+      markers: markerIds(n.data.markers),
     }),
   );
   const images = Object.keys(doc.assets ?? {})

@@ -25,4 +25,18 @@ describe('Mind map-eksempler', () => {
           setLocale('en');
         }
       });
+
+  it('projektplanen viser prioritet, fremdrift og ikoner', () => {
+    const source = SOURCES.find((s) => s.id === 'project');
+    if (!source) throw new Error('mangler projektplanen');
+    const doc = buildExampleDocument(
+      createMindMapType({}),
+      { ...source, text: localized(source.text, 'en') },
+      localized(source.title, 'en'),
+    );
+    const markers = doc.nodes.flatMap((n) => (Array.isArray(n.data.markers) ? n.data.markers : []));
+    const icons = doc.nodes.flatMap((n) => (Array.isArray(n.data.icons) ? n.data.icons : []));
+    expect(markers).toEqual(expect.arrayContaining(['priority:1', 'progress:50', 'status:yes']));
+    expect(icons).toEqual(expect.arrayContaining(['emoji:\u{1F310}']));
+  });
 });
