@@ -27,15 +27,20 @@ den kræver kun Node 20+. Sproget i beskeder er engelsk; `SCHEMAWERK_LANG=da` gi
 
 ## Kommandoer
 
-| Kommando                                        | Gør                                                                    |
-| ----------------------------------------------- | ---------------------------------------------------------------------- |
-| `schemawerk new <type> <fil.swerk>`             | Nyt dokument (`--title`, `--force`). `schemawerk types` viser typerne. |
-| `schemawerk info <fil.swerk>`                   | Resumé; `--json` giver elementer og relationer med stabile id'er.      |
-| `schemawerk validate <fil.swerk>`               | Kontrol; exitkode 1 ved fejl (`--strict`: også ved advarsler).         |
-| `schemawerk arrange <fil.swerk>`                | Arrangér automatisk (`--out` for en kopi).                             |
-| `schemawerk import <format> <input\|-> --out f` | Fra Mermaid, PlantUML, SQL eller Markdown-outline (`-` = stdin).       |
-| `schemawerk export <fil.swerk> --format <id>`   | Til Mermaid, PlantUML, SQL, Markdown eller `svg` (`--out`, `--theme`). |
-| `schemawerk mcp`                                | MCP-server på stdio.                                                   |
+| Kommando                                           | Gør                                                                    |
+| -------------------------------------------------- | ---------------------------------------------------------------------- |
+| `schemawerk new <type> <fil.swerk>`                | Nyt dokument (`--title`, `--force`). `schemawerk types` viser typerne. |
+| `schemawerk info <fil.swerk>`                      | Resumé; `--json` giver elementer og relationer med stabile id'er.      |
+| `schemawerk validate <fil.swerk>`                  | Kontrol; exitkode 1 ved fejl (`--strict`: også ved advarsler).         |
+| `schemawerk arrange <fil.swerk>`                   | Arrangér automatisk (`--out` for en kopi).                             |
+| `schemawerk import <format> <input\|-> --out f`    | Fra Mermaid, PlantUML, SQL eller Markdown-outline (`-` = stdin).       |
+| `schemawerk export <fil.swerk> --format <id>`      | Til Mermaid, PlantUML, SQL, Markdown eller `svg` (`--out`, `--theme`). |
+| `schemawerk set-image <fil> <node> <billede>`      | Billede på et mind map-emne (`--remove` fjerner det).                  |
+| `schemawerk set-marker <fil> <markør> <node>…`     | Markør som `priority:3`, `flag:red`, `status:yes` og lign.             |
+| `schemawerk clear-marker <fil> <kategori> <node>…` | Fjerner markørerne i én kategori.                                      |
+| `schemawerk set-icon <fil> <ikon> <node>…`         | Føjer et Lucide-ikon (`rocket`) eller en emoji til sidst.              |
+| `schemawerk clear-icons <fil> <node>…`             | Fjerner alle ikoner (markører bliver stående).                         |
+| `schemawerk mcp`                                   | MCP-server på stdio.                                                   |
 
 Exitkoder: `0` ok, `1` fejl eller ugyldigt dokument (fejlen står på stderr), `2` forkert brug.
 Alle skrivninger sker atomisk (midlertidig fil + omdøbning).
@@ -71,6 +76,11 @@ der siger hvad der er galt og hvad der er gyldigt (fx listen over elementtyper e
 | `import_text`        | Ny fil fra Mermaid, PlantUML, SQL eller Markdown.                                               |
 | `export_text`        | Mermaid, PlantUML, SQL eller Markdown som tekst.                                                |
 | `export_svg`         | SVG som tekst.                                                                                  |
+| `set_image`          | Sætter eller fjerner billedet på et mind map-emne (`path`, `node`, `imagePath`).                |
+| `set_marker`         | Sætter en markør på emner (`nodes`, `marker`); den erstatter markøren i samme kategori.         |
+| `clear_marker`       | Fjerner markørerne i en kategori (`nodes`, `category`).                                         |
+| `set_icons`          | Føjer ikoner til sidst (`nodes`, `icons`: Lucide-navne eller emojis).                           |
+| `clear_icons`        | Fjerner alle ikoner fra emner (markører bliver stående).                                        |
 
 Elementer og relationer kan angives med id **eller** med et entydigt navn (fx `"Order"`).
 Elementers `text` bruger diagramtypens tekstformat, som også står i værktøjsbeskrivelsen:

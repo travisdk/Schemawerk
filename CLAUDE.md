@@ -46,7 +46,8 @@ Afhængighedsretning:
 
 ## Filformat og billeder
 
-`.swerk` er JSON med `format: "schemawerk"` og `schemaVersion` (nu 3). Version 3 tilføjer sektionen
+`.swerk` er JSON med `format: "schemawerk"` og `schemaVersion` (nu 4). Version 4 tilføjer ikoner og markører
+på noder (`data.icons`, `data.markers`); migrering fra 3 renser dem (`cleanDecor`). Version 3 tilføjer sektionen
 `assets`: billeder nøglet på id (`img-` + 24 hex af SHA-256), med `mime`, `width`, `height`, `hash` og
 `data` (base64). Noder peger med `data.image` og `data.imageWidth`. Ved gem fjernes ubrugte billeder
 (`pruneAssets`), og `assets` skrives kun når der er billeder. Migrering fra version 2 ligger i
@@ -60,6 +61,21 @@ Afhængighedsretning:
   filer ved siden af teksten går gennem `TextExport.exportFiles`, og `exportWarnings` nævner det formatet
   ikke kan vise. Værterne leverer filerne (`PlatformServices.readImportFiles`, `exportBundle`).
 - Nye billedfelter skal med i `describeDocument` (CLI og MCP) og må aldrig vise selve dataen.
+
+## Ikoner og markører
+
+- Generiske begreber ligger i `core` (`icons.ts`, `markers.ts`, `marker-glyphs.ts`, `decor-commands.ts`).
+  Et ikon er strengen `lucide:<navn>` eller `emoji:<tekst>` (højst 8 pr. element). En markør er `kategori:værdi`,
+  højst én pr. kategori på et element. UI findes kun i mind map.
+- Ændringer går via `setMarkerCommand`, `clearMarkerCategoryCommand`, `addIconsCommand`, `clearIconsCommand`
+  og `clearDecorCommand` (bygget på `patchNodes`), så fortryd virker og flere markerede elementer er ét trin.
+- Editoren: `decor-ops.ts` (`decorCommandFor`), `decor-actions.ts` (`runDecor`), `decor-menu-items.ts`,
+  `keyboard-actions.ts` (Alt+tal, Alt+P, Alt+I), ikonvælgeren i `IconPickerDialog.tsx` oven på `Dialog`.
+  Lucide-biblioteket i `lucide-library.ts` indlæses lazy.
+- CLI og MCP: `ops/decor.ts` (`setDecor`) med `cli/commands-decor.ts` og `mcp/tools-decor.ts`. Lucide-geometrien
+  til SVG-eksport kommer fra den React-frie pakke `lucide` i `ops/lucide-markup.ts`, fordi CLI'en ingen React har.
+- Formaterne i mind map-pakken oversætter via `formats/icon-table.ts`; ukendte navne og det formatet ikke kan vise
+  udelades med en advarsel (`icon-loss.ts`, `skipped.ts`).
 
 ## Kodekonventioner
 

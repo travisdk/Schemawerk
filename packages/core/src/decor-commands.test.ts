@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import { createDocument } from './model';
-import type { DiagramDocument } from './model';
+import type { DiagramDocument, DiagramNode } from './model';
 import {
   addIconsCommand,
   clearDecorCommand,
@@ -20,7 +20,12 @@ function docWith(nodes: { id: string; data?: Record<string, unknown> }[]): Diagr
     id: 'doc-1',
     diagramType: 'mindmap',
     title: 'Test',
-    nodes: nodes.map((n) => ({ id: n.id, type: 'mindmap.topic', text: n.id, data: n.data ?? {} })),
+    nodes: nodes.map((n) => ({
+      id: n.id,
+      type: 'mindmap.topic',
+      text: n.id,
+      data: (n.data ?? {}) as DiagramNode['data'],
+    })),
     edges: [],
   });
 }

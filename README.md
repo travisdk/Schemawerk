@@ -44,8 +44,8 @@ tilføjes uden at ændre kernen eller editoren.
 | PlantUML `@startmindmap` |   ✓    |    ✓    | `*`-niveauer, `+`/`-` for højre/venstre, `#`-overskrifter, `[#farve]`, `[collapsed]`        |
 | XMind (`.xmind`)         |   ✓    |    –    | Nyt format (content.json) og XMind 8 (content.xml); flere ark vælges                        |
 
-Ikke alt kan vises. Links, ikoner, relationer på tværs, rammer, opsummeringer og flydende
-emner springes over, og importen siger hvad der blev udeladt og hvor mange.
+Ikke alt kan vises. Links, relationer på tværs, rammer, opsummeringer og flydende emner springes over,
+og importen siger hvad der blev udeladt og hvor mange.
 
 ### Noter i mind map
 
@@ -77,6 +77,7 @@ emner springes over, og importen siger hvad der blev udeladt og hvor mange.
   Mermaid og PlantUML har ingen billeder og nævner antallet, der udelades.
 - Kommandolinjen og MCP-serveren kan vise og sætte billeder: `schemawerk info` viser id, type og størrelse
   (aldrig selve dataen), `schemawerk set-image <fil> <node> <billede>` og værktøjet `set_image`.
+  Ikoner og markører sættes med `set-icon`, `set-marker` og tilsvarende kommandoer (se afsnittet om ikoner og markører).
 
 **Filformatet** har fra version 3 en sektion `assets` med billederne, nøglet på id (`img-` + de første
 24 hex-tegn af SHA-256-hashen). Hvert billede har `mime`, `width`, `height`, `hash` og `data` (base64).
@@ -94,6 +95,37 @@ Base64 gør billedet ca. en tredjedel større i filen (et 200 kB-billede fylder 
   Er lageret fuldt, bliver dokumentet åbent, og brugeren får besked om at gemme det til en fil.
   Skrivningen sker efter en kort forsinkelse. Lukkes fanen lige efter en ændring, kan de sidste
   sekunders ændringer gå tabt, fordi IndexedDB ikke kan garantere at afslutte en skrivning under lukning.
+
+### Ikoner og markører i mind map
+
+- **Markører** er faste kategorier med værdier, og et emne har højst én markør pr. kategori:
+  prioritet 1–9, fremskridt 0, 25, 50, 75 og 100 %, flag og stjerne i rød, orange, gul, grøn, blå og
+  lilla, humør (glad, neutral, ked af det, overrasket, vred) og status (ja, nej, spørgsmål, advarsel,
+  idé, info). Der er 37 markører i alt.
+- **Ikoner** er Lucide-ikoner, som søges på deres engelske navne (fx "rocket"), eller emojis. Et emne kan
+  have op til 8 ikoner, i den rækkefølge de er sat. Lucide-ikoner hentes først når de bruges, og de tegnes
+  som vektorer i SVG og PNG.
+- Ikonvælgeren åbnes med **Ikoner** i værktøjslinjen, med Alt+I eller fra højreklikmenuen. Fanen **Ikoner**
+  har søgning, kategorier og senest brugte; fanen **Markører** sætter markører, eller fremhæver en markør
+  så de andre emner dæmpes. Et valgt ikon lukker vælgeren, en markør gør ikke.
+- Tastatur på de markerede emner: Alt+1–9 sætter prioritet, Alt+0 fjerner den, Alt+P skifter fremskridt og
+  Alt+Shift+P fjerner det. Hintlinjen nederst viser genvejene. Flere markerede emner ændres samlet, og hver
+  ændring er ét fortryd-trin.
+- Kommandolinjen og MCP-serveren kan sætte og fjerne ikoner og markører (`set-marker`, `clear-marker`,
+  `set-icon`, `clear-icons` og de tilsvarende værktøjer), og `schemawerk info` viser navnene.
+
+Oversættelse til og fra andre formater:
+
+| Format                   | Ikoner (Lucide og emojis)                                              | Markører                                                                                             |
+| ------------------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| FreeMind / Freeplane     | Udelades med besked                                                    | `<icon BUILTIN>` for de navne der findes (begge veje); andre udelades                                |
+| XMind (kun import)       | Ingen                                                                  | Prioritet, opgave, flag, stjerne, smiley og symbol; ingen eksport                                    |
+| Mermaid `mindmap`        | Udelades med besked; `::icon(fa …)` importeres kun som markør          | Kun markører med et Font Awesome-navn (fx rødt flag, gul stjerne), højst én pr. emne                 |
+| PlantUML `@startmindmap` | Udelades med besked                                                    | Kun markører med et OpenIconic-navn (flag, stjerne, flueben, kryds, advarsel, info, pære, spørgsmål) |
+| Markdown-outline, OPML   | Emojis først i teksten (begge veje); Lucide-ikoner udelades med besked | Markørens emoji først i teksten (begge veje)                                                         |
+
+Navnene for XMind og for de fleste FreeMind-ansigter, -statusser og -flag er ikke verificeret mod formatets
+officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet udelades med besked.
 
 ## Funktioner i UML-klassediagram
 

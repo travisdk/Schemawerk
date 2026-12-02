@@ -259,7 +259,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       schemaVersion: number;
     };
     assert.equal(saved.format, 'schemawerk');
-    assert.equal(saved.schemaVersion, 3);
+    assert.equal(saved.schemaVersion, 4);
     assert.equal(readFileSync(legacyPath, 'utf8'), legacyText);
     await waitFor('filnavn .swerk', async () => (await state()).fileName === 'gammel.swerk');
   });
@@ -533,5 +533,99 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     assert.match(mmText, /NAME="ExternalObject"/);
     const [image] = readdirSync(join(DIR, 'Images'));
     assert.match(image ?? '', /\.svg$/);
+  });
+
+  it('ikoner og markører: Alt+tal, ikonvælgeren, fortryd, gem, åbn og SVG med vektorikon', async () => {
+    const root = (await state()).nodes[0]?.text ?? '';
+    const dataOfRoot = async () => (await state()).nodes.find((n) => n.text === root)?.data ?? {};
+    const hasRocket = async () =>
+      ((await dataOfRoot()).icons as string[] | undefined)?.includes('lucide:rocket') === true;
+
+    const rootNode = await session.find('[data-testid="diagram-node"]', root);
+    // Fokus og klik: lærredet skal have fokus, så tastaturgenvejene rammer det valgte element.
+    await session.execute('arguments[0].focus(); arguments[0].click(); return true;', [rootNode]);
+    // Musen: ikonvælgeren åbnes fra værktøjslinjen, markøren sættes i markørfanen. Tastaturgenvejene
+    // testes i web-e2e (xdotool-tastetryk når ikke Alt+tal i Xvfb-opsætningen).
+    const clickByText = (label: string, selector: string) =>
+      session.execute(
+        `const el = [...document.querySelectorAll(arguments[0])].find(
+           (b) => b.getClientRects().length > 0 && b.textContent.trim() === arguments[1]);
+         if (!el) return false; el.click(); return true;`,
+        [selector, label],
+      );
+    const pickerOpen = () =>
+      session.execute<boolean>(
+        `return document.querySelector('[role="dialog"] input[type="search"]') !== null;`,
+      );
+    await waitFor('ikonknappen', () =>
+      clickByText('Icons', 'button').then((ok) => (ok ? true : null)),
+    );
+    await waitFor('ikonvælgeren åbnes', async () => ((await pickerOpen()) ? true : null));
+    await session.execute(
+      `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'Markers')?.click(); return true;`,
+    );
+    await waitFor('prioritet 4 på noden', async () => {
+      await session.execute(
+        `document.querySelector('[aria-label="Priority 4"]')?.click(); return true;`,
+      );
+      return ((await dataOfRoot()).markers as string[] | undefined)?.includes('priority:4')
+        ? true
+        : null;
+    });
+    x11.key('Escape');
+    await waitFor('ikonvælgeren lukkes', async () => ((await pickerOpen()) ? null : true));
+    await waitFor('ikonknappen igen', () =>
+      clickByText('Icons', 'button').then((ok) => (ok ? true : null)),
+    );
+    await waitFor('ikonvælgeren åbnes igen', async () => ((await pickerOpen()) ? true : null));
+    await session.type(await session.find('input[type="search"]'), 'rocket');
+    await session.execute(
+      `document.querySelector('[role="dialog"] [aria-label="rocket"]')?.click(); return true;`,
+    );
+    await waitFor('raketikonet på noden', async () => ((await hasRocket()) ? true : null));
+
+    await start('undo()');
+    await waitFor('ikonet fortrudt', async () => ((await hasRocket()) ? null : true));
+    await start('redo()');
+    await waitFor('ikonet gendannet', async () => ((await hasRocket()) ? true : null));
+
+    const swerk = join(DIR, 'ikoner.swerk');
+    let known = x11.windows(pid);
+    await start('saveAs()');
+    await chooseFile(pid, known, swerk, 'save');
+    await waitFor(
+      'gemt med ikon og markør',
+      () =>
+        existsSync(swerk) &&
+        readFileSync(swerk, 'utf8').includes('lucide:rocket') &&
+        readFileSync(swerk, 'utf8').includes('priority:4'),
+    );
+    assert.equal(JSON.parse(readFileSync(swerk, 'utf8')).schemaVersion, 4);
+
+    const svgOut = join(DIR, 'ikoner.svg');
+    known = x11.windows(pid);
+    await start("exportAs('svg')");
+    await chooseFile(pid, known, svgOut, 'save');
+    const svgText = await waitFor(
+      'SVG med ikon',
+      () => existsSync(svgOut) && readFileSync(svgOut, 'utf8'),
+    );
+    // Lucide-geometrien tegnes som vektor; rådata "lucide:" må ikke med ud.
+    assert.match(svgText, /M4\.5 16\.5c/);
+    assert.doesNotMatch(svgText, /lucide:/);
+
+    known = x11.windows(pid);
+    await start('open()');
+    await chooseFile(pid, known, swerk, 'open');
+    const reopened = await waitFor('genåbnet med ikon og markør', async () => {
+      const s = await state();
+      const data = s.nodes.find((n) => n.text === root)?.data ?? {};
+      return s.fileName === 'ikoner.swerk' &&
+        (data.icons as string[] | undefined)?.includes('lucide:rocket') &&
+        (data.markers as string[] | undefined)?.includes('priority:4')
+        ? s
+        : null;
+    });
+    assert.ok(reopened);
   });
 });

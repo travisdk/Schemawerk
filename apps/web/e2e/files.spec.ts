@@ -36,7 +36,7 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     expect(saved.name).toBe('Projekt.swerk');
     const json = JSON.parse(saved.content.toString('utf8'));
     expect(json.format).toBe('schemawerk');
-    expect(json.schemaVersion).toBe(3);
+    expect(json.schemaVersion).toBe(4);
     expect(json.diagramType).toBe('mindmap');
     await expect(page.getByTestId('document-title')).toHaveText('Projekt.swerk');
     await expect(page.getByLabel('Unsaved changes')).toHaveCount(0);
@@ -100,7 +100,7 @@ test.describe('uden File System Access API (download og filvælger)', () => {
     const saved = await downloadVia(page, () => page.keyboard.press('Control+s'));
     expect(saved.name).toBe('gammel-plan.swerk');
     const json = JSON.parse(saved.content.toString('utf8'));
-    expect(json).toMatchObject({ format: 'schemawerk', schemaVersion: 3, diagramType: 'mindmap' });
+    expect(json).toMatchObject({ format: 'schemawerk', schemaVersion: 4, diagramType: 'mindmap' });
     await expect(page.getByTestId('document-title')).toHaveText('gammel-plan.swerk');
     await expect(page.getByRole('status')).toContainText('new format as gammel-plan.swerk');
   });
