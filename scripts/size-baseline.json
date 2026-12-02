@@ -162,12 +162,6 @@
     "size": 18
   },
   {
-    "key": "max-lines-per-function packages/diagram-mindmap/src/svg.ts renderMindMapSvg #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/diagram-mindmap/src/svg.ts",
-    "size": 80
-  },
-  {
     "key": "max-lines-per-function packages/diagram-mindmap/src/type.ts createMindMapType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-mindmap/src/type.ts",
