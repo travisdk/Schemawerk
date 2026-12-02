@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import type {
   CodeImportAnalysis,
   CodeImportService,
@@ -10,6 +10,7 @@ import { CodeImportOptions, type CodeChoice } from './CodeImportOptions';
 import type { PlatformServices } from './platform';
 import { errorText } from './errors';
 import { t } from './messages';
+import { Dialog } from './Dialog';
 
 interface Props {
   readonly service: CodeImportService;
@@ -51,12 +52,6 @@ export function CodeImportDialog({ service, platform, onImport, onClose }: Props
     [files, choice.groups],
   );
   const canEr = Boolean(analysis?.hasDbContext) && choice.languages.has('csharp');
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
 
   const pick = async (mode: 'directory' | 'files') => {
     setError(null);
@@ -101,63 +96,61 @@ export function CodeImportDialog({ service, platform, onImport, onClose }: Props
   };
 
   return (
-    <div className="dmx-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dmx-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-        <h2 id={titleId}>{t('code.title')}</h2>
-        {warnings ? (
-          <>
-            <p className="dmx-dialog-text">{t('code.warningsIntro', { count: warnings.length })}</p>
-            <ul className="dmx-code-list" data-testid="code-warnings">
-              {warnings.map((w, i) => (
-                <li key={i}>{w}</li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <>
-            <p className="dmx-dialog-text">{t('code.intro')}</p>
-            <div className="dmx-dialog-actions">
-              <button type="button" className="dmx-button" onClick={() => void pick('directory')}>
-                {t('code.chooseFolder')}
-              </button>
-              <button type="button" className="dmx-button" onClick={() => void pick('files')}>
-                {t('code.chooseFiles')}
-              </button>
-            </div>
-            {analysis && (
-              <CodeImportOptions
-                service={service}
-                analysis={analysis}
-                choice={choice}
-                groupCounts={groupCounts}
-                canEr={canEr}
-                onChange={setChoice}
-              />
-            )}
-            {error && (
-              <p className="dmx-dialog-text" role="alert">
-                {error}
-              </p>
-            )}
-          </>
-        )}
-        <div className="dmx-dialog-actions">
-          <span className="dmx-spacer" />
-          <button type="button" className="dmx-button" onClick={onClose}>
-            {warnings ? t('code.close') : t('import.cancel')}
-          </button>
-          {!warnings && (
-            <button
-              type="button"
-              className="dmx-button dmx-primary"
-              disabled={busy || chosen.length === 0 || choice.languages.size === 0}
-              onClick={() => void run()}
-            >
-              {t('import.import')}
+    <Dialog labelledBy={titleId} onClose={onClose}>
+      <h2 id={titleId}>{t('code.title')}</h2>
+      {warnings ? (
+        <>
+          <p className="dmx-dialog-text">{t('code.warningsIntro', { count: warnings.length })}</p>
+          <ul className="dmx-code-list" data-testid="code-warnings">
+            {warnings.map((w, i) => (
+              <li key={i}>{w}</li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <p className="dmx-dialog-text">{t('code.intro')}</p>
+          <div className="dmx-dialog-actions">
+            <button type="button" className="dmx-button" onClick={() => void pick('directory')}>
+              {t('code.chooseFolder')}
             </button>
+            <button type="button" className="dmx-button" onClick={() => void pick('files')}>
+              {t('code.chooseFiles')}
+            </button>
+          </div>
+          {analysis && (
+            <CodeImportOptions
+              service={service}
+              analysis={analysis}
+              choice={choice}
+              groupCounts={groupCounts}
+              canEr={canEr}
+              onChange={setChoice}
+            />
           )}
-        </div>
+          {error && (
+            <p className="dmx-dialog-text" role="alert">
+              {error}
+            </p>
+          )}
+        </>
+      )}
+      <div className="dmx-dialog-actions">
+        <span className="dmx-spacer" />
+        <button type="button" className="dmx-button" onClick={onClose}>
+          {warnings ? t('code.close') : t('import.cancel')}
+        </button>
+        {!warnings && (
+          <button
+            type="button"
+            className="dmx-button dmx-primary"
+            disabled={busy || chosen.length === 0 || choice.languages.size === 0}
+            onClick={() => void run()}
+          >
+            {t('import.import')}
+          </button>
+        )}
       </div>
-    </div>
+    </Dialog>
   );
 }

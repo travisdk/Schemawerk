@@ -10,6 +10,7 @@ import type { PlatformServices } from './platform';
 import { errorText } from './errors';
 import { CodeExportPreview } from './CodeExportPreview';
 import { t } from './messages';
+import { Dialog } from './Dialog';
 
 interface Props {
   readonly service: CodeExportService;
@@ -131,91 +132,84 @@ export function CodeExportDialog({ service, diagramType, doc, platform, onClose 
   };
 
   return (
-    <div className="dmx-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div
-        className="dmx-dialog dmx-code-export"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-      >
-        <h2 id={titleId}>{t('code.exportTitle')}</h2>
-        {generators.length === 0 ? (
-          <p className="dmx-dialog-text">{t('code.noGenerator')}</p>
-        ) : (
-          <>
-            <label>
-              {t('code.language')}
-              <select
-                value={generator?.id ?? ''}
-                onChange={(e) => {
-                  setGeneratorId(e.target.value);
-                  setSelectedFile(null);
-                }}
-              >
-                {generators.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {generator?.options.map((o) => (
-              <OptionField
-                key={o.id}
-                option={o}
-                value={settings[o.id] ?? o.default}
-                onChange={(v) =>
-                  setSettings((s) => ({ ...s, [generator.id]: { ...settings, [o.id]: v } }))
-                }
-              />
-            ))}
-            {result?.error && (
-              <p role="alert" className="dmx-dialog-text">
-                {result.error}
-              </p>
-            )}
-            {result && (
-              <CodeExportPreview
-                files={result.files}
-                warnings={result.warnings}
-                selected={file?.path ?? null}
-                onSelect={setSelectedFile}
-              />
-            )}
-            {error && (
-              <p role="alert" className="dmx-dialog-text">
-                {error}
-              </p>
-            )}
-          </>
-        )}
-        <div className="dmx-dialog-actions">
-          <span className="dmx-spacer" />
-          <button type="button" className="dmx-button" onClick={onClose}>
-            {t('import.cancel')}
+    <Dialog className="dmx-code-export" labelledBy={titleId} onClose={onClose}>
+      <h2 id={titleId}>{t('code.exportTitle')}</h2>
+      {generators.length === 0 ? (
+        <p className="dmx-dialog-text">{t('code.noGenerator')}</p>
+      ) : (
+        <>
+          <label>
+            {t('code.language')}
+            <select
+              value={generator?.id ?? ''}
+              onChange={(e) => {
+                setGeneratorId(e.target.value);
+                setSelectedFile(null);
+              }}
+            >
+              {generators.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {generator?.options.map((o) => (
+            <OptionField
+              key={o.id}
+              option={o}
+              value={settings[o.id] ?? o.default}
+              onChange={(v) =>
+                setSettings((s) => ({ ...s, [generator.id]: { ...settings, [o.id]: v } }))
+              }
+            />
+          ))}
+          {result?.error && (
+            <p role="alert" className="dmx-dialog-text">
+              {result.error}
+            </p>
+          )}
+          {result && (
+            <CodeExportPreview
+              files={result.files}
+              warnings={result.warnings}
+              selected={file?.path ?? null}
+              onSelect={setSelectedFile}
+            />
+          )}
+          {error && (
+            <p role="alert" className="dmx-dialog-text">
+              {error}
+            </p>
+          )}
+        </>
+      )}
+      <div className="dmx-dialog-actions">
+        <span className="dmx-spacer" />
+        <button type="button" className="dmx-button" onClick={onClose}>
+          {t('import.cancel')}
+        </button>
+        {generators.length > 0 && (
+          <button
+            type="button"
+            className="dmx-button"
+            disabled={!result?.files.length}
+            onClick={() => void saveZip()}
+          >
+            {t('code.downloadZip')}
           </button>
-          {generators.length > 0 && (
-            <button
-              type="button"
-              className="dmx-button"
-              disabled={!result?.files.length}
-              onClick={() => void saveZip()}
-            >
-              {t('code.downloadZip')}
-            </button>
-          )}
-          {generators.length > 0 && platform.saveFilesToDirectory && (
-            <button
-              type="button"
-              className="dmx-button dmx-primary"
-              disabled={!result?.files.length}
-              onClick={() => void saveFolder()}
-            >
-              {t('code.saveToFolder')}
-            </button>
-          )}
-        </div>
+        )}
+        {generators.length > 0 && platform.saveFilesToDirectory && (
+          <button
+            type="button"
+            className="dmx-button dmx-primary"
+            disabled={!result?.files.length}
+            onClick={() => void saveFolder()}
+          >
+            {t('code.saveToFolder')}
+          </button>
+        )}
       </div>
-    </div>
+    </Dialog>
   );
 }

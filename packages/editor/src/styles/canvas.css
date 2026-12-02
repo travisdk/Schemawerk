@@ -1,0 +1,113 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Lærred */
+.dmx-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.dmx-canvas {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+
+.dmx-canvas .react-flow {
+  --xy-background-color: var(--dmx-bg);
+  background: var(--dmx-bg);
+}
+
+.dmx-canvas .react-flow__node {
+  cursor: default;
+}
+
+.dmx-canvas .react-flow__node.draggable {
+  cursor: grab;
+}
+
+.dmx-canvas .react-flow__node.dragging {
+  cursor: grabbing;
+  opacity: 0.85;
+}
+
+.dmx-node-shell {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.dmx-handle {
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: none;
+}
+
+.dmx-edge {
+  fill: none;
+  stroke: var(--dmx-muted);
+  stroke-width: 1.6;
+}
+
+.dmx-fallback-node {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--dmx-line);
+  border-radius: 8px;
+  background: var(--dmx-surface);
+  padding: 6px;
+}
+
+.dmx-text-input {
+  box-sizing: border-box;
+  border: none;
+  outline: 2px solid var(--dmx-focus);
+  border-radius: 6px;
+  background: var(--dmx-surface);
+  color: var(--dmx-ink);
+  padding: 2px 6px;
+  margin: 0;
+  box-shadow: var(--dmx-shadow);
+}
+
+.dmx-view-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: var(--dmx-surface);
+  border: 1px solid var(--dmx-line);
+  border-radius: 12px;
+  box-shadow: var(--dmx-shadow);
+  z-index: 10;
+}
+
+.dmx-hints {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--dmx-muted);
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 5;
+  max-width: calc(100% - 300px);
+}
+
+.dmx-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dmx-hint kbd {
+  background: var(--dmx-surface);
+}

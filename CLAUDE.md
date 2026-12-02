@@ -74,3 +74,48 @@ Afhængighedsretning:
 - Nye diagramtyper skal følge samme mappestruktur og navngivning som de eksisterende pakker.
 - ESLint advarer om `max-lines`, `max-lines-per-function` og `complexity`; `pnpm size:report`
   lister alt over grænserne.
+
+## Editorens struktur (`packages/editor`)
+
+Opdelt efter ansvar i fase 3 af oprydningen (`docs/review-2026-11.md`).
+
+- `SchemawerkEditor.tsx` er kun provideren med storen. `EditorShell.tsx` samler hooks og
+  komponenter og har ingen funktionalitet selv.
+- Hooks: `useEditorApi` (handlingerne værten kan udløse), `useContextMenu`, `useDialogs`
+  (hvilke dialoger der er åbne), `useImageActions`, `useKeyboardShortcuts` (lytter og udfører).
+- Lærred: `Canvas.tsx` samler `useDragPreview`, `useMarquee`, `useConnectDrag` og `useViewport`;
+  node-opbygning i `canvas-nodes.ts`, markeringsfirkanten i `Marquee.tsx`.
+- Rene moduler med tests: `keyboard-actions.ts` (`resolveKey`: tastetryk → handling),
+  `clipboard.ts` (udklipsholderens tilstand) og `clipboard-actions.ts` (operationer mod storen),
+  `selection.ts` (markeringsregler), `toolbar-items.ts` (menuernes punkter),
+  `context-menu-items.ts` (højreklikmenuen).
+- Store: `store.ts` sammensætter `document-slice.ts` (dokument, historik, fil; ændringer går
+  gennem kommandoer) og `ui-slice.ts` (markering, redigering, beskeder, udsnit). Typerne er i
+  `store-types.ts`. Én zustand-store, så komponenter abonnerer med en selector.
+- Værktøjslinje: `Toolbar.tsx` med `ToolbarFileGroup`, `ToolbarHistory`, `ToolbarTitle`,
+  `ToolbarTools` og `ToolbarTypeMenus`. `Notices.tsx`, `EditorStage.tsx` (lærred, zoom, tastaturtip).
+- Dialoger: `Dialog.tsx` er den fælles dialog (fokusfælde, Escape, returfokus). Hver dialog er sin
+  egen fil oven på den. `EditorDialogs.tsx` viser de åbne.
+- Stil: `styles.css` importerer `styles/*.css`, én fil pr. område, i den rækkefølge kaskaden kræver.
+
+**Hvor ny funktionalitet placeres** (aldrig direkte i `EditorShell.tsx` eller `Canvas.tsx`):
+
+- Knap eller menu i værktøjslinjen → den relevante `Toolbar*`-komponent; menupunktet bygges i
+  `toolbar-items.ts`.
+- Tastegenvej → `resolveKey` i `keyboard-actions.ts` (og test der), udførelsen i `useKeyboardShortcuts`.
+- Højreklikpunkt → `context-menu-items.ts`.
+- Ny dialog → egen fil oven på `Dialog`, åbnes via `useDialogs`, vises fra `EditorDialogs`.
+- Lærredsadfærd → den relevante hook under `Canvas.tsx`, eller en ny hook for et nyt ansvar.
+- Dokumentændring → en kommando via `dispatch` i `document-slice.ts`. Aldrig direkte skrivning.
+- Ny UI-tilstand (markering, besked, visning) → `ui-slice.ts`.
+
+**Spærreklinken for størrelse** (`pnpm size:report` lister alt over grænserne):
+
+- `scripts/size-baseline.json` lister hver fil og funktion der stadig overskrider grænserne, med
+  den størrelse den har nu.
+- `pnpm size:check` (i `pnpm verify`) fejler hvis en overskridelse er ny, er blevet større, eller er
+  blevet mindre eller væk. Så skal baseline strammes.
+- `pnpm size:baseline` skriver baseline om til de aktuelle størrelser. Kør den når en overskridelse
+  er blevet mindre, og commit filen sammen med ændringen.
+- Ved en ny overskridelse: del filen eller funktionen op efter ansvar. Må den ikke deles, skriv
+  begrundelsen øverst i filen og lad den stå på baseline.

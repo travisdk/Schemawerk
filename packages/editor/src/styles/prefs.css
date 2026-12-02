@@ -1,0 +1,106 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Indstillinger */
+.dmx-prefs {
+  width: min(480px, calc(100vw - 32px));
+}
+
+.dmx-prefs h2 {
+  margin-bottom: 14px;
+}
+
+.dmx-prefs-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 0;
+  border-top: 1px solid var(--dmx-line);
+}
+
+.dmx-prefs-row > label,
+.dmx-prefs-row > span {
+  padding-top: 7px;
+  color: var(--dmx-muted);
+  font-weight: 500;
+}
+
+.dmx-prefs-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dmx-prefs-note {
+  margin: 0;
+  color: var(--dmx-muted);
+  font-size: 12px;
+}
+
+.dmx-select {
+  height: 32px;
+  padding: 0 8px;
+  font: inherit;
+  color: var(--dmx-ink);
+  background: var(--dmx-bg);
+  border: 1px solid var(--dmx-line-strong);
+  border-radius: 8px;
+}
+
+.dmx-select:focus-visible,
+.dmx-segment input:focus-visible + span,
+.dmx-check input:focus-visible {
+  outline: 2px solid var(--dmx-focus);
+  outline-offset: 2px;
+}
+
+.dmx-segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px;
+  gap: 2px;
+  background: var(--dmx-bg);
+  border: 1px solid var(--dmx-line);
+  border-radius: 9px;
+}
+
+.dmx-segment {
+  position: relative;
+  cursor: pointer;
+}
+
+.dmx-segment input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dmx-segment span {
+  display: block;
+  padding: 5px 12px;
+  border-radius: 7px;
+  color: var(--dmx-muted);
+}
+
+.dmx-segment input:checked + span {
+  background: var(--dmx-surface);
+  color: var(--dmx-ink);
+  box-shadow: var(--dmx-shadow);
+}
+
+.dmx-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  cursor: pointer;
+}
+
+.dmx-check input {
+  accent-color: var(--dmx-accent);
+}
+
+.dmx-welcome-footer-links {
+  display: inline-flex;
+  gap: 16px;
+}
