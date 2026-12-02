@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
+import { zipSync, strToU8 } from 'fflate';
 import { fromFreeMind, toFreeMind } from './freemind';
+import { fromXmind } from './xmind';
 import { toOpml } from './opml';
 import { specOf } from './spec';
 import { leftOutWarning } from './spec';
@@ -44,5 +46,43 @@ describe('noter i formater der ikke kan vise dem', () => {
   it('uden noter og billeder er der ingen advarsel', () => {
     const doc = fromFreeMind('<map version="freeplane 1.12.1"><node TEXT="A"/></map>').document;
     expect(leftOutWarning(doc, 'OPML')).toEqual([]);
+  });
+});
+
+describe('noter i XMind', () => {
+  const zen = (topic: string) =>
+    zipSync({ 'content.json': strToU8(`[{"title":"A","rootTopic":${topic}}]`) });
+  const xml8 = (topic: string) =>
+    zipSync({
+      'content.xml': strToU8(
+        `<xmap-content><sheet id="s"><title>A</title><topic id="r"><title>Rod</title>${topic}</topic></sheet></xmap-content>`,
+      ),
+    });
+
+  it('ren tekst i det nye format læses som note', () => {
+    const r = fromXmind(
+      zen(
+        '{"title":"Rod","children":{"attached":[{"title":"Emne","notes":{"plain":{"content":"Tjek pH"}}}]}}',
+      ),
+    );
+    expect(specOf(r.document).root.children[0]?.note).toBe('Tjek pH');
+    expect(r.warnings).toEqual([]);
+  });
+
+  it('XMind 8: ren tekst med linjeskift bevares', () => {
+    const r = fromXmind(xml8('<notes><plain>Første linje\nAnden &amp; sidste</plain></notes>'));
+    expect(specOf(r.document).root.note).toBe('Første linje\nAnden & sidste');
+    expect(r.warnings).toEqual([]);
+  });
+
+  it('XMind 8: HTML-note uden ren tekst læses med ét linjeskift pr. afsnit', () => {
+    const r = fromXmind(xml8('<notes><html><p>Et</p><p>To</p></html></notes>'));
+    expect(specOf(r.document).root.note).toBe('Et\nTo');
+  });
+
+  it('en HTML-note i det nye format (uden ren tekst) springes over med advarsel', () => {
+    const r = fromXmind(zen('{"title":"Rod","notes":{"html":{"content":"<p>x</p>"}}}'));
+    expect(specOf(r.document).root.note).toBeNull();
+    expect(r.warnings.join(' ')).toContain('1 note(s)');
   });
 });

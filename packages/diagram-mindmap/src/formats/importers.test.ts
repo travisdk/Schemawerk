@@ -217,8 +217,12 @@ describe('XMind', () => {
     const r = fromXmind(zen(), { sheet: 0 });
     expect(r.document.nodes[0]?.text).toBe('Havesæson');
     expect(tree(r.document)).toContain('Jord [right] [folded] [sage]');
+    expect(tree(r.document)).toContain('Husk redskaber');
     expect(warnings(r)).toBe(
-      'Left out 6 thing(s) that the mind map cannot show: 1 relation(s), 1 boundary(ies), 1 floating topic(s), 1 note(s), 1 link(s), 1 summary(ies).',
+      [
+        'Floating topic(s) were attached under the root, because a mind map cannot have loose topics: 1.',
+        'Left out 4 thing(s) that the mind map cannot show: 1 relation(s), 1 boundary(ies), 1 link(s), 1 summary(ies).',
+      ].join('\n'),
     );
   });
 
@@ -233,8 +237,9 @@ describe('XMind', () => {
     const r = fromXmind(xml8());
     expect(r.document.nodes[0]?.text).toBe('Bil');
     expect(tree(r.document)).toContain('Motor [right] [folded]');
+    expect(tree(r.document)).toContain('Ekstraudstyr');
     expect(warnings(r)).toBe(
-      'Left out 2 thing(s) that the mind map cannot show: 1 floating topic(s), 1 note(s).',
+      'Floating topic(s) were attached under the root, because a mind map cannot have loose topics: 1.',
     );
   });
 
