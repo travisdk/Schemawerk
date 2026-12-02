@@ -8,22 +8,17 @@ import './styles.css';
 import {
   canRedo,
   canUndo,
-  matchesKey,
   type CodeImportService,
   type DiagramDocument,
   type ColorChoice,
   type DiagramAction,
-  type DiagramFragment,
   type ExampleRegistry,
-  type KeyInput,
-  type Point,
   type TextImport,
   setNodeData,
 } from '@schemawerk/core';
 import { Canvas, type CanvasHandle, type ContextTarget } from './Canvas';
 import { ContextMenu } from './ContextMenu';
-import { canvasMenuItems, elementMenuItems, fragmentOrigin } from './context-menu-items';
-import { independentIds, nudgeOffset, originsOf, shifted } from './group';
+import { canvasMenuItems, elementMenuItems } from './context-menu-items';
 import { EditorStoreContext, useEditor } from './context';
 import {
   displayName,
@@ -56,15 +51,18 @@ import {
   type Preferences,
 } from './preferences';
 import { createCanvasMeasurer } from './measure';
+import { useKeyboardShortcuts } from './useKeyboardShortcuts';
+import { clipboardEntry } from './clipboard';
+import { copyElements, duplicateElements, pasteFromClipboard } from './clipboard-actions';
 import { Icon } from './icons';
 import { Dropdown, Menu, MenuEntry, type MenuItem } from './Menu';
 import { Welcome } from './Welcome';
 import type { FileRef, PlatformServices } from './platform';
 import { useExternalChanges } from './external-changes';
-import { createEditorStore, isDirty, selectedIds, type EditorStore } from './store';
+import { createEditorStore, isDirty, type EditorStore } from './store';
 import type { EditorRegistry } from './types';
 import { t } from './messages';
-import { isMac, MOD } from './platform-keys';
+import { MOD } from './platform-keys';
 
 /** Handlinger værten (fx desktop-appens native menu) kan udløse. */
 export interface EditorApi {
@@ -130,50 +128,6 @@ export interface SchemawerkEditorProps {
   readonly noteDiagramTypes?: readonly string[];
   onReady?(api: EditorApi): void;
   onStatusChange?(status: EditorStatus): void;
-}
-
-/**
- * Udklipsholder for diagramelementer, delt mellem editorer i samme vindue.
- * Kopien skrives også (som JSON) til systemets udklipsholder når det tillades,
- * så den kan indsættes i et andet vindue.
- */
-let clipboard: { fragment: DiagramFragment; text: string; pastes: number } | null = null;
-const FRAGMENT_MARKER = 'schemawerkFragment';
-/** Forskydning pr. indsættelse, så kopier ikke lægges oven i hinanden. */
-const PASTE_OFFSET = 20;
-
-function parseFragment(text: string): DiagramFragment | null {
-  if (!text.includes(FRAGMENT_MARKER)) return null;
-  try {
-    const value = JSON.parse(text) as { [FRAGMENT_MARKER]?: DiagramFragment };
-    const fragment = value[FRAGMENT_MARKER];
-    return fragment && Array.isArray(fragment.nodes) && Array.isArray(fragment.edges)
-      ? fragment
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Taster der ved flere markerede elementer anvendes på dem alle. */
-const GROUP_KEYS = new Set([
-  'Delete',
-  'Backspace',
-  'ArrowUp',
-  'ArrowDown',
-  'ArrowLeft',
-  'ArrowRight',
-]);
-
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return (
-    target.isContentEditable ||
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement ||
-    target.closest('[role="dialog"]') !== null
-  );
 }
 
 export function SchemawerkEditor(props: SchemawerkEditorProps) {
@@ -304,7 +258,6 @@ function EditorShell({
     return () => cancelAnimationFrame(id);
   }, [welcome, refocus]);
 
-  const pendingPaste = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Indsæt-billede-handlingen i API'et (sat efter at chooseImage er oprettet). */
   const imageAction = useRef<() => void>(() => undefined);
   /** Filen importteksten kom fra (så billeder ved siden af den kan findes). */
@@ -314,60 +267,6 @@ function EditorShell({
   const deleteElements = useCallback(
     (ids: readonly string[], label: string) => store.getState().deleteElements(ids, label),
     [store],
-  );
-
-  /**
-   * Indsætter et kopieret udsnit lidt forskudt (eller med øverste venstre
-   * hjørne ved `at`); det indsatte markeres.
-   */
-  const pasteFragment = useCallback(
-    (fragment: DiagramFragment, at?: Point) => {
-      const state = store.getState();
-      if (!state.type.paste || state.editing || state.welcome) return;
-      let offset: Point;
-      const origin = at ? fragmentOrigin(fragment) : null;
-      if (at && origin) {
-        offset = { x: at.x - origin.x, y: at.y - origin.y };
-      } else {
-        const step = clipboard && clipboard.fragment === fragment ? ++clipboard.pastes : 1;
-        offset = { x: PASTE_OFFSET * step, y: PASTE_OFFSET * step };
-      }
-      const effect = state.type.paste(state.context(), fragment, offset);
-      if (!effect) {
-        state.notify('error', t('notice.cannotPaste'));
-        return;
-      }
-      state.dispatch(effect);
-    },
-    [store],
-  );
-
-  /** Kopiér (eller klip) elementerne til udklipsholderen. */
-  const copyElements = useCallback(
-    (ids: readonly string[], cut: boolean): boolean => {
-      const state = store.getState();
-      const fragment = state.type.copy?.(state.doc, ids);
-      if (!fragment) return false;
-      const text = JSON.stringify({ [FRAGMENT_MARKER]: fragment });
-      clipboard = { fragment, text, pastes: 0 };
-      void navigator.clipboard?.writeText(text).catch(() => undefined);
-      if (cut) deleteElements(ids, t('command.cut'));
-      else state.notify('info', t('notice.copied', { count: ids.length }));
-      return true;
-    },
-    [deleteElements, store],
-  );
-
-  /** Dupliker: en forskudt kopi, uden at røre udklipsholderen. */
-  const duplicateElements = useCallback(
-    (ids: readonly string[]): boolean => {
-      const state = store.getState();
-      const fragment = state.type.copy?.(state.doc, ids);
-      if (!fragment) return false;
-      pasteFragment(fragment);
-      return true;
-    },
-    [pasteFragment, store],
   );
 
   const [contextMenu, setContextMenu] = useState<{
@@ -410,16 +309,16 @@ function EditorShell({
       const items =
         target.kind === 'pane'
           ? canvasMenuItems(state, target.point, {
-              paste: (at) => clipboard && pasteFragment(clipboard.fragment, at),
-              canPaste: Boolean(clipboard && state.type.paste),
+              paste: (at) => pasteFromClipboard(store, at),
+              canPaste: Boolean(clipboardEntry() && state.type.paste),
               fit: () => canvas.current?.fit(),
             })
           : elementMenuItems(state, {
               startEdit: (id) => store.getState().startEdit(id),
-              copy: (ids, cut) => copyElements(ids, cut),
-              duplicate: (ids) => duplicateElements(ids),
-              paste: () => clipboard && pasteFragment(clipboard.fragment),
-              canPaste: Boolean(clipboard && state.type.paste),
+              copy: (ids, cut) => copyElements(store, ids, cut),
+              duplicate: (ids) => duplicateElements(store, ids),
+              paste: () => pasteFromClipboard(store),
+              canPaste: Boolean(clipboardEntry() && state.type.paste),
               remove: (ids) => deleteElements(ids, t('command.delete')),
               ...(supportsNotes ? { note: { edit: (id: string) => setNoteFor(id) } } : {}),
               ...(supportsImages
@@ -444,16 +343,7 @@ function EditorShell({
         items,
       });
     },
-    [
-      chooseImage,
-      copyElements,
-      deleteElements,
-      duplicateElements,
-      pasteFragment,
-      store,
-      supportsImages,
-      supportsNotes,
-    ],
+    [chooseImage, deleteElements, store, supportsImages, supportsNotes],
   );
 
   /** Menutasten eller Shift+F10: menuen for markeringen (eller lærredet). */
@@ -483,182 +373,14 @@ function EditorShell({
       });
   }, [openContextMenu, store]);
 
-  // Tastatur: globale genveje først, derefter diagramtypens taster, til sidst "skriv for at redigere".
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.isComposing || isEditableTarget(e.target)) return;
-      const state = store.getState();
-      if (state.editing) return;
-      const mod = isMac ? e.metaKey : e.ctrlKey;
-      const key = e.key.toLowerCase();
-      if (mod && !e.altKey && !e.shiftKey && e.key === ',') {
-        e.preventDefault();
-        setPrefsOpen(true);
-        return;
-      }
-      if (state.welcome) {
-        // Intet dokument endnu: kun "Åbn" giver mening (Ny vælges på skærmen).
-        if (fileShortcuts && mod && !e.altKey && !e.shiftKey && key === 'o') {
-          e.preventDefault();
-          void api.open();
-        }
-        return;
-      }
-      if (mod && !e.altKey) {
-        if (key === 'z' && !e.shiftKey) {
-          e.preventDefault();
-          state.undo();
-          return;
-        }
-        if ((key === 'z' && e.shiftKey) || (key === 'y' && !e.shiftKey)) {
-          e.preventDefault();
-          state.redo();
-          return;
-        }
-        if (fileShortcuts) {
-          const action =
-            key === 's'
-              ? e.shiftKey
-                ? api.saveAs
-                : api.save
-              : key === 'o'
-                ? api.open
-                : key === 'n'
-                  ? api.newDocument
-                  : null;
-          if (action && !(key !== 's' && e.shiftKey)) {
-            e.preventDefault();
-            void action();
-            return;
-          }
-        }
-      }
-      if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
-        e.preventDefault();
-        openContextMenuFromKeyboard();
-        return;
-      }
-      const multiEnabled = state.type.multiSelect ?? Boolean(state.type.moveNode);
-      const ids = selectedIds(state);
-      if (mod && !e.altKey && !e.shiftKey && multiEnabled) {
-        if (key === 'a') {
-          e.preventDefault();
-          state.selectMany(state.doc.nodes.map((n) => n.id));
-          return;
-        }
-        if ((key === 'c' || key === 'x') && state.type.copy && ids.length > 0) {
-          if (copyElements(ids, key === 'x')) {
-            e.preventDefault();
-            return;
-          }
-        }
-        if (key === 'd' && state.type.copy && ids.length > 0) {
-          e.preventDefault();
-          duplicateElements(ids);
-          return;
-        }
-        if (key === 'v' && state.type.paste && clipboard) {
-          // Systemets indsæt-hændelse kommer normalt lige efter; ellers bruges editorens egen kopi.
-          if (pendingPaste.current) clearTimeout(pendingPaste.current);
-          pendingPaste.current = setTimeout(() => {
-            pendingPaste.current = null;
-            if (clipboard) pasteFragment(clipboard.fragment);
-          }, 80);
-          return;
-        }
-      }
-      if (state.multi.length > 1) {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          state.select(null);
-          return;
-        }
-        const groupInput: KeyInput = { key: e.key, shift: e.shiftKey, mod, alt: e.altKey };
-        const groupBinding = GROUP_KEYS.has(e.key)
-          ? state.type.keyboard.find((b) => matchesKey(b, groupInput))
-          : undefined;
-        if (groupBinding) {
-          e.preventDefault();
-          if (e.key === 'Delete' || e.key === 'Backspace') {
-            deleteElements(ids, t('command.delete'));
-          } else {
-            const nodeIds = independentIds(
-              state.type,
-              state.doc,
-              ids.filter((id) => state.doc.nodes.some((n) => n.id === id)),
-            );
-            const probe = nodeIds[0];
-            const relayout = (d: DiagramDocument) =>
-              state.type.layout(d, { measureText: state.measure });
-            const offset = probe
-              ? nudgeOffset(groupBinding, state.context(), probe, relayout)
-              : null;
-            if (offset) {
-              const moves = shifted(originsOf(state.layout, nodeIds), offset.x, offset.y);
-              state.moveElements(moves, t('command.move'));
-            }
-          }
-          return;
-        }
-      }
-      if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) return;
-      const input: KeyInput = { key: e.key, shift: e.shiftKey, mod, alt: e.altKey };
-      const binding = state.type.keyboard.find((b) => matchesKey(b, input));
-      if (binding) {
-        e.preventDefault();
-        state.dispatch(binding.run(state.context()));
-        return;
-      }
-      const printable =
-        e.key.length === 1 && e.key !== ' ' && !mod && !e.ctrlKey && !e.metaKey && !e.altKey;
-      if (printable && state.selection && state.type.editOnType !== false) {
-        e.preventDefault();
-        state.startEdit(state.selection, e.key);
-      }
-    };
-    const onPaste = (e: ClipboardEvent) => {
-      if (isEditableTarget(e.target)) return;
-      const state = store.getState();
-      const image = supportsImages
-        ? [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/'))
-        : undefined;
-      if (image && !state.welcome && !state.editing) {
-        e.preventDefault();
-        void insertImage(store, image, state.selection);
-        return;
-      }
-      const text = e.clipboardData?.getData('text/plain');
-      if (!text || state.welcome || state.editing) return;
-      // Tekst fra systemet: annullér editorens reserve-indsæt.
-      if (pendingPaste.current) clearTimeout(pendingPaste.current);
-      pendingPaste.current = null;
-      const fragment = parseFragment(text);
-      if (fragment && state.type.paste) {
-        e.preventDefault();
-        pasteFragment(clipboard?.text === text ? clipboard.fragment : fragment);
-        return;
-      }
-      if (!state.type.pasteText) return;
-      e.preventDefault();
-      state.dispatch(state.type.pasteText(state.context(), text));
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('paste', onPaste);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('paste', onPaste);
-    };
-  }, [
-    api,
-    copyElements,
-    deleteElements,
-    duplicateElements,
-    fileShortcuts,
-    openContextMenuFromKeyboard,
-    pasteFragment,
+  useKeyboardShortcuts({
     store,
+    api,
+    fileShortcuts,
     supportsImages,
-  ]);
+    openPreferences: () => setPrefsOpen(true),
+    openContextMenuFromKeyboard,
+  });
 
   const connectionKind = useEditor((s) => s.connectionKind);
   const ctx = { doc, layout, selection };

@@ -44,27 +44,31 @@ export function Dialog({
     closeRef.current = onClose;
   }, [onClose]);
 
-  // Fokus ved åbning er stadig det der var aktivt før dialogen (børnenes effekter kører først).
-  // Er åbneren væk ved lukning, bliver fokus hvor kaldet sætter det.
+  // Fokus ved åbning er stadig det der var aktivt før dialogen. Falder fokus uden for dialogen
+  // under den er åben, flyttes det tilbage ind. Ved lukning får åbneren fokus tilbage (er den
+  // væk, bliver fokus hvor lukkehandlingen sætter det).
   useLayoutEffect(() => {
+    const el = panel.current;
     const opener = document.activeElement;
+    let closing = false;
+    const onFocusIn = (e: FocusEvent) => {
+      if (!closing && el && e.target instanceof Node && !el.contains(e.target))
+        el.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    };
+    document.addEventListener('focusin', onFocusIn);
     return () => {
+      closing = true;
+      document.removeEventListener('focusin', onFocusIn);
       if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body)
         opener.focus({ preventScroll: true });
     };
   }, []);
 
-  // Falder fokus uden for dialogen (fx ved klik på en knap bagved), flyttes det tilbage ind.
+  // Initialt fokus: børnene (fx et tekstfelt) har allerede fået fokus, ellers det første element.
   useEffect(() => {
     const el = panel.current;
-    if (!el) return;
-    if (!el.contains(document.activeElement)) el.querySelector<HTMLElement>(FOCUSABLE)?.focus();
-    const onFocusIn = (e: FocusEvent) => {
-      if (e.target instanceof Node && !el.contains(e.target))
-        el.querySelector<HTMLElement>(FOCUSABLE)?.focus();
-    };
-    document.addEventListener('focusin', onFocusIn);
-    return () => document.removeEventListener('focusin', onFocusIn);
+    if (el && !el.contains(document.activeElement))
+      el.querySelector<HTMLElement>(FOCUSABLE)?.focus();
   }, []);
 
   // Escape lukker, uanset hvor fokus er (også hvis en knap i dialogen er forsvundet).
