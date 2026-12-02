@@ -12,6 +12,8 @@ export interface RawTopic {
   readonly color?: string | null;
   readonly image?: ImageSpec | null;
   readonly note?: string | null;
+  readonly icons?: readonly string[];
+  readonly markers?: readonly string[];
   readonly children?: readonly RawTopic[];
 }
 
@@ -23,6 +25,8 @@ export const topicOf = (raw: RawTopic, depth = 0): TopicSpec => ({
   color: raw.color ?? null,
   image: raw.image ?? null,
   note: raw.note ?? null,
+  icons: raw.icons ?? [],
+  markers: raw.markers ?? [],
 });
 
 /** Én rod: den eneste øverste node, ellers en samlet rod med titlen (og en advarsel). */

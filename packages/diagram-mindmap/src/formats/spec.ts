@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
   createDocument,
+  normalizeIcons,
+  normalizeMarkers,
   createId,
   type DiagramDocument,
   type DiagramEdge,
@@ -38,6 +40,9 @@ export interface TopicSpec {
   readonly image: ImageSpec | null;
   /** Noten (detaljetekst), eller null. */
   readonly note?: string | null;
+  /** Ikoner (i rækkefølge) og markører på emnet; tomme hvis der ingen er. */
+  readonly icons?: readonly string[];
+  readonly markers?: readonly string[];
 }
 
 /** Et billede i specen: id'et (fra indholdet), selve billedet og bredden i diagrammet. */
@@ -50,6 +55,11 @@ export interface ImageSpec {
 export interface MindMapSpec {
   readonly title: string;
   readonly root: TopicSpec;
+}
+
+/** Ikoner og markører på et element (tomme lister når der ingen er). */
+function decorOf(node: DiagramNode | undefined): Pick<TopicSpec, 'icons' | 'markers'> {
+  return { icons: normalizeIcons(node?.data.icons), markers: normalizeMarkers(node?.data.markers) };
 }
 
 /** Ud fra dokumentet: siderne er dem editoren viser (også når de ikke er gemt eksplicit). */
@@ -70,6 +80,7 @@ export function specOf(doc: DiagramDocument): MindMapSpec {
       color: paletteColor(color) ? color : null,
       image: image && asset ? { id: image.id, asset, width: image.width } : null,
       note: typeof node?.data.note === 'string' && node.data.note !== '' ? node.data.note : null,
+      ...decorOf(node),
     };
   };
   const root = build(tree.rootId, 0);
@@ -90,6 +101,8 @@ export function specToDocument(
     if (depth === 1 && topic.side) data.side = topic.side;
     if (topic.collapsed) data.collapsed = true;
     if (topic.note) data.note = topic.note;
+    if (topic.icons?.length) data.icons = normalizeIcons(topic.icons);
+    if (topic.markers?.length) data.markers = normalizeMarkers(topic.markers);
     if (topic.image) {
       data.image = topic.image.id;
       data.imageWidth = topic.image.width;

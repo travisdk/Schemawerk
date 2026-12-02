@@ -116,5 +116,7 @@ export const da: Translation<typeof en> = {
   'node.note': 'Note',
   'export.itemsImages': '{count} billede(r)',
   'export.itemsNotes': '{count} note(r)',
+  'export.itemsIcons': '{count} ikon(er)',
   'export.leftOut': '{items} kan ikke vises i {format} og er udeladt.',
+  'hint.decor': 'Alt+1–9 prioritet · Alt+P fremdrift · Alt+I ikoner',
 };

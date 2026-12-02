@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { markerForName, markerNameIn } from './icon-table';
 import type { DiagramDocument, ImportResult } from '@schemawerk/core';
 import { t } from '../messages';
 import { hexFor, paletteFromValue } from './color-match';
@@ -58,8 +59,15 @@ function frontmatterTitle(lines: readonly string[]): string {
 
 const KNOWN_CLASSES = new Set(['left', 'right', 'folded']);
 
+/** Et emne under opbygning: ikoner og markører kan tilføjes af en ::icon-linje lige efter noden. */
+interface MutableTopic extends RawTopic {
+  icons: string[];
+  markers: string[];
+  children: RawTopic[];
+}
+
 /** En node-linje som emne og klasserne den har (side, folding, farve). */
-function topicFromLine(content: string, skipped: SkipCounter): RawTopic & { children: RawTopic[] } {
+function topicFromLine(content: string, skipped: SkipCounter): MutableTopic {
   const at = content.indexOf(':::');
   const shapePart = at >= 0 ? content.slice(0, at) : content;
   const classes =
@@ -77,19 +85,32 @@ function topicFromLine(content: string, skipped: SkipCounter): RawTopic & { chil
     side: classes.includes('left') ? 'left' : classes.includes('right') ? 'right' : null,
     collapsed: classes.includes('folded'),
     color: paletteFromValue(classes.find((c) => c.startsWith('color-'))?.slice(6)),
+    icons: [],
+    markers: [],
     children: [],
   };
+}
+
+/** ::icon(fa fa-navn) hører til noden lige før. Navne der ikke findes i oversættelsestabellen springes over. */
+function attachIcon(content: string, topic: RawTopic | undefined, skipped: SkipCounter): void {
+  const name = /^::icon\(\s*fa\s+(fa-[\w-]+)\s*\)/.exec(content)?.[1];
+  const marker = name ? markerForName('mermaid', name) : null;
+  if (!topic || !marker) {
+    skipped.add('icon');
+    return;
+  }
+  (topic as MutableTopic).markers.push(marker);
 }
 
 /** Lægger hver node under den nærmeste forælder med mindre indrykning (indrykningen er hierarkiet). */
 function buildTree(body: readonly string[], skipped: SkipCounter): RawTopic[] {
   const stack: Node[] = [];
-  const tops: RawTopic[] = [];
+  const tops: MutableTopic[] = [];
   for (const rawLine of body) {
     if (rawLine.trim() === '' || rawLine.trim().startsWith('%%')) continue;
     const content = rawLine.trim();
     if (content.startsWith('::icon')) {
-      skipped.add('icon');
+      attachIcon(content, stack[stack.length - 1]?.raw, skipped);
       continue;
     }
     // Andre ::-direktiver (fx ::style) er ikke noder; de springes over i stedet for at blive til tekst.
@@ -149,6 +170,9 @@ function writeTopic(
       ? `${indent}${id}(("${encode(spec.text)}"))${suffix}`
       : `${indent}${id}[${text}]${suffix}`,
   );
+  // Mermaid tillader ét ikon pr. node; det første der har et Font Awesome-navn bruges.
+  const icon = (spec.markers ?? []).map((m) => markerNameIn('mermaid', m)).find(Boolean);
+  if (icon) out.push(`${indent}  ::icon(fa ${icon})`);
   for (const child of spec.children) writeTopic(child, depth + 1, `${indent}  `, out, index);
 }
 

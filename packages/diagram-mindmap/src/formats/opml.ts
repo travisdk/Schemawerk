@@ -6,6 +6,8 @@ import { attr, childrenNamed, escapeXml, parseXml, type XmlNode } from './xml-sa
 import { SkipCounter, withWarnings } from './skipped';
 import { rootFrom, topicOf, type RawTopic } from './topics';
 import { specOf, specToDocument, type MindMapSpec, type TopicSpec } from './spec';
+import { splitLeadingEmojis, withEmojis } from './emoji-decor';
+import { markerNameIn } from './icon-table';
 
 /**
  * OPML 2.0 (outlines). Tekst, struktur og indhold læses fra `text`. Side, foldning og farve er ikke en del
@@ -20,8 +22,11 @@ function readOutline(el: XmlNode, skipped: SkipCounter, depth: number): RawTopic
   if (attr(el, 'description')) skipped.add('note');
   const side = depth === 1 ? attr(el, '_side') : undefined;
   const color = paletteFromValue(attr(el, '_color'));
+  const split = splitLeadingEmojis(attr(el, 'text') ?? attr(el, 'title') ?? '');
   return {
-    text: attr(el, 'text') ?? attr(el, 'title') ?? '',
+    text: split.text,
+    icons: split.icons,
+    markers: split.markers,
     side: side === 'left' || side === 'right' ? side : null,
     collapsed: attr(el, '_collapsed') === 'true',
     color,
@@ -56,8 +61,20 @@ export function fromOpml(text: string): ImportResult {
   return { document: specToDocument(spec), warnings: withWarnings([], skipped) };
 }
 
+/** Emojierne for et emne i specen: ikoner først, derefter markørerne. */
+function specEmojis(spec: TopicSpec): string[] {
+  const icons = (spec.icons ?? []).flatMap((ref) =>
+    ref.startsWith('emoji:') ? [ref.slice(6)] : [],
+  );
+  const markers = (spec.markers ?? []).flatMap((id) => {
+    const emoji = markerNameIn('markdown', id);
+    return emoji ? [emoji] : [];
+  });
+  return [...icons, ...markers];
+}
+
 function writeOutline(spec: TopicSpec, depth: number, indent: string, out: string[]): void {
-  const attrs = [`text="${escapeXml(spec.text)}"`];
+  const attrs = [`text="${escapeXml(withEmojis(spec.text, specEmojis(spec)))}"`];
   if (depth === 1 && spec.side) attrs.push(`_side="${spec.side}"`);
   if (spec.collapsed) attrs.push('_collapsed="true"');
   if (spec.color) attrs.push(`_color="${spec.color}"`);

@@ -1,6 +1,6 @@
 {
   "format": "schemawerk",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "example-project",
   "diagramType": "mindmap",
   "metadata": {
@@ -25,13 +25,21 @@
       "id": "n3",
       "type": "mindmap.topic",
       "text": "Flere tilmeldinger til nyhedsbrevet",
-      "data": {}
+      "data": {
+        "markers": [
+          "priority:1"
+        ]
+      }
     },
     {
       "id": "n4",
       "type": "mindmap.topic",
       "text": "Hurtigere sider på mobilen",
-      "data": {}
+      "data": {
+        "markers": [
+          "progress:50"
+        ]
+      }
     },
     {
       "id": "n5",
@@ -79,13 +87,21 @@
       "id": "n12",
       "type": "mindmap.topic",
       "text": "Fase 1: undersøgelse",
-      "data": {}
+      "data": {
+        "markers": [
+          "status:yes"
+        ]
+      }
     },
     {
       "id": "n13",
       "type": "mindmap.topic",
       "text": "Brugerinterview",
-      "data": {}
+      "data": {
+        "icons": [
+          "emoji:🔍"
+        ]
+      }
     },
     {
       "id": "n14",
@@ -103,7 +119,11 @@
       "id": "n16",
       "type": "mindmap.topic",
       "text": "Designsystem",
-      "data": {}
+      "data": {
+        "icons": [
+          "emoji:🌐"
+        ]
+      }
     },
     {
       "id": "n17",
@@ -163,7 +183,11 @@
       "id": "n26",
       "type": "mindmap.topic",
       "text": "Indhold bliver ikke færdigt",
-      "data": {}
+      "data": {
+        "markers": [
+          "flag:red"
+        ]
+      }
     },
     {
       "id": "n27",

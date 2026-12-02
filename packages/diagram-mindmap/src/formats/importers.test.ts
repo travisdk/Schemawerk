@@ -37,7 +37,7 @@ describe('FreeMind / Freeplane', () => {
   it('springer links, ikoner, skyer, hooks og attributter over med én samlet advarsel (noter læses)', () => {
     const w = warnings(fromFreeMind(fixture('freeplane-trip.mm')));
     expect(w).toBe(
-      'Left out 6 thing(s) that the mind map cannot show: 2 link(s), 1 icon(s), 1 cloud(s), 1 attribute(s), 1 hook(s).',
+      'Left out 5 thing(s) that the mind map cannot show: 2 link(s), 1 cloud(s), 1 attribute(s), 1 hook(s).',
     );
   });
 
@@ -218,7 +218,7 @@ describe('XMind', () => {
     expect(r.document.nodes[0]?.text).toBe('Havesæson');
     expect(tree(r.document)).toContain('Jord [right] [folded] [sage]');
     expect(warnings(r)).toBe(
-      'Left out 7 thing(s) that the mind map cannot show: 1 relation(s), 1 boundary(ies), 1 floating topic(s), 1 note(s), 1 link(s), 1 marker(s), 1 summary(ies).',
+      'Left out 6 thing(s) that the mind map cannot show: 1 relation(s), 1 boundary(ies), 1 floating topic(s), 1 note(s), 1 link(s), 1 summary(ies).',
     );
   });
 
@@ -234,7 +234,7 @@ describe('XMind', () => {
     expect(r.document.nodes[0]?.text).toBe('Bil');
     expect(tree(r.document)).toContain('Motor [right] [folded]');
     expect(warnings(r)).toBe(
-      'Left out 3 thing(s) that the mind map cannot show: 1 marker(s), 1 floating topic(s), 1 note(s).',
+      'Left out 2 thing(s) that the mind map cannot show: 1 floating topic(s), 1 note(s).',
     );
   });
 

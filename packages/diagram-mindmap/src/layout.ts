@@ -4,8 +4,8 @@
 import { hierarchy, tree as d3Tree, type HierarchyPointNode } from 'd3-hierarchy';
 import {
   estimateTextWidth,
-  wrapText,
   type DiagramDocument,
+  type DiagramNode,
   type EdgeLayout,
   type FontSpec,
   type LayoutOptions,
@@ -14,7 +14,8 @@ import {
   type Point,
 } from '@schemawerk/core';
 import { BRANCH_PALETTE, paletteColor, type Side } from './constants';
-import { IMAGE_GAP, nodeImage, type NodeImage } from './image';
+import { IMAGE_GAP, nodeImage } from './image';
+import { textBlockOf } from './text-block';
 import {
   assignSides,
   buildTree,
@@ -24,37 +25,8 @@ import {
   type MindMapTree,
 } from './tree';
 
-export type NodeVariant = 'root' | 'branch' | 'leaf';
-
-/** Præsentationsdata som layoutet giver nodekomponenten og SVG-eksporten. */
-export interface MindMapNodeData {
-  readonly variant: NodeVariant;
-  readonly depth: number;
-  readonly side: Side | null;
-  /** Palet-id for grenens farve; null for roden. */
-  readonly color: string | null;
-  readonly lines: readonly string[];
-  readonly empty: boolean;
-  readonly font: FontSpec;
-  readonly paddingX: number;
-  readonly paddingY: number;
-  readonly lineHeight: number;
-  readonly hasChildren: boolean;
-  readonly collapsed: boolean;
-  readonly hiddenCount: number;
-  /** Bredden der er reserveret til fold-indikatoren (0 hvis ikke foldet). */
-  readonly badgeWidth: number;
-  /** Billedet over teksten, hvis noden har et. */
-  readonly image: NodeImage | null;
-  /** Noten (detaljetekst) på emnet, eller null; vises som et mærke og ikke i layoutet. */
-  readonly note: string | null;
-}
-
-export interface MindMapEdgeData {
-  readonly color: string | null;
-  readonly depth: number;
-  readonly side: Side;
-}
+export type { MindMapEdgeData, MindMapNodeData, NodeVariant } from './layout-types';
+import type { MindMapEdgeData, MindMapNodeData, NodeVariant } from './layout-types';
 
 interface VariantStyle {
   readonly font: FontSpec;
@@ -168,6 +140,70 @@ function resolveColors(doc: DiagramDocument, tree: MindMapTree): Map<string, str
  * separation, så noder på samme niveau aldrig overlapper; kolonnerne sikrer
  * at noder på forskellige niveauer heller ikke gør.
  */
+interface SizeContext {
+  readonly doc: DiagramDocument;
+  readonly tree: MindMapTree;
+  readonly measure: typeof estimateTextWidth;
+  readonly depths: ReadonlyMap<string, number>;
+  readonly sideOfNode: ReadonlyMap<string, Side | null>;
+  readonly colors: ReadonlyMap<string, string | null>;
+}
+
+/** Størrelsen og præsentationsdata for ét synligt emne (tekst, ikoner, billede og fold-mærke). */
+function sizeNode(id: string, node: DiagramNode, ctx: SizeContext): Sized {
+  const { doc, tree, measure, depths, sideOfNode, colors } = ctx;
+  const depth = depths.get(id) ?? 0;
+  const variant = variantForDepth(depth);
+  const style = VARIANT_STYLES[variant];
+  const lineHeight = lineHeightFor(style.font);
+  const empty = node.text.length === 0;
+  const image = nodeImage(doc, node);
+  const block = textBlockOf({
+    doc,
+    id,
+    text: node.text,
+    font: style.font,
+    maxTextWidth: style.maxTextWidth,
+    lineHeight,
+    measure,
+    hasImage: image !== null,
+  });
+  const kids = childrenOf(tree, id);
+  const collapsed = isCollapsed(node) && kids.length > 0;
+  const badgeWidth = collapsed ? LAYOUT_GAPS.badge : 0;
+  const imageWidth = image ? image.width + 2 * style.paddingX : 0;
+  const width =
+    Math.max(style.minWidth, block.contentWidth + 2 * style.paddingX + 2, imageWidth) + badgeWidth;
+  const textHeight = block.height;
+  const imageHeight = image ? image.height + (textHeight > 0 ? IMAGE_GAP : 0) : 0;
+  const height = imageHeight + textHeight + 2 * style.paddingY;
+  return {
+    id,
+    width,
+    height,
+    data: {
+      variant,
+      depth,
+      side: sideOfNode.get(id) ?? null,
+      color: colors.get(id) ?? null,
+      lines: block.lines,
+      empty,
+      font: style.font,
+      paddingX: style.paddingX,
+      paddingY: style.paddingY,
+      lineHeight,
+      hasChildren: kids.length > 0,
+      collapsed,
+      hiddenCount: collapsed ? descendants(tree, id).length : 0,
+      badgeWidth,
+      image,
+      note: typeof node.data.note === 'string' && node.data.note !== '' ? node.data.note : null,
+      decor: block.decor,
+      firstLineWidth: block.lineWidths[0] ?? 0,
+    },
+  };
+}
+
 export function layoutMindMap(doc: DiagramDocument, options: LayoutOptions = {}): LayoutResult {
   const measure = options.measureText ?? estimateTextWidth;
   const tree = buildTree(doc);
@@ -189,55 +225,10 @@ export function layoutMindMap(doc: DiagramDocument, options: LayoutOptions = {})
   }
 
   const sized = new Map<string, Sized>();
+  const ctx: SizeContext = { doc, tree, measure, depths, sideOfNode, colors };
   for (const id of visible) {
     const node = tree.nodes.get(id);
-    if (!node) continue;
-    const depth = depths.get(id) ?? 0;
-    const variant = variantForDepth(depth);
-    const style = VARIANT_STYLES[variant];
-    const lineHeight = lineHeightFor(style.font);
-    const empty = node.text.length === 0;
-    const image = nodeImage(doc, node);
-    // Et billede uden tekst får ingen placeholder; tekst og billede stables med et mellemrum.
-    const lines =
-      empty && !image
-        ? ['']
-        : empty
-          ? []
-          : wrapText(node.text, style.maxTextWidth, style.font, measure);
-    const textWidth = Math.max(0, ...lines.map((l) => Math.ceil(measure(l, style.font))));
-    const kids = childrenOf(tree, id);
-    const collapsed = isCollapsed(node) && kids.length > 0;
-    const badgeWidth = collapsed ? LAYOUT_GAPS.badge : 0;
-    const imageWidth = image ? image.width + 2 * style.paddingX : 0;
-    const width =
-      Math.max(style.minWidth, textWidth + 2 * style.paddingX + 2, imageWidth) + badgeWidth;
-    const textHeight = lines.length * lineHeight;
-    const imageHeight = image ? image.height + (textHeight > 0 ? IMAGE_GAP : 0) : 0;
-    const height = imageHeight + textHeight + 2 * style.paddingY;
-    sized.set(id, {
-      id,
-      width,
-      height,
-      data: {
-        variant,
-        depth,
-        side: sideOfNode.get(id) ?? null,
-        color: colors.get(id) ?? null,
-        lines,
-        empty,
-        font: style.font,
-        paddingX: style.paddingX,
-        paddingY: style.paddingY,
-        lineHeight,
-        hasChildren: kids.length > 0,
-        collapsed,
-        hiddenCount: collapsed ? descendants(tree, id).length : 0,
-        badgeWidth,
-        image,
-        note: typeof node.data.note === 'string' && node.data.note !== '' ? node.data.note : null,
-      },
-    });
+    if (node) sized.set(id, sizeNode(id, node, ctx));
   }
 
   const root = sized.get(tree.rootId) as Sized;
