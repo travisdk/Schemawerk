@@ -1,0 +1,78 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import type { Rect } from '@schemawerk/core';
+import { selectedIds } from './selection';
+import type { Notice, EditorActions } from './store-types';
+import type { StoreGet, StoreSet } from './document-slice';
+
+let noticeCounter = 0;
+
+/**
+ * UI-delen: markering, redigering af tekst, beskeder, lærredets udsnit og den valgte
+ * relationstype. Ingen af disse ændrer dokumentet.
+ */
+export function uiActions(
+  set: StoreSet,
+  get: StoreGet,
+): Pick<
+  EditorActions,
+  | 'select'
+  | 'toggleSelect'
+  | 'selectMany'
+  | 'startEdit'
+  | 'notify'
+  | 'dismissNotice'
+  | 'setViewport'
+  | 'setConnectionKind'
+> {
+  return {
+    select(id) {
+      if (get().editing) return;
+      set({ selection: id, multi: [] });
+    },
+
+    toggleSelect(id) {
+      const state = get();
+      if (state.editing) return;
+      const current = selectedIds(state);
+      if (current.includes(id)) {
+        const rest = current.filter((x) => x !== id);
+        set({ selection: rest.at(-1) ?? null, multi: rest.length > 1 ? rest : [] });
+      } else {
+        const next = [...current, id];
+        set({ selection: id, multi: next.length > 1 ? next : [] });
+      }
+    },
+
+    selectMany(ids) {
+      if (get().editing) return;
+      set({ selection: ids.at(-1) ?? null, multi: ids.length > 1 ? [...ids] : [] });
+    },
+
+    startEdit(nodeId, initialText) {
+      const { type, doc } = get();
+      if (type.canEditText && !type.canEditText(doc, nodeId)) return;
+      set({
+        selection: nodeId,
+        multi: [],
+        editing: { nodeId, fresh: false, ...(initialText !== undefined ? { initialText } : {}) },
+      });
+    },
+
+    notify(kind, message) {
+      const notice: Notice = { id: ++noticeCounter, kind, message };
+      set({ notices: [...get().notices.slice(-3), notice] });
+    },
+
+    dismissNotice(id) {
+      set({ notices: get().notices.filter((n) => n.id !== id) });
+    },
+
+    setViewport(viewport: Rect) {
+      set({ viewport });
+    },
+
+    setConnectionKind(kind) {
+      set({ connectionKind: kind });
+    },
+  };
+}
