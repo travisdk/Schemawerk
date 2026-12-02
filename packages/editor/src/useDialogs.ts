@@ -10,6 +10,7 @@ export interface DialogState {
   readonly exportService: CodeExportService | null;
   readonly aboutOpen: boolean;
   readonly prefsOpen: boolean;
+  readonly iconsOpen: boolean;
   /** Emnet hvis note redigeres i dialogen (null når ingen dialog er åben). */
   readonly noteFor: string | null;
 }
@@ -22,6 +23,7 @@ export interface DialogSetters {
   setExportService(value: CodeExportService | null): void;
   setAboutOpen(value: boolean): void;
   setPrefsOpen(value: boolean): void;
+  setIconsOpen(value: boolean): void;
   setNoteFor(value: string | null): void;
 }
 
@@ -32,6 +34,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
   const [exportService, setExportService] = useState<CodeExportService | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  const [iconsOpen, setIconsOpen] = useState(false);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const state = useMemo<DialogState>(
     () => ({
@@ -41,9 +44,19 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       exportService,
       aboutOpen,
       prefsOpen,
+      iconsOpen,
       noteFor,
     }),
-    [importer, binaryImporter, codeService, exportService, aboutOpen, prefsOpen, noteFor],
+    [
+      importer,
+      binaryImporter,
+      codeService,
+      exportService,
+      aboutOpen,
+      prefsOpen,
+      iconsOpen,
+      noteFor,
+    ],
   );
   const set = useMemo<DialogSetters>(
     () => ({
@@ -53,6 +66,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       setExportService,
       setAboutOpen,
       setPrefsOpen,
+      setIconsOpen,
       setNoteFor,
     }),
     [],

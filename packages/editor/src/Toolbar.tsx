@@ -21,11 +21,12 @@ export interface ToolbarProps {
   readonly exampleItems: readonly MenuItem[];
   readonly refocus: () => void;
   readonly chooseImage: () => void;
+  readonly openIconPicker: () => void;
 }
 
 /** Værktøjslinjen: første række med filer, historik og titel; anden række med diagramtypens værktøjer. */
 export function Toolbar(props: ToolbarProps) {
-  const { api, refocus } = props;
+  const { api, refocus, openIconPicker } = props;
   return (
     <header className="dmx-toolbar" role="toolbar" aria-label={t('toolbar.label')}>
       <div className="dmx-toolbar-row">
@@ -55,7 +56,7 @@ export function Toolbar(props: ToolbarProps) {
           exampleItems={props.exampleItems}
         />
       </div>
-      <ToolbarTools refocus={refocus} />
+      <ToolbarTools refocus={refocus} openIconPicker={openIconPicker} />
     </header>
   );
 }

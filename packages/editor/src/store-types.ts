@@ -57,6 +57,8 @@ export interface EditorState {
   readonly viewport: Rect | null;
   /** Den relationstype nye forbindelser får (frit placerede diagrammer). */
   readonly connectionKind: string | null;
+  /** Markøren hvis emner fremhæves (de andre dæmpes); null når fremhævningen er slået fra. */
+  readonly highlightMarker: string | null;
   /** Velkomstskærmen vises (intet dokument valgt endnu); forsvinder når et dokument indlæses. */
   readonly welcome: boolean;
 }
@@ -99,6 +101,7 @@ export interface EditorActions {
   dismissNotice(id: number): void;
   setViewport(viewport: Rect): void;
   setConnectionKind(kind: string): void;
+  setHighlightMarker(id: string | null): void;
 }
 
 export type EditorStore = StoreApi<EditorState & EditorActions>;

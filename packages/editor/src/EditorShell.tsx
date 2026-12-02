@@ -16,11 +16,9 @@ import { useExternalChanges } from './external-changes';
 import { releaseUnusedAssetUrls } from './assets-view';
 import { displayName } from './file-actions';
 import { applyTheme, usePreferences } from './preferences';
-import { MOD } from './platform-keys';
 import { t } from './messages';
-import { Notices } from './Notices';
 import { Toolbar } from './Toolbar';
-import { Welcome } from './Welcome';
+import { WelcomeView } from './WelcomeView';
 import { exampleMenuItems } from './toolbar-items';
 
 /**
@@ -124,6 +122,7 @@ export function EditorShell({
     chooseImageFor,
     editNote: setDialogs.setNoteFor,
     refocus,
+    openIconPicker: () => setDialogs.setIconsOpen(true),
   });
   useKeyboardShortcuts({
     store,
@@ -132,6 +131,7 @@ export function EditorShell({
     supportsImages,
     openPreferences: () => setDialogs.setPrefsOpen(true),
     openContextMenuFromKeyboard: menu.openContextMenuFromKeyboard,
+    openIconPicker: () => setDialogs.setIconsOpen(true),
   });
 
   const dialogNodes = (
@@ -148,26 +148,14 @@ export function EditorShell({
 
   if (welcome) {
     return (
-      <div className="dmx-app">
-        <Welcome
-          types={registry.types}
-          importers={allImporters}
-          {...(fileShortcuts ? { openShortcut: `${MOD}O` } : {})}
-          onNew={(typeId) => void api.newDocument(typeId)}
-          onOpen={() => void api.open()}
-          onImport={(id) => api.openImport(id)}
-          {...(examples
-            ? {
-                examples: examples.examples,
-                onOpenExample: (id: string) => void api.openExample(id),
-              }
-            : {})}
-          onAbout={() => api.openAbout()}
-          onPreferences={() => api.openPreferences()}
-        />
-        <Notices />
-        {dialogNodes}
-      </div>
+      <WelcomeView
+        types={registry.types}
+        importers={allImporters}
+        fileShortcuts={fileShortcuts}
+        examples={examples}
+        api={api}
+        dialogs={dialogNodes}
+      />
     );
   }
 
@@ -175,6 +163,7 @@ export function EditorShell({
     <div className="dmx-app" onDragOver={onDragOver} onDrop={onDrop}>
       <Toolbar
         api={api}
+        openIconPicker={() => setDialogs.setIconsOpen(true)}
         registry={registry}
         importers={allImporters}
         codeExport={Boolean(codeExport)}

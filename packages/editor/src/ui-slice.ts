@@ -6,14 +6,7 @@ import type { StoreGet, StoreSet } from './document-slice';
 
 let noticeCounter = 0;
 
-/**
- * UI-delen: markering, redigering af tekst, beskeder, lærredets udsnit og den valgte
- * relationstype. Ingen af disse ændrer dokumentet.
- */
-export function uiActions(
-  set: StoreSet,
-  get: StoreGet,
-): Pick<
+type UiActions = Pick<
   EditorActions,
   | 'select'
   | 'toggleSelect'
@@ -23,7 +16,22 @@ export function uiActions(
   | 'dismissNotice'
   | 'setViewport'
   | 'setConnectionKind'
-> {
+  | 'setHighlightMarker'
+>;
+
+/**
+ * UI-delen: markering, redigering af tekst, beskeder, lærredets udsnit, den valgte relationstype og
+ * markørens fremhævning. Ingen af disse ændrer dokumentet.
+ */
+export function uiActions(set: StoreSet, get: StoreGet): UiActions {
+  return { ...selectionActions(set, get), ...viewActions(set, get) };
+}
+
+/** Markering og redigering af tekst (ingen af dem ændrer dokumentet). */
+function selectionActions(
+  set: StoreSet,
+  get: StoreGet,
+): Pick<UiActions, 'select' | 'toggleSelect' | 'selectMany' | 'startEdit'> {
   return {
     select(id) {
       if (get().editing) return;
@@ -57,7 +65,18 @@ export function uiActions(
         editing: { nodeId, fresh: false, ...(initialText !== undefined ? { initialText } : {}) },
       });
     },
+  };
+}
 
+/** Beskeder, udsnit, relationstype og fremhævning af en markør. */
+function viewActions(
+  set: StoreSet,
+  get: StoreGet,
+): Pick<
+  UiActions,
+  'notify' | 'dismissNotice' | 'setViewport' | 'setConnectionKind' | 'setHighlightMarker'
+> {
+  return {
     notify(kind, message) {
       const notice: Notice = { id: ++noticeCounter, kind, message };
       set({ notices: [...get().notices.slice(-3), notice] });
@@ -73,6 +92,10 @@ export function uiActions(
 
     setConnectionKind(kind) {
       set({ connectionKind: kind });
+    },
+
+    setHighlightMarker(id) {
+      set({ highlightMarker: id });
     },
   };
 }

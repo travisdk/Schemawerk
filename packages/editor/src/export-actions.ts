@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { createZip, type TextExport, type ThemeName } from '@schemawerk/core';
+import { createZip, lucideNamesIn, type TextExport, type ThemeName } from '@schemawerk/core';
+import { lucideMarkupFor } from './lucide-library';
 import { errorText } from './errors';
 import { baseFileName } from './file-actions';
 import { t } from './messages';
@@ -44,9 +45,12 @@ export async function svgToPng(svg: string, scale = 2): Promise<Uint8Array> {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-export function renderSvg(store: EditorStore): string | null {
+/** SVG for det aktuelle diagram; ikonerne i dokumentet hentes først, så de tegnes som vektorer. */
+export async function renderSvg(store: EditorStore): Promise<string | null> {
   const { type, doc, layout } = store.getState();
-  return type.renderSvg ? type.renderSvg(doc, layout, { theme: currentTheme() }) : null;
+  if (!type.renderSvg) return null;
+  const icons = await lucideMarkupFor(lucideNamesIn(doc.nodes));
+  return type.renderSvg(doc, layout, { theme: currentTheme(), icons });
 }
 
 /**
@@ -96,7 +100,7 @@ export async function exportDocument(
   const base = baseFileName(state.fileName, state.doc);
   try {
     if (kind === 'svg' || kind === 'png') {
-      const svg = renderSvg(store);
+      const svg = await renderSvg(store);
       if (!svg) {
         state.notify('error', t('notice.noImageExport'));
         return false;
