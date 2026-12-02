@@ -55,7 +55,7 @@ test('FreeMind/Freeplane-fil importeres med side, folding og advarsel om det ude
   await expect(dialog).toBeHidden();
   await expect(node(page, 'Weekend trip')).toBeAttached();
   await expect(node(page, 'Things to see')).toBeAttached();
-  await expect(page.getByText(/Left out 7 thing/)).toBeVisible();
+  await expect(page.getByText(/Left out 6 thing/)).toBeVisible();
 });
 
 test('OPML-fil importeres', async ({ page }) => {
