@@ -12,8 +12,13 @@
 
 ## Kodediagrammer (C#/TypeScript)
 
-- **EF Core: arv (TPH/TPT) og owned types** er ikke fundet i koden og ikke testet.
-- **EF Core: en eksempelmodel** med arv og owned types bør køres for at se, hvad der præcist kommer ud.
+- **EF Core: arv (TPH/TPT) understøttes ikke.** Fundet med en prøvemodel: `class Dog : Animal` får ikke
+  `Animal`s `Id` og `Name`, så tabellen `Dogs` mangler nøgle. `Animal` og `Cat` (uden DbSet) bliver ikke
+  fundet, fordi `findEntities` kun følger type-medlemmer og ikke `bases`. Kræver en valgt strategi (TPH,
+  TPT eller TPC), som afgør tabeller og kolonner.
+- **EF Core: `OwnsOne`/`OwnsMany` (owned types) springes over** med advarsel. Prøvemodel: `Address`
+  kommer ud som egen entitet med FK `HomeId`, i stedet for at være kolonner (`Home_Street`, `Home_City`)
+  i `Owners`. Kræver en valgt repræsentation.
 - **Fluent-kald uden for listen** springes over med advarsel (`efcore-config.ts`). Liste over understøttede kald bør dokumenteres.
 
 ## Kvalitet
