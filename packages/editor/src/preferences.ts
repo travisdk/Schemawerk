@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useSyncExternalStore } from 'react';
 import { getLocale, getStoredLocale, resolveLocale, setStoredLocale } from '@schemawerk/core';
+import { MINIMAP_MODES, type MinimapMode } from './minimap-visibility';
 
 /** Lyst eller mørkt tema; "system" følger styresystemet. */
 export type ThemePreference = 'system' | 'light' | 'dark';
@@ -10,9 +11,15 @@ export interface Preferences {
   readonly theme: ThemePreference;
   /** Tips nederst på lærredet (genveje og musebetjening). */
   readonly showHints: boolean;
+  /** Minikortet i hjørnet: automatisk, altid til eller altid fra. */
+  readonly minimap: MinimapMode;
 }
 
-export const DEFAULT_PREFERENCES: Preferences = { theme: 'system', showHints: true };
+export const DEFAULT_PREFERENCES: Preferences = {
+  theme: 'system',
+  showHints: true,
+  minimap: 'auto',
+};
 
 /** Sprog der kan vælges, med navnet på sproget selv (så man kan finde sit eget). */
 export const LANGUAGES: readonly { readonly id: string; readonly label: string }[] = [
@@ -34,6 +41,7 @@ function read(): Preferences {
           : DEFAULT_PREFERENCES.theme,
       showHints:
         typeof parsed.showHints === 'boolean' ? parsed.showHints : DEFAULT_PREFERENCES.showHints,
+      minimap: MINIMAP_MODES.find((m) => m === parsed.minimap) ?? DEFAULT_PREFERENCES.minimap,
     };
   } catch {
     return DEFAULT_PREFERENCES;

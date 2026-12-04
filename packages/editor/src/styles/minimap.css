@@ -1,0 +1,21 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Minikortet nederst til højre, lige over zoomknapperne (se canvas.css). */
+.dmx-minimap.react-flow__minimap {
+  right: 16px;
+  bottom: 68px;
+  margin: 0;
+  background: var(--dmx-surface);
+  border: 1px solid var(--dmx-line);
+  border-radius: 10px;
+  box-shadow: var(--dmx-shadow);
+  overflow: hidden;
+}
+
+.dmx-minimap .react-flow__minimap-mask {
+  fill: color-mix(in srgb, var(--dmx-grid) 35%, transparent);
+  stroke: var(--dmx-grid);
+}
+
+.dmx-minimap .react-flow__minimap-node {
+  rx: 2px;
+}

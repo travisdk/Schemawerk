@@ -256,3 +256,40 @@ describe('resolveKey: ikoner og markører (kun når typen kan have dem)', () => 
     });
   });
 });
+
+describe('resolveKey: Alt+M slår minikortet til og fra', () => {
+  const altM = { alt: true, code: 'KeyM' };
+
+  it('Alt+M giver minikort-handlingen, også på Mac (Option giver et andet tegn)', () => {
+    expect(resolveKey(press('m', altM), base)).toEqual({ kind: 'minimap' });
+    expect(resolveKey(press('µ', altM), { ...base, isMac: true })).toEqual({ kind: 'minimap' });
+  });
+
+  it('kræver Alt alene: Ctrl, Cmd eller Shift giver ikke minikortet', () => {
+    expect(resolveKey(press('m', { ...altM, ctrl: true }), base)).not.toEqual({
+      kind: 'minimap',
+    });
+    expect(resolveKey(press('m', { ...altM, meta: true }), base)).not.toEqual({
+      kind: 'minimap',
+    });
+    expect(resolveKey(press('M', { ...altM, shift: true }), base)).not.toEqual({
+      kind: 'minimap',
+    });
+  });
+
+  it('ikke i velkomstskærmen og ikke mens teksten redigeres', () => {
+    expect(resolveKey(press('m', altM), { ...base, welcome: true })).toEqual({ kind: 'none' });
+    expect(resolveKey(press('m', altM), { ...base, editing: true })).toEqual({ kind: 'none' });
+  });
+
+  it('kolliderer ikke med Alt+tal (prioritet) og Alt+I (ikoner)', () => {
+    const decor = { ...base, decor: true, selection: 'a', selectedCount: 1, multiCount: 1 };
+    expect(resolveKey(press('1', { alt: true, code: 'Digit1' }), decor)).toEqual({
+      kind: 'decor',
+      op: { kind: 'marker', markerId: 'priority:1' },
+    });
+    expect(resolveKey(press('i', { alt: true, code: 'KeyI' }), decor)).toEqual({
+      kind: 'iconPicker',
+    });
+  });
+});

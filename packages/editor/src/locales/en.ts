@@ -43,6 +43,9 @@ export const en = {
   'view.zoomOut': 'Zoom out',
   'view.zoomIn': 'Zoom in',
   'view.fit': 'Fit',
+  'view.minimap': 'Minimap',
+  'view.minimapTitle': 'Show or hide the minimap ({key})',
+  'minimap.label': 'Minimap',
   'view.fitTitle': 'Fit to screen',
   // Tips nederst
   'hint.shiftClick': 'Shift+click: select more',
@@ -50,6 +53,7 @@ export const en = {
   'hint.clipboard': '{mod}C/V/D: copy/paste/duplicate',
   'hint.rightClick': 'Right-click: menu',
   'hint.pan': 'Middle button or wheel: pan',
+  'hint.minimap': '{key}: minimap',
   // Eksport-menuen
   'export.svg': 'SVG image',
   'export.png': 'PNG image',
@@ -177,6 +181,10 @@ export const en = {
   'prefs.themeDark': 'Dark',
   'prefs.canvas': 'Canvas',
   'prefs.showHints': 'Show tips at the bottom',
+  'prefs.minimap': 'Minimap',
+  'prefs.minimapAuto': 'Automatic',
+  'prefs.minimapAlways': 'Always',
+  'prefs.minimapNever': 'Never',
   'prefs.cancel': 'Cancel',
   'prefs.save': 'Save',
   'toolbar.settings': 'Settings',

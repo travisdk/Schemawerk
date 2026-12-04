@@ -628,4 +628,19 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     });
     assert.ok(reopened);
   });
+
+  it('minikort: knappen slår det til og fra, og valget gemmes i indstillingerne', async () => {
+    const count = () =>
+      session.execute<number>("return document.querySelectorAll('.dmx-minimap').length");
+    const toggle = async () => session.click(await session.find('button[aria-label="Minimap"]'));
+    const shown = (await count()) === 1;
+    await toggle();
+    await waitFor('minikortet skifter', async () => (await count()) === (shown ? 0 : 1));
+    const stored = await session.execute<string | null>(
+      "return localStorage.getItem('schemawerk.preferences')",
+    );
+    assert.equal(JSON.parse(stored ?? '{}').minimap, shown ? 'never' : 'always');
+    await toggle();
+    await waitFor('minikortet skifter tilbage', async () => (await count()) === (shown ? 1 : 0));
+  });
 });

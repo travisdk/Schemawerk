@@ -16,6 +16,8 @@
   --dmx-line: #e3e6eb;
   --dmx-line-strong: #d0d5dd;
   --dmx-grid: #cfd4dc;
+  --dmx-minimap-node: #c5ccd6;
+  --dmx-minimap-frame: #9aa3b0;
   --dmx-accent: #137a71;
   --dmx-accent-soft: rgba(19, 122, 113, 0.12);
   --dmx-focus: #2e7dd7;
@@ -39,6 +41,10 @@
     --dmx-line: #2a2f37;
     --dmx-line-strong: #3a404a;
     --dmx-grid: #2c313a;
+    --dmx-minimap-node: #3b4252;
+    --dmx-minimap-frame: #6b7385;
+    --dmx-minimap-node: #3b4252;
+    --dmx-minimap-frame: #6b7385;
     --dmx-accent: #5cc2b4;
     --dmx-accent-soft: rgba(92, 194, 180, 0.16);
     --dmx-focus: #6aa9ef;
