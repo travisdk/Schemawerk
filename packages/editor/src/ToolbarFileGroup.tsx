@@ -36,6 +36,7 @@ export function ToolbarFileGroup(props: ToolbarFileGroupProps) {
     importers,
     codeImport: props.codeImport,
     onImport: (id) => api.openImport(id),
+    onFile: () => void api.importFile(),
     onCode: () => api.openCodeImport(),
   });
   return (
@@ -82,16 +83,7 @@ export function ToolbarFileGroup(props: ToolbarFileGroupProps) {
           onClick={() => void api.saveAs()}
         />
         <Menu label={t('toolbar.export')} icon="download" items={exportItems} onClose={refocus} />
-        {importers.length > 1 ? (
-          <Menu label={t('toolbar.import')} icon="upload" items={importItems} />
-        ) : importers.length === 1 ? (
-          <ToolButton
-            label={t('toolbar.import')}
-            icon="upload"
-            title={t('toolbar.importFrom', { format: importers[0]?.label ?? '' })}
-            onClick={() => api.openImport()}
-          />
-        ) : null}
+        <Menu label={t('toolbar.import')} icon="upload" items={importItems} />
         {props.supportsImages && (
           <ToolButton
             label={t('toolbar.image')}

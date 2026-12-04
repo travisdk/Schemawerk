@@ -16,7 +16,6 @@ export const en = {
   'toolbar.saveAsTitle': 'Save as ({shortcut})',
   'toolbar.export': 'Export',
   'toolbar.import': 'Import',
-  'toolbar.importFrom': 'Import from {format}',
   'toolbar.undo': 'Undo',
   'toolbar.undoTitle': 'Undo ({shortcut})',
   'toolbar.redo': 'Redo',
@@ -165,6 +164,12 @@ export const en = {
   'import.textLabel': 'Text to import',
   'import.fromFile': 'From file…',
   'import.cancel': 'Cancel',
+  'import.fromFileMenu': 'Import file…',
+  'import.fileFilter': 'Diagram files',
+  'import.unsupported': 'Cannot import {name}: the format is not supported.',
+  'import.chooseFormat': 'Choose format',
+  'import.chooseIntro':
+    'The file can be read in several formats, and the text does not show which one. Choose one.',
   'import.import': 'Import',
   // Indstillinger
   'prefs.title': 'Settings',

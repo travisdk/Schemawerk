@@ -13,6 +13,7 @@ import type { PlatformServices } from './platform';
 import type { EditorStore } from './store';
 import { goHome, newDocument, openDocument, openExample, saveDocument } from './file-actions';
 import { exportDocument } from './export-actions';
+import { importFromFile } from './file-import-actions';
 
 export interface EditorApiDeps {
   readonly store: EditorStore;
@@ -57,6 +58,7 @@ export function useEditorApi(deps: EditorApiDeps): EditorApi {
         if (found.binary) dialogs.setBinaryImporter(found);
         else dialogs.setImporter(found);
       },
+      importFile: () => after(importFromFile(store, platform, dialogs)),
       openCodeImport: () => void codeImport?.().then(dialogs.setCodeService),
       openCodeExport: () => void codeExport?.().then(dialogs.setExportService),
       undo: () => store.getState().undo(),

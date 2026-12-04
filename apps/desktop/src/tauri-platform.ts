@@ -62,7 +62,7 @@ export function createTauriPlatform(): PlatformServices {
         filters: dialogFilters(filters),
       });
       if (typeof path !== 'string') return null;
-      return { name: fileName(path), bytes: await readFile(path) };
+      return { name: fileName(path), bytes: await readFile(path), ref: path };
     },
 
     async saveTextFile(request) {

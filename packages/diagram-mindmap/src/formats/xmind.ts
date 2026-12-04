@@ -70,26 +70,15 @@ function zenFloating(children: Record<string, unknown>, depth: number, ctx: Impo
 function zenTopic(topic: JsonTopic, depth: number, ctx: ImportCtx): RawTopic {
   const { skipped } = ctx;
   const note = zenNote(topic, skipped);
-  if (topic.href) skipped.add('link');
-  const markerIds = Array.isArray(topic.markers)
-    ? topic.markers.map((m) => String((m as JsonTopic).markerId ?? ''))
-    : [];
-  const markers = markersFrom(markerIds, skipped);
-  if (Array.isArray(topic.labels)) for (const _ of topic.labels) skipped.add('other');
-  const src =
-    typeof (topic.image as JsonTopic | undefined)?.src === 'string'
-      ? String((topic.image as JsonTopic).src)
-      : '';
-  const image = src ? pickImage([{ src }], ctx) : null;
+  const markers = markersFrom(markerIdsOf(topic), skipped);
   const children = (topic.children ?? {}) as Record<string, unknown>;
-  for (const _ of Array.isArray(children.summary) ? children.summary : []) skipped.add('summary');
-  const style = (topic.style ?? {}) as { properties?: Record<string, unknown> };
-  const fill = style.properties?.['svg:fill'];
+  skipUnsupported(topic, children, skipped);
+  const image = imageOf(topic, ctx);
   const attached = Array.isArray(children.attached) ? (children.attached as JsonTopic[]) : [];
   return {
     text: String(topic.title ?? ''),
     collapsed: topic.branch === 'folded',
-    color: depth === 1 ? paletteFromValue(typeof fill === 'string' ? fill : undefined) : null,
+    color: depth === 1 ? paletteFromValue(fillOf(topic)) : null,
     image,
     note,
     markers,
@@ -98,6 +87,34 @@ function zenTopic(topic: JsonTopic, depth: number, ctx: ImportCtx): RawTopic {
       ...zenFloating(children, depth, ctx),
     ],
   };
+}
+
+function markerIdsOf(topic: JsonTopic): string[] {
+  return Array.isArray(topic.markers)
+    ? topic.markers.map((m) => String((m as JsonTopic).markerId ?? ''))
+    : [];
+}
+
+/** Link, etiketter og resumé understøttes ikke; hvert springes over og tælles. */
+function skipUnsupported(
+  topic: JsonTopic,
+  children: Record<string, unknown>,
+  skipped: SkipCounter,
+): void {
+  if (topic.href) skipped.add('link');
+  for (const _ of Array.isArray(topic.labels) ? topic.labels : []) skipped.add('other');
+  for (const _ of Array.isArray(children.summary) ? children.summary : []) skipped.add('summary');
+}
+
+function imageOf(topic: JsonTopic, ctx: ImportCtx): ReturnType<typeof pickImage> {
+  const src = (topic.image as JsonTopic | undefined)?.src;
+  return typeof src === 'string' && src !== '' ? pickImage([{ src }], ctx) : null;
+}
+
+function fillOf(topic: JsonTopic): string | undefined {
+  const style = (topic.style ?? {}) as { properties?: Record<string, unknown> };
+  const fill = style.properties?.['svg:fill'];
+  return typeof fill === 'string' ? fill : undefined;
 }
 
 function zenSheets(json: unknown): Sheet[] {

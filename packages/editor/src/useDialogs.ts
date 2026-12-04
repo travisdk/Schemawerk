@@ -1,11 +1,14 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useMemo, useState } from 'react';
 import type { CodeExportService, CodeImportService, TextImport } from '@schemawerk/core';
+import type { ImportFlow } from './file-import-actions';
 
 /** Hvilke dialoger der er åbne, og hvilke data de har. */
 export interface DialogState {
   readonly importer: TextImport | null;
   readonly binaryImporter: TextImport | null;
+  /** En filimport der venter på et valg (formatliste eller ark). */
+  readonly importFlow: ImportFlow | null;
   readonly codeService: CodeImportService | null;
   readonly exportService: CodeExportService | null;
   readonly aboutOpen: boolean;
@@ -19,6 +22,7 @@ export interface DialogState {
 export interface DialogSetters {
   setImporter(value: TextImport | null): void;
   setBinaryImporter(value: TextImport | null): void;
+  setImportFlow(value: ImportFlow | null): void;
   setCodeService(value: CodeImportService | null): void;
   setExportService(value: CodeExportService | null): void;
   setAboutOpen(value: boolean): void;
@@ -30,6 +34,7 @@ export interface DialogSetters {
 export function useDialogs(): { state: DialogState; set: DialogSetters } {
   const [importer, setImporter] = useState<TextImport | null>(null);
   const [binaryImporter, setBinaryImporter] = useState<TextImport | null>(null);
+  const [importFlow, setImportFlow] = useState<ImportFlow | null>(null);
   const [codeService, setCodeService] = useState<CodeImportService | null>(null);
   const [exportService, setExportService] = useState<CodeExportService | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -40,6 +45,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
     () => ({
       importer,
       binaryImporter,
+      importFlow,
       codeService,
       exportService,
       aboutOpen,
@@ -50,6 +56,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
     [
       importer,
       binaryImporter,
+      importFlow,
       codeService,
       exportService,
       aboutOpen,
@@ -62,6 +69,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
     () => ({
       setImporter,
       setBinaryImporter,
+      setImportFlow,
       setCodeService,
       setExportService,
       setAboutOpen,
