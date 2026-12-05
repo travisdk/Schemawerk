@@ -3,6 +3,7 @@ import type { Command } from './commands';
 import type { DiagramDocument, DiagramEdge, DiagramNode, ElementStyle } from './model';
 import type { TextMeasurer } from './text';
 import type { ValidationIssue } from './validation';
+import type { DiagramOverview } from './overview';
 
 export interface Point {
   readonly x: number;
@@ -280,6 +281,8 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   readonly textExports?: readonly TextExport[];
   readonly textImports?: readonly TextImport[];
   renderSvg?(doc: DiagramDocument, layout: LayoutResult, options: SvgRenderOptions): string;
+  /** Forenklet tegning til minikortet; udeladt tegnes kasser og lige linjer. */
+  readonly overview?: DiagramOverview;
 
   // --- Frit placerede diagrammer (UML m.fl.) ---
 

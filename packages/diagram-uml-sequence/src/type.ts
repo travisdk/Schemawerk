@@ -48,7 +48,7 @@ import { activationsOff, isFrame, layoutSequenceDiagram } from './layout';
 import { activates, canActivate, isParticipant, sequenceStructure } from './structure';
 import { fromMermaidSequence, toMermaidSequence } from './mermaid';
 import { fromPlantUmlSequence, toPlantUmlSequence } from './plantuml';
-import { renderSequenceSvg } from './svg';
+import { sequenceDrawings } from './overview';
 import { validateSequenceDiagram } from './validate';
 import { t } from './messages';
 
@@ -444,6 +444,6 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
         import: fromMermaidSequence,
       },
     ],
-    renderSvg: renderSequenceSvg,
+    ...sequenceDrawings,
   };
 }

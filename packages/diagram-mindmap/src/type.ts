@@ -26,7 +26,7 @@ import { clampImageWidth, nodeImage } from './image';
 import { layoutMindMap, mindMapNodeData } from './layout';
 import { parseOutline } from './markdown';
 import { navigate, selectionAfterDelete, type Direction } from './navigation';
-import { renderMindMapSvg } from './svg';
+import { mindMapDrawings } from './overview';
 import { findRootId } from './tree';
 import { validateMindMap } from './validate';
 import { t } from './messages';
@@ -217,6 +217,6 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
     },
     textExports: textExportsOf(),
     textImports: textImportsOf(),
-    renderSvg: renderMindMapSvg,
+    ...mindMapDrawings,
   };
 }

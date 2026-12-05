@@ -9,6 +9,7 @@ import {
   newDocument,
   node,
   openApp,
+  readAutosave,
   stableBox,
   useFallbackFileApi,
 } from './helpers';
@@ -120,6 +121,8 @@ test.describe('use case-diagram', () => {
 
   test('importerer og eksporterer PlantUML', async ({ page }) => {
     await useFallbackFileApi(page);
+    // Uden en skrevet autosave kommer genindlæsningen til velkomstskærmen, hvor «Ny» ikke findes.
+    await expect.poll(() => readAutosave(page)).not.toBeNull();
     await page.reload();
     await newDocument(page, 'UML use case diagram');
     await importOutline(
@@ -320,6 +323,8 @@ test.describe('tilstandsdiagram', () => {
 
   test('eksporterer PlantUML og SVG', async ({ page }) => {
     await useFallbackFileApi(page);
+    // Uden en skrevet autosave kommer genindlæsningen til velkomstskærmen, hvor «Ny» ikke findes.
+    await expect.poll(() => readAutosave(page)).not.toBeNull();
     await page.reload();
     await newDocument(page, 'UML state diagram');
     await importOutline(

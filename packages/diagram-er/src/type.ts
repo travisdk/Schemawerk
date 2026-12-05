@@ -31,7 +31,7 @@ import { selectedRelation } from './selection';
 import { DIALECT_NAMES, SQL_DIALECTS } from './sql/dialect';
 import { toSql } from './sql/export';
 import { fromSql } from './sql/import';
-import { renderErSvg } from './svg';
+import { erDrawings } from './overview';
 import { validateErDiagram } from './validate';
 
 /** Eksport: Mermaid, PlantUML og SQL i hver dialekt (valget i eksportmenuen er dialekten). */
@@ -157,6 +157,6 @@ export function createErType<TNodeComponent, TEdgeComponent = unknown>(
     createAt: entityAt,
     textExports,
     textImports,
-    renderSvg: renderErSvg,
+    ...erDrawings,
   };
 }

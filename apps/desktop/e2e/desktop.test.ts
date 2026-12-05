@@ -643,4 +643,63 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     await toggle();
     await waitFor('minikortet skifter tilbage', async () => (await count()) === (shown ? 1 : 0));
   });
+
+  const minimapCount = () =>
+    session.execute<number>("return document.querySelectorAll('.dmx-minimap').length");
+
+  it('minikort: Alt+M slår det til og fra med rigtige tastetryk', async () => {
+    const shown = await minimapCount();
+    x11.activate(main);
+    x11.key('alt+m');
+    await waitFor('genvejen skifter', async () => (await minimapCount()) === 1 - shown);
+    x11.key('alt+m');
+    await waitFor('genvejen skifter tilbage', async () => (await minimapCount()) === shown);
+  });
+
+  it('minikort: et rigtigt klik flytter udsnittet, og det er ikke med i SVG-eksporten', async () => {
+    await start("newDocument('er')");
+    await waitFor('ER-diagram', async () => (await state()).nodes[0]?.type === 'er.entity');
+    if ((await minimapCount()) === 0) {
+      await session.click(await session.find('button[aria-label="Minimap"]'));
+      await waitFor('minikort vist', async () => (await minimapCount()) === 1);
+    }
+    const viewport = () =>
+      session.execute<string>(
+        "return document.querySelector('.react-flow__viewport').style.transform",
+      );
+    // Klik nær minikortets nederste højre hjørne med musen (skærmpixels i appens vindue).
+    const at = await session.execute<{ x: number; y: number }>(
+      `const box = document.querySelector('.dmx-minimap svg').getBoundingClientRect();
+       return { x: Math.round((box.left + box.width * 0.9) * devicePixelRatio),
+                y: Math.round((box.top + box.height * 0.9) * devicePixelRatio) };`,
+    );
+    // Udsnittet skal stå stille før klikket, så flytningen kun kan skyldes klikket.
+    let last = '';
+    const before = await waitFor('udsnittet står stille', async () => {
+      await new Promise((done) => setTimeout(done, 300));
+      const now = await viewport();
+      const still = now === last;
+      last = now;
+      return still ? now : null;
+    });
+    x11.activate(main);
+    x11.run('mousemove', '--window', main, String(at.x), String(at.y));
+    x11.run('click', '1');
+    await waitFor('udsnittet flyttes', async () => (await viewport()) !== before);
+
+    const svgOut = join(DIR, 'minikort.svg');
+    const known = x11.windows(pid);
+    await start("exportAs('svg')");
+    await chooseFile(pid, known, svgOut, 'save');
+    const svg = await waitFor(
+      'SVG-fil',
+      () =>
+        existsSync(svgOut) &&
+        readFileSync(svgOut, 'utf8').includes('</svg>') &&
+        readFileSync(svgOut, 'utf8'),
+    );
+    assert.equal(await minimapCount(), 1);
+    assert.match(svg, /<text/);
+    assert.doesNotMatch(svg, /minimap/i);
+  });
 });

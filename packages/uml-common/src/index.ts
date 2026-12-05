@@ -15,3 +15,4 @@ export {
   type OrthoRouteCache,
 } from './ortho-router';
 export * from './edge-label';
+export * from './overview';

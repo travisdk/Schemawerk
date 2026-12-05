@@ -40,7 +40,7 @@ import {
 import { layoutClassDiagram, measureClass } from './layout';
 import { fromMermaidClass, toMermaidClass } from './mermaid';
 import { fromPlantUml, toPlantUml } from './plantuml';
-import { renderClassDiagramSvg } from './svg';
+import { classDrawings } from './overview';
 import { validateClassDiagram } from './validate';
 import { t } from './messages';
 
@@ -244,6 +244,6 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
         import: fromMermaidClass,
       },
     ],
-    renderSvg: renderClassDiagramSvg,
+    ...classDrawings,
   };
 }

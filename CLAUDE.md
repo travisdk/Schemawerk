@@ -102,7 +102,12 @@ Opdelt efter ansvar i fase 3 af oprydningen (`docs/review-2026-11.md`).
 - Lærred: `Canvas.tsx` samler `useDragPreview`, `useMarquee`, `useConnectDrag` og `useViewport`;
   node-opbygning i `canvas-nodes.ts`, markeringsfirkanten i `Marquee.tsx`. Det der ligger oven på
   React Flow (prikgitter og minikort) samles i `CanvasOverlay.tsx`.
-- Minikort: `DiagramMinimap.tsx` (React Flows `MiniMap`, uden kanter), `useMinimapSync` (synligheden
+- Minikort: `DiagramMinimap.tsx` er en egen komponent, fordi React Flows `MiniMap` ikke kan tegne
+  forbindelser. Den tegner SVG-stier fra `DiagramType.overview` (`core/src/overview.ts`; hver diagrampakke har
+  `overview.ts`, UML og ER deler `relationOverview` i `uml-common`) og bruger `XYMinimap` fra `@xyflow/system`
+  til træk og zoom, ligesom React Flow selv. `minimap-drawing.ts` samler stierne, `minimap-frame.ts` regner
+  viewBox, `useMinimapPanZoom` klik/træk/hjul, og `useSettledValue` venter 150 ms efter sidste layoutændring.
+  De visuelle referencer er `apps/web/e2e/minimap-visual.spec.ts`. `useMinimapSync` (synligheden
   skrives til `minimapShown` i ui-slice, så knap og genvej ved om det vises), `minimap-visibility.ts`
   (rene regler: altid/aldrig/automatisk og farver), `minimap-actions.ts` (til/fra) og
   `PrefsMinimapRow.tsx` (valget i Indstillinger). Indstillingen er `minimap` i `preferences.ts`.

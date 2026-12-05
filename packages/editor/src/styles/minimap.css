@@ -1,21 +1,50 @@
 /* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
 /* Minikortet nederst til højre, lige over zoomknapperne (se canvas.css). */
-.dmx-minimap.react-flow__minimap {
+.dmx-minimap.react-flow__panel {
   right: 16px;
   bottom: 68px;
   margin: 0;
   background: var(--dmx-surface);
-  border: 1px solid var(--dmx-line);
+  border: 1px solid var(--dmx-line-strong);
   border-radius: 10px;
   box-shadow: var(--dmx-shadow);
   overflow: hidden;
+  line-height: 0;
 }
 
-.dmx-minimap .react-flow__minimap-mask {
+.dmx-minimap svg {
+  display: block;
+  cursor: grab;
+}
+
+.dmx-minimap path {
+  vector-effect: non-scaling-stroke;
+}
+
+.dmx-minimap-node {
+  fill: var(--dmx-minimap-node);
+}
+
+.dmx-minimap-frame,
+.dmx-minimap-line,
+.dmx-minimap-edge {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dmx-minimap-frame,
+.dmx-minimap-line {
+  stroke: var(--dmx-minimap-frame);
+}
+
+.dmx-minimap-edge {
+  stroke: var(--dmx-minimap-edge);
+}
+
+.dmx-minimap-mask {
   fill: color-mix(in srgb, var(--dmx-grid) 35%, transparent);
-  stroke: var(--dmx-grid);
-}
-
-.dmx-minimap .react-flow__minimap-node {
-  rx: 2px;
+  stroke: var(--dmx-minimap-frame);
+  stroke-width: 1px;
+  pointer-events: none;
 }
