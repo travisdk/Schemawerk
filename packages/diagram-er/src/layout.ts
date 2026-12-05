@@ -13,9 +13,9 @@ import {
 } from '@schemawerk/core';
 import {
   nodePosition,
+  layoutWithLabels,
   routeEdges,
   routingOf,
-  unionRects,
   type EdgeAppearance,
   type RelationGeometry,
 } from '@schemawerk/uml-common';
@@ -132,5 +132,5 @@ export function layoutErDiagram(doc: DiagramDocument, options: LayoutOptions = {
     });
   }
   const edges = routeEdges(doc.edges, nodes, relationAppearance, routingOf(doc));
-  return { nodes, edges, bounds: unionRects([...nodes.values()]) };
+  return layoutWithLabels(nodes, edges, nodes, options.measureText);
 }

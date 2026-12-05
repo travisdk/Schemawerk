@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
+    "@schemawerk/uml-common": "workspace:*",
     "@types/node": "24.10.13",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
