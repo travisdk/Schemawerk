@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { documentTools } from './tools-document';
 import { editTools } from './tools-edit';
 import { imageTools } from './tools-image';
 import { decorTools } from './tools-decor';
 import { asText, errorText, type Tool } from './tool';
+import { serveStdio } from './stdio-session';
 
 export const allTools: readonly Tool[] = [
   ...documentTools,
@@ -52,12 +52,7 @@ export function createMcpServer(version = '0.1.0'): McpServer {
   return server;
 }
 
-/** Starter serveren på stdio og vender først tilbage, når forbindelsen lukkes. */
+/** Starter serveren på stdio og vender først tilbage, når forbindelsen er lukket. */
 export async function runMcpServer(): Promise<void> {
-  const server = createMcpServer();
-  const closed = new Promise<void>((resolve) => {
-    server.server.onclose = resolve;
-  });
-  await server.connect(new StdioServerTransport());
-  await closed;
+  await serveStdio(createMcpServer());
 }

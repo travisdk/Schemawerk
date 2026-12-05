@@ -71,6 +71,11 @@ Importformater (tekst): `markdown`, `mermaid-class`, `plantuml`, `mermaid-state`
 `mermaid-activity`, `mermaid-sequence`, `plantuml-sequence`, `plantuml-usecase`, `sql`,
 `mermaid-er`, `plantuml-er`. Eksportformater afhænger af typen (`schemawerk types`).
 
+## MCP-serverens levetid
+
+`schemawerk mcp` kører, til klienten lukker input, eller processen får SIGINT, SIGTERM eller SIGHUP.
+Igangværende kald besvares færdigt, og processen afslutter med 0.
+
 ## MCP-værktøjer
 
 Alle værktøjer tager `path` (sti til `.swerk`-filen). Fejl returneres som `isError` med en tekst,
