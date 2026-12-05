@@ -151,3 +151,21 @@ export function readAutosave(page: Page): Promise<string | null> {
       }),
   );
 }
+
+/**
+ * Venter til lærredet står stille: to billeder er tegnet (så ventende effekter er kørt), og ingen
+ * animeret panorering eller zoom er i gang (d3 mærker elementet, så længe den varer).
+ */
+export async function expectViewportSettled(page: Page) {
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  await page.waitForFunction(
+    () => {
+      const pane = document.querySelector('.react-flow__renderer');
+      return pane !== null && !('__transition' in pane);
+    },
+    undefined,
+    { polling: 'raf' },
+  );
+}

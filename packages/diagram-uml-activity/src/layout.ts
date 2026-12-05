@@ -14,6 +14,7 @@ import {
 } from '@schemawerk/core';
 import {
   nodePosition,
+  layoutWithLabels,
   routeEdges,
   routingOf,
   unionRects,
@@ -220,5 +221,5 @@ export function layoutActivityDiagram(
     (edge) => (edge.type === CONTROL_FLOW ? FLOW_APPEARANCE : undefined),
     routingOf(doc),
   );
-  return { nodes, edges, bounds: unionRects([...nodes.values()]) };
+  return layoutWithLabels(nodes, edges, outlines, options.measureText);
 }

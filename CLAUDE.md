@@ -56,6 +56,11 @@ og `sheets` (ark der vælges i dialogen). XML læses kun med `xml-safe.ts` (inge
 kun med `zip-safe.ts` (grænser for antal filer, størrelse og forhold, så zip-bomber afvises). Udeladte ting
 samles i én advarsel via `skipped.ts`. Afhængigheder: `fast-xml-parser` (XML) og `fflate` (zip), begge MIT.
 
+Relationstekster (navn, multipliciteter, roller) placeres samlet i `uml-common/src/label-placement.ts`
+efter linjeføringen: layout skal slutte med `layoutWithLabels` (ikke bruge `routeEdges`-punkterne direkte),
+så tekster ikke dækker elementer, linjer, ender eller hinanden. `labelProblems` kontrollerer det i testene.
+Sekvensdiagrammet har sin egen placering.
+
 `packages/code` er en forbruger af diagramtyperne (`diagram-uml-class`, `diagram-er`), ikke en
 diagramtype. Editoren kender kun kontrakterne i `core/src/code.ts` (`CodeImportService` m.fl.); værterne
 giver den implementeringen og wasm-filerne (`?url` i apps, `dist/wasm` i CLI'en) som separate

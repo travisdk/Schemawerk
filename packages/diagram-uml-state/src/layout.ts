@@ -14,6 +14,7 @@ import { ancestorsOf, stateTree, type StateTree } from './hierarchy';
 import {
   GRID,
   nodePosition,
+  layoutWithLabels,
   routeEdges,
   routingOf,
   unionRects,
@@ -188,7 +189,7 @@ export function layoutStateDiagram(
     routingOf(doc),
     (edge) => passableFor(tree, edge.source, edge.target),
   );
-  return { nodes, edges, bounds: unionRects([...nodes.values()]) };
+  return layoutWithLabels(nodes, edges, outlines, options.measureText);
 }
 
 /** En forbindelse må gå igennem de rammer, der omslutter dens ender. */

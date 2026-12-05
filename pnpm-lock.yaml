@@ -299,6 +299,9 @@ importers:
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
+      '@schemawerk/uml-common':
+        specifier: workspace:*
+        version: link:../../packages/uml-common
       '@types/node':
         specifier: 24.10.13
         version: 24.10.13

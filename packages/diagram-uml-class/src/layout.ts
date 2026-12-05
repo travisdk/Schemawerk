@@ -13,9 +13,9 @@ import {
 } from '@schemawerk/core';
 import {
   nodePosition,
+  layoutWithLabels,
   routeEdges,
   routingOf,
-  unionRects,
   type RelationGeometry,
 } from '@schemawerk/uml-common';
 import { classSpecOf, type ClassSpec } from './class-text';
@@ -155,5 +155,5 @@ export function layoutClassDiagram(
     },
     routingOf(doc),
   );
-  return { nodes, edges, bounds: unionRects([...nodes.values()]) };
+  return layoutWithLabels(nodes, edges, nodes, options.measureText);
 }

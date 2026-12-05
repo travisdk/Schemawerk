@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -176,4 +176,69 @@ describe('MCP-serveren som rigtig proces', () => {
   it('dist findes efter bygning', () => {
     expect(existsSync(bundle)).toBe(true);
   });
+});
+
+/** Serveren som en rå proces, så exitkode og stderr kan ses. */
+function startServer() {
+  const child = spawn('node', [bundle, 'mcp'], { cwd: dir });
+  let stdout = '';
+  let stderr = '';
+  child.stdout.on('data', (chunk: Buffer) => (stdout += chunk.toString()));
+  child.stderr.on('data', (chunk: Buffer) => (stderr += chunk.toString()));
+  const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
+    child.on('close', (code, signal) => resolve({ code, signal }));
+  });
+  const answers = () =>
+    stdout
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => JSON.parse(l) as { id: number });
+  return { child, exited, answers, stderr: () => stderr };
+}
+
+function send(child: ChildProcessWithoutNullStreams, id: number, method: string, params: object) {
+  child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+}
+
+const initialize = {
+  protocolVersion: '2025-06-18',
+  capabilities: {},
+  clientInfo: { name: 'raw', version: '1' },
+};
+
+describe('MCP-serverens nedlukning', () => {
+  it('afslutter med 0 og uden advarsler, når input lukkes uden en eneste besked', async () => {
+    const server = startServer();
+    server.child.stdin.end();
+    expect(await server.exited).toEqual({ code: 0, signal: null });
+    expect(server.stderr()).toBe('');
+  }, 20000);
+
+  it('besvarer igangværende kald, før den lukker, når input lukkes', async () => {
+    const file = join(dir, 'luk.swerk');
+    const out = join(dir, 'luk.pdf');
+    execFileSync('node', [bundle, 'new', 'mindmap', file]);
+    const server = startServer();
+    send(server.child, 1, 'initialize', initialize);
+    send(server.child, 2, 'tools/call', { name: 'export_pdf', arguments: { path: file, out } });
+    server.child.stdin.end();
+    expect(await server.exited).toEqual({ code: 0, signal: null });
+    expect(server.answers().map((a) => a.id)).toEqual([1, 2]);
+    expect(existsSync(out)).toBe(true);
+    expect(server.stderr()).toBe('');
+  }, 20000);
+
+  it.each(['SIGINT', 'SIGTERM', 'SIGHUP'] as const)(
+    'afslutter med 0 og uden advarsler ved %s, mens input stadig er åbent',
+    async (signal) => {
+      const server = startServer();
+      send(server.child, 1, 'initialize', initialize);
+      // Svaret viser, at serveren er klar og lytter på signaler.
+      await new Promise((resolve) => server.child.stdout.once('data', resolve));
+      server.child.kill(signal);
+      expect(await server.exited).toEqual({ code: 0, signal: null });
+      expect(server.stderr()).toBe('');
+    },
+    20000,
+  );
 });

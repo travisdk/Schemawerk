@@ -16,3 +16,6 @@ export {
 } from './ortho-router';
 export * from './edge-label';
 export * from './overview';
+export * from './label-placement';
+export { crosses, overlapArea } from './label-grid';
+export { labelProblems } from './label-checks';
