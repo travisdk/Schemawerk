@@ -12,7 +12,9 @@ import {
   listImporters,
   readDocumentFile,
   writeDocumentFile,
+  writePdfDocument,
 } from '../ops';
+import { PDF_FLAGS, PDF_USAGE, pdfOptions } from './pdf-args';
 import { UserError } from '../types';
 import { importCode, readSourceFiles } from '../code-import';
 import { parse, type Command } from './commands-doc';
@@ -167,11 +169,49 @@ function writeBundleFiles(
     io.out(line(`Wrote ${files.length} image file(s) to ${join(dir, 'Images')}`));
 }
 
+/** Mermaid, PlantUML, SQL, Markdown eller SVG. */
+function exportDocument(
+  doc: ReturnType<typeof readDocumentFile>,
+  values: { format?: string | undefined; out?: string | undefined; theme?: string | undefined },
+  io: Io,
+): number {
+  if (!values.format) {
+    const valid = [...listExporters(doc.diagramType).map((e) => e.id), 'svg', 'pdf'].join(', ');
+    throw new UserError(`Missing --format. Valid formats for ${doc.diagramType}: ${valid}.`);
+  }
+  if (values.theme && values.theme !== 'light' && values.theme !== 'dark')
+    throw new UserError('--theme must be "light" or "dark".');
+  if (values.format === 'svg') {
+    const svg = exportSvg(doc, values.theme === 'dark' ? 'dark' : 'light');
+    return writeTextOutput(svg, values.out, io);
+  }
+  const bundle = exportTextBundle(doc, values.format);
+  for (const w of bundle.warnings) io.err(line(`warning: ${w}`));
+  if (bundle.files.length > 0 && !values.out)
+    throw new UserError('This format writes image files; use --out <file> to choose where.');
+  const code = writeTextOutput(bundle.text, values.out, io);
+  if (values.out) writeBundleFiles(values.out, bundle.files, io);
+  return code;
+}
+
+async function exportPdf(
+  input: string,
+  values: Parameters<typeof pdfOptions>[0] & { out?: string | undefined },
+  io: Io,
+): Promise<number> {
+  if (!values.out) throw new UserError('PDF export needs --out <file.pdf>.');
+  const result = await writePdfDocument(input, values.out, pdfOptions(values));
+  const [width, height] = result.pageSizeMm;
+  io.out(line(`Wrote ${result.path} (${result.pages} page(s), ${width} x ${height} mm)`));
+  return 0;
+}
+
 const exportCommand: Command = {
   name: 'export',
-  summary: 'Export a document as text (Mermaid, PlantUML, SQL, Markdown) or SVG',
+  summary: 'Export a document as text (Mermaid, PlantUML, SQL, Markdown), SVG or PDF',
   usage:
     'schemawerk export <file.swerk> --format <id|svg> [--out <file>] [--theme light|dark]\n' +
+    PDF_USAGE +
     '  code: --format csharp-classes|typescript-classes|csharp-efcore --out <folder> [--set key=value] [--force]\n' +
     '  formats depend on the diagram type; see "schemawerk types"',
   run(args, io) {
@@ -183,9 +223,11 @@ const exportCommand: Command = {
         theme: { type: 'string' },
         set: { type: 'string', multiple: true },
         force: { type: 'boolean' },
+        ...PDF_FLAGS,
       },
       1,
     );
+    if (values.format === 'pdf') return exportPdf(positionals[0] ?? '', values, io);
     const doc = readDocumentFile(positionals[0] ?? '');
     const generatorIds = createCodeExportService()
       .generatorsFor(doc.diagramType)
@@ -197,23 +239,7 @@ const exportCommand: Command = {
         { out: values.out, set: values.set ?? [], force: values.force },
         io,
       );
-    if (!values.format) {
-      const valid = [...listExporters(doc.diagramType).map((e) => e.id), 'svg'].join(', ');
-      throw new UserError(`Missing --format. Valid formats for ${doc.diagramType}: ${valid}.`);
-    }
-    if (values.theme && values.theme !== 'light' && values.theme !== 'dark')
-      throw new UserError('--theme must be "light" or "dark".');
-    if (values.format === 'svg') {
-      const svg = exportSvg(doc, values.theme === 'dark' ? 'dark' : 'light');
-      return writeTextOutput(svg, values.out, io);
-    }
-    const bundle = exportTextBundle(doc, values.format);
-    for (const w of bundle.warnings) io.err(line(`warning: ${w}`));
-    if (bundle.files.length > 0 && !values.out)
-      throw new UserError('This format writes image files; use --out <file> to choose where.');
-    const code = writeTextOutput(bundle.text, values.out, io);
-    if (values.out) writeBundleFiles(values.out, bundle.files, io);
-    return code;
+    return exportDocument(doc, values, io);
   },
 };
 

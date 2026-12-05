@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { ImportResources } from '@schemawerk/core';
+import type { ImportResources, PrintFont } from '@schemawerk/core';
 
 export interface FileFilter {
   readonly name: string;
@@ -89,6 +89,32 @@ export interface PlatformServices {
    * bekræftelse. false hvis brugeren fortryder. Platforme uden filsystem udelader den.
    */
   saveFilesToDirectory?(files: readonly OutputFile[]): Promise<boolean>;
+  /**
+   * Udskriver siderne gennem systemets udskriftsdialog med samme sideopsætning som PDF'en.
+   * 'unavailable' når platformen ikke kan det; så tilbydes brugeren at gemme PDF'en og åbne den.
+   */
+  printPages?(request: PrintRequest): Promise<'printed' | 'unavailable'>;
+  /**
+   * Gemmer PDF'en (web: download; desktop: gem-dialog uden stille overskrivning) og åbner den i
+   * standardprogrammet, når `open` er sat og platformen kan. Uden metoden bruges `exportFile`.
+   */
+  savePdf?(request: SavePdfRequest): Promise<boolean>;
+}
+
+export interface PrintRequest {
+  readonly title: string;
+  /** Sidens størrelse i millimeter. */
+  readonly pageWidth: number;
+  readonly pageHeight: number;
+  /** Én SVG pr. side. */
+  readonly pages: readonly string[];
+  readonly fonts: readonly PrintFont[];
+}
+
+export interface SavePdfRequest {
+  readonly data: Uint8Array;
+  readonly suggestedName: string;
+  readonly open?: boolean;
 }
 
 export interface ImportFilesRequest {

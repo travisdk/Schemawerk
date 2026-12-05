@@ -56,7 +56,7 @@ function nudgeSelection(store: EditorStore, binding: EditorDiagramType['keyboard
   }
 }
 
-function keyContext(store: EditorStore, fileShortcuts: boolean): KeyContext {
+function keyContext({ store, api, fileShortcuts }: KeyboardShortcutOptions): KeyContext {
   const state = store.getState();
   return {
     isMac,
@@ -73,6 +73,7 @@ function keyContext(store: EditorStore, fileShortcuts: boolean): KeyContext {
     editOnType: state.type.editOnType !== false,
     keyboard: state.type.keyboard,
     decor: state.type.decor === true,
+    canPrint: Boolean(api.openPrint && state.type.renderSvg),
   };
 }
 
@@ -161,6 +162,9 @@ function executeCommand(action: KeyAction, opts: KeyboardShortcutOptions): boole
     case 'minimap':
       toggleMinimap(opts.store);
       return true;
+    case 'print':
+      opts.api.openPrint?.('print');
+      return true;
     default:
       return null;
   }
@@ -201,7 +205,7 @@ export function useKeyboardShortcuts(opts: KeyboardShortcutOptions): void {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing || isEditableTarget(e.target)) return;
       const current = optsRef.current;
-      const action = resolveKey(pressOf(e), keyContext(store, current.fileShortcuts));
+      const action = resolveKey(pressOf(e), keyContext(current));
       if (execute(action, current, schedulePaste)) e.preventDefault();
     };
     const onPaste = (e: ClipboardEvent) => {

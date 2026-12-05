@@ -265,6 +265,41 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   advarsel. Kardinaliteter udledes af fremmednøglens `NULL`/`UNIQUE`. SQL kan ikke udtrykke
   «én eller flere», relationstekster, kommentarer eller relationer uden fremmednøgle.
 
+## PDF og udskrift
+
+**Eksport → PDF…** og **Eksport → Udskriv…** (`Ctrl+P`, ⌘P på Mac) åbner den samme dialog med
+forhåndsvisning af siderne. PDF'en bygges af SVG-eksporten, så den er vektorbaseret og ligner
+diagrammet, med billeder, ikoner og markører, og teksten kan markeres og søges.
+
+- **Papir:** A4, A3, A5, Letter, Legal eller egne mål i millimeter; stående, liggende eller
+  automatisk efter diagrammets form; margener pr. side.
+- **Skalering:** tilpas til side, tilpas til bredde, 100 % eller valgfri procent. Fylder diagrammet
+  mere end én side, deles det med 10 mm overlap, og hver side får nummer, række og kolonne.
+- **Sidehoved og sidefod:** filnavn, dato og sidenummer.
+- **Indhold:** hele diagrammet eller kun det markerede; altid lyst, med mindre «Behold det
+  aktuelle tema» er valgt. Indstillingerne huskes.
+- **Gemme:** web downloader filen; desktop bruger gem-dialogen og spørger, før noget overskrives.
+- **Skrifttyper:** Noto Sans (med Math, Symbols 2 og en ensfarvet Emoji; SIL OFL 1.1) indlejres, og
+  teksten måles med de samme skrifter, så PDF'en er ens på alle maskiner. Derfor kan boksenes
+  bredde afvige en smule fra skærmen. Kinesisk, japansk, koreansk og andre skriftsystemer uden for
+  disse skrifter er ikke dækket, emojis er ensfarvede, og af en animeret GIF vises første billede.
+
+Udskrift bruger de samme sider som PDF'en:
+
+| Sted            | Udskrift                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| Web             | Browserens udskriftsdialog; papirstørrelsen sættes med `@page` (ældre Safari kan se bort). |
+| Desktop Linux   | GTK's udskriftsdialog med den valgte papirstørrelse. Liggende sider drejes på arket.       |
+| Desktop Windows | WebView2's udskriftsdialog (ikke afprøvet på en Windows-maskine).                          |
+| Desktop macOS   | Ingen direkte udskrift: «Gem PDF og åbn» åbner filen i standardprogrammet (ikke afprøvet). |
+
+Fra kommandolinjen:
+
+```bash
+schemawerk export shop.swerk --format pdf --out shop.pdf \
+  --paper a3 --orientation landscape --margins 15 --scale 100 --footer name,page
+```
+
 ## Eksempler
 
 Hver diagramtype har to indbyggede eksempler: et lille, der viser det grundlæggende, og et
@@ -309,6 +344,8 @@ packages/
   diagram-er/       ER-diagrammet: entiteter med attributter, crow's foot-relationer og
                     fremmednøgler; Mermaid, PlantUML og SQL (egen lexer/parser, tre dialekter).
                     Følger fase 4-skabelonen: selection, actions, keyboard, type, arrange.
+  pdf/              PDF og udskriftssider ud fra SVG-eksporten (pdfkit og indlejrede skrifter).
+                    Indlæses først, når PDF-dialogen åbnes eller der eksporteres.
   code/             Kode til diagram: C# og TypeScript læses med web-tree-sitter (wasm, medfølger i
                     buildet) til klassediagrammer, og EF Core (DbContext, DbSet, konventioner og
                     OnModelCreating) til ER-diagrammer. Ren logik; værterne leverer wasm-filerne.
@@ -345,7 +382,7 @@ ikke importerer React eller editoren, og `core` typechecker uden DOM-typer.
   (træk, med live forhåndsvisning af kanterne), `connectionKinds` + `connect` (træk fra
   nodernes forbindelsesprikker), `selectedConnectionKind`/`setConnectionKind`, `createAt`
   (dobbeltklik) og `editOnType: false`. Mind map bruger dem ikke og er upåvirket.
-- **PlatformServices**: åbn, gem, eksportér og bekræft. Implementeres af hver app.
+- **PlatformServices**: åbn, gem, eksportér, udskriv og bekræft. Implementeres af hver app.
 
 ## Kom i gang
 
@@ -376,6 +413,8 @@ pnpm dev:desktop    # desktop-appen (Tauri) med hot reload
 | `pnpm lint` / `format` | ESLint / Prettier                                                                 |
 
 Første gang Playwright bruges: `pnpm --filter @schemawerk/web exec playwright install chromium webkit`.
+De visuelle PDF-tests og desktop-testene af PDF og udskrift kræver også `poppler-utils`
+(`pdftoppm`, `pdfinfo`, `pdftotext`).
 
 ### Kommandolinje og MCP-server
 
@@ -528,6 +567,10 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
   med træk og `Alt+↑`, rammer (alt/else, indlejret loop, klik gennem rammer, udpakning og
   fortryd), aktiveringsbjælker samt PlantUML. Mermaid-import og -eksport for klasse, tilstand
   og sekvens.
+- **PDF:** unit-tests læser de genererede PDF'er (sidetal, format, retning, margener, skalering,
+  sidehoved, sidenumre og tekstudtræk for alle diagramtyper), visuelle tests sammenligner den
+  rasteriserede side med PNG-eksporten, og e2e-tests dækker dialogen på web og desktop, herunder
+  GTK's gem- og udskriftsdialog. Desktop-testene spærrer for rigtige printere.
 
 ## Licens og ophavsret
 

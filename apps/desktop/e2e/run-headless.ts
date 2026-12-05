@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,7 +21,16 @@ const xvfb = spawn('Xvfb', [display, '-screen', '0', '1600x1000x24', '-nolisten'
   stdio: 'ignore',
 });
 await new Promise((resolve) => setTimeout(resolve, 800));
-const result = spawnSync(process.execPath, ['--test', join(here, 'desktop.test.ts')], {
+// Appens egne mapper, så testene aldrig rører brugerens indstillinger, og så GTK's
+// "Print to File" havner her. CUPS peges ud i intet, så ingen rigtig printer kan vælges.
+const home = mkdtempSync(join(tmpdir(), 'schemawerk-desktop-'));
+const prints = join(home, 'documents');
+for (const name of ['config', 'data', 'documents']) mkdirSync(join(home, name));
+writeFileSync(join(home, 'config', 'user-dirs.dirs'), `XDG_DOCUMENTS_DIR="${prints}"\n`);
+
+const files = ['desktop.test.ts', 'pdf.test.ts'].map((name) => join(here, name));
+// Én fil ad gangen: de deler driverens port og skærmen.
+const result = spawnSync(process.execPath, ['--test', '--test-concurrency=1', ...files], {
   stdio: 'inherit',
   // Fast engelsk sprog: appen følger systemsproget, og testene leder efter engelske tekster.
   env: {
@@ -30,7 +41,12 @@ const result = spawnSync(process.execPath, ['--test', join(here, 'desktop.test.t
     LANG: 'en_US.UTF-8',
     LC_ALL: 'en_US.UTF-8',
     LANGUAGE: 'en_US',
+    XDG_CONFIG_HOME: join(home, 'config'),
+    XDG_DATA_HOME: join(home, 'data'),
+    CUPS_SERVER: '/nonexistent/cups.sock',
+    SCHEMAWERK_PRINT_DIR: prints,
   },
 });
 xvfb.kill();
+rmSync(home, { recursive: true, force: true });
 process.exit(result.status ?? 1);

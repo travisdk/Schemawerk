@@ -12,4 +12,5 @@ export const da: Translation<typeof en> = {
   'confirm.cancel': 'Annullér',
   'confirm.close': 'Dokumentet har ændringer der ikke er gemt. Vil du lukke alligevel?',
   'confirm.closeOk': 'Luk uden at gemme',
+  'pdf.overwrite': 'Filen {file} findes allerede. Vil du erstatte den?',
 };

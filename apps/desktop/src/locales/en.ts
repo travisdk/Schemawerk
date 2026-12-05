@@ -10,4 +10,5 @@ export const en = {
   'confirm.cancel': 'Cancel',
   'confirm.close': 'The document has unsaved changes. Close anyway?',
   'confirm.closeOk': 'Close without saving',
+  'pdf.overwrite': 'The file {file} already exists. Replace it?',
 };

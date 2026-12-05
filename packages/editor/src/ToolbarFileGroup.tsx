@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { Menu } from './Menu';
 import { ToolButton } from './ToolButton';
+import { ToolbarFileButtons } from './ToolbarFileButtons';
 import { useEditor } from './context';
 import type { EditorApi } from './editor-types';
 import { t } from './messages';
@@ -31,6 +32,7 @@ export function ToolbarFileGroup(props: ToolbarFileGroupProps) {
     codeExport: props.codeExport,
     onCode: () => api.openCodeExport(),
     onExport: (kind) => api.exportAs(kind),
+    onPrint: api.openPrint,
   });
   const importItems = importMenuItems({
     importers,
@@ -61,27 +63,7 @@ export function ToolbarFileGroup(props: ToolbarFileGroupProps) {
             onClick={() => void api.newDocument()}
           />
         )}
-        <ToolButton
-          label={t('toolbar.open')}
-          icon="folder-open"
-          iconOnly
-          title={t('toolbar.openTitle', { shortcut: `${MOD}O` })}
-          onClick={() => void api.open()}
-        />
-        <ToolButton
-          label={t('toolbar.save')}
-          icon="save"
-          iconOnly
-          title={t('toolbar.saveTitle', { shortcut: `${MOD}S` })}
-          onClick={() => void api.save()}
-        />
-        <ToolButton
-          label={t('toolbar.saveAs')}
-          icon="save-all"
-          iconOnly
-          title={t('toolbar.saveAsTitle', { shortcut: `${MOD}Shift+S` })}
-          onClick={() => void api.saveAs()}
-        />
+        <ToolbarFileButtons api={api} />
         <Menu label={t('toolbar.export')} icon="download" items={exportItems} onClose={refocus} />
         <Menu label={t('toolbar.import')} icon="upload" items={importItems} />
         {props.supportsImages && (

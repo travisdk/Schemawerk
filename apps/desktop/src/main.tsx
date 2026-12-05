@@ -31,7 +31,15 @@ import {
   type EditorStatus,
 } from '@schemawerk/editor';
 import { createTauriPlatform } from './tauri-platform';
+import { createTauriPrinting } from './tauri-printing';
 import { t } from './messages';
+
+/** Det der først indlæses, når det bruges (kode ↔ diagram og PDF). */
+const LAZY = {
+  codeImport: () => import('./code-import').then((m) => m.loadCodeImportService()),
+  codeExport: () => import('./code-export').then((m) => m.loadCodeExportService()),
+  pdf: () => import('./pdf').then((m) => m.loadPdfService()),
+};
 
 declare global {
   interface Window {
@@ -66,7 +74,7 @@ const examples = createExampleRegistry([
   ...erExamples,
 ]);
 
-const platform = createTauriPlatform();
+const platform = { ...createTauriPlatform(), ...createTauriPrinting() };
 /**
  * Kun macOS har en native menulinje (øverst på skærmen). På Linux og Windows
  * bruges appens egen værktøjslinje, og editoren håndterer fil-genvejene.
@@ -91,6 +99,8 @@ const COMMANDS: Record<string, (api: EditorApi) => void> = {
   'insert-image': (api) => api.insertImage(),
   'export-svg': (api) => void api.exportAs('svg'),
   'export-png': (api) => void api.exportAs('png'),
+  'export-pdf': (api) => api.openPrint?.('pdf'),
+  print: (api) => api.openPrint?.('print'),
   // Den aktuelle types første tekstformat (Markdown for mind map, PlantUML/Mermaid for UML).
   'export-text': (api) => exportText(api, () => true),
   // ER-diagrammet: SQL i den første dialekt (de øvrige vælges i appens eksportmenu).
@@ -176,8 +186,7 @@ function App() {
       examples={examples}
       imageDiagramTypes={IMAGE_TYPES}
       noteDiagramTypes={NOTE_TYPES}
-      codeImport={() => import('./code-import').then((m) => m.loadCodeImportService())}
-      codeExport={() => import('./code-export').then((m) => m.loadCodeExportService())}
+      {...LAZY}
       platform={platform}
       about={ABOUT}
       fileShortcuts={!isTauri() || !nativeMenu}

@@ -4,6 +4,7 @@ import type {
   CodeExportService,
   CodeImportService,
   ExampleRegistry,
+  PdfProvider,
   TextImport,
 } from '@schemawerk/core';
 import type { CanvasHandle } from './Canvas';
@@ -13,6 +14,7 @@ import type { PlatformServices } from './platform';
 import type { EditorStore } from './store';
 import { goHome, newDocument, openDocument, openExample, saveDocument } from './file-actions';
 import { exportDocument } from './export-actions';
+import { printApi } from './open-print';
 import { importFromFile } from './file-import-actions';
 
 export interface EditorApiDeps {
@@ -21,6 +23,7 @@ export interface EditorApiDeps {
   readonly examples: ExampleRegistry | undefined;
   readonly codeImport: (() => Promise<CodeImportService>) | undefined;
   readonly codeExport: (() => Promise<CodeExportService>) | undefined;
+  readonly pdf: PdfProvider | undefined;
   /** Efter en filhandling: fokus til lærredet, medmindre en dialog er åben. */
   readonly after: <T>(promise: Promise<T>) => Promise<T>;
   readonly allImporters: readonly TextImport[];
@@ -42,6 +45,7 @@ export function useEditorApi(deps: EditorApiDeps): EditorApi {
     dialogs,
     imageAction,
     canvas,
+    pdf,
   } = deps;
   return useMemo<EditorApi>(
     () => ({
@@ -51,6 +55,7 @@ export function useEditorApi(deps: EditorApiDeps): EditorApi {
       save: () => after(saveDocument(store, platform, false)),
       saveAs: () => after(saveDocument(store, platform, true)),
       exportAs: (kind) => after(exportDocument(store, platform, kind)),
+      ...printApi(store, pdf, dialogs),
       insertImage: () => imageAction.current(),
       openImport: (importerId) => {
         const found = allImporters.find((i) => i.id === importerId) ?? allImporters[0];
@@ -82,6 +87,7 @@ export function useEditorApi(deps: EditorApiDeps): EditorApi {
       dialogs,
       examples,
       imageAction,
+      pdf,
       platform,
       store,
     ],

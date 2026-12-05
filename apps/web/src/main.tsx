@@ -28,6 +28,14 @@ import {
 import { createAutosaver, indexedDbBackend, loadAutosave, type Restored } from './autosave';
 import { t } from './messages';
 import { createWebPlatform } from './web-platform';
+import { createWebPrinting } from './web-printing';
+
+/** Det der først indlæses, når det bruges (kode ↔ diagram og PDF). */
+const LAZY = {
+  codeImport: () => import('./code-import').then((m) => m.loadCodeImportService()),
+  codeExport: () => import('./code-export').then((m) => m.loadCodeExportService()),
+  pdf: () => import('./pdf').then((m) => m.loadPdfService()),
+};
 
 declare global {
   interface Window {
@@ -62,7 +70,7 @@ const examples = createExampleRegistry([
   ...erExamples,
 ]);
 
-const platform = createWebPlatform();
+const platform = { ...createWebPlatform(), ...createWebPrinting() };
 // Autosave ligger i IndexedDB; det gemte dokument hentes før editoren vises (se nedenfor).
 const autosaver = createAutosaver(indexedDbBackend(), {
   onError: (reason) => {
@@ -104,8 +112,7 @@ function App() {
       examples={examples}
       imageDiagramTypes={IMAGE_TYPES}
       noteDiagramTypes={NOTE_TYPES}
-      codeImport={() => import('./code-import').then((m) => m.loadCodeImportService())}
-      codeExport={() => import('./code-export').then((m) => m.loadCodeExportService())}
+      {...LAZY}
       platform={platform}
       about={ABOUT}
       {...(restored

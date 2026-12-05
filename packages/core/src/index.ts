@@ -15,6 +15,8 @@ export * from './i18n';
 export * from './replace';
 export * from './code';
 export * from './zip';
+export * from './page-setup';
+export * from './pdf';
 export * from './images';
 export * from './images-commands';
 export * from './icons';

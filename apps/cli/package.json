@@ -15,6 +15,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-emoji": "0.4.8",
+    "@expo-google-fonts/noto-sans": "0.4.2",
+    "@expo-google-fonts/noto-sans-math": "0.4.2",
+    "@expo-google-fonts/noto-sans-symbols-2": "0.4.1",
+    "@jsquash/webp": "1.5.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@schemawerk/code": "workspace:*",
     "@schemawerk/core": "workspace:*",
@@ -25,6 +30,7 @@
     "@schemawerk/diagram-uml-sequence": "workspace:*",
     "@schemawerk/diagram-uml-state": "workspace:*",
     "@schemawerk/diagram-uml-usecase": "workspace:*",
+    "@schemawerk/pdf": "workspace:*",
     "@schemawerk/uml-common": "workspace:*",
     "lucide": "1.84.0",
     "tree-sitter-c-sharp": "0.24.0",
@@ -35,6 +41,7 @@
   "devDependencies": {
     "@types/node": "24.10.13",
     "esbuild": "0.28.2",
+    "pdfjs-dist": "6.5.438",
     "typescript": "5.9.3",
     "vitest": "3.2.7"
   }

@@ -32,10 +32,10 @@ export function readDocumentFile(path: string): DiagramDocument {
  * Skriver filen atomisk: først en midlertidig fil i samme mappe, derefter
  * omdøbning, så en læser (fx desktop-appen) aldrig ser en halv fil.
  */
-export function writeTextAtomic(path: string, text: string): void {
-  const temp = join(dirname(path), `.${randomBytes(6).toString('hex')}.swerk.tmp`);
+export function writeFileAtomic(path: string, data: string | Uint8Array): void {
+  const temp = join(dirname(path), `.${randomBytes(6).toString('hex')}.schemawerk.tmp`);
   try {
-    writeFileSync(temp, text, 'utf8');
+    writeFileSync(temp, data);
     renameSync(temp, path);
   } catch (error) {
     try {
@@ -50,5 +50,5 @@ export function writeTextAtomic(path: string, text: string): void {
 /** Gemmer dokumentet med nyt ændringstidspunkt (atomisk). */
 export function writeDocumentFile(path: string, doc: DiagramDocument): void {
   const stamped = setMetadata({ modifiedAt: new Date().toISOString() }).apply(doc).doc;
-  writeTextAtomic(path, serializeDocument(stamped));
+  writeFileAtomic(path, serializeDocument(stamped));
 }

@@ -11,6 +11,7 @@ færdig. Seneste gennemgang: `docs/review-2026-11.md`.
 | `packages/uml-common`      | Fælles UML-grundlag: geometri, relationer, routing, fri placering, arrangering, Mermaid.          |
 | `packages/diagram-*`       | Én diagramtype pr. pakke; `src/` er ren logik, `src/react/` er komponenterne.                     |
 | `packages/code`            | Kode ↔ diagram: C#/TypeScript (web-tree-sitter, wasm) til klasse- og ER-diagrammer inkl. EF Core. |
+| `packages/pdf`             | PDF og udskriftssider ud fra SVG-eksporten; bruges af apps og CLI, aldrig af editor eller typer.  |
 | `packages/editor`          | React-editoren: lærred, værktøjslinje, tastatur, store og `PlatformServices`-interfacet.          |
 | `apps/web`, `apps/desktop` | Værter: registrerer diagramtyperne og leverer `PlatformServices` (browser / Tauri v2).            |
 | `apps/cli`                 | Kommandolinjen `schemawerk` og MCP-serveren; bruger diagramtyperne uden React og DOM.             |
@@ -33,6 +34,16 @@ samles i én advarsel via `skipped.ts`. Afhængigheder: `fast-xml-parser` (XML) 
 diagramtype. Editoren kender kun kontrakterne i `core/src/code.ts` (`CodeImportService` m.fl.); værterne
 giver den implementeringen og wasm-filerne (`?url` i apps, `dist/wasm` i CLI'en) som separate
 registreringer, ikke som felter på `DiagramType`. Kodeeksport (`CodeExportService`) følger samme mønster.
+
+`packages/pdf` følger samme mønster som `code`: kontrakten er `core/src/pdf.ts` (`PdfService`,
+`PrintJob`, `PreparedPrint`) og `page-setup.ts` (indstillinger og grænser, `normalizePageSetup`).
+Værterne giver implementeringen og skrift- og wasm-filerne (`src/pdf.ts` i apps, `pdf-assets.ts` og
+`dist/fonts` i CLI'en) som `PdfProvider`, der indlæses dynamisk; importér aldrig `@schemawerk/pdf`
+statisk i apps eller CLI. Alt bygger på de samme sider: `prepare` laver én SVG pr. side, som
+forhåndsvisningen viser, udskriften bruger, og `write.ts`/`draw*.ts` tegner i PDF'en. `draw*.ts`
+forstår kun det vores SVG-eksporter skriver, så nye SVG-elementer eller attributter i en eksport
+skal også understøttes dér (testene i `pdf.test.ts` og `apps/web/e2e/pdf-visual.spec.ts`).
+Layoutet måles med de indlejrede skrifter, så resultatet er ens på alle maskiner.
 
 Afhængighedsretning:
 
@@ -123,6 +134,16 @@ Opdelt efter ansvar i fase 3 af oprydningen (`docs/review-2026-11.md`).
 - Dialoger: `Dialog.tsx` er den fælles dialog (fokusfælde, Escape, returfokus). Hver dialog er sin
   egen fil oven på den. `EditorDialogs.tsx` viser de åbne.
 - Stil: `styles.css` importerer `styles/*.css`, én fil pr. område, i den rækkefølge kaskaden kræver.
+
+- PDF og udskrift: `PrintDialog.tsx` (felterne i `PrintPaperForm.tsx` og `PrintContentForm.tsx`,
+  `PrintPreview.tsx`, `PrintActions.tsx`), `usePreparedPrint.ts`, `print-actions.ts`,
+  `page-setup-store.ts` (indstillingerne i localStorage) og `print-dom.ts` (udskrift gennem
+  webview'et). Menupunkter og Ctrl+P vises kun, når værten giver `pdf`-egenskaben. Værten leverer
+  `PlatformServices.printPages` og `savePdf`.
+- Udskrift på desktop: Linux går gennem `src-tauri/src/printing.rs` (GTK). WebKitGTK udskriver
+  blanke sider, hvis udskriftsdialogen får liggende retning, og en side i fuld højde giver et blankt
+  mellemark; derfor `mountPrint(…, { webkitGtk: true })`. Desktop-testen `e2e/pdf.test.ts`
+  udskriver til fil og må kun køre via `run-headless.ts`, som spærrer for rigtige printere.
 
 **Hvor ny funktionalitet placeres** (aldrig direkte i `EditorShell.tsx` eller `Canvas.tsx`):
 

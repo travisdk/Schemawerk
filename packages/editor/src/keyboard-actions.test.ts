@@ -25,6 +25,7 @@ const base: KeyContext = {
   editOnType: true,
   keyboard: [],
   decor: false,
+  canPrint: false,
 };
 
 function press(key: string, mods: Partial<Omit<KeyPress, 'key'>> = {}): KeyPress {
@@ -291,5 +292,32 @@ describe('resolveKey: Alt+M slår minikortet til og fra', () => {
     expect(resolveKey(press('i', { alt: true, code: 'KeyI' }), decor)).toEqual({
       kind: 'iconPicker',
     });
+  });
+});
+
+describe('udskrift (Ctrl/Cmd+P)', () => {
+  const press = (over: Partial<KeyPress> = {}): KeyPress => ({
+    key: 'p',
+    shift: false,
+    alt: false,
+    ctrl: true,
+    meta: false,
+    onButton: false,
+    ...over,
+  });
+
+  it('udskriver med Ctrl, og med Cmd på Mac', () => {
+    expect(resolveKey(press(), { ...base, canPrint: true })).toEqual({ kind: 'print' });
+    expect(
+      resolveKey(press({ ctrl: false, meta: true }), { ...base, isMac: true, canPrint: true }),
+    ).toEqual({ kind: 'print' });
+  });
+
+  it('lader tasten være uden udskrift, ved redigering og med Shift', () => {
+    expect(resolveKey(press(), base)).toEqual({ kind: 'none' });
+    expect(resolveKey(press(), { ...base, canPrint: true, editing: true })).toEqual({
+      kind: 'none',
+    });
+    expect(resolveKey(press({ shift: true }), { ...base, canPrint: true }).kind).not.toBe('print');
   });
 });

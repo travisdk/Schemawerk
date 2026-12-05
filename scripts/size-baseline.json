@@ -597,7 +597,7 @@
     "key": "max-lines-per-function packages/editor/src/EditorShell.tsx EditorShell #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/EditorShell.tsx",
-    "size": 151
+    "size": 147
   },
   {
     "key": "max-lines-per-function packages/editor/src/flow-elements.tsx DiagramNodeViewImpl #1",
@@ -634,12 +634,6 @@
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/PreferencesDialog.tsx",
     "size": 101
-  },
-  {
-    "key": "max-lines-per-function packages/editor/src/ToolbarFileGroup.tsx ToolbarFileGroup #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/editor/src/ToolbarFileGroup.tsx",
-    "size": 76
   },
   {
     "key": "max-lines-per-function packages/editor/src/ToolbarTypeMenus.tsx ToolbarTypeMenus #1",

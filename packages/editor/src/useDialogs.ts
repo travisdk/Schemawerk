@@ -1,7 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useMemo, useState } from 'react';
-import type { CodeExportService, CodeImportService, TextImport } from '@schemawerk/core';
+import type {
+  CodeExportService,
+  CodeImportService,
+  PdfService,
+  TextImport,
+} from '@schemawerk/core';
 import type { ImportFlow } from './file-import-actions';
+import type { PrintIntent } from './PrintDialog';
 
 /** Hvilke dialoger der er åbne, og hvilke data de har. */
 export interface DialogState {
@@ -16,6 +22,13 @@ export interface DialogState {
   readonly iconsOpen: boolean;
   /** Emnet hvis note redigeres i dialogen (null når ingen dialog er åben). */
   readonly noteFor: string | null;
+  /** PDF og udskrift, når PDF-tjenesten er indlæst. */
+  readonly print: PrintSession | null;
+}
+
+export interface PrintSession {
+  readonly service: PdfService;
+  readonly intent: PrintIntent;
 }
 
 /** Sættere for dialogerne. Stabile, så de kan indgå i afhængigheder uden at ændre dem. */
@@ -29,6 +42,7 @@ export interface DialogSetters {
   setPrefsOpen(value: boolean): void;
   setIconsOpen(value: boolean): void;
   setNoteFor(value: string | null): void;
+  setPrint(value: PrintSession | null): void;
 }
 
 export function useDialogs(): { state: DialogState; set: DialogSetters } {
@@ -41,6 +55,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [iconsOpen, setIconsOpen] = useState(false);
   const [noteFor, setNoteFor] = useState<string | null>(null);
+  const [print, setPrint] = useState<PrintSession | null>(null);
   const state = useMemo<DialogState>(
     () => ({
       importer,
@@ -52,6 +67,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       prefsOpen,
       iconsOpen,
       noteFor,
+      print,
     }),
     [
       importer,
@@ -63,6 +79,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       prefsOpen,
       iconsOpen,
       noteFor,
+      print,
     ],
   );
   const set = useMemo<DialogSetters>(
@@ -76,6 +93,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       setPrefsOpen,
       setIconsOpen,
       setNoteFor,
+      setPrint,
     }),
     [],
   );

@@ -13,6 +13,8 @@ export type { EditorStore, EditorState, EditorActions, EditingState, Notice } fr
 export { displayName, newDocument } from './file-actions';
 export type { ExportKind } from './export-actions';
 export type * from './platform';
+export { mountPrint, printInBrowser } from './print-dom';
+export type { PrintIntent } from './PrintDialog';
 export type * from './types';
 export { activeLanguage, applyTheme, getPreferences } from './preferences';
 export type { Preferences, ThemePreference } from './preferences';

@@ -6,5 +6,5 @@
     "types": ["node"],
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "e2e", "vite.config.ts"]
+  "include": ["../../packages/pdf/src/types.d.ts", "src", "e2e", "vite.config.ts"]
 }

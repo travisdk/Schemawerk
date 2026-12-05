@@ -4,5 +4,5 @@
     "lib": ["ES2022"],
     "types": ["node"]
   },
-  "include": ["src", "build.mjs"]
+  "include": ["../../packages/pdf/src/types.d.ts", "src", "build.mjs"]
 }
