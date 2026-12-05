@@ -51,6 +51,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
     viewport: null,
     connectionKind: initialType.connectionKinds?.[0]?.id ?? null,
     highlightMarker: null,
+    minimapShown: false,
     welcome: options.welcome ?? false,
     ...documentActions(set, get, { measure, resolveType }),
     ...uiActions(set, get),

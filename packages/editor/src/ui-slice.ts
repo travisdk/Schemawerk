@@ -17,6 +17,7 @@ type UiActions = Pick<
   | 'setViewport'
   | 'setConnectionKind'
   | 'setHighlightMarker'
+  | 'setMinimapShown'
 >;
 
 /**
@@ -74,7 +75,12 @@ function viewActions(
   get: StoreGet,
 ): Pick<
   UiActions,
-  'notify' | 'dismissNotice' | 'setViewport' | 'setConnectionKind' | 'setHighlightMarker'
+  | 'notify'
+  | 'dismissNotice'
+  | 'setViewport'
+  | 'setConnectionKind'
+  | 'setHighlightMarker'
+  | 'setMinimapShown'
 > {
   return {
     notify(kind, message) {
@@ -96,6 +102,10 @@ function viewActions(
 
     setHighlightMarker(id) {
       set({ highlightMarker: id });
+    },
+
+    setMinimapShown(shown) {
+      if (get().minimapShown !== shown) set({ minimapShown: shown });
     },
   };
 }

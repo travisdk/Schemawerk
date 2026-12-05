@@ -59,6 +59,8 @@ export interface EditorState {
   readonly connectionKind: string | null;
   /** Markøren hvis emner fremhæves (de andre dæmpes); null når fremhævningen er slået fra. */
   readonly highlightMarker: string | null;
+  /** Om minikortet vises nu (følger indstillingen og udsnittet; sættes af lærredet). */
+  readonly minimapShown: boolean;
   /** Velkomstskærmen vises (intet dokument valgt endnu); forsvinder når et dokument indlæses. */
   readonly welcome: boolean;
 }
@@ -102,6 +104,7 @@ export interface EditorActions {
   setViewport(viewport: Rect): void;
   setConnectionKind(kind: string): void;
   setHighlightMarker(id: string | null): void;
+  setMinimapShown(shown: boolean): void;
 }
 
 export type EditorStore = StoreApi<EditorState & EditorActions>;

@@ -22,7 +22,13 @@ tilføjes uden at ændre kernen eller editoren.
 | Ny / Åbn / Gem / Gem som        | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` / `Ctrl+Shift+S`     |
 | Indsæt indrykket liste          | `Ctrl+V` indsætter listen under det valgte emne     |
 | Zoom, panorér, tilpas til skærm | Musehjul, træk i baggrunden, knapperne nederst      |
+| Minikort til/fra                | `Alt+M` eller knappen med kortet nederst til højre  |
 
+- **Minikort.** Et lille overblik i hjørnet nederst til højre, over zoomknapperne. Klik i det centrerer
+  udsnittet, træk panorerer, og musehjulet zoomer. Det viser noderne i deres farver (rammer som kontur),
+  men ikke forbindelserne, fordi React Flows minikort ikke tegner kanter. Under Indstillinger vælges
+  om det vises automatisk (når hele diagrammet ikke er synligt), altid eller aldrig. Det er ikke med i
+  eksporten.
 - Layoutet er altid automatisk: hovedgrene fordeles balanceret til venstre og højre, og dybere
   niveauer vokser væk fra roden. Placeringen beregnes med `d3-hierarchy` (Reingold–Tilford) med
   nodernes faktiske højde, så emner aldrig overlapper.
