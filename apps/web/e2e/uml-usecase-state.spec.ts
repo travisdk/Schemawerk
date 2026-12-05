@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   connect,
   docState,
+  expectViewportSettled,
   idOf,
   importOutline,
   newDocument,
@@ -22,6 +23,39 @@ async function dragBy(page: Page, x: number, y: number, dx: number, dy: number) 
   await page.mouse.move(x + dx / 4, y + dy / 4, { steps: 4 });
   await page.mouse.move(x + dx, y + dy, { steps: 12 });
   await page.mouse.up();
+}
+
+/** React Flow panorerer selv, når der trækkes tættere end dette på lærredets kant. */
+const EDGE = 60;
+
+/**
+ * Trækker fra midten af `box` til `to` uden at lærredet flytter sig. Auto-panoreringen ved kanten
+ * flytter lærredet et stykke, der afhænger af hvor mange billeder der når at blive tegnet, så et
+ * træk derud rammer et uforudsigeligt sted.
+ */
+async function dragInPlace(
+  page: Page,
+  box: { x: number; y: number; width: number; height: number },
+  to: { x: number; y: number },
+) {
+  const canvas = await page.locator('.react-flow').boundingBox();
+  if (!canvas) throw new Error('mangler lærred');
+  expect(to.x).toBeGreaterThan(canvas.x + EDGE);
+  expect(to.x).toBeLessThan(canvas.x + canvas.width - EDGE);
+  expect(to.y).toBeGreaterThan(canvas.y + EDGE);
+  expect(to.y).toBeLessThan(canvas.y + canvas.height - EDGE);
+  const view = page.locator('.react-flow__viewport');
+  const before = await view.getAttribute('style');
+  const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await dragBy(page, from.x, from.y, to.x - from.x, to.y - from.y);
+  await expectViewportSettled(page);
+  expect(await view.getAttribute('style')).toBe(before);
+}
+
+async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error('mangler element på lærredet');
+  return box;
 }
 
 test.describe('use case-diagram', () => {
@@ -78,30 +112,38 @@ test.describe('use case-diagram', () => {
     page,
   }) => {
     const useCase = node(page, 'Use case');
-    const box = await useCase.boundingBox();
-    if (!box) throw new Error('mangler use case');
-    await dragBy(page, box.x + box.width / 2, box.y + box.height / 2, 0, 400);
+    const system = node(page, 'System');
+    await expectViewportSettled(page);
+
+    // Træk ud: lige under rammen.
+    const inside = await boxOf(useCase);
+    const frameBefore = await boxOf(system);
+    await dragInPlace(page, inside, {
+      x: inside.x + inside.width / 2,
+      y: frameBefore.y + frameBefore.height + inside.height,
+    });
     let doc = await docState(page);
     expect(doc.nodes.find((n) => n.text === 'Use case')?.data.system).toBeUndefined();
-    await expect(node(page, 'System').getByText('Drag use cases in here')).toBeVisible();
+    await expect(system.getByText('Drag use cases in here')).toBeVisible();
 
-    const moved = await stableBox(useCase);
-    const frame = await stableBox(node(page, 'System'));
-    await dragBy(
-      page,
-      moved.x + moved.width / 2,
-      moved.y + moved.height / 2,
-      frame.x + frame.width / 2 - (moved.x + moved.width / 2),
-      frame.y + frame.height / 2 - (moved.y + moved.height / 2),
-    );
+    // Træk ind igen: midt i rammen.
+    const frame = await boxOf(system);
+    await dragInPlace(page, await boxOf(useCase), {
+      x: frame.x + frame.width / 2,
+      y: frame.y + frame.height / 2,
+    });
     doc = await docState(page);
     const systemId = doc.nodes.find((n) => n.type === 'uml.system')?.id;
     expect(doc.nodes.find((n) => n.text === 'Use case')?.data.system).toBe(systemId);
 
     // Træk i rammens titel: use casen følger med.
     const before = doc.nodes.find((n) => n.text === 'Use case')?.data as { x: number; y: number };
-    const title = await stableBox(node(page, 'System').locator('.uc-system-title'));
-    await dragBy(page, title.x + 20, title.y + title.height / 2, 120, 80);
+    const title = await boxOf(system.locator('.uc-system-title'));
+    const grip = { ...title, width: 40 };
+    await dragInPlace(page, grip, {
+      x: grip.x + grip.width / 2 + 120,
+      y: grip.y + grip.height / 2 + 80,
+    });
     const after = (await docState(page)).nodes.find((n) => n.text === 'Use case')?.data as {
       x: number;
       y: number;
