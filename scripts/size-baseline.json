@@ -126,12 +126,6 @@
     "size": 17
   },
   {
-    "key": "max-lines packages/diagram-mindmap/src/formats/xmind.ts  #1",
-    "rule": "max-lines",
-    "path": "packages/diagram-mindmap/src/formats/xmind.ts",
-    "size": 255
-  },
-  {
     "key": "max-lines-per-function packages/diagram-mindmap/src/layout.ts layoutMindMap #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-mindmap/src/layout.ts",
