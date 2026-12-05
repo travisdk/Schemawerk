@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { resolveLocale, systemLocale } from '@schemawerk/core';
 import { t } from './messages';
 import { Dialog } from './Dialog';
+import { PrefsMinimapRow } from './PrefsMinimapRow';
 import {
   LANGUAGES,
   getLanguagePreference,
@@ -101,6 +102,7 @@ export function PreferencesDialog({ onSave, onClose }: PreferencesDialogProps) {
         </div>
       </div>
 
+      <PrefsMinimapRow prefs={prefs} setPrefs={setPrefs} />
       <div className="dmx-prefs-row">
         <span>{t('prefs.canvas')}</span>
         <div className="dmx-prefs-control">

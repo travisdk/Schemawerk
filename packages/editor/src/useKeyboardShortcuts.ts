@@ -13,6 +13,7 @@ import { clipboardEntry, fragmentForPaste } from './clipboard';
 import { copyElements, duplicateElements, pasteFragment } from './clipboard-actions';
 import { insertImage } from './image-insert';
 import { runDecor } from './decor-actions';
+import { toggleMinimap } from './minimap-actions';
 
 export interface KeyboardShortcutOptions {
   readonly store: EditorStore;
@@ -156,6 +157,9 @@ function executeCommand(action: KeyAction, opts: KeyboardShortcutOptions): boole
       return true;
     case 'iconPicker':
       opts.openIconPicker();
+      return true;
+    case 'minimap':
+      toggleMinimap(opts.store);
       return true;
     default:
       return null;

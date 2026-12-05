@@ -100,7 +100,12 @@ Opdelt efter ansvar i fase 3 af oprydningen (`docs/review-2026-11.md`).
 - Hooks: `useEditorApi` (handlingerne værten kan udløse), `useContextMenu`, `useDialogs`
   (hvilke dialoger der er åbne), `useImageActions`, `useKeyboardShortcuts` (lytter og udfører).
 - Lærred: `Canvas.tsx` samler `useDragPreview`, `useMarquee`, `useConnectDrag` og `useViewport`;
-  node-opbygning i `canvas-nodes.ts`, markeringsfirkanten i `Marquee.tsx`.
+  node-opbygning i `canvas-nodes.ts`, markeringsfirkanten i `Marquee.tsx`. Det der ligger oven på
+  React Flow (prikgitter og minikort) samles i `CanvasOverlay.tsx`.
+- Minikort: `DiagramMinimap.tsx` (React Flows `MiniMap`, uden kanter), `useMinimapSync` (synligheden
+  skrives til `minimapShown` i ui-slice, så knap og genvej ved om det vises), `minimap-visibility.ts`
+  (rene regler: altid/aldrig/automatisk og farver), `minimap-actions.ts` (til/fra) og
+  `PrefsMinimapRow.tsx` (valget i Indstillinger). Indstillingen er `minimap` i `preferences.ts`.
 - Rene moduler med tests: `keyboard-actions.ts` (`resolveKey`: tastetryk → handling),
   `clipboard.ts` (udklipsholderens tilstand) og `clipboard-actions.ts` (operationer mod storen),
   `selection.ts` (markeringsregler), `toolbar-items.ts` (menuernes punkter),
@@ -119,6 +124,7 @@ Opdelt efter ansvar i fase 3 af oprydningen (`docs/review-2026-11.md`).
 - Knap eller menu i værktøjslinjen → den relevante `Toolbar*`-komponent; menupunktet bygges i
   `toolbar-items.ts`.
 - Tastegenvej → `resolveKey` i `keyboard-actions.ts` (og test der), udførelsen i `useKeyboardShortcuts`.
+  Alt+M (minikortet) matcher på tastkoden `KeyM`, fordi Option på Mac giver et andet tegn.
 - Højreklikpunkt → `context-menu-items.ts`.
 - Ny dialog → egen fil oven på `Dialog`, åbnes via `useDialogs`, vises fra `EditorDialogs`.
 - Lærredsadfærd → den relevante hook under `Canvas.tsx`, eller en ny hook for et nyt ansvar.

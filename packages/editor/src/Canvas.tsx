@@ -7,18 +7,13 @@ import {
   useState,
   type MouseEvent as ReactMouseEvent,
 } from 'react';
-import {
-  Background,
-  BackgroundVariant,
-  ReactFlow,
-  useReactFlow,
-  type NodeChange,
-} from '@xyflow/react';
+import { ReactFlow, useReactFlow, type NodeChange } from '@xyflow/react';
 import { useEditor, useEditorStore } from './context';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './flow-elements';
 import { isMac } from './platform-keys';
 import { usePreferences } from './preferences';
 import { buildNodes, editingFor } from './canvas-nodes';
+import { CanvasOverlay } from './CanvasOverlay';
 import { MarqueeBox } from './Marquee';
 import type { CanvasHandle, CanvasProps, ContextTarget } from './canvas-types';
 import { useConnectDrag } from './useConnectDrag';
@@ -242,8 +237,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         colorMode={preferences.theme}
         proOptions={{ hideAttribution: true }}
       >
-        {/* Diskret prikgitter, der følger med ved panorering og zoom. */}
-        <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="var(--dmx-grid)" />
+        <CanvasOverlay />
       </ReactFlow>
       {marquee.marquee && (
         <MarqueeBox marquee={marquee.marquee} wrapper={viewport.wrapper.current} />

@@ -59,7 +59,8 @@ export type KeyAction =
   | { readonly kind: 'binding'; readonly binding: KeyBinding }
   | { readonly kind: 'startEdit'; readonly nodeId: string; readonly text: string }
   | { readonly kind: 'decor'; readonly op: DecorOp }
-  | { readonly kind: 'iconPicker' };
+  | { readonly kind: 'iconPicker' }
+  | { readonly kind: 'minimap' };
 
 const NONE: KeyAction = { kind: 'none' };
 
@@ -86,6 +87,7 @@ export function resolveKey(press: KeyPress, ctx: KeyContext): KeyAction {
   return (
     firstAction([
       () => (mod && !press.alt ? modifierAction(key, press.shift, ctx.fileShortcuts) : null),
+      () => minimapAction(press),
       () => decorAction(press, ctx),
       () => contextMenuAction(press),
       () => multiAction(press, key, mod, ctx),
@@ -139,6 +141,13 @@ function modifierAction(key: string, shift: boolean, fileShortcuts: boolean): Ke
   // Ctrl+Shift+O og Ctrl+Shift+N er ikke filgenveje.
   if (!action || (key !== 's' && shift)) return null;
   return { kind: 'file', action };
+}
+
+/** Alt+M slår minikortet til og fra. Tastkoden bruges, så det også virker med Option på Mac. */
+export function minimapAction(press: KeyPress): KeyAction | null {
+  return press.alt && !press.ctrl && !press.meta && !press.shift && press.code === 'KeyM'
+    ? { kind: 'minimap' }
+    : null;
 }
 
 /**

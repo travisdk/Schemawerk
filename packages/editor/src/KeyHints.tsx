@@ -31,7 +31,7 @@ export function KeyHints() {
   if (!preferences.showHints) return null;
   return (
     <p className="dmx-hints" aria-hidden="true">
-      {hintTexts(type).map((hint) => {
+      {[...hintTexts(type), t('hint.minimap', { key: 'Alt+M' })].map((hint) => {
         const split = hint.indexOf(': ');
         const key = split > 0 ? hint.slice(0, split) : '';
         // Kun korte tastnavne (Insert, Alt+↑, Enter/F2) vises som taster.
