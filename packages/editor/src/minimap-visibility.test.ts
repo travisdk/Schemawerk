@@ -55,4 +55,3 @@ describe('nextMinimapMode', () => {
     expect(nextMinimapMode(false)).toBe('always');
   });
 });
-

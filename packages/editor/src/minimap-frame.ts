@@ -25,10 +25,7 @@ export function minimapFrame(bounds: Rect | null, view: Rect): { box: Rect; scal
   const top = Math.min(view.y, bounds?.y ?? view.y);
   const right = Math.max(view.x + view.width, bounds ? bounds.x + bounds.width : -Infinity);
   const bottom = Math.max(view.y + view.height, bounds ? bounds.y + bounds.height : -Infinity);
-  const scale = Math.max(
-    (right - left) / MINIMAP_SIZE.width,
-    (bottom - top) / MINIMAP_SIZE.height,
-  );
+  const scale = Math.max((right - left) / MINIMAP_SIZE.width, (bottom - top) / MINIMAP_SIZE.height);
   const width = scale * (MINIMAP_SIZE.width + 2 * MARGIN);
   const height = scale * (MINIMAP_SIZE.height + 2 * MARGIN);
   return {

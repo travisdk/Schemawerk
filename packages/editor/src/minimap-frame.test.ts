@@ -4,7 +4,12 @@ import { minimapFrame, visibleRect } from './minimap-frame';
 
 describe('visibleRect', () => {
   it('regner skærmudsnittet om til diagramkoordinater', () => {
-    expect(visibleRect([100, -50, 2], 800, 600)).toEqual({ x: -50, y: 25, width: 400, height: 300 });
+    expect(visibleRect([100, -50, 2], 800, 600)).toEqual({
+      x: -50,
+      y: 25,
+      width: 400,
+      height: 300,
+    });
   });
 });
 
