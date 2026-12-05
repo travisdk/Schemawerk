@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { availableParallelism } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4317;
@@ -6,6 +7,10 @@ const PORT = 4317;
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  globalSetup: './e2e/global-setup.ts',
+  // Halvdelen af kernerne (Playwrights standard, sat her så det er et bevidst valg). Flere gav
+  // ingen gevinst på 8 kerner og fik tidsfølsomme tests til at fejle.
+  workers: Math.max(1, Math.floor(availableParallelism() / 2)),
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],

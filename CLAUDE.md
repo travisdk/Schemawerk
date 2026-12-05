@@ -3,6 +3,32 @@
 Diagramværktøj (web og desktop) i et pnpm-monorepo. `pnpm verify` skal være grøn før en opgave er
 færdig. Seneste gennemgang: `docs/review-2026-11.md`.
 
+## Test undervejs (regel for alle opgaver)
+
+1. `pnpm check` løbende under arbejdet: typecheck og unit-tests for de ændrede pakker og dem der
+   bygger på dem, lint og formatering af ændrede filer.
+2. `pnpm check:commit` før hver commit: desuden størrelse, licenser, copyright og de web-e2e-tests der
+   dækker det ændrede, kun i Chromium.
+3. `pnpm verify` **kun én gang, før merge til main**: alt, også WebKit, desktop-build og desktop-tests.
+   Commit først; kun en grøn kørsel på et rent arbejdstræ noteres. Merge med `pnpm merge <gren>`.
+   Fejler den, rettes fejlen, og `pnpm verify` køres igen.
+4. `pnpm bench` kun ved ændringer der kan påvirke ydelsen (layout, linjeføring, rendering, store,
+   lærred), før og efter. `pnpm check` siger til, når en ændret fil ser sådan ud.
+
+**Ustabile tests må aldrig løses med genforsøg eller længere ventetider.** Find årsagen. Vent på en
+tilstand (fx `expectViewportSettled`), aldrig på et tidsrum.
+
+Hvordan det vælges: `scripts/affected.mjs` finder pakkerne ud fra `package.json`-afhængighederne.
+E2e-områderne står i `scripts/e2e-areas.mjs`: en ny testfil skal have en linje dér, og
+`affected.test.mjs` fejler, hvis linjen mangler eller ikke nævner de diagramtyper filen bruger.
+Kun ændringer i en diagrampakkes `src/`, `code` eller `pdf` (og enkelte testfiler) indsnævrer; alt
+andet, herunder `core`, `editor`, `uml-common`, `apps` og rodfiler, kører alle e2e-tests.
+`--base <ref>` sammenligner med en anden gren end `main`; `--dry-run` viser kun valget.
+
+Merge-sikringen: `pnpm verify` noterer commit-hashen i `.git/schemawerk-verified`. `pnpm merge` og
+git-hooks i `scripts/git-hooks` (slås til af `pnpm install`) afviser merge til main, hvis resultatet
+ikke er præcis det verificerede indhold. Commits og merge på andre grene berøres ikke.
+
 ## Arkitektur
 
 | Pakke                      | Ansvar                                                                                            |
