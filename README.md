@@ -25,8 +25,9 @@ tilføjes uden at ændre kernen eller editoren.
 | Minikort til/fra                | `Alt+M` eller knappen med kortet nederst til højre  |
 
 - **Minikort.** Et lille overblik i hjørnet nederst til højre, over zoomknapperne. Klik i det centrerer
-  udsnittet, træk panorerer, og musehjulet zoomer. Det viser noderne i deres farver (rammer som kontur),
-  men ikke forbindelserne, fordi React Flows minikort ikke tegner kanter. Under Indstillinger vælges
+  udsnittet, træk panorerer, og musehjulet zoomer. Det viser elementerne og forbindelserne i forenklet form
+  (rammer som kontur, sekvensdiagrammets livslinjer, mind mappets grene i deres farver) og opdateres, når
+  layoutet er færdigt; under et træk flytter kun udsnittet sig. Under Indstillinger vælges
   om det vises automatisk (når hele diagrammet ikke er synligt), altid eller aldrig. Det er ikke med i
   eksporten.
 - Layoutet er altid automatisk: hovedgrene fordeles balanceret til venstre og højre, og dybere

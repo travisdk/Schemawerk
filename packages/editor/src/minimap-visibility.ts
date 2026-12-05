@@ -38,12 +38,6 @@ export function nextMinimapMode(shown: boolean): MinimapMode {
   return shown ? 'never' : 'always';
 }
 
-/** Farven på et element: elementets egen palet-farve (lys eller mørk), ellers en neutral. */
-export function minimapFill(choice: ColorChoice | undefined, dark: boolean): string {
-  if (!choice) return 'var(--dmx-minimap-node)';
-  return dark ? choice.dark : choice.light;
-}
-
 /** Slår elementets palet-id op i diagramtypens farver. Ukendte id'er giver ingen farve. */
 export function choiceFor(
   id: unknown,

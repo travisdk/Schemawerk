@@ -43,7 +43,7 @@ import {
 } from './structure';
 import { fromMermaidState, toMermaidState } from './mermaid';
 import { fromPlantUmlState, toPlantUmlState } from './plantuml';
-import { renderStateSvg } from './svg';
+import { stateDrawings } from './overview';
 import { validateStateDiagram } from './validate';
 import { t } from './messages';
 
@@ -319,6 +319,6 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
         import: fromMermaidState,
       },
     ],
-    renderSvg: renderStateSvg,
+    ...stateDrawings,
   };
 }

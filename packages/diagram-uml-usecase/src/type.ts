@@ -41,7 +41,7 @@ import {
 } from './constants';
 import { layoutUseCaseDiagram, measureUseCaseNode, SYSTEM_STYLE, systemOf } from './layout';
 import { fromPlantUmlUseCase, toPlantUmlUseCase } from './plantuml';
-import { renderUseCaseSvg } from './svg';
+import { useCaseDrawings } from './overview';
 import { validateUseCaseDiagram } from './validate';
 import { t } from './messages';
 
@@ -281,6 +281,6 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
         import: fromPlantUmlUseCase,
       },
     ],
-    renderSvg: renderUseCaseSvg,
+    ...useCaseDrawings,
   };
 }

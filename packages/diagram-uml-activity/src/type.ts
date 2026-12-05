@@ -59,7 +59,7 @@ const selectedLane = (ctx: EditorContext) => {
   return node?.type === LANE_NODE ? node : undefined;
 };
 import { fromMermaidActivity, toMermaidActivity } from './mermaid';
-import { renderActivitySvg } from './svg';
+import { activityDrawings } from './overview';
 import { validateActivityDiagram } from './validate';
 
 function below(ctx: EditorContext, type: string): Point {
@@ -378,6 +378,6 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
         import: fromMermaidActivity,
       },
     ],
-    renderSvg: renderActivitySvg,
+    ...activityDrawings,
   };
 }

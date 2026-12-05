@@ -7,6 +7,7 @@ export * from './validation';
 export * from './serialization';
 export * from './text';
 export * from './diagram-type';
+export * from './overview';
 export * from './registry';
 export * from './bulk';
 export * from './examples';

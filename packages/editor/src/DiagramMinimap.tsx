@@ -1,43 +1,56 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { MiniMap, useReactFlow } from '@xyflow/react';
-import type { ColorChoice } from '@schemawerk/core';
+import { useMemo, useRef } from 'react';
+import { Panel, useStore } from '@xyflow/react';
 import { useEditor } from './context';
-import type { FlowNode } from './flow-elements';
-import { currentTheme } from './export-actions';
 import { t } from './messages';
-import { choiceFor, minimapFill } from './minimap-visibility';
+import { buildDrawing } from './minimap-drawing';
+import { MINIMAP_SIZE, minimapFrame, visibleRect } from './minimap-frame';
+import { MinimapDrawingView } from './MinimapDrawingView';
+import { useMinimapPanZoom } from './useMinimapPanZoom';
 import { useMinimapSync } from './useMinimapSync';
+import { useSettledValue } from './useSettledValue';
+import { useThemeName } from './useThemeName';
 
-/** Rammer (fx en systemgrænse eller en livslinjeramme) er kun en kontur, ikke en udfyldt flade. */
-function isFrame(node: FlowNode): boolean {
-  return node.className?.includes('dmx-pass-through') ?? false;
-}
+/** Så længe skal layoutet stå stille, før minikortet tegnes om. */
+const SETTLE_MS = 150;
 
-function fillOf(node: FlowNode, choices: readonly ColorChoice[] | undefined, dark: boolean) {
-  if (isFrame(node)) return 'none';
-  return minimapFill(choiceFor(node.data.layout.data.color, choices), dark);
-}
-
-/** Minikortet over diagrammet i hjørnet. Vises efter indstillingen; tegner noderne, ikke forbindelserne. */
-export function DiagramMinimap() {
-  const shown = useMinimapSync();
-  const choices = useEditor((s) => s.type.colorChoices);
-  const flow = useReactFlow();
-  if (!shown) return null;
-  const dark = currentTheme() === 'dark';
-  // Et klik centrerer udsnittet på det klikkede punkt; et træk panorerer (håndteres af MiniMap selv).
-  const center = (_event: unknown, point: { x: number; y: number }) =>
-    void flow.setCenter(point.x, point.y, { zoom: flow.getZoom(), duration: 200 });
-  return (
-    <MiniMap<FlowNode>
-      className="dmx-minimap"
-      ariaLabel={t('minimap.label')}
-      onClick={center}
-      pannable
-      zoomable
-      nodeColor={(node) => fillOf(node, choices, dark)}
-      nodeStrokeColor={(node) => (isFrame(node) ? 'var(--dmx-minimap-frame)' : 'none')}
-      nodeClassName={(node) => node.className ?? ''}
-    />
+function MinimapPanel() {
+  const type = useEditor((s) => s.type);
+  // Under træk og skrivning ændres kun udsnittet; indholdet tegnes når layoutet er færdigt.
+  const layout = useSettledValue(
+    useEditor((s) => s.layout),
+    SETTLE_MS,
   );
+  const theme = useThemeName();
+  const drawing = useMemo(() => buildDrawing(type, layout, theme), [type, layout, theme]);
+  const transform = useStore((s) => s.transform);
+  const width = useStore((s) => s.width);
+  const height = useStore((s) => s.height);
+  const view = visibleRect(transform, width, height);
+  const { box, scale } = minimapFrame(layout.nodes.size > 0 ? layout.bounds : null, view);
+  const svg = useRef<SVGSVGElement>(null);
+  const onClick = useMinimapPanZoom(svg, scale);
+  const outer = `M${box.x},${box.y}h${box.width}v${box.height}h${-box.width}z`;
+  const hole = `M${view.x},${view.y}h${view.width}v${view.height}h${-view.width}z`;
+  return (
+    <Panel position="bottom-right" className="dmx-minimap">
+      <svg
+        ref={svg}
+        width={MINIMAP_SIZE.width}
+        height={MINIMAP_SIZE.height}
+        viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
+        role="img"
+        aria-label={t('minimap.label')}
+        onClick={onClick}
+      >
+        <MinimapDrawingView drawing={drawing} />
+        <path className="dmx-minimap-mask" d={`${outer}${hole}`} fillRule="evenodd" />
+      </svg>
+    </Panel>
+  );
+}
+
+/** Minikortet over diagrammet i hjørnet, med forbindelserne. Vises efter indstillingen. */
+export function DiagramMinimap() {
+  return useMinimapSync() ? <MinimapPanel /> : null;
 }

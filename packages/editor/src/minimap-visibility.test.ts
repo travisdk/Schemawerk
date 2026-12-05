@@ -1,9 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
-import type { ColorChoice } from '@schemawerk/core';
 import {
-  choiceFor,
-  minimapFill,
   minimapShown,
   nextMinimapMode,
   wholeDiagramVisible,
@@ -59,18 +56,3 @@ describe('nextMinimapMode', () => {
   });
 });
 
-describe('farver', () => {
-  const choices: ColorChoice[] = [{ id: 'blue', label: 'Blå', light: '#aaccff', dark: '#223355' }];
-
-  it('bruger den lyse eller mørke variant efter temaet', () => {
-    const blue = choiceFor('blue', choices);
-    expect(minimapFill(blue, false)).toBe('#aaccff');
-    expect(minimapFill(blue, true)).toBe('#223355');
-  });
-
-  it('bruger en neutral farve for elementer uden palet-farve', () => {
-    expect(minimapFill(choiceFor(undefined, choices), false)).toBe('var(--dmx-minimap-node)');
-    expect(choiceFor('ukendt', choices)).toBeUndefined();
-    expect(choiceFor('blue', undefined)).toBeUndefined();
-  });
-});
