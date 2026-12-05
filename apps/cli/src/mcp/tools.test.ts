@@ -39,6 +39,7 @@ describe('værktøjer: oversigt', () => {
         'clear_icons',
         'clear_marker',
         'create_document',
+        'export_pdf',
         'export_svg',
         'set_icons',
         'set_image',

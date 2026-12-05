@@ -37,6 +37,8 @@ export interface KeyContext {
   readonly keyboard: readonly KeyBinding[];
   /** Diagramtypen kan have ikoner og markører (så Alt-genvejene til dem gælder). */
   readonly decor: boolean;
+  /** Editoren kan udskrive (værten leverer en PDF-tjeneste). */
+  readonly canPrint: boolean;
 }
 
 export type FileAction = 'open' | 'save' | 'saveAs' | 'new';
@@ -60,7 +62,8 @@ export type KeyAction =
   | { readonly kind: 'startEdit'; readonly nodeId: string; readonly text: string }
   | { readonly kind: 'decor'; readonly op: DecorOp }
   | { readonly kind: 'iconPicker' }
-  | { readonly kind: 'minimap' };
+  | { readonly kind: 'minimap' }
+  | { readonly kind: 'print' };
 
 const NONE: KeyAction = { kind: 'none' };
 
@@ -86,6 +89,7 @@ export function resolveKey(press: KeyPress, ctx: KeyContext): KeyAction {
   if (ctx.welcome) return welcomeAction(press, ctx, mod, key);
   return (
     firstAction([
+      () => printAction(press, ctx, mod, key),
       () => (mod && !press.alt ? modifierAction(key, press.shift, ctx.fileShortcuts) : null),
       () => minimapAction(press),
       () => decorAction(press, ctx),
@@ -141,6 +145,13 @@ function modifierAction(key: string, shift: boolean, fileShortcuts: boolean): Ke
   // Ctrl+Shift+O og Ctrl+Shift+N er ikke filgenveje.
   if (!action || (key !== 's' && shift)) return null;
   return { kind: 'file', action };
+}
+
+/** Ctrl+P (Cmd+P på Mac) udskriver diagrammet i stedet for skærmbilledet. */
+function printAction(press: KeyPress, ctx: KeyContext, mod: boolean, key: string) {
+  return ctx.canPrint && mod && !press.alt && !press.shift && key === 'p'
+    ? ({ kind: 'print' } as const)
+    : null;
 }
 
 /** Alt+M slår minikortet til og fra. Tastkoden bruges, så det også virker med Option på Mac. */

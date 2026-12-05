@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ColorChoice, DiagramAction, ExampleRegistry, TextImport } from '@schemawerk/core';
 import type { ExportKind } from './export-actions';
+import type { PrintIntent } from './PrintDialog';
+import { MOD } from './platform-keys';
 import type { MenuItem } from './Menu';
 import { t } from './messages';
 import type { EditorDiagramType, EditorRegistry } from './types';
@@ -63,6 +65,30 @@ export interface ExportMenuOptions {
   readonly codeExport: boolean;
   readonly onCode: () => void;
   readonly onExport: (kind: ExportKind) => void;
+  /** Åbner dialogen for PDF og udskrift (kun når værten kan lave PDF). */
+  readonly onPrint?: ((intent: PrintIntent) => void) | undefined;
+}
+
+/** PDF og udskrift: kræver at typen tegner SVG og at værten leverer PDF-tjenesten. */
+function printMenuItems({ type, onPrint }: ExportMenuOptions): MenuItem[] {
+  if (!onPrint || !type.renderSvg) return [];
+  return [
+    {
+      id: 'pdf',
+      label: t('export.pdf'),
+      icon: 'download',
+      section: t('export.printSection'),
+      hint: '.pdf',
+      onSelect: () => onPrint('pdf'),
+    },
+    {
+      id: 'print',
+      label: t('export.print'),
+      icon: 'printer',
+      hint: `${MOD}P`,
+      onSelect: () => onPrint('print'),
+    },
+  ];
 }
 
 /** Menuen «Eksportér»: kode, billeder (når typen tegner SVG) og tekstformater. */
@@ -99,6 +125,7 @@ export function exportMenuItems(opts: ExportMenuOptions): MenuItem[] {
           },
         ]
       : []),
+    ...printMenuItems(opts),
     ...(type.textExports ?? []).map((x, i) => ({
       id: `text:${x.id}`,
       label: x.label,

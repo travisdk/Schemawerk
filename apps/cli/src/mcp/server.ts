@@ -23,6 +23,15 @@ export function callTool(tool: Tool, args: unknown): { text: string; isError: bo
   }
 }
 
+/** Som `callTool`, men venter på værktøjer der arbejder asynkront (PDF). Serveren bruger denne. */
+export async function callToolAsync(tool: Tool, args: unknown) {
+  try {
+    return { text: asText(await tool.run(args as never)), isError: false };
+  } catch (error) {
+    return { text: errorText(error), isError: true };
+  }
+}
+
 export function createMcpServer(version = '0.1.0'): McpServer {
   const server = new McpServer({ name: 'schemawerk', version });
   for (const tool of allTools) {
@@ -34,8 +43,8 @@ export function createMcpServer(version = '0.1.0'): McpServer {
         inputSchema: tool.schema,
         annotations: { readOnlyHint: tool.readOnly, destructiveHint: false },
       },
-      (args: unknown) => {
-        const { text, isError } = callTool(tool, args);
+      async (args: unknown) => {
+        const { text, isError } = await callToolAsync(tool, args);
         return { content: [{ type: 'text' as const, text }], ...(isError ? { isError } : {}) };
       },
     );

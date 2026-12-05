@@ -81,7 +81,7 @@ function pickWithInput(filters: readonly FileFilter[]): Promise<File | null> {
 }
 
 /** Fallback: gem via download. */
-function download(blob: Blob, name: string): void {
+export function download(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

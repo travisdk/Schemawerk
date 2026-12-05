@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -42,6 +42,32 @@ function opens(file: string) {
 }
 
 describe('MCP-serveren som rigtig proces', () => {
+  it('den byggede kommandolinje har skrifter og webp-afkoder med', async () => {
+    const file = join(dir, 'webp.swerk');
+    const picture = join(dir, 'p.webp');
+    const out = join(dir, 'webp.pdf');
+    // 2 × 2 pixels, tabsfri webp.
+    writeFileSync(
+      picture,
+      Buffer.from('UklGRhwAAABXRUJQVlA4TA8AAAAvAUAAAAcQ/Y/+ByKi/wEA', 'base64'),
+    );
+    execFileSync('node', [bundle, 'new', 'mindmap', file]);
+    const info = JSON.parse(execFileSync('node', [bundle, 'info', file, '--json']).toString());
+    execFileSync('node', [bundle, 'set-image', file, info.elements[0].id, picture]);
+    execFileSync('node', [bundle, 'export', file, '--format', 'pdf', '--out', out]);
+    expect(readFileSync(out).toString('latin1')).toContain('/Subtype /Image');
+  }, 60000);
+
+  it('eksporterer PDF gennem den byggede server', async () => {
+    const file = join(dir, 'pdf.swerk');
+    const out = join(dir, 'pdf.pdf');
+    await call('create_document', { path: file, type: 'mindmap' });
+    const result = await call('export_pdf', { path: file, out });
+    expect(result.isError).toBe(false);
+    expect(result.json()).toMatchObject({ pages: 1 });
+    expect(readFileSync(out).subarray(0, 5).toString()).toBe('%PDF-');
+  }, 30000);
+
   it('annoncerer alle værktøjer', async () => {
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name);
@@ -60,6 +86,7 @@ describe('MCP-serveren som rigtig proces', () => {
       'import_text',
       'export_text',
       'export_svg',
+      'export_pdf',
     ])
       expect(names).toContain(name);
     expect(tools.find((t) => t.name === 'read_document')?.annotations?.readOnlyHint).toBe(true);

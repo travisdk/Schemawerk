@@ -42,6 +42,23 @@ den kræver kun Node 20+. Sproget i beskeder er engelsk; `SCHEMAWERK_LANG=da` gi
 | `schemawerk clear-icons <fil> <node>…`             | Fjerner alle ikoner (markører bliver stående).                         |
 | `schemawerk mcp`                                   | MCP-server på stdio.                                                   |
 
+### PDF
+
+`schemawerk export <fil.swerk> --format pdf --out <fil.pdf>` skriver en vektor-PDF med markérbar
+tekst. `--out` er påkrævet.
+
+| Flag            | Værdier (standard først)                                        |
+| --------------- | --------------------------------------------------------------- |
+| `--paper`       | `a4`, `a3`, `a5`, `letter`, `legal`                             |
+| `--size`        | `<bredde>x<højde>` i millimeter i stedet for `--paper`          |
+| `--orientation` | `auto` (efter diagrammets form), `portrait`, `landscape`        |
+| `--margins`     | `10`, eller `top,højre,bund,venstre` i millimeter               |
+| `--scale`       | `fit`, `width`, `actual` (100 %) eller en procent, fx `150`     |
+| `--header`      | En eller flere af `name,date,page`                              |
+| `--footer`      | Som `--header`; flere sider får altid sidenummer                |
+| `--theme`       | `light`, `dark`                                                 |
+| `--select`      | Id'er med komma imellem; kun de elementer og deres forbindelser |
+
 Exitkoder: `0` ok, `1` fejl eller ugyldigt dokument (fejlen står på stderr), `2` forkert brug.
 Alle skrivninger sker atomisk (midlertidig fil + omdøbning).
 
@@ -76,11 +93,18 @@ der siger hvad der er galt og hvad der er gyldigt (fx listen over elementtyper e
 | `import_text`        | Ny fil fra Mermaid, PlantUML, SQL eller Markdown.                                               |
 | `export_text`        | Mermaid, PlantUML, SQL eller Markdown som tekst.                                                |
 | `export_svg`         | SVG som tekst.                                                                                  |
+| `export_pdf`         | Skriver en PDF til filen `out` (se nedenfor).                                                   |
 | `set_image`          | Sætter eller fjerner billedet på et mind map-emne (`path`, `node`, `imagePath`).                |
 | `set_marker`         | Sætter en markør på emner (`nodes`, `marker`); den erstatter markøren i samme kategori.         |
 | `clear_marker`       | Fjerner markørerne i en kategori (`nodes`, `category`).                                         |
 | `set_icons`          | Føjer ikoner til sidst (`nodes`, `icons`: Lucide-navne eller emojis).                           |
 | `clear_icons`        | Fjerner alle ikoner fra emner (markører bliver stående).                                        |
+
+`export_pdf` tager `path` og `out` (skal ende på `.pdf`; en eksisterende fil kræver
+`overwrite: true`) og de samme indstillinger som dialogen: `paper` (`custom` kræver `width` og
+`height`), `orientation`, `margins` (`top`, `right`, `bottom`, `left`), `scaling` og `percent`,
+`header` og `footer` (`name`, `date`, `page`), `theme` og `select`. Svaret fortæller antal sider,
+kolonner, rækker og sidestørrelse.
 
 Elementer og relationer kan angives med id **eller** med et entydigt navn (fx `"Order"`).
 Elementers `text` bruger diagramtypens tekstformat, som også står i værktøjsbeskrivelsen:

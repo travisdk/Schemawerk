@@ -6,6 +6,7 @@ use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, PredefinedMenuItem, Submen
 use tauri::{AppHandle, Emitter, Runtime};
 
 mod i18n;
+mod printing;
 
 /// Hændelsen frontend lytter på; payload er kommando-id'et uden "dmx:"-præfiks.
 const MENU_EVENT: &str = "schemawerk://menu";
@@ -65,6 +66,7 @@ fn build_menu<R: Runtime>(
     let export = SubmenuBuilder::new(app, tx.export)
         .item(&item(app, "export-svg", tx.export_svg, None)?)
         .item(&item(app, "export-png", tx.export_png, None)?)
+        .item(&item(app, "export-pdf", tx.export_pdf, None)?)
         .item(&item(app, "export-text", tx.export_text, None)?)
         .item(&item(app, "export-mermaid", tx.export_mermaid, None)?)
         .item(&item(app, "export-sql", tx.export_sql, None)?)
@@ -95,6 +97,7 @@ fn build_menu<R: Runtime>(
         )?)
         .separator()
         .item(&export)
+        .item(&item(app, "print", tx.print, Some("CmdOrCtrl+P"))?)
         .item(&item(app, "import-markdown", tx.import_markdown, None)?)
         .item(&item(app, "import-freemind", tx.import_freemind, None)?)
         .item(&item(app, "import-opml", tx.import_opml, None)?)
@@ -240,7 +243,11 @@ fn main() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![set_menu_language])
+        .invoke_handler(tauri::generate_handler![
+            set_menu_language,
+            printing::print_webview,
+            printing::open_pdf
+        ])
         .on_menu_event(|app, event| {
             if let Some(command) = event.id().as_ref().strip_prefix(PREFIX) {
                 let _ = app.emit(MENU_EVENT, command.to_string());

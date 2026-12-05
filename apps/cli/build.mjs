@@ -6,6 +6,21 @@ import { dirname, join } from 'node:path';
 import { build } from 'esbuild';
 
 const outfile = new URL('./dist/schemawerk.mjs', import.meta.url).pathname;
+/**
+ * unicode-properties (PDF-skrifterne) læser i Node en datafil fra disken, som ikke følger med
+ * bundtet; pakkens browserudgave har de samme data bygget ind.
+ */
+function inlineUnicodeData() {
+  return {
+    name: 'inline-unicode-data',
+    setup(esbuild) {
+      esbuild.onResolve({ filter: /^#binary-trie$/ }, (args) => ({
+        path: join(args.resolveDir, 'binaryTrie.browser.js'),
+      }));
+    },
+  };
+}
+
 await build({
   entryPoints: [new URL('./src/main.ts', import.meta.url).pathname],
   outfile,
@@ -17,6 +32,7 @@ await build({
     js: "#!/usr/bin/env node\nimport { createRequire as __cr } from 'node:module';\nconst require = __cr(import.meta.url);",
   },
   logLevel: 'warning',
+  plugins: [inlineUnicodeData()],
 });
 chmodSync(outfile, 0o755);
 
@@ -33,3 +49,10 @@ const sources = [
   ),
 ];
 for (const source of sources) copyFileSync(source, join(wasmDir, source.split('/').pop() ?? ''));
+
+// Skrifterne og webp-afkoderen til PDF-eksport (samme liste som i @schemawerk/pdf).
+const { ASSETS } = await import('../../packages/pdf/src/assets.ts');
+const fontDir = join(dirname(outfile), 'fonts');
+mkdirSync(fontDir, { recursive: true });
+for (const asset of Object.values(ASSETS))
+  copyFileSync(require.resolve(asset), join(fontDir, asset.split('/').pop() ?? ''));

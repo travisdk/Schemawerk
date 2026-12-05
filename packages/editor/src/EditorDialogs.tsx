@@ -4,6 +4,7 @@ import { CodeDialogs } from './CodeDialogs';
 import { ImportDialogs } from './ImportDialogs';
 import { InfoDialogs } from './InfoDialogs';
 import type { PlatformServices } from './platform';
+import { PrintDialog } from './PrintDialog';
 import type { EditorStore } from './store';
 import type { DialogSetters, DialogState } from './useDialogs';
 
@@ -17,7 +18,7 @@ export interface EditorDialogsProps {
   readonly after: <T>(promise: Promise<T>) => Promise<T>;
 }
 
-/** De åbne dialoger: import, kode og info (ikoner, noter, om og indstillinger). Kun den åbne vises. */
+/** De åbne dialoger: import, kode, info (ikoner, noter, om og indstillinger) og PDF/udskrift. Kun den åbne vises. */
 export function EditorDialogs(props: EditorDialogsProps) {
   const { store, platform, state, set, refocus, after, about } = props;
   return (
@@ -32,6 +33,17 @@ export function EditorDialogs(props: EditorDialogsProps) {
       />
       <CodeDialogs store={store} platform={platform} state={state} set={set} refocus={refocus} />
       <InfoDialogs store={store} about={about} state={state} set={set} refocus={refocus} />
+      {state.print && (
+        <PrintDialog
+          store={store}
+          platform={platform}
+          {...state.print}
+          onClose={() => {
+            set.setPrint(null);
+            refocus();
+          }}
+        />
+      )}
     </>
   );
 }

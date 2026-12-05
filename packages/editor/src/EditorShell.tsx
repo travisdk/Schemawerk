@@ -10,6 +10,7 @@ import { useContextMenu } from './useContextMenu';
 import { useDialogs } from './useDialogs';
 import { useEditorApi } from './useEditorApi';
 import { useImageActions } from './useImageActions';
+import { useFocusAfterWelcome } from './useFocusAfterWelcome';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 import { useEditor } from './context';
 import { useExternalChanges } from './external-changes';
@@ -32,6 +33,7 @@ export function EditorShell({
   examples,
   codeImport,
   codeExport,
+  pdf,
   imageDiagramTypes,
   noteDiagramTypes,
   onReady,
@@ -80,6 +82,7 @@ export function EditorShell({
     examples,
     codeImport,
     codeExport,
+    pdf,
     after,
     allImporters,
     dialogs: setDialogs,
@@ -98,14 +101,7 @@ export function EditorShell({
     onStatusChange?.({ title, fileName, dirty: !welcome && dirty, doc, welcome });
   }, [title, fileName, dirty, doc, welcome, onStatusChange]);
 
-  // Når velkomstskærmen forlades, monteres lærredet; giv det fokus så tastaturet virker straks.
-  useEffect(() => {
-    if (welcome) return;
-    const id = requestAnimationFrame(() => {
-      if (!document.querySelector('[role="dialog"]')) refocus();
-    });
-    return () => cancelAnimationFrame(id);
-  }, [welcome, refocus]);
+  useFocusAfterWelcome(welcome, refocus);
 
   const chooseImageFor = useCallback(
     (id: string) => {

@@ -16,6 +16,7 @@ import {
   validateDocument,
   workspaceOf,
   writeDocumentFile,
+  writePdfDocument,
 } from '../ops';
 import { registry, typeById, UserError } from '../types';
 import { defineTool, pathArg } from './tool';
@@ -188,6 +189,38 @@ export const exportSvgTool = defineTool({
   run: ({ path, theme }) => exportSvg(readDocumentFile(path), theme ?? 'light'),
 });
 
+const mm = z.number().describe('Millimetres');
+
+export const exportPdfTool = defineTool({
+  name: 'export_pdf',
+  title: 'Export PDF',
+  description:
+    'Write the diagram as a vector PDF with selectable text to a file. Defaults: A4, orientation from the diagram shape, 10 mm margins, fit to page, light colors. Large diagrams at 100% or a percentage are split over numbered pages.',
+  schema: {
+    path: pathArg,
+    out: z.string().min(1).describe('Path of the PDF file to write (must end in .pdf)'),
+    overwrite: z.boolean().optional().describe('Replace the PDF file if it exists'),
+    paper: z.enum(['a4', 'a3', 'a5', 'letter', 'legal', 'custom']).optional(),
+    width: mm.optional(),
+    height: mm.optional(),
+    orientation: z.enum(['auto', 'portrait', 'landscape']).optional(),
+    margins: z.object({ top: mm, right: mm, bottom: mm, left: mm }).optional(),
+    scaling: z.enum(['fit', 'width', 'actual', 'percent']).optional(),
+    percent: z.number().optional().describe('Scale in percent when scaling is "percent"'),
+    header: z.array(z.enum(['name', 'date', 'page'])).optional(),
+    footer: z.array(z.enum(['name', 'date', 'page'])).optional(),
+    theme: z.enum(['light', 'dark']).optional(),
+    select: z.array(z.string()).optional().describe('Element ids; only these are included'),
+  },
+  readOnly: false,
+  run({ path, out, overwrite, ...options }) {
+    if (!out.toLowerCase().endsWith('.pdf')) throw new UserError('"out" must end in .pdf.');
+    if (existsSync(out) && !overwrite)
+      throw new UserError(`${out} already exists. Pass overwrite: true to replace it.`);
+    return writePdfDocument(path, out, options);
+  },
+});
+
 export const documentTools = [
   listDiagramTypes,
   createDocumentTool,
@@ -197,4 +230,5 @@ export const documentTools = [
   importTextTool,
   exportTextTool,
   exportSvgTool,
+  exportPdfTool,
 ];

@@ -4,9 +4,11 @@ import type {
   ExampleRegistry,
   CodeExportService,
   CodeImportService,
+  PdfProvider,
 } from '@schemawerk/core';
 import type { AboutInfo } from './AboutDialog';
 import type { ExportKind } from './export-actions';
+import type { PrintIntent } from './PrintDialog';
 import type { EditorStore } from './store';
 import type { EditorRegistry } from './types';
 import type { PlatformServices } from './platform';
@@ -18,6 +20,8 @@ export interface EditorApi {
   save(): Promise<boolean>;
   saveAs(): Promise<boolean>;
   exportAs(kind: ExportKind): Promise<boolean>;
+  /** Åbner dialogen for PDF og udskrift. Findes kun når værten leverer en PDF-tjeneste. */
+  openPrint?(intent: PrintIntent): void;
   /** Vælger et billede fra disken og sætter det på den valgte node (som knappen i værktøjslinjen). */
   insertImage(): void;
   openImport(importerId?: string): void;
@@ -71,6 +75,8 @@ export interface SchemawerkEditorProps {
   readonly codeImport?: () => Promise<CodeImportService>;
   /** Kodeeksport (C#/TypeScript/EF Core); indlæses først når dialogen åbnes. */
   readonly codeExport?: () => Promise<CodeExportService>;
+  /** PDF og udskrift; indlæses først når dialogen åbnes. Uden den vises ingen af delene. */
+  readonly pdf?: PdfProvider;
   /** Diagramtyper der kan have billeder på elementer (fx mind map). Uden dem vises ingen billedhandlinger. */
   readonly imageDiagramTypes?: readonly string[];
   /** Diagramtyper der kan have noter (detaljetekst på et emne). */

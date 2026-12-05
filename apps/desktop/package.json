@@ -12,6 +12,11 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-emoji": "0.4.8",
+    "@expo-google-fonts/noto-sans": "0.4.2",
+    "@expo-google-fonts/noto-sans-math": "0.4.2",
+    "@expo-google-fonts/noto-sans-symbols-2": "0.4.1",
+    "@jsquash/webp": "1.5.0",
     "@schemawerk/code": "workspace:*",
     "@schemawerk/core": "workspace:*",
     "@schemawerk/diagram-er": "workspace:*",
@@ -22,6 +27,7 @@
     "@schemawerk/diagram-uml-state": "workspace:*",
     "@schemawerk/diagram-uml-usecase": "workspace:*",
     "@schemawerk/editor": "workspace:*",
+    "@schemawerk/pdf": "workspace:*",
     "@tauri-apps/api": "2.12.5",
     "@tauri-apps/plugin-dialog": "2.8.4",
     "@tauri-apps/plugin-fs": "2.7.1",
