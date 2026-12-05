@@ -114,3 +114,33 @@ test('Mermaid- og PlantUML-tekst indsat i Markdown-importen genkendes automatisk
   await expect(node(page, 'Madplaner')).toBeAttached();
   await expect(page.getByText(/recognised as PlantUML mindmap/)).toBeVisible();
 });
+
+/** «Import file…» vælger filen og læser formatet fra endelsen (ingen formatdialog). */
+async function importDirectly(page: Page, file: string) {
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('menuitem', { name: 'Import file…' }).click();
+  await (await chooser).setFiles(file);
+}
+
+test('Importér fil… læser en .mm-fil direkte uden formatdialog', async ({ page }) => {
+  await importDirectly(page, join(fixtures, 'freeplane-trip.mm'));
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(node(page, 'Weekend trip')).toBeAttached();
+  await expect(page.getByText(/Left out 5 thing/)).toBeVisible();
+});
+
+test('Importér fil… spørger om format når en .txt-fil ikke afgør det', async ({ page }) => {
+  const dir = mkdtempSync(join(tmpdir(), 'file-import-e2e-'));
+  const txt = join(dir, 'notes.txt');
+  writeFileSync(txt, 'Plain text without any format marker\n');
+  await importDirectly(page, txt);
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Choose format' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Markdown outline' })).toBeVisible();
+  await dialog
+    .getByRole('button', { name: 'Annullér', exact: false })
+    .or(dialog.getByRole('button', { name: 'Cancel', exact: true }))
+    .click();
+  await expect(dialog).toBeHidden();
+});

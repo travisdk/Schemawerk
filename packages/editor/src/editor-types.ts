@@ -21,6 +21,8 @@ export interface EditorApi {
   /** Vælger et billede fra disken og sætter det på den valgte node (som knappen i værktøjslinjen). */
   insertImage(): void;
   openImport(importerId?: string): void;
+  /** Vælger en fil og importerer den; formatet udledes af endelsen. */
+  importFile(): Promise<boolean>;
   /** Åbner dialogen der læser C#- og TypeScript-kode som diagram. */
   openCodeImport(): void;
   /** Åbner dialogen der eksporterer klassediagrammer, ER-diagrammer m.m. som kode. */

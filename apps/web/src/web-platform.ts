@@ -145,7 +145,7 @@ export function createWebPlatform(win: Window & FileSystemAccessWindow = window)
           });
           if (!handle) return null;
           const file = await handle.getFile();
-          return { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) };
+          return { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()), ref: handle };
         } catch (error) {
           if (isAbort(error)) return null;
           throw error;

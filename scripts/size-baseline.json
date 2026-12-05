@@ -126,12 +126,6 @@
     "size": 17
   },
   {
-    "key": "complexity packages/diagram-mindmap/src/formats/xmind.ts zenTopic #1",
-    "rule": "complexity",
-    "path": "packages/diagram-mindmap/src/formats/xmind.ts",
-    "size": 17
-  },
-  {
     "key": "max-lines-per-function packages/diagram-mindmap/src/layout.ts layoutMindMap #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-mindmap/src/layout.ts",
@@ -531,7 +525,7 @@
     "key": "max-lines-per-function packages/editor/src/BinaryImportDialog.tsx BinaryImportDialog #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/BinaryImportDialog.tsx",
-    "size": 65
+    "size": 63
   },
   {
     "key": "max-lines-per-function packages/editor/src/Canvas.tsx Canvas #1",
@@ -645,7 +639,7 @@
     "key": "max-lines-per-function packages/editor/src/ToolbarFileGroup.tsx ToolbarFileGroup #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/ToolbarFileGroup.tsx",
-    "size": 84
+    "size": 76
   },
   {
     "key": "max-lines-per-function packages/editor/src/ToolbarTypeMenus.tsx ToolbarTypeMenus #1",

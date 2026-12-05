@@ -13,6 +13,8 @@ export type FileRef = unknown;
 export interface BinaryFile {
   readonly name: string;
   readonly bytes: Uint8Array;
+  /** Reference til filen, så filer ved siden af den (billeder) kan findes. */
+  readonly ref?: FileRef | null;
 }
 
 export interface OpenedFile {

@@ -115,12 +115,14 @@ export interface ImportMenuOptions {
   /** Kodeimport vises når værten har den og kan vælge kildefiler. */
   readonly codeImport: boolean;
   readonly onImport: (importerId: string) => void;
+  readonly onFile: () => void;
   readonly onCode: () => void;
 }
 
 /** Menuen «Importér» med én post pr. importør (og kodeimport, når den findes). */
 export function importMenuItems(opts: ImportMenuOptions): MenuItem[] {
   return [
+    { id: 'file', label: t('import.fromFileMenu'), icon: 'upload', onSelect: opts.onFile },
     ...opts.importers.map((imp) => ({
       id: imp.id,
       label: imp.label,

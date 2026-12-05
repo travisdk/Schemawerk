@@ -8,17 +8,24 @@ import { Dialog } from './Dialog';
 
 interface Props {
   readonly importer: TextImport;
+  /** En fil der allerede er valgt (fra «Importér fil…»); så vælges den ikke igen. */
+  readonly preset?: BinaryFile;
   readonly platform: PlatformServices;
   onImport(file: BinaryFile, sheet: number): void;
   onClose(): void;
 }
 
+/** Arkenes navne i filen; tom uden fil eller uden ark-valg. */
+function sheetTitles(importer: TextImport, file: BinaryFile | null): readonly string[] {
+  return file ? (importer.sheets?.(file.bytes) ?? []) : [];
+}
+
 // Over 60 linjer bevidst: dialogen samler fil, ark og import om samme tilstand (som CodeImportDialog).
 /** Import af en binær fil (XMind): vælg filen, og vælg ark når den har flere. */
-export function BinaryImportDialog({ importer, platform, onImport, onClose }: Props) {
+export function BinaryImportDialog({ importer, preset, platform, onImport, onClose }: Props) {
   const titleId = useId();
-  const [file, setFile] = useState<BinaryFile | null>(null);
-  const [sheets, setSheets] = useState<readonly string[]>([]);
+  const [file, setFile] = useState<BinaryFile | null>(preset ?? null);
+  const sheets = sheetTitles(importer, file);
   const [sheet, setSheet] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,9 +36,7 @@ export function BinaryImportDialog({ importer, platform, onImport, onClose }: Pr
         { name: importer.label, extensions: importer.extensions },
       ]);
       if (!picked) return;
-      const list = importer.sheets?.(picked.bytes) ?? [];
       setFile(picked);
-      setSheets(list);
       setSheet(0);
     } catch (e) {
       setError(errorText(e));
