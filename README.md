@@ -402,7 +402,10 @@ pnpm dev:desktop    # desktop-appen (Tauri) med hot reload
 | `pnpm dev:web`         | Udviklingsserver for webappen                                                     |
 | `pnpm dev:desktop`     | Desktop-appen i udviklingstilstand                                                |
 | `pnpm test`            | Alle tests: unit (Vitest) og end-to-end (Playwright mod prod-build)               |
+| `pnpm check`           | Hurtigt tjek af det ændrede: typecheck, lint, format og unit-tests                |
+| `pnpm check:commit`    | Som `check`, plus størrelse, licenser, copyright og relevante e2e (Chromium)      |
 | `pnpm verify`          | Fuld verifikation: typecheck, lint, format, unit, e2e, Tauri-build og desktop-e2e |
+| `pnpm merge <gren>`    | Merger en gren til main, hvis `pnpm verify` har været grøn på dens sidste commit  |
 | `pnpm test:unit`       | Kun unit tests                                                                    |
 | `pnpm test:e2e`        | Bygger webappen og kører Playwright-testene                                       |
 | `pnpm test:desktop`    | Desktop-e2e på en virtuel skærm (Xvfb); springes over uden Xvfb                   |
@@ -413,8 +416,26 @@ pnpm dev:desktop    # desktop-appen (Tauri) med hot reload
 | `pnpm lint` / `format` | ESLint / Prettier                                                                 |
 
 Første gang Playwright bruges: `pnpm --filter @schemawerk/web exec playwright install chromium webkit`.
-De visuelle PDF-tests og desktop-testene af PDF og udskrift kræver også `poppler-utils`
-(`pdftoppm`, `pdfinfo`, `pdftotext`).
+
+### Værktøjer til testene
+
+| Værktøj                              | Bruges af                                      | Installation (Ubuntu/Debian)                      |
+| ------------------------------------ | ---------------------------------------------- | ------------------------------------------------- |
+| `pdftoppm`, `pdfinfo`, `pdftotext`   | Visuelle PDF-tests (web), PDF-tests på desktop | `sudo apt install poppler-utils`                  |
+| `Xvfb`, `xdotool`, `WebKitWebDriver` | Desktop-tests                                  | `sudo apt install xvfb xdotool webkit2gtk-driver` |
+| `tauri-driver`                       | Desktop-tests                                  | `cargo install tauri-driver`                      |
+
+Mangler et værktøj, springes de berørte tests over med en besked om, hvad der skal installeres.
+`pnpm verify` kan så være grøn, men commit'en noteres ikke og kan derfor ikke merges til main.
+
+### Testniveauer og merge til main
+
+- `pnpm check` køres ofte, `pnpm check:commit` før hver commit. Begge sammenligner med `main`
+  (`--base <ref>` for noget andet, `--dry-run` for kun at se valget). Reglerne står i CLAUDE.md.
+- `pnpm verify` noterer en grøn kørsel på et rent arbejdstræ i `.git/schemawerk-verified`.
+- `pnpm merge <gren>` kræver, at grenens sidste commit er noteret, og at `main` ikke er kommet
+  videre. Git-hooks stopper det samme ved et almindeligt `git merge` til main. De er en sikring mod
+  fejl, ikke mod vilje: `--no-verify`, `--ff-only`, cherry-pick og commits direkte på main går uden om.
 
 ### Kommandolinje og MCP-server
 

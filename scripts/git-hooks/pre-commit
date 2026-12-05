@@ -1,0 +1,3 @@
+#!/bin/sh
+# Copyright (c) 2026 Henrik Juhl. All rights reserved.
+exec node "$(git rev-parse --show-toplevel)/scripts/merge-guard.mjs" pre-commit

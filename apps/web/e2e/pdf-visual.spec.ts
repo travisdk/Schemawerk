@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { useFallbackFileApi, welcome } from './helpers';
@@ -15,6 +15,9 @@ const CASES = [
   ['UML activity diagram', 'Order processing'],
   ['ER diagram', 'Webshop database'],
 ] as const;
+
+/** Uden pdftoppm springes sammenligningerne over (global-setup.ts siger hvad der skal installeres). */
+const noPoppler = Boolean(spawnSync('pdftoppm', ['-v']).error);
 
 async function exportPng(page: Page): Promise<Buffer> {
   const [download] = await Promise.all([
@@ -133,6 +136,7 @@ function compare(page: Page, first: Buffer, second: Buffer) {
 
 for (const [type, name] of CASES)
   test(`PDF-siden ligner PNG-eksporten: ${name}`, async ({ page }) => {
+    test.skip(noPoppler, 'kræver pdftoppm fra poppler-utils');
     await useFallbackFileApi(page);
     await openExample(page, type, name);
     const png = await exportPng(page);
