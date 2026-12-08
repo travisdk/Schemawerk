@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { CodeMember, CodeType, FluentCall } from './model';
+import type { CodeAttribute, CodeMember, CodeType, FluentCall } from './model';
 import { elementOf, parseTypeExpr, unwrapNullable } from './type-text';
 
 /** C#-typer og deres kolonnetype i ER-diagrammet. */
@@ -11,6 +11,12 @@ const COLUMN_TYPES: Record<string, string> = {
   short: 'smallint',
   Int16: 'smallint',
   byte: 'tinyint',
+  sbyte: 'tinyint',
+  ushort: 'smallint',
+  uint: 'bigint',
+  ulong: 'decimal',
+  Byte: 'tinyint',
+  BigInteger: 'decimal',
   bool: 'boolean',
   Boolean: 'boolean',
   decimal: 'decimal',
@@ -31,16 +37,17 @@ const COLUMN_TYPES: Record<string, string> = {
 
 const VALUE_TYPES = new Set(Object.keys(COLUMN_TYPES).filter((k) => k !== 'object'));
 
-export const attr = (m: CodeMember, name: string) =>
+/** Noget man kan spørge om et navn findes i (et sæt eller et kort). */
+export interface Known {
+  has(name: string): boolean;
+}
+
+export const attr = (m: { readonly attributes: readonly CodeAttribute[] }, name: string) =>
   m.attributes.find((a) => a.name === name || a.name === `${name}Attribute`);
 export const callArg = (call: FluentCall) => call.args[0];
 
 /** Kolonnetypen for en C#-type; `maxLength` giver varchar(n). */
-export function columnType(
-  type: string,
-  maxLength: number | null,
-  enums: ReadonlySet<string>,
-): string {
+export function columnType(type: string, maxLength: number | null, enums: Known): string {
   const expr = unwrapNullable(parseTypeExpr(type));
   if (expr.name === 'byte' && expr.arrays === 1) return 'blob';
   if (expr.name === 'string' || expr.name === 'String')
@@ -50,7 +57,7 @@ export function columnType(
 }
 
 /** Er typen en værdi (kan aldrig være null uden `?`)? Referencetyper er påkrævede under nullable reference types. */
-export const isValueType = (type: string, enums: ReadonlySet<string>) => {
+export const isValueType = (type: string, enums: Known) => {
   const expr = parseTypeExpr(type);
   return expr.arrays === 0 && (VALUE_TYPES.has(expr.name) || enums.has(expr.name));
 };

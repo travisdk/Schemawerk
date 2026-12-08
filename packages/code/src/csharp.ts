@@ -17,7 +17,7 @@ const KINDS: Record<string, TypeKind> = {
   class_declaration: 'class',
   interface_declaration: 'interface',
   record_declaration: 'record',
-  record_struct_declaration: 'record',
+  record_struct_declaration: 'struct',
   struct_declaration: 'struct',
   enum_declaration: 'enum',
 };
@@ -55,14 +55,32 @@ function configuration(node: SyntaxNode, bases: readonly string[]): FluentChain[
     const name = field(method, 'name')?.text;
     const block = firstNamed(method, 'block');
     if (!block) continue;
-    if (name === 'OnModelCreating') chains.push(...fluentChains(block, null));
+    const param = named(field(method, 'parameters') ?? method, 'parameter')[0];
+    const paramType = field(param ?? method, 'type')?.text ?? '';
+    const builder = /^EntityTypeBuilder<\s*([\w.]+)\s*>$/.exec(paramType)?.[1];
+    if (name === 'BuildModel' || name === 'BuildTargetModel') continue;
+    if (name === 'OnModelCreating' || paramType === 'ModelBuilder')
+      chains.push(...fluentChains(block, null));
     else if (name === 'Configure' && configured)
       chains.push(...fluentChains(block, configured.split('.').pop() ?? configured));
+    else if (builder) chains.push(...fluentChains(block, builder.split('.').pop() ?? builder));
   }
   return chains;
 }
 
+/** `BuildModel` i en `ModelSnapshot`: kæderne med entiteter angivet som tekst (`Entity("Ns.Navn", …)`). */
+function snapshotChains(node: SyntaxNode, bases: readonly string[]): FluentChain[] {
+  const body = firstNamed(node, 'declaration_list');
+  if (!body || !bases.some((b) => b.split('.').pop() === 'ModelSnapshot')) return [];
+  const method = named(body, 'method_declaration').find(
+    (m) => field(m, 'name')?.text === 'BuildModel',
+  );
+  const block = method ? firstNamed(method, 'block') : undefined;
+  return block ? fluentChains(block, null) : [];
+}
+
 interface Context {
+  readonly nullable: boolean;
   readonly file: string;
   readonly namespace: string;
 }
@@ -80,7 +98,7 @@ function declare(node: SyntaxNode, kind: TypeKind, ctx: Context): CodeType {
     ? csharpMembers(body, kind === 'interface' ? 'public' : fallback)
     : [];
   // En records positionelle parametre er properties.
-  const primary = kind === 'record' ? firstNamed(node, 'parameter_list') : undefined;
+  const primary = node.type.startsWith('record') ? firstNamed(node, 'parameter_list') : undefined;
   const positional: CodeMember[] = primary
     ? csharpParameters(primary).map((p) => ({ ...emptyMember('property', p.name), type: p.type }))
     : [];
@@ -101,13 +119,20 @@ function declare(node: SyntaxNode, kind: TypeKind, ctx: Context): CodeType {
     attributes: csharpAttributes(node),
     tags: umlTags(leadingComments(node)),
     fluent: configuration(node, bases),
+    snapshot: snapshotChains(node, bases),
+    nullableEnabled: ctx.nullable,
   };
 }
 
 /** Typerne i en node (og i indlejrede navnerum og typer). */
 function collect(node: SyntaxNode, ctx: Context, out: CodeType[]): void {
   for (const child of children(node)) {
-    const kind = KINDS[child.type];
+    const declared = KINDS[child.type];
+    // `record struct` er en værditype; grammatikken bruger samme knude som for `record`.
+    const kind =
+      declared === 'record' && children(child).some((c) => c.type === 'struct')
+        ? 'struct'
+        : declared;
     if (kind) {
       out.push(declare(child, kind, ctx));
       const body = firstNamed(child, 'declaration_list');
@@ -136,6 +161,10 @@ function collect(node: SyntaxNode, ctx: Context, out: CodeType[]): void {
 
 export function parseCSharp(root: SyntaxNode, file: string): CodeType[] {
   const types: CodeType[] = [];
-  collect(root, { file, namespace: '' }, types);
+  const text = root.text;
+  const directive = /^\s*#nullable\s+enable/m.exec(text)?.index ?? -1;
+  const firstType = text.search(/\b(class|record|struct|interface|enum)\s+\w/);
+  const nullable = directive >= 0 && (firstType < 0 || directive < firstType);
+  collect(root, { file, namespace: '', nullable }, types);
   return types;
 }

@@ -6,10 +6,22 @@ import {
   type ModelEntity,
   type ModelRelation,
 } from '@schemawerk/diagram-er';
-import { collectConfig, type EntityConfig } from './efcore-config';
-import { links, type Entity, type Link } from './efcore-links';
-import { attr, columnType, isDbContext, isValueType, targetName } from './efcore-types';
-import { isPrivate, type CodeMember, type CodeType } from './model';
+import { collectConfig, emptyConfig, type EntityConfig } from './efcore-config';
+import type { EntityInfo, Env } from './efcore-env';
+import { buildEntities, findEntities, rootOf } from './efcore-entities';
+import {
+  identityJoinTables,
+  identityOf,
+  roleColumns,
+  userColumns,
+  type IdentityInfo,
+} from './efcore-identity';
+import { joinTable, keyColumns } from './efcore-join';
+import { findLinks, type Link } from './efcore-links';
+import { usesNullableReferences } from './efcore-nullable';
+import { addColumns, buildLayout, type Layout, type Shared } from './efcore-tables';
+import { attr, isDbContext } from './efcore-types';
+import type { CodeType } from './model';
 import { parseTypeExpr } from './type-text';
 
 export interface EfResult {
@@ -17,143 +29,169 @@ export interface EfResult {
   readonly warnings: string[];
 }
 
-const num = (v: string | undefined) => (v !== undefined && /^\d+$/.test(v) ? Number(v) : null);
-
 export function hasDbContext(types: readonly CodeType[]): boolean {
   const byName = new Map(types.map((t) => [t.name, t]));
   return types.some((t) => t.kind === 'class' && isDbContext(t, byName));
 }
 
-/** Entiteter: DbSet-typerne, konfigurerede typer og alt der kan nås via navigationer. */
-function findEntities(
-  types: readonly CodeType[],
-  byName: Map<string, CodeType>,
-  configs: Map<string, EntityConfig>,
-) {
-  const sets = new Map<string, string>();
-  for (const ctx of types.filter((t) => isDbContext(t, byName)))
-    for (const m of ctx.members) {
-      const expr = parseTypeExpr(m.type);
-      const arg = expr.name === 'DbSet' ? expr.args[0] : undefined;
-      if (arg) sets.set(arg.name, m.name);
-    }
-  const wanted = new Set([...sets.keys(), ...configs.keys()]);
-  const queue = [...wanted];
-  while (queue.length > 0) {
-    const type = byName.get(queue.pop() ?? '');
-    for (const m of type?.members ?? []) {
-      const { name } = targetName(m);
-      const target = byName.get(name);
-      if (target && target.kind === 'class' && !wanted.has(name) && !isDbContext(target, byName)) {
-        wanted.add(name);
-        queue.push(name);
-      }
-    }
-  }
-  return { sets, names: [...wanted].filter((n) => byName.get(n)?.kind === 'class') };
+/** Er nøglen et nøgleord (`Cascade`) uden navnerum? */
+const behavior = (s: string | null) => (s ? (s.split('.').pop() ?? s) : undefined);
+
+/** Navigationen er påkrævet: `[Required]`, `IsRequired()` eller en ikke-nullable reference i nullable-kontekst. */
+function navRequired(l: Link, env: Env): boolean | null {
+  if (l.required !== null) return l.required;
+  const slot = l.dependent.slots.get(l.nav);
+  if (!slot) return null;
+  if (attr(slot.member, 'Required') || l.dependent.config.requiredNavs.has(l.nav)) return true;
+  return env.nullable && !parseTypeExpr(slot.type).nullable ? true : null;
 }
 
-function entityOf(
-  type: CodeType,
-  sets: Map<string, string>,
-  configs: Map<string, EntityConfig>,
-  names: ReadonlySet<string>,
-): Entity {
-  const config: EntityConfig = configs.get(type.name) ?? { properties: new Map(), relations: [] };
-  const tableAttr = type.attributes.find((a) => a.name === 'Table' || a.name === 'TableAttribute')
-    ?.args[0];
-  const props: CodeMember[] = [];
-  const navs: Entity['navs'] = new Map();
-  for (const m of type.members) {
-    if (m.kind !== 'property' || m.isStatic || isPrivate(m.visibility) || attr(m, 'NotMapped'))
-      continue;
-    const { name, collection } = targetName(m);
-    if (names.has(name)) navs.set(m.name, { target: name, collection, member: m });
-    else props.push(m);
-  }
-  return {
-    type,
-    table: config.table ?? tableAttr ?? sets.get(type.name) ?? type.name,
-    config,
-    props,
-    navs,
-    keys: [],
-  };
+/** Fremmednøglekolonnerne: eksisterende kolonner genbruges, manglende (skygge-egenskaber) oprettes. */
+function foreignKeyColumns(
+  l: Link,
+  table: string,
+  layout: Layout,
+  required: boolean | null,
+): string[] {
+  const principalKeys = l.principalKey.length ? l.principalKey : rootOf(l.principal).keys;
+  const keys = keyColumns(l.principal, layout, principalKeys.length ? principalKeys : ['Id']);
+  const tph = l.dependent.parent !== null && layout.tableOf.get(rootOf(l.dependent)) === table;
+  return l.fk.map((prop, i) => {
+    const existing =
+      layout.columnOf.get(`${l.dependent.name}.${prop}`) ??
+      layout.columnOf.get(`${rootOf(l.dependent).name}.${prop}`);
+    if (existing) return existing;
+    const key = keys[i] ?? keys[0];
+    const column: Attribute = {
+      ...emptyAttribute(prop, key?.type ?? 'int'),
+      nullable: required !== true,
+    };
+    addColumns(layout, table, [column], tph);
+    layout.columnOf.set(`${l.dependent.name}.${prop}`, prop);
+    return prop;
+  });
 }
 
-function keysOf(e: Entity): string[] {
-  const fromClass = e.type.attributes.find((a) => a.name === 'PrimaryKey')?.args;
-  if (e.config.noKey) return [];
-  if (e.config.keys) return e.config.keys;
-  if (fromClass?.length) return [...fromClass];
-  const marked = e.props.filter((p) => attr(p, 'Key')).map((p) => p.name);
-  if (marked.length) return marked;
-  const conventional = e.props.find(
-    (p) => /^id$/i.test(p.name) || p.name.toLowerCase() === `${e.type.name}id`.toLowerCase(),
-  );
-  return conventional ? [conventional.name] : [];
-}
-
-function columnOf(e: Entity, p: CodeMember, enums: ReadonlySet<string>): Attribute {
-  const cfg = e.config.properties.get(p.name) ?? {};
-  const column = attr(p, 'Column');
-  const maxLength =
-    cfg.maxLength ?? num(attr(p, 'MaxLength')?.args[0]) ?? num(attr(p, 'StringLength')?.args[0]);
-  const typeName = cfg.columnType ?? column?.args.find((a) => a.startsWith('TypeName='))?.slice(9);
-  const pk = e.keys.includes(p.name);
-  const expr = parseTypeExpr(p.type);
-  const required =
-    cfg.required ??
-    (Boolean(attr(p, 'Required')) ||
-      (!expr.nullable && (isValueType(p.type, enums) || expr.name === 'string')));
-  return {
-    ...emptyAttribute(
-      cfg.columnName ?? column?.args.find((a) => !a.includes('=')) ?? p.name,
-      typeName ?? columnType(p.type, maxLength, enums),
-    ),
-    pk,
-    unique: cfg.unique === true,
-    nullable: !pk && !required,
-    default: cfg.defaultValue ?? null,
-  };
-}
-
-const columnName = (e: Entity, prop: string, enums: ReadonlySet<string>) => {
-  const member = e.props.find((p) => p.name === prop);
-  return member ? columnOf(e, member, enums).name : prop;
-};
-
-/** En relation i ER-modellen; manglende fremmednøgle-kolonner (skygge-egenskaber) oprettes. */
 function relationOf(
   l: Link,
-  modelEntities: Map<Entity, Attribute[]>,
-  enums: ReadonlySet<string>,
-): ModelRelation {
-  const list = modelEntities.get(l.dependent) ?? [];
-  const principalKeys = (l.principal.keys.length ? l.principal.keys : ['Id']).map((k) =>
-    columnName(l.principal, k, enums),
-  );
-  const cols = l.fk.map((f, i) => {
-    if (l.dependent.props.some((p) => p.name === f)) return columnName(l.dependent, f, enums);
-    const type = l.principal.props.find((p) => p.name === (l.principal.keys[i] ?? 'Id'));
-    list.push({
-      ...emptyAttribute(f, type ? columnOf(l.principal, type, enums).type : 'int'),
-      nullable: l.required !== true,
-    });
-    modelEntities.set(l.dependent, list);
-    return f;
-  });
-  const attrs = modelEntities.get(l.dependent) ?? [];
-  const required =
-    l.required ?? attrs.filter((a) => cols.includes(a.name)).every((a) => !a.nullable);
+  layout: Layout,
+  shared: Shared,
+  warnings: string[],
+): ModelRelation | null {
+  const source = layout.tableOf.get(l.dependent);
+  const target = layout.tableOf.get(l.principal);
+  if (!source || !target) {
+    warnings.push(
+      `Skipped relationship ${l.dependent.name} → ${l.principal.name}: the entity has no table of its own.`,
+    );
+    return null;
+  }
+  const required = navRequired(l, shared.env);
+  const cols = foreignKeyColumns(l, source, layout, required);
+  const attrs = layout.tables.get(source)?.columns ?? [];
+  const isRequired =
+    required ?? cols.every((c) => attrs.find((a) => a.name === c)?.nullable === false);
+  const principalKeys = l.principalKey.length ? l.principalKey : rootOf(l.principal).keys;
+  const references = keyColumns(
+    l.principal,
+    layout,
+    principalKeys.length ? principalKeys : ['Id'],
+  ).map((k) => k.name);
+  const onDelete = behavior(l.onDelete);
   return {
-    source: l.dependent.table,
-    target: l.principal.table,
+    source,
+    target,
     sourceCardinality: l.oneToOne ? 'zero-or-one' : 'zero-or-more',
-    targetCardinality: required ? 'one' : 'zero-or-one',
+    targetCardinality: isRequired ? 'one' : 'zero-or-one',
     identifying: cols.every((c) => attrs.find((a) => a.name === c)?.pk),
     label: '',
-    foreignKey: { side: 'source', columns: cols, references: principalKeys.slice(0, cols.length) },
+    ...(onDelete ? { onDelete } : {}),
+    foreignKey: { side: 'source', columns: cols, references: references.slice(0, cols.length) },
+  };
+}
+
+/** Relationer fra owned-typer med egen tabel og fra TPT-typer til deres basetabel. */
+function structuralRelations(layout: Layout, shared: Shared): ModelRelation[] {
+  const out: ModelRelation[] = [];
+  for (const o of layout.ownedTables) {
+    const target = layout.tableOf.get(o.owner);
+    if (!target) continue;
+    const keys = keyColumns(o.owner, layout, o.owner.keys.length ? o.owner.keys : ['Id']);
+    const fk = o.fk.map((name, i) => ({
+      ...emptyAttribute(name, keys[i]?.type ?? 'int'),
+      pk: true,
+      nullable: false,
+    }));
+    const extra =
+      o.collection && !o.table.columns.some((c) => c.name === 'Id') && o.key.includes('Id')
+        ? [{ ...emptyAttribute('Id', 'int'), pk: true, nullable: false }]
+        : [];
+    layout.tables.set(o.table.name, { ...o.table, columns: [] });
+    addColumns(layout, o.table.name, [
+      ...fk,
+      ...extra,
+      ...o.table.columns.map((c) =>
+        o.key.includes(c.name) ? { ...c, pk: true, nullable: false } : c,
+      ),
+    ]);
+    out.push({
+      source: o.table.name,
+      target,
+      sourceCardinality: o.collection ? 'zero-or-more' : 'zero-or-one',
+      targetCardinality: 'one',
+      identifying: true,
+      label: '',
+      onDelete: 'Cascade',
+      foreignKey: { side: 'source', columns: o.fk, references: keys.map((k) => k.name) },
+    });
+  }
+  for (const e of shared.entities.values()) {
+    const [source, target] = [
+      layout.tableOf.get(e),
+      e.parent ? layout.tableOf.get(e.parent) : null,
+    ];
+    if (!e.parent || !source || !target || source === target) continue;
+    const keys = keyColumns(e.parent, layout, e.keys);
+    out.push({
+      source,
+      target,
+      sourceCardinality: 'zero-or-one',
+      targetCardinality: 'one',
+      identifying: true,
+      label: '',
+      foreignKey: {
+        side: 'source',
+        columns: keys.map((k) => k.name),
+        references: keys.map((k) => k.name),
+      },
+    });
+  }
+  return out;
+}
+
+/** Navn → type; ved flere typer med samme navn (`Errors.Artist` og `Artist`) vinder den med flest egenskaber. */
+function entityByName(types: readonly CodeType[]): Map<string, CodeType> {
+  const score = (t: CodeType) => t.members.filter((m) => m.kind === 'property').length;
+  const out = new Map<string, CodeType>();
+  for (const t of types) {
+    const old = out.get(t.name);
+    if (!old || score(t) > score(old)) out.set(t.name, t);
+  }
+  return out;
+}
+
+const enumUnderlying = (t: CodeType) =>
+  t.bases.find((b) => /^(u?(byte|short|int|long)|sbyte)$/.test(b)) ?? 'int';
+
+export function createEnv(types: readonly CodeType[], warn: (s: string) => void): Env {
+  return {
+    byName: entityByName(types),
+    enums: new Map(types.filter((t) => t.kind === 'enum').map((t) => [t.name, enumUnderlying(t)])),
+    values: new Set(
+      types.filter((t) => t.kind === 'enum' || t.kind === 'struct').map((t) => t.name),
+    ),
+    nullable: usesNullableReferences(types),
+    warn,
   };
 }
 
@@ -161,35 +199,69 @@ function relationOf(
 export function buildEfModel(types: readonly CodeType[], title: string): EfResult | null {
   if (!hasDbContext(types)) return null;
   const warnings: string[] = [];
-  const byName = new Map(types.map((t) => [t.name, t]));
-  const configs = collectConfig(types, (w) => warnings.push(w));
-  const { sets, names } = findEntities(types, byName, configs);
-  const enums = new Set(types.filter((t) => t.kind === 'enum').map((t) => t.name));
-  const nameSet = new Set(names);
-  const entities = new Map<string, Entity>();
-  for (const n of names) {
-    const t = byName.get(n);
-    if (t) entities.set(n, entityOf(t, sets, configs, nameSet));
+  const env = createEnv(types, (s) => warnings.push(s));
+  const configs = collectConfig(types, env.warn);
+  const { sets, names, embedded } = findEntities(types, env, configs);
+  const identity = identityOf(types, env);
+  nameIdentityTables(identity, configs);
+  const entities = buildEntities(names, env, configs, sets);
+  const shared: Shared = { env, entities, embedded };
+  const layout = buildLayout(shared);
+  const { links, manyToMany } = findLinks(shared, warnings);
+  const relations = links.flatMap((l) => relationOf(l, layout, shared, warnings) ?? []);
+  relations.push(...structuralRelations(layout, shared));
+  for (const m of manyToMany) {
+    const join = joinTable(m, layout, shared);
+    if (join) relations.push(...join.relations);
   }
-  for (const e of entities.values()) e.keys = keysOf(e);
-  const found = links(entities, warnings);
-  const modelEntities = new Map<Entity, Attribute[]>();
-  for (const e of entities.values())
-    modelEntities.set(
-      e,
-      e.props.map((p) => columnOf(e, p, enums)),
-    );
-  const relations = found.map((l) => relationOf(l, modelEntities, enums));
-  const entitiesOut: ModelEntity[] = [...modelEntities.entries()].map(([e, attributes]) => ({
-    name: e.table,
-    attributes:
-      e.type.members.length === 0 && e.props.length === 0 ? joinAttributes(e, found) : attributes,
+  if (identity) addIdentity(layout, identity.key, relations);
+  const out: ModelEntity[] = [...layout.tables.values()].map((t) => ({
+    name: t.name,
+    attributes: t.columns,
   }));
-  return { model: { title, entities: entitiesOut, relations }, warnings };
+  return { model: { title, entities: out, relations: dedupe(relations) }, warnings };
 }
 
-function joinAttributes(join: Entity, found: Link[]): Attribute[] {
-  return found
-    .filter((l) => l.dependent === join)
-    .flatMap((l) => l.fk.map((f) => ({ ...emptyAttribute(f, 'int'), pk: true, nullable: false })));
+/** Brugerklassen og rolleklassen i en IdentityDbContext hedder AspNetUsers og AspNetRoles. */
+function nameIdentityTables(
+  identity: IdentityInfo | null,
+  configs: Map<string, EntityConfig>,
+): void {
+  for (const [type, table] of [
+    [identity?.user, 'AspNetUsers'],
+    [identity?.role, 'AspNetRoles'],
+  ] as const) {
+    if (!type) continue;
+    const config = configs.get(type) ?? emptyConfig();
+    configs.set(type, config);
+    config.table ??= table;
+  }
 }
+
+/** Identitetens standardtabeller; en ApplicationUser/-Role får standardkolonnerne foran sine egne. */
+function addIdentity(layout: Layout, key: string, relations: ModelRelation[]): void {
+  for (const [table, base] of [
+    ['AspNetUsers', userColumns(key)],
+    ['AspNetRoles', roleColumns(key)],
+  ] as const) {
+    const own = layout.tables.get(table)?.columns ?? [];
+    const merged = [...base, ...own.filter((c) => !base.some((b) => b.name === c.name))];
+    layout.tables.set(table, { name: table, columns: merged, owner: null });
+  }
+  const extra = identityJoinTables(key);
+  for (const t of extra.tables) layout.tables.set(t.name, { ...t, owner: null });
+  relations.push(...extra.relations);
+}
+
+/** Samme relation to gange (to navigationer for samme fremmednøgle) vises kun én gang. */
+function dedupe(relations: readonly ModelRelation[]): ModelRelation[] {
+  const seen = new Set<string>();
+  return relations.filter((r) => {
+    const key = `${r.source}|${r.target}|${r.foreignKey?.columns.join(',')}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export type { EntityInfo };

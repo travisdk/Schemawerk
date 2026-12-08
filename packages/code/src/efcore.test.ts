@@ -82,10 +82,17 @@ describe('EF Core: relationer', () => {
     expect(m.model.relations.filter((r) => r.target === 'categories')).toHaveLength(1);
   });
 
-  it('ukendt konfiguration springes over med en advarsel', async () => {
+  it('kald uden betydning for strukturen springes over uden advarsel', async () => {
     const { warnings } = await model();
-    expect(warnings.some((w) => w.includes('HasData'))).toBe(true);
-    expect(warnings.every((w) => !w.includes('HasFilter'))).toBe(true);
+    expect(warnings).toEqual([]);
+  });
+
+  it('et ukendt kald der kan påvirke strukturen giver en advarsel', async () => {
+    const m = await model(`
+      public class Db : DbContext { public DbSet<A> As {get;set;}
+        protected override void OnModelCreating(ModelBuilder b) { b.Entity<A>().HasGeneratedShape(1); } }
+      public class A { public int Id {get;set;} }`);
+    expect(m.warnings).toEqual(['Skipped unsupported configuration HasGeneratedShape(…) for A.']);
   });
 
   it('en-til-en, skygge-fremmednøgle og mange-til-mange', async () => {
@@ -100,8 +107,8 @@ describe('EF Core: relationer', () => {
       targetCardinality: 'one',
     });
     const join = m.model.entities.find((e) => e.name === 'PostTag');
-    expect(join?.attributes.map((a) => a.name)).toEqual(['PostId', 'TagId']);
-    expect(m.warnings.some((w) => w.includes('Many-to-many'))).toBe(true);
+    expect(join?.attributes.map((a) => a.name)).toEqual(['PostsId', 'TagsId']);
+    expect(m.warnings).toEqual([]);
   });
 
   it('uden DbContext er der ingen EF Core-model', () => {

@@ -66,6 +66,15 @@ diagramtype. Editoren kender kun kontrakterne i `core/src/code.ts` (`CodeImportS
 giver den implementeringen og wasm-filerne (`?url` i apps, `dist/wasm` i CLI'en) som separate
 registreringer, ikke som felter på `DiagramType`. Kodeeksport (`CodeExportService`) følger samme mønster.
 
+EF Core-importen (`packages/code/src/efcore*.ts`, listen over kald og konventioner står i `docs/efcore.md`):
+`efcore-config.ts`/`efcore-chain.ts` læser fluent-kæderne til en `EntityConfig` (et handler-kort pr. kald, og
+`SILENT` for dem der ikke påvirker tabellerne), `efcore-entities.ts` finder entiteter og arv, `efcore-tables.ts`
+og `efcore-columns.ts` lægger kolonner (owned, komplekse typer, TPH/TPT/TPC) i tabeller, `efcore-links.ts` og
+`efcore-join.ts` laver relationer og koblingstabeller, `efcore-identity.ts` standardtabellerne fra Identity og
+`efcore-snapshot.ts` læser en `ModelSnapshot` direkte. Nye EF-kald skal med i `efcore-chain.ts` (enten en
+handler eller `SILENT`) og i `docs/efcore.md`. Integrationstestene (`efcore-samples.test.ts`) bruger GigBooking
+og eShop (`pnpm fetch:samples`) og springes over, hvis mapperne mangler.
+
 `packages/pdf` følger samme mønster som `code`: kontrakten er `core/src/pdf.ts` (`PdfService`,
 `PrintJob`, `PreparedPrint`) og `page-setup.ts` (indstillinger og grænser, `normalizePageSetup`).
 Værterne giver implementeringen og skrift- og wasm-filerne (`src/pdf.ts` i apps, `pdf-assets.ts` og

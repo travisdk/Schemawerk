@@ -12,6 +12,8 @@ export default tseslint.config(
       '**/test-results/**',
       '**/playwright-report/**',
       'apps/desktop/src-tauri/**',
+      // Hentede eksempelprojekter (pnpm fetch:samples); ikke vores kode.
+      '.samples/**',
       // Kildekode som testdata til kodeimporten; den skal ikke selv overholde reglerne.
       'packages/code/fixtures/**',
     ],

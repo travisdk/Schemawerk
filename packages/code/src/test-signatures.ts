@@ -65,6 +65,7 @@ export function erSignature(doc: DiagramDocument) {
         identifying: r.identifying,
         columns: r.foreignKey?.columns ?? [],
         references: r.foreignKey?.references ?? [],
+        onDelete: r.onDelete ?? null,
       }))
       .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
   };

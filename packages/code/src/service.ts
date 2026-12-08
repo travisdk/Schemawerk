@@ -11,7 +11,8 @@ import {
 import { modelToDocument } from '@schemawerk/diagram-er';
 import { buildClassDiagram } from './class-diagram';
 import { parseCSharp } from './csharp';
-import { buildEfModel, hasDbContext } from './efcore';
+import { buildEfModel, createEnv, hasDbContext } from './efcore';
+import { buildSnapshotModel, hasModelSnapshot } from './efcore-snapshot';
 import type { CodeModel, CodeType } from './model';
 import { parseTypeScript } from './typescript';
 import { createCodeParser, type CodeParser, type WasmLoader } from './wasm';
@@ -73,7 +74,11 @@ export function createCodeImportService(load: WasmLoader): CodeImportService {
     languages: LANGUAGES,
     async analyze(files): Promise<CodeImportAnalysis> {
       const model = readModel(await getParser(), files, all);
-      return { files: model.fileCount, hasDbContext: hasDbContext(model.types) };
+      return {
+        files: model.fileCount,
+        hasDbContext: hasDbContext(model.types),
+        hasModelSnapshot: hasModelSnapshot(model.types),
+      };
     },
     async import(files, options: CodeImportOptions): Promise<ImportResult> {
       const model = readModel(await getParser(), files, options.languages);
@@ -81,7 +86,18 @@ export function createCodeImportService(load: WasmLoader): CodeImportService {
         throw new Error('No classes, interfaces or enums were found in the selected files.');
       const title = titleOf(files);
       if (options.target === 'er') {
-        const ef = buildEfModel(model.types, title);
+        const warnings: string[] = [];
+        const snapshot =
+          options.efSource === 'snapshot'
+            ? buildSnapshotModel(
+                model.types,
+                createEnv(model.types, (w) => warnings.push(w)),
+                title,
+              )
+            : null;
+        if (options.efSource === 'snapshot' && !snapshot)
+          throw new Error('No ModelSnapshot was found in the selected files.');
+        const ef = snapshot ?? buildEfModel(model.types, title);
         if (!ef)
           throw new Error(
             'No class derived from DbContext was found, so there is no EF Core model.',

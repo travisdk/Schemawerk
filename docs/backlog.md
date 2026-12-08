@@ -12,14 +12,17 @@
 
 ## Kodediagrammer (C#/TypeScript)
 
-- **EF Core: arv (TPH/TPT) understøttes ikke.** Fundet med en prøvemodel: `class Dog : Animal` får ikke
-  `Animal`s `Id` og `Name`, så tabellen `Dogs` mangler nøgle. `Animal` og `Cat` (uden DbSet) bliver ikke
-  fundet, fordi `findEntities` kun følger type-medlemmer og ikke `bases`. Kræver en valgt strategi (TPH,
-  TPT eller TPC), som afgør tabeller og kolonner.
-- **EF Core: `OwnsOne`/`OwnsMany` (owned types) springes over** med advarsel. Prøvemodel: `Address`
-  kommer ud som egen entitet med FK `HomeId`, i stedet for at være kolonner (`Home_Street`, `Home_City`)
-  i `Owners`. Kræver en valgt repræsentation.
-- **Fluent-kald uden for listen** springes over med advarsel (`efcore-config.ts`). Liste over understøttede kald bør dokumenteres.
+- **EF Core: begrænsninger** (se `docs/efcore.md`): `ToJson`/`ComplexCollection` (JSON-kolonner) giver advarsel;
+  sammensatte og filtrerede unikke indekser vises ikke; `HasConversion` med en konverterklasse giver advarsel og
+  bruger egenskabens type; kæder i løkker og `if` i `OnModelCreating` (fx navngivning i en `foreach`) læses ikke;
+  hjælpemetoder med `ModelBuilder` læses altid, også hvis konteksten ikke kalder dem; nullable afgøres ud fra
+  koden (projektfilens `<Nullable>` læses ikke). ModelSnapshot er den præcise kilde.
+- **EF Core: generering** udtrykker kun tabeller (ER-diagrammet kender ikke arv, owned eller komplekse typer), og
+  tekststandardværdier og kommentarer bevares ikke.
+- **EF Core: ASP.NET Identity** bruger de syv standardtabeller; en `IdentityDbContext` med ekstra tabeller fra
+  nyere versioner (fx passkeys) får dem ikke med uden ModelSnapshot.
+- **EF Core: SQL-import læser ikke `ON DELETE`**, så sletteadfærd kommer kun fra kode og ModelSnapshot.
+- **Fluent-kald uden for listen** springes over med advarsel (`efcore-chain.ts`); listen står i `docs/efcore.md`.
 
 ## Kvalitet
 

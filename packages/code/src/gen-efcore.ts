@@ -5,10 +5,11 @@ import {
   type Attribute,
   type ErModel,
   type ModelEntity,
-  type ModelRelation,
 } from '@schemawerk/diagram-er';
+import { contextFile } from './gen-efcore-context';
 import { initializerFor } from './gen-csharp-members';
 import { columnMapping, type ColumnMapping } from './gen-efcore-columns';
+import { planRelations, type RelPlan } from './gen-efcore-relations';
 import { entityClassName, propName, VALUE_TYPES } from './gen-names';
 
 /** ER-diagram → C# med EF Core: én fil pr. entitet, og én DbContext med DbSet og OnModelCreating. */
@@ -17,10 +18,10 @@ export interface EfCoreOptions {
   readonly namespace: string;
 }
 
-/** Klassenavnet for hver tabel (entiteterne i diagrammet, i rækkefølge). */
 type ClassOf = ReadonlyMap<string, string>;
 
 const USINGS = [
+  '#nullable enable',
   'using System;',
   'using System.Collections.Generic;',
   'using System.ComponentModel.DataAnnotations;',
@@ -40,15 +41,6 @@ function classNames(model: ErModel): Map<string, string> {
   return out;
 }
 
-/** Relationen hvis fremmednøgle indeholder kolonnen (den afhængige entitets FK). */
-function relationOfColumn(
-  model: ErModel,
-  table: string,
-  column: string,
-): ModelRelation | undefined {
-  return model.relations.find((r) => r.source === table && r.foreignKey?.columns.includes(column));
-}
-
 /** Standardværdier der kan skrives i C# (tal og bool); alt andet bevares ikke. */
 function numericDefault(a: Attribute): string | null {
   if (a.default === null) return null;
@@ -59,10 +51,11 @@ function propertyLines(
   a: Attribute,
   prop: string,
   map: ColumnMapping,
+  single: boolean,
   fkNav: string | null,
 ): string[] {
   const lines: string[] = [];
-  if (a.pk) lines.push('    [Key]');
+  if (a.pk && single) lines.push('    [Key]');
   if (prop !== a.name || map.typeName !== null) {
     const args = [
       prop !== a.name ? `"${a.name}"` : '',
@@ -82,43 +75,27 @@ function propertyLines(
   return lines;
 }
 
-/** Navigationerne en entitet får: den afhængige har forælderen, forælderen har samlingen (eller én ved 1:1). */
-function navigationLines(
-  model: ErModel,
-  table: string,
-  classOf: ClassOf,
-  warnings: string[],
-): string[] {
+/** Navigationerne en klasse får: forælderen på den afhængige side, samlingen (eller én ved 1:1) på forælderen. */
+function navigationLines(cls: string, plans: readonly RelPlan[]): string[] {
   const lines: string[] = [];
-  for (const r of model.relations) {
-    if (!r.foreignKey) continue;
-    const dep = classOf.get(r.source);
-    const principal = classOf.get(r.target);
-    if (!dep || !principal) continue;
-    if (r.source === table) {
-      const columns =
-        model.entities
-          .find((e) => e.name === r.source)
-          ?.attributes.filter((a) => r.foreignKey?.columns.includes(a.name)) ?? [];
-      const optional = columns.some((a) => a.nullable);
+  for (const p of plans) {
+    if (p.dep === cls) {
+      const attrs = p.inverse ? [`    [InverseProperty(nameof(${p.principal}.${p.prinNav}))]`] : [];
       lines.push(
-        `    public ${principal}${optional ? '?' : ''} ${principal} { get; set; }${optional ? '' : ' = null!;'}`,
+        ...attrs,
+        `    public ${p.principal}${p.optional ? '?' : ''} ${p.depNav} { get; set; }${p.optional ? '' : ' = null!;'}`,
         '',
       );
     }
-    if (r.target === table) {
-      if (r.sourceCardinality === 'zero-or-one') {
-        lines.push(`    public ${dep}? ${dep} { get; set; }`, '');
-      } else {
-        if (r.sourceCardinality !== 'zero-or-more')
-          warnings.push(
-            `${r.source} → ${r.target}: kardinaliteten ${r.sourceCardinality} udtrykkes som en samling.`,
-          );
-        lines.push(
-          `    public ICollection<${dep}> ${propName(r.source)} { get; set; } = new List<${dep}>();`,
-          '',
-        );
-      }
+    if (p.principal === cls) {
+      const attrs = p.inverse ? [`    [InverseProperty(nameof(${p.dep}.${p.depNav}))]`] : [];
+      lines.push(
+        ...attrs,
+        p.oneToOne
+          ? `    public ${p.dep}? ${p.prinNav} { get; set; }`
+          : `    public ICollection<${p.dep}> ${p.prinNav} { get; set; } = new List<${p.dep}>();`,
+        '',
+      );
     }
   }
   return lines;
@@ -127,12 +104,13 @@ function navigationLines(
 function entityFile(
   entity: ModelEntity,
   cls: string,
-  model: ErModel,
-  classOf: ClassOf,
+  plans: readonly RelPlan[],
   options: EfCoreOptions,
   warnings: string[],
 ): GeneratedFile {
   const body: string[] = [];
+  const single = entity.attributes.filter((a) => a.pk).length === 1;
+  const mine = plans.filter((p) => p.dep === cls || p.principal === cls);
   for (const a of entity.attributes) {
     if (a.type.trim() === '')
       warnings.push(`${entity.name}.${a.name}: ingen datatype; den bliver til string.`);
@@ -141,67 +119,29 @@ function entityFile(
       warnings.push(
         `${entity.name}.${a.name}: standardværdien «${a.default}» kan ikke udtrykkes og bevares ikke.`,
       );
-    const relation = relationOfColumn(model, entity.name, a.name);
-    const fkNav = relation ? (classOf.get(relation.target) ?? null) : null;
-    body.push(...propertyLines(a, propName(a.name), columnMapping(a.type), fkNav), '');
+    const plan = mine.find(
+      (p) => p.dep === cls && !p.fluent && p.fk.length === 1 && p.fk[0] === propName(a.name),
+    );
+    body.push(
+      ...propertyLines(a, propName(a.name), columnMapping(a.type), single, plan?.depNav ?? null),
+      '',
+    );
   }
-  body.push(...navigationLines(model, entity.name, classOf, warnings));
+  body.push(...navigationLines(cls, mine));
   const trimmed = body.slice(0, body.length - (body.at(-1) === '' ? 1 : 0));
   const lines = [...USINGS, ''];
   if (options.namespace) lines.push(`namespace ${options.namespace};`, '');
-  lines.push(`[Table("${entity.name}")]`, `public class ${cls}`, '{', ...trimmed, '}', '');
-  return { path: `${cls}.cs`, text: lines.join('\n') };
-}
-
-function contextFile(
-  model: ErModel,
-  classOf: ClassOf,
-  contextName: string,
-  options: EfCoreOptions,
-): GeneratedFile {
-  const lines = [
-    ...USINGS.filter((u) => !u.includes('DataAnnotations')),
-    'using Microsoft.EntityFrameworkCore;',
-    '',
-  ];
-  if (options.namespace) lines.push(`namespace ${options.namespace};`, '');
+  const keyless = entity.attributes.some((a) => a.pk) ? [] : ['[Keyless]'];
   lines.push(
-    `public class ${contextName} : DbContext`,
+    ...keyless,
+    `[Table("${entity.name}")]`,
+    `public class ${cls}`,
     '{',
-    `    public ${contextName}(DbContextOptions<${contextName}> options) : base(options) { }`,
-    '',
-  );
-  for (const e of model.entities) {
-    const cls = classOf.get(e.name);
-    if (cls) lines.push(`    public DbSet<${cls}> ${propName(e.name)} { get; set; } = null!;`);
-  }
-  const configure: string[] = [];
-  for (const e of model.entities) {
-    const cls = classOf.get(e.name);
-    if (!cls) continue;
-    for (const a of e.attributes) {
-      const prop = propName(a.name);
-      if (a.unique && !a.pk)
-        configure.push(
-          `        modelBuilder.Entity<${cls}>().HasIndex(e => e.${prop}).IsUnique();`,
-        );
-      const value = numericDefault(a);
-      if (value !== null)
-        configure.push(
-          `        modelBuilder.Entity<${cls}>().Property(e => e.${prop}).HasDefaultValue(${value});`,
-        );
-    }
-  }
-  lines.push(
-    '',
-    '    protected override void OnModelCreating(ModelBuilder modelBuilder)',
-    '    {',
-    ...configure,
-    '    }',
+    ...trimmed,
     '}',
     '',
   );
-  return { path: `${contextName}.cs`, text: lines.join('\n') };
+  return { path: `${cls}.cs`, text: lines.join('\n') };
 }
 
 /** Genererer C#-filerne for ER-diagrammet, og advarsler for det der ikke kan udtrykkes. */
@@ -217,17 +157,11 @@ export function generateEfCore(doc: DiagramDocument, options: EfCoreOptions): Co
     if (r.label)
       warnings.push(`${r.source} → ${r.target}: relationens navn «${r.label}» bevares ikke.`);
   }
+  const plans = planRelations(model, classOf);
   const files = model.entities.map((e) =>
-    entityFile(
-      e,
-      classOf.get(e.name) ?? entityClassName(e.name),
-      model,
-      classOf,
-      options,
-      warnings,
-    ),
+    entityFile(e, classOf.get(e.name) ?? entityClassName(e.name), plans, options, warnings),
   );
   const contextName = `${propName(doc.metadata.title || 'Model')}DbContext`;
-  files.push(contextFile(model, classOf, contextName, options));
+  files.push(contextFile(model, classOf, plans, contextName, options.namespace));
   return { files, warnings };
 }

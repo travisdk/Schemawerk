@@ -145,6 +145,11 @@ export const da: Translation<typeof en> = {
   'code.diagram': 'Diagram',
   'code.classDiagram': 'Klassediagram',
   'code.erDiagram': 'ER-diagram (EF Core, C# med en DbContext)',
+  'code.efSource': 'Kilde til EF Core-modellen',
+  'code.efSourceHint':
+    'Filerne har en ModelSnapshot fra migrationerne. Den indeholder EF Cores færdigberegnede model.',
+  'code.efContext': 'DbContext og entitetsklasser',
+  'code.efSnapshot': 'ModelSnapshot (migrationer)',
   'code.warningsIntro':
     'Diagrammet er oprettet. {count} ting kunne ikke læses eller blev sprunget over:',
   'code.close': 'Luk',

@@ -21,7 +21,13 @@
     "key": "complexity packages/code/src/csharp-fluent.ts unwind #1",
     "rule": "complexity",
     "path": "packages/code/src/csharp-fluent.ts",
-    "size": 17
+    "size": 25
+  },
+  {
+    "key": "complexity packages/code/src/csharp-fluent.ts fluentChains #1",
+    "rule": "complexity",
+    "path": "packages/code/src/csharp-fluent.ts",
+    "size": 18
   },
   {
     "key": "complexity packages/code/src/csharp-members.ts csharpMembers #1",
@@ -30,34 +36,76 @@
     "size": 32
   },
   {
-    "key": "max-lines-per-function packages/code/src/efcore-config.ts applyChain #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/code/src/efcore-config.ts",
-    "size": 91
+    "key": "complexity packages/code/src/csharp.ts configuration #1",
+    "rule": "complexity",
+    "path": "packages/code/src/csharp.ts",
+    "size": 20
   },
   {
-    "key": "complexity packages/code/src/efcore-config.ts applyChain #1",
+    "key": "complexity packages/code/src/efcore-chain.ts (anonym) #1",
     "rule": "complexity",
-    "path": "packages/code/src/efcore-config.ts",
-    "size": 46
+    "path": "packages/code/src/efcore-chain.ts",
+    "size": 16
   },
   {
-    "key": "complexity packages/code/src/efcore-links.ts conventionLinks #1",
-    "rule": "complexity",
-    "path": "packages/code/src/efcore-links.ts",
-    "size": 18
+    "key": "max-lines packages/code/src/efcore-chain.ts  #1",
+    "rule": "max-lines",
+    "path": "packages/code/src/efcore-chain.ts",
+    "size": 308
   },
   {
-    "key": "complexity packages/code/src/efcore.ts columnOf #1",
+    "key": "complexity packages/code/src/efcore-columns.ts typeOfProperty #1",
     "rule": "complexity",
-    "path": "packages/code/src/efcore.ts",
+    "path": "packages/code/src/efcore-columns.ts",
+    "size": 26
+  },
+  {
+    "key": "complexity packages/code/src/efcore-columns.ts classify #1",
+    "rule": "complexity",
+    "path": "packages/code/src/efcore-columns.ts",
+    "size": 24
+  },
+  {
+    "key": "complexity packages/code/src/efcore-join.ts joinTable #1",
+    "rule": "complexity",
+    "path": "packages/code/src/efcore-join.ts",
     "size": 19
+  },
+  {
+    "key": "complexity packages/code/src/efcore-snapshot.ts tablesOf #1",
+    "rule": "complexity",
+    "path": "packages/code/src/efcore-snapshot.ts",
+    "size": 26
+  },
+  {
+    "key": "complexity packages/code/src/efcore-snapshot.ts relationsOf #1",
+    "rule": "complexity",
+    "path": "packages/code/src/efcore-snapshot.ts",
+    "size": 16
   },
   {
     "key": "complexity packages/code/src/gen-csharp-members.ts operationLines #1",
     "rule": "complexity",
     "path": "packages/code/src/gen-csharp-members.ts",
     "size": 19
+  },
+  {
+    "key": "max-lines-per-function packages/code/src/gen-efcore-relations.ts planRelations #1",
+    "rule": "max-lines-per-function",
+    "path": "packages/code/src/gen-efcore-relations.ts",
+    "size": 63
+  },
+  {
+    "key": "complexity packages/code/src/gen-efcore-relations.ts planRelations #1",
+    "rule": "complexity",
+    "path": "packages/code/src/gen-efcore-relations.ts",
+    "size": 30
+  },
+  {
+    "key": "complexity packages/code/src/gen-efcore.ts propertyLines #1",
+    "rule": "complexity",
+    "path": "packages/code/src/gen-efcore.ts",
+    "size": 16
   },
   {
     "key": "complexity packages/code/src/member-lines.ts parseMember #1",
@@ -549,13 +597,13 @@
     "key": "max-lines-per-function packages/editor/src/CodeImportDialog.tsx CodeImportDialog #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/CodeImportDialog.tsx",
-    "size": 117
+    "size": 118
   },
   {
     "key": "max-lines-per-function packages/editor/src/CodeImportOptions.tsx CodeImportOptions #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/CodeImportOptions.tsx",
-    "size": 80
+    "size": 86
   },
   {
     "key": "max-lines-per-function packages/editor/src/context-menu-items.ts elementMenuItems #1",

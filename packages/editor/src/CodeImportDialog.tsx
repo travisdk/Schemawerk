@@ -28,6 +28,7 @@ const NO_CHOICE: CodeChoice = {
   languages: new Set(),
   includePrivate: false,
   target: 'class',
+  efSource: 'context',
 };
 
 // Over 60 linjer bevidst: komponenten er mest markup (to visninger i samme dialog); tilstanden og
@@ -84,6 +85,7 @@ export function CodeImportDialog({ service, platform, onImport, onClose }: Props
         languages: [...choice.languages],
         includePrivate: choice.includePrivate,
         target: canEr ? choice.target : 'class',
+        efSource: choice.efSource,
       });
       if (!(await onImport(result))) return;
       if (result.warnings.length > 0) setWarnings(result.warnings);
