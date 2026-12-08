@@ -37,6 +37,15 @@ function lambdaChains(lambda: SyntaxNode): FluentChain[] {
   return calls.length > 0 ? [{ entity: null, calls }] : [];
 }
 
+const ESCAPES: Record<string, string> = { n: '\n', t: '\t', r: '\r', '0': '\0' };
+
+/** Værdien af en C#-strengliteral: `\"` og `\\` i en almindelig, `""` i en ordret (`@"…"`). */
+function stringValue(text: string): string {
+  const body = unquote(text);
+  if (text.startsWith('@')) return body.replace(/""/g, '"');
+  return body.replace(/\\(.)/gs, (_, c: string) => ESCAPES[c] ?? c);
+}
+
 function parseArg(arg: SyntaxNode): FluentArg {
   const value = arg.namedChildren.at(-1);
   if (!value) return { kind: 'other', text: '' };
@@ -45,7 +54,7 @@ function parseArg(arg: SyntaxNode): FluentArg {
       return { kind: 'members', names: memberNames(value), body: lambdaChains(value) };
     case 'string_literal':
     case 'verbatim_string_literal':
-      return { kind: 'string', value: unquote(value.text) };
+      return { kind: 'string', value: stringValue(value.text) };
     case 'integer_literal':
       return { kind: 'number', value: Number(value.text) };
     case 'boolean_literal':
@@ -149,5 +158,6 @@ export function fluentChains(body: SyntaxNode, entity: string | null): FluentCha
       chains.push({ entity, calls: raw.map((r) => r.call) });
     }
   }
-  return chains.filter((c) => c.calls.length > 0);
+  // `Entity<T>()` uden flere kald registrerer stadig typen som entitet.
+  return chains.filter((c) => c.calls.length > 0 || c.entity !== null);
 }

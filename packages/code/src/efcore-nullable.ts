@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CodeType } from './model';
+import type { ProjectNullable } from './msbuild';
 import { parseTypeExpr } from './type-text';
 
 const VALUE_TYPES = new Set(
@@ -9,7 +10,7 @@ const VALUE_TYPES = new Set(
 );
 
 /**
- * Er nullable reference types slået til? Projektfilen læses ikke, så det afgøres af koden: en reference-
+ * Reserven når ingen projektfil findes: nullable reference types gættes ud fra koden: en reference-
  * type med `?` (`string?`, `Location?`) eller en `null!`-initialisering viser, at forfatteren bruger dem.
  * Uden spor behandles strenge og klasser som valgfri, ligesom EF Core gør i et projekt uden nullable.
  */
@@ -25,7 +26,7 @@ export function usesNullableReferences(types: readonly CodeType[]): boolean {
   };
   return types.some(
     (t) =>
-      t.nullableEnabled ||
+      t.nullableContext === 'enable' ||
       t.members.some(
         (m) =>
           annotated(m.type) ||
@@ -33,4 +34,34 @@ export function usesNullableReferences(types: readonly CodeType[]): boolean {
           /(^|[=\s])(null|default)!/.test(m.initializer ?? ''),
       ),
   );
+}
+
+/** Afgør pr. type, om nullable reference types er slået til. */
+export interface NullableResolver {
+  of(type: CodeType): boolean;
+  /** Er svaret for mindst én type gættet ud fra koden, fordi ingen projektfil blev fundet? */
+  guessed(): boolean;
+}
+
+/**
+ * Som MSBuild og compileren: `#nullable`-direktivet ved typen vinder, ellers projektets `Nullable`
+ * (`.csproj`, Directory.Build.props …); først uden projektfil gættes der ud fra koden.
+ */
+export function nullableResolver(
+  types: readonly CodeType[],
+  project: ProjectNullable | null,
+): NullableResolver {
+  let used = false;
+  let guess: boolean | undefined;
+  return {
+    of(type) {
+      if (type.nullableContext === 'enable') return true;
+      if (type.nullableContext === 'disable') return false;
+      const fromProject = project?.of(type.file) ?? null;
+      if (fromProject !== null) return fromProject;
+      used = true;
+      return (guess ??= usesNullableReferences(types));
+    },
+    guessed: () => used,
+  };
 }

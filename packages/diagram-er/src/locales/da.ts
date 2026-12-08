@@ -61,6 +61,11 @@ export const da: Translation<typeof en> = {
   'import.sqlComments': '{count} SQL-kommentar(er) ignoreret',
   'import.sqlBatches': '{count} GO-skilletegn ignoreret',
   'import.sqlUnknownTable': 'Fremmednøgle til ukendt tabel {table} ignoreret',
+  'import.sqlIndexUnknownTable': 'Indeks på ukendt tabel {table} ignoreret',
+  'import.sqlIndexExpression':
+    'Indeks på {table} bruger et udtryk i stedet for kolonner og blev ignoreret',
+  'import.sqlOnUpdate':
+    'ON UPDATE på {count} fremmednøgle(r) understøttes ikke og blev sprunget over',
   'import.sqlNoTables': 'Ingen CREATE TABLE-sætninger fundet',
   'sql.title': 'Database',
   'validation.unknownElementType': 'Ukendt elementtype "{type}"',

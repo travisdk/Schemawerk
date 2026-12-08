@@ -3,6 +3,7 @@ import type { DiagramDocument, ImportResult } from '@schemawerk/core';
 import { mermaidHeader, readMermaid } from '@schemawerk/uml-common';
 import { emptyAttribute, type Attribute } from './entity';
 import { ModelBuilder } from './builder';
+import { indexLine } from './indexes';
 import { documentToModel } from './model';
 import { cardinalityToken, unquote } from './notation';
 
@@ -11,7 +12,9 @@ import { cardinalityToken, unquote } from './notation';
  * "kommentar"`) og relationer i crow's foot (`A ||--o{ B : "tekst"`, `..` for
  * ikke-identificerende). Mermaid kan ikke udtrykke påkrævet/valgfri,
  * standardværdier eller hvilken relation en fremmednøgle hører til; ved
- * import kobles fremmednøgler ud fra navnene.
+ * import kobles fremmednøgler ud fra navnene. Mermaid har heller ingen indekser ud over UK på en
+ * kolonne; sammensatte og filtrerede indekser skrives som kommentarer (`%% unique index Navn (A, B)
+ * where …`), som Mermaid ignorerer og Schemawerk læser igen.
  */
 
 const SIMPLE = /^[A-Za-z_][A-Za-z0-9_-]*$/;
@@ -29,11 +32,16 @@ export function toMermaidEr(doc: DiagramDocument): string {
   const model = documentToModel(doc);
   const lines = [...mermaidHeader('erDiagram', model.title)];
   for (const entity of model.entities) {
-    if (entity.attributes.length === 0) {
+    if (entity.attributes.length === 0 && !entity.indexes?.length) {
       lines.push(`    ${name(entity.name)}`);
       continue;
     }
-    lines.push(`    ${name(entity.name)} {`, ...entity.attributes.map(attributeLine), '    }');
+    lines.push(
+      `    ${name(entity.name)} {`,
+      ...entity.attributes.map(attributeLine),
+      ...(entity.indexes ?? []).map((i) => `        %% ${indexLine(i)}`),
+      '    }',
+    );
   }
   for (const r of model.relations) {
     const line = r.identifying ? '--' : '..';
@@ -67,7 +75,7 @@ const LONE_ENTITY = /^("[^"]*"|[A-Za-z_][\w-]*)$/;
 
 /** Læser Mermaid erDiagram. Ukendte linjer springes over med en advarsel. */
 export function fromMermaidEr(text: string): ImportResult {
-  const { title, lines } = readMermaid(text, /^erDiagram\b/);
+  const { title, lines } = readMermaid(text, /^erDiagram\b/, /^%%\s*(?:unique\s+)?index\b/i);
   // Et alias (`NAVN["Vist navn"]`) læses som navnet.
   const builder = new ModelBuilder((raw) => unquote(raw.replace(/\[.*\]$/, '')));
   lines.forEach((line, index) => {

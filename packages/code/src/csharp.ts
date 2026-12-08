@@ -80,9 +80,33 @@ function snapshotChains(node: SyntaxNode, bases: readonly string[]): FluentChain
 }
 
 interface Context {
-  readonly nullable: boolean;
+  /** `#nullable`-direktiverne i filen: linjen og hvad de sætter (null = `restore`). */
+  readonly directives: readonly {
+    readonly line: number;
+    readonly mode: 'enable' | 'disable' | null;
+  }[];
   readonly file: string;
   readonly namespace: string;
+}
+
+/** Direktivet der gælder ved en linje: det sidste før den. `warnings` ændrer ikke annotationerne. */
+function nullableAt(ctx: Context, row: number): 'enable' | 'disable' | null {
+  let mode: 'enable' | 'disable' | null = null;
+  for (const d of ctx.directives) if (d.line < row) mode = d.mode;
+  return mode;
+}
+
+const DIRECTIVE =
+  /^\s*#\s*nullable\s+(enable|disable|restore)(?:\s+(annotations|warnings))?\s*(?:\/\/.*)?$/;
+
+function nullableDirectives(text: string): Context['directives'] {
+  const out: { line: number; mode: 'enable' | 'disable' | null }[] = [];
+  text.split(/\r\n|\r|\n/).forEach((line, i) => {
+    const m = DIRECTIVE.exec(line);
+    if (!m || m[2] === 'warnings') return;
+    out.push({ line: i, mode: m[1] === 'restore' ? null : (m[1] as 'enable' | 'disable') });
+  });
+  return out;
 }
 
 function declare(node: SyntaxNode, kind: TypeKind, ctx: Context): CodeType {
@@ -120,7 +144,7 @@ function declare(node: SyntaxNode, kind: TypeKind, ctx: Context): CodeType {
     tags: umlTags(leadingComments(node)),
     fluent: configuration(node, bases),
     snapshot: snapshotChains(node, bases),
-    nullableEnabled: ctx.nullable,
+    nullableContext: nullableAt(ctx, node.startPosition.row),
   };
 }
 
@@ -161,10 +185,6 @@ function collect(node: SyntaxNode, ctx: Context, out: CodeType[]): void {
 
 export function parseCSharp(root: SyntaxNode, file: string): CodeType[] {
   const types: CodeType[] = [];
-  const text = root.text;
-  const directive = /^\s*#nullable\s+enable/m.exec(text)?.index ?? -1;
-  const firstType = text.search(/\b(class|record|struct|interface|enum)\s+\w/);
-  const nullable = directive >= 0 && (firstType < 0 || directive < firstType);
-  collect(root, { file, namespace: '', nullable }, types);
+  collect(root, { file, namespace: '', directives: nullableDirectives(root.text) }, types);
   return types;
 }

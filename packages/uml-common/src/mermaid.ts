@@ -11,7 +11,11 @@ export function mermaidHeader(keyword: string, title: string): string[] {
  * Deler en Mermaid-tekst i titel (fra front matter) og de øvrige linjer,
  * trimmet og uden tomme linjer, %%-kommentarer og selve diagramnøgleordet.
  */
-export function readMermaid(text: string, keyword: RegExp): { title: string; lines: string[] } {
+export function readMermaid(
+  text: string,
+  keyword: RegExp,
+  keepComment?: RegExp,
+): { title: string; lines: string[] } {
   const raw = text.replace(/\r\n?/g, '\n').split('\n');
   let title = '';
   const lines: string[] = [];
@@ -34,7 +38,8 @@ export function readMermaid(text: string, keyword: RegExp): { title: string; lin
   }
   for (; i < raw.length; i++) {
     const line = (raw[i] ?? '').trim();
-    if (!line || line.startsWith('%%') || keyword.test(line)) continue;
+    if (!line || (line.startsWith('%%') && !keepComment?.test(line)) || keyword.test(line))
+      continue;
     const titleLine = /^title(?::\s*|\s+)(.+)$/.exec(line);
     if (titleLine && !title) {
       title = titleLine[1] ?? '';

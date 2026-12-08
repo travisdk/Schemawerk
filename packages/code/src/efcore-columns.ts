@@ -128,6 +128,7 @@ function implicit(
 const emptyConfigLike = (): EntityConfig => ({
   properties: new Map(),
   relations: [],
+  indexes: [],
   ignored: new Set(),
   owned: [],
   complex: [],
@@ -153,14 +154,13 @@ export function columnFor(
     (Boolean(attr(m, 'Required')) ||
       (!expr.nullable &&
         (isValueType(slot.type, env.values) ||
-          (expr.name === 'string' && env.nullable) ||
-          (env.nullable && isReferenceEntity(expr.name, env)))));
+          (expr.name === 'string' && env.nullable(slot.owner)) ||
+          (env.nullable(slot.owner) && isReferenceEntity(expr.name, env)))));
   const name =
     cfg.columnName ?? column?.args.find((a) => !a.includes('=')) ?? `${prefix}${slot.name}`;
   return {
     ...emptyAttribute(name, typeOfProperty(slot.type, cfg, m, env)),
     pk,
-    unique: cfg.unique === true,
     nullable: !pk && !required,
     default: cfg.defaultValue ?? null,
   };

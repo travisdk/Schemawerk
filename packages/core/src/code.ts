@@ -30,8 +30,9 @@ export interface CodeImportOptions {
   /** Klassediagram, eller ER-diagram af EF Core-modellen (kun C# med en DbContext). */
   readonly target: CodeImportTarget;
   /**
-   * ER-diagram: `context` læser DbContext og entitetsklasserne (standard); `snapshot` læser EF Cores
-   * `ModelSnapshot` fra migrationerne, som er den færdigberegnede model.
+   * ER-diagram: `context` læser DbContext og entitetsklasserne; `snapshot` læser EF Cores `ModelSnapshot` fra
+   * migrationerne, som er den færdigberegnede model og den mest præcise kilde. Udeladt: `snapshot`, hvis
+   * filerne har en, ellers `context`.
    */
   readonly efSource?: 'context' | 'snapshot';
 }
@@ -46,6 +47,11 @@ export interface CodeImportAnalysis {
 
 export interface CodeImportService {
   readonly languages: readonly CodeLanguageInfo[];
+  /**
+   * Endelser på projektfiler (`csproj`, `props`, `targets`). Værterne tager dem med, når de læser en mappe:
+   * de tæller ikke som kildefiler, men `Nullable` læses fra dem.
+   */
+  readonly projectExtensions: readonly string[];
   analyze(files: readonly SourceFile[]): Promise<CodeImportAnalysis>;
   /** Kaster, hvis ingen af filerne kan give et diagram; advarsler samles i resultatet. */
   import(files: readonly SourceFile[], options: CodeImportOptions): Promise<ImportResult>;

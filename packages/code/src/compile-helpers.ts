@@ -69,7 +69,7 @@ export const CSPROJ = (efVersion: string | null) => `<Project Sdk="Microsoft.NET
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
-${efVersion ? `  <ItemGroup>\n    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="${efVersion}" />\n  </ItemGroup>\n` : ''}</Project>
+${efVersion ? `  <ItemGroup>\n    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="${efVersion}" />\n    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="${efVersion}" />\n  </ItemGroup>\n` : ''}</Project>
 `;
 
 /** TypeScript-compileren fra kodepakkens egne afhængigheder. */

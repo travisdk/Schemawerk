@@ -147,7 +147,7 @@ export const da: Translation<typeof en> = {
   'code.erDiagram': 'ER-diagram (EF Core, C# med en DbContext)',
   'code.efSource': 'Kilde til EF Core-modellen',
   'code.efSourceHint':
-    'Filerne har en ModelSnapshot fra migrationerne. Den indeholder EF Cores færdigberegnede model.',
+    'Filerne har en ModelSnapshot fra migrationerne. Den indeholder EF Cores færdigberegnede model og er den mest præcise kilde, så den er valgt på forhånd. Du kan stadig vælge DbContext i stedet.',
   'code.efContext': 'DbContext og entitetsklasser',
   'code.efSnapshot': 'ModelSnapshot (migrationer)',
   'code.warningsIntro':

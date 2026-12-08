@@ -23,6 +23,10 @@ interface Props {
 /** Gruppen en fil hører til: den første mappe, ellers filen selv. */
 const groupOf = (path: string) => (path.includes('/') ? path.split('/')[0] : path) ?? path;
 
+/** Projektfiler (`.csproj`, `Directory.Build.props` …) er ingen mappe at vælge fra; de følger altid med. */
+const isProjectFile = (path: string, extensions: readonly string[]) =>
+  extensions.includes(path.split('.').pop()?.toLowerCase() ?? '');
+
 const NO_CHOICE: CodeChoice = {
   groups: new Set(),
   languages: new Set(),
@@ -45,19 +49,28 @@ export function CodeImportDialog({ service, platform, onImport, onClose }: Props
 
   const groupCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const f of files) counts.set(groupOf(f.path), (counts.get(groupOf(f.path)) ?? 0) + 1);
+    for (const f of files)
+      if (!isProjectFile(f.path, service.projectExtensions))
+        counts.set(groupOf(f.path), (counts.get(groupOf(f.path)) ?? 0) + 1);
     return counts;
-  }, [files]);
+  }, [files, service.projectExtensions]);
   const chosen = useMemo(
-    () => files.filter((f) => choice.groups.has(groupOf(f.path))),
-    [files, choice.groups],
+    () =>
+      files.filter(
+        (f) =>
+          choice.groups.has(groupOf(f.path)) || isProjectFile(f.path, service.projectExtensions),
+      ),
+    [files, choice.groups, service.projectExtensions],
   );
   const canEr = Boolean(analysis?.hasDbContext) && choice.languages.has('csharp');
 
   const pick = async (mode: 'directory' | 'files') => {
     setError(null);
     try {
-      const extensions = service.languages.flatMap((l) => l.extensions);
+      const extensions = [
+        ...service.languages.flatMap((l) => l.extensions),
+        ...service.projectExtensions,
+      ];
       const set = await platform.openSourceFiles?.({ mode, extensions });
       if (!set) return;
       if (set.files.length === 0) {
@@ -69,7 +82,12 @@ export function CodeImportDialog({ service, platform, onImport, onClose }: Props
       setAnalysis(found);
       setChoice({
         ...NO_CHOICE,
-        groups: new Set(set.files.map((f) => groupOf(f.path))),
+        efSource: found.hasModelSnapshot ? 'snapshot' : 'context',
+        groups: new Set(
+          set.files
+            .filter((f) => !isProjectFile(f.path, service.projectExtensions))
+            .map((f) => groupOf(f.path)),
+        ),
         languages: new Set(service.languages.filter((l) => found.files[l.id] > 0).map((l) => l.id)),
       });
     } catch (e) {

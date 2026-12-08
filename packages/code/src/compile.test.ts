@@ -164,7 +164,8 @@ describe.skipIf(!DOTNET)('compile: ER med EF Core fra fixture', () => {
     try {
       writeFiles(root, files);
       writeFileSync(`${root}/Generated.csproj`, CSPROJ(EF));
-      expect(dotnetBuild(root).ok).toBe(true);
+      const result = dotnetBuild(root);
+      expect(result.ok, result.output).toBe(true);
     } finally {
       removeProject(root);
     }

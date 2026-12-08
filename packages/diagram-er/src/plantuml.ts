@@ -2,6 +2,7 @@
 import type { DiagramDocument, ImportResult } from '@schemawerk/core';
 import { emptyAttribute, type Attribute } from './entity';
 import { ModelBuilder } from './builder';
+import { indexLine } from './indexes';
 import { documentToModel } from './model';
 import { cardinalityToken, unquote } from './notation';
 
@@ -11,7 +12,8 @@ import { cardinalityToken, unquote } from './notation';
  * stereotyper; `= standard` efter typen), en `--`-linje efter
  * primærnøglerne, og relationer i crow's foot (`a ||--o{ b : tekst`, `..`
  * for ikke-identificerende). Kommentarer og hvilken relation en fremmednøgle
- * hører til, kan ikke udtrykkes; fremmednøgler kobles ud fra navnene.
+ * hører til, kan ikke udtrykkes; fremmednøgler kobles ud fra navnene. Indekser (sammensatte, filtrerede
+ * og ikke-unikke) står som tekstlinjer efter en `..`-linje: `unique index Navn (A, B) where …`.
  */
 
 const SIMPLE = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -47,6 +49,10 @@ export function toPlantUmlEr(doc: DiagramDocument): string {
       if (keysFirst && i === keys.length) lines.push('  --');
       lines.push(attributeLine(x));
     });
+    if (entity.indexes?.length) {
+      lines.push('  ..');
+      for (const i of entity.indexes) lines.push(`  ${indexLine(i)}`);
+    }
     lines.push('}');
   }
   for (const r of model.relations) {

@@ -74,6 +74,10 @@ og `efcore-columns.ts` lægger kolonner (owned, komplekse typer, TPH/TPT/TPC) i 
 `efcore-snapshot.ts` læser en `ModelSnapshot` direkte. Nye EF-kald skal med i `efcore-chain.ts` (enten en
 handler eller `SILENT`) og i `docs/efcore.md`. Integrationstestene (`efcore-samples.test.ts`) bruger GigBooking
 og eShop (`pnpm fetch:samples`) og springes over, hvis mapperne mangler.
+Indekser (`efcore-indexes.ts`, `IndexConfig` i `EntityConfig`, `node.data.indexes` i ER-typen, `diagram-er/src/indexes.ts`)
+og nullable (`msbuild.ts` læser `Nullable` fra `.csproj`, `Directory.Build.props` m.fl.; `#nullable`-direktiver pr. type;
+gæt kun uden projektfil) står beskrevet i `docs/efcore.md`. `efcore-real.test.ts` sammenligner med rigtig EF Core ud fra en
+`dotnet ef`-genereret snapshot i `fixtures/efcore-real` (kræver ikke dotnet).
 
 `packages/pdf` følger samme mønster som `code`: kontrakten er `core/src/pdf.ts` (`PdfService`,
 `PrintJob`, `PreparedPrint`) og `page-setup.ts` (indstillinger og grænser, `normalizePageSetup`).

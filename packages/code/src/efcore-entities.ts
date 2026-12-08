@@ -128,7 +128,7 @@ export function buildEntities(
     if (!type) continue;
     const config = configs.get(name) ?? emptyConfig();
     const tableAttr = attr(type, 'Table')?.args[0];
-    markUniqueIndexes(type, config);
+    addAttributeIndexes(type, config);
     out.set(name, {
       name,
       type,
@@ -174,16 +174,22 @@ export function strategyOf(root: EntityInfo): 'tph' | 'tpt' | 'tpc' {
   return own ? 'tpt' : 'tph';
 }
 
-/** `[Index(nameof(Email), IsUnique = true)]` på klassen: en enkelt kolonne bliver unik. */
-function markUniqueIndexes(type: CodeType, config: EntityConfig): void {
+/** `[Index(nameof(A), nameof(B), IsUnique = true, Name = "IX")]` på klassen: et indeks pr. attribut. */
+function addAttributeIndexes(type: CodeType, config: EntityConfig): void {
   for (const a of type.attributes.filter(
     (x) => x.name === 'Index' || x.name === 'IndexAttribute',
   )) {
-    const columns = a.args.filter((x) => !x.includes('='));
-    const [column] = columns;
-    if (columns.length === 1 && column && a.args.some((x) => /^IsUnique=true$/i.test(x))) {
-      const cfg = config.properties.get(column) ?? {};
-      config.properties.set(column, { ...cfg, unique: true });
-    }
+    const props = a.args.filter((x) => !x.includes('='));
+    const named = (key: string) =>
+      a.args
+        .find((x) => x.toLowerCase().startsWith(`${key.toLowerCase()}=`))
+        ?.slice(key.length + 1);
+    if (props.length > 0)
+      config.indexes.push({
+        props,
+        unique: named('IsUnique')?.toLowerCase() === 'true',
+        filter: null,
+        name: named('Name') ?? null,
+      });
   }
 }

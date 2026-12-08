@@ -1,15 +1,17 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { emptyAttribute, type Attribute } from '@schemawerk/diagram-er';
+import { emptyAttribute, type Attribute, type EntityIndex } from '@schemawerk/diagram-er';
 import type { EntityConfig, OwnedConfig } from './efcore-config';
 import { slotsOf, type EntityInfo, type Env, type Slot } from './efcore-env';
 import { descendants, rootOf, strategyOf, type EmbeddedKinds } from './efcore-entities';
 import { classify, columnFor } from './efcore-columns';
+import { addIndexes, indexesOf } from './efcore-indexes';
 import { attr } from './efcore-types';
 
 /** En tabel i resultatet; owned-typer med egen tabel har ingen entitet, men en ejer. */
 export interface TableDef {
   readonly name: string;
   readonly columns: Attribute[];
+  readonly indexes: EntityIndex[];
   readonly owner: EntityInfo | null;
 }
 
@@ -29,6 +31,10 @@ export interface Layout {
   /** `Entitet.Egenskab` → kolonnenavn. */
   readonly columnOf: Map<string, string>;
   readonly ownedTables: OwnedTable[];
+  /** Indekserne en entitets egne egenskaber har (før de lægges i tabellen). */
+  readonly entityIndexes: Map<EntityInfo, EntityIndex[]>;
+  /** Hvor mange owned samlinger (egen tabel) der bruger hver owned type; deles typen, hedder tabellen `Ejer_Navigation`. */
+  readonly ownedUse: Map<string, number>;
 }
 
 export interface Shared {
@@ -56,11 +62,20 @@ function flatten(
   config: EntityConfig,
   prefix: string,
   keys: readonly string[],
-  ctx: { shared: Shared; entity: EntityInfo; layout: Layout; keyHolder: boolean },
+  ctx: {
+    shared: Shared;
+    entity: EntityInfo;
+    layout: Layout;
+    keyHolder: boolean;
+    indexes: EntityIndex[];
+  },
 ): Attribute[] {
   const { shared, entity, layout } = ctx;
   const parts = classify(slots, config, new Set(shared.entities.keys()), shared.embedded);
   const out = parts.scalars.map((s) => columnFor(s, config, shared.env, prefix, keys));
+  const columnOfProp = (prop: string) =>
+    out[parts.scalars.findIndex((s) => s.name === prop)]?.name ?? `${prefix}${prop}`;
+  addIndexes(ctx.indexes, indexesOf(config, columnOfProp));
   if (prefix === '' && ctx.keyHolder)
     for (const s of parts.scalars)
       layout.columnOf.set(
@@ -90,17 +105,35 @@ function nested(
 
 const targetName = (slot: Slot) => slot.type.replace(/[?[\]]/g, '').replace(/^.*<(.*)>$/, '$1');
 
+/** EF Core: tabellen hedder som den owned type; bruges typen flere steder, `<Ejerens tabel>_<Navigation>`. */
+function ownedTableName(type: string, entity: EntityInfo, slot: Slot, layout: Layout): string {
+  return (layout.ownedUse.get(type) ?? 0) > 1 ? `${entity.table}_${slot.name}` : type;
+}
+
+function countOwnedUse(all: readonly EntityInfo[], shared: Shared, layout: Layout): void {
+  for (const e of all) {
+    const parts = classify(e.slots, e.config, new Set(shared.entities.keys()), shared.embedded);
+    for (const { slot, owned } of parts.owned)
+      if (owned.collection && owned.config.table === undefined) {
+        const type = owned.type ?? targetName(slot);
+        layout.ownedUse.set(type, (layout.ownedUse.get(type) ?? 0) + 1);
+      }
+  }
+}
+
 function addOwnedTable(slot: Slot, owned: OwnedConfig, ctx: Parameters<typeof flatten>[4]) {
   const { entity, layout, shared } = ctx;
   const type = shared.env.byName.get(owned.type ?? targetName(slot));
   if (!type) return;
   const inner = slotsOf(type, shared.env, new Set());
   const own = owned.config.keys ?? [];
-  const columns = flatten(inner, owned.config, '', own, { ...ctx, keyHolder: false });
+  const indexes: EntityIndex[] = [];
+  const columns = flatten(inner, owned.config, '', own, { ...ctx, keyHolder: false, indexes });
   const fkNames = (owned.config.ownerKey ?? entity.keys.map((k) => `${entity.name}${k}`)).slice();
-  const name = owned.config.table ?? `${entity.name}_${slot.name}`;
+  const name =
+    owned.config.table ?? ownedTableName(owned.type ?? targetName(slot), entity, slot, layout);
   const key = owned.collection && own.length === 0 ? [...fkNames, 'Id'] : [...fkNames, ...own];
-  const table: TableDef = { name, columns, owner: entity };
+  const table: TableDef = { name, columns, indexes, owner: entity };
   layout.ownedTables.push({ table, owner: entity, collection: owned.collection, key, fk: fkNames });
 }
 
@@ -111,16 +144,29 @@ export function addColumns(
   columns: readonly Attribute[],
   nullable = false,
 ) {
-  const table = layout.tables.get(name) ?? { name, columns: [], owner: null };
+  const table = layout.tables.get(name) ?? { name, columns: [], indexes: [], owner: null };
   layout.tables.set(name, table);
   for (const c of columns)
     if (!table.columns.some((x) => x.name.toLowerCase() === c.name.toLowerCase()))
       table.columns.push(nullable && !c.pk ? { ...c, nullable: true } : c);
 }
 
+function addTableIndexes(layout: Layout, table: string, indexes: readonly EntityIndex[] = []) {
+  const target = layout.tables.get(table);
+  if (target) addIndexes(target.indexes, indexes);
+}
+
 /** Kolonnerne for en entitets egne medlemmer (uden arvede fra entitets-forældre). */
 export function ownColumns(e: EntityInfo, shared: Shared, layout: Layout): Attribute[] {
-  return flatten(e.slots, e.config, '', e.keys, { shared, entity: e, layout, keyHolder: true });
+  const indexes: EntityIndex[] = [];
+  layout.entityIndexes.set(e, indexes);
+  return flatten(e.slots, e.config, '', e.keys, {
+    shared,
+    entity: e,
+    layout,
+    keyHolder: true,
+    indexes,
+  });
 }
 
 function discriminator(root: EntityInfo): Attribute {
@@ -136,8 +182,11 @@ export function buildLayout(shared: Shared): Layout {
     tableOf: new Map(),
     columnOf: new Map(),
     ownedTables: [],
+    entityIndexes: new Map(),
+    ownedUse: new Map(),
   };
   const all = [...shared.entities.values()];
+  countOwnedUse(all, shared, layout);
   for (const e of all) e.keys = e.parent ? [] : keysOf(e, scalarsOf(e, shared));
   for (const e of all) if (e.parent) e.keys = rootOf(e).keys;
   const cols = new Map(all.map((e) => [e, ownColumns(e, shared, layout)]));
@@ -163,6 +212,7 @@ function placeTph(
   for (const m of members) {
     layout.tableOf.set(m, root.table);
     addColumns(layout, root.table, cols.get(m) ?? [], m !== root);
+    addTableIndexes(layout, root.table, layout.entityIndexes.get(m));
   }
   if (members.length > 1) addColumns(layout, root.table, [discriminator(root)]);
 }
@@ -193,6 +243,8 @@ function placeSeparate(
       ...keyed,
       ...inherited.filter((c) => !c.pk),
     ]);
+    const inheritedIndexes = tpc ? chain(m).flatMap((p) => layout.entityIndexes.get(p) ?? []) : [];
+    addTableIndexes(layout, m.table, tpc ? inheritedIndexes : layout.entityIndexes.get(m));
   }
 }
 

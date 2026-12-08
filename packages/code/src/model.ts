@@ -73,8 +73,11 @@ export interface CodeType {
   readonly fluent: readonly FluentChain[];
   /** `BuildModel` i en `ModelSnapshot` fra EF Core-migrationer: den færdigberegnede model. */
   readonly snapshot: readonly FluentChain[];
-  /** Filen slår nullable reference types til (`#nullable enable` før den første type). */
-  readonly nullableEnabled: boolean;
+  /**
+   * `#nullable`-direktivet der gælder ved typen: `enable`, `disable`, eller null (intet eller `restore`:
+   * projektets `Nullable` gælder).
+   */
+  readonly nullableContext: 'enable' | 'disable' | null;
 }
 
 /** Et kald i en EF Core-kæde: `HasOne(o => o.Customer)` bliver navn + argumenter. */

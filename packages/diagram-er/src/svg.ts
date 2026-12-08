@@ -53,6 +53,25 @@ function entitySvg(node: NodeLayout, c: Theme): string[] {
         }),
       );
   });
+  if (d.indexes.length > 0) {
+    const top =
+      y +
+      h +
+      (d.attributes.length > 0
+        ? d.attributes.length * ENTITY_STYLE.row + 8
+        : ENTITY_STYLE.emptyBody);
+    out.push(
+      `<line x1="${round2(x)}" y1="${round2(top)}" x2="${round2(x + width)}" y2="${round2(top)}" stroke="${c.border}" stroke-width="1"/>`,
+    );
+    d.indexes.forEach((line, i) =>
+      out.push(
+        text(line, x + ENTITY_STYLE.paddingX, top + 4 + ENTITY_STYLE.indexRow * (i + 0.5), {
+          size: ENTITY_STYLE.index.size,
+          fill: c.muted,
+        }),
+      ),
+    );
+  }
   out.push(
     `<rect x="${round2(x)}" y="${round2(y)}" width="${round2(width)}" height="${round2(height)}" rx="${r}" fill="none" stroke="${c.border}" stroke-width="1.2"/>`,
     '</g>',

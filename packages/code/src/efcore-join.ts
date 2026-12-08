@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { emptyAttribute, type Attribute, type ModelRelation } from '@schemawerk/diagram-er';
-import type { RelationConfig } from './efcore-config';
+import type { PropertyConfig, RelationConfig } from './efcore-config';
 import { typeOfProperty } from './efcore-columns';
 import { rootOf } from './efcore-entities';
+import { isValueType } from './efcore-types';
 import type { ManyToMany } from './efcore-links';
 import { addColumns, type Layout, type Shared, type TableDef } from './efcore-tables';
 
@@ -22,6 +23,16 @@ export function keyColumns(
 
 const fkFor = (rels: readonly RelationConfig[], target: string): string[] | undefined =>
   rels.find((r) => r.navType?.split('.').pop() === target && r.foreignKey.length > 0)?.foreignKey;
+
+/** En ekstra kolonne i koblingstabellen (`Property<DateTime>("Enrolled")`); en værditype er påkrævet. */
+function shadowColumn(prop: string, cfg: PropertyConfig, shared: Shared): Attribute {
+  const type = cfg.shadowType ?? 'string';
+  const required = cfg.required ?? isValueType(type, shared.env.values);
+  return {
+    ...emptyAttribute(cfg.columnName ?? prop, typeOfProperty(type, cfg, null, shared.env)),
+    nullable: !required,
+  };
+}
 
 /** En koblingstabel for en mange-til-mange-relation uden egen klasse: navne som EF Core giver dem. */
 export function joinTable(
@@ -51,14 +62,8 @@ export function joinTable(
   }));
   for (const [prop, cfg] of config?.properties ?? [])
     if (cfg.shadowType && !columns.some((c) => c.name === prop))
-      columns.push({
-        ...emptyAttribute(
-          cfg.columnName ?? prop,
-          typeOfProperty(cfg.shadowType, cfg, null, shared.env),
-        ),
-        nullable: cfg.required !== true,
-      });
-  const table: TableDef = { name, columns, owner: null };
+      columns.push(shadowColumn(prop, cfg, shared));
+  const table: TableDef = { name, columns, indexes: [], owner: null };
   addColumns(layout, name, columns);
   const onDelete = (target: string) =>
     config?.relations.find((r) => r.navType?.split('.').pop() === target)?.onDelete ?? undefined;

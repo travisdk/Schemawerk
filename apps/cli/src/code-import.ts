@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createCodeImportService, languageOf } from '@schemawerk/code';
+import { createCodeImportService, isMsbuildFile, languageOf } from '@schemawerk/code';
 import type { CodeImportOptions, ImportResult, SourceFile } from '@schemawerk/core';
 import { UserError } from './types';
 
@@ -59,11 +59,49 @@ function collect(dir: string, prefix: string, out: SourceFile[]): void {
     const relative = `${prefix}/${entry.name}`;
     if (entry.isDirectory()) {
       if (!SKIPPED.has(entry.name)) collect(path, relative, out);
-    } else if (languageOf(relative)) out.push({ path: relative, text: readFileSync(path, 'utf8') });
+    } else if (languageOf(relative) || isMsbuildFile(relative))
+      out.push({ path: relative, text: readFileSync(path, 'utf8') });
   }
 }
 
-/** En fil eller en mappe (rekursivt) som kildefiler. */
+const ANCESTOR_FILES = [
+  'Directory.Build.props',
+  'Directory.Build.targets',
+  'Directory.Packages.props',
+];
+const MAX_LEVELS = 12;
+
+/**
+ * Projektfilerne ovenfor det valgte: Directory.Build.props m.fl. i mapperne opad, og den nærmeste
+ * `.csproj`, hvis det valgte ikke selv har en (en undermappe i et projekt). Stierne er relative til
+ * mappen over det valgte (`../Directory.Build.props`), som kildefilernes er.
+ */
+function ancestorProjectFiles(start: string, hasProject: boolean): SourceFile[] {
+  const out: SourceFile[] = [];
+  let needProject = !hasProject;
+  let dir = resolve(start);
+  for (let level = 0; level < MAX_LEVELS; level++) {
+    const prefix = level === 0 ? '' : `${'../'.repeat(level - 1)}..`;
+    const at = (name: string) => (prefix ? `${prefix}/${name}` : name);
+    const names = [...ANCESTOR_FILES];
+    if (needProject) {
+      const project = readdirSync(dir).find((n) => n.toLowerCase().endsWith('.csproj'));
+      if (project) {
+        names.push(project);
+        needProject = false;
+      }
+    }
+    for (const name of names)
+      if (existsSync(join(dir, name)))
+        out.push({ path: at(name), text: readFileSync(join(dir, name), 'utf8') });
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return out;
+}
+
+/** En fil eller en mappe (rekursivt) som kildefiler, med projektfilerne (også ovenfor mappen). */
 export function readSourceFiles(path: string): SourceFile[] {
   let stat;
   try {
@@ -74,7 +112,11 @@ export function readSourceFiles(path: string): SourceFile[] {
   const files: SourceFile[] = [];
   if (stat.isDirectory()) collect(path, basename(path), files);
   else files.push({ path: basename(path), text: readFileSync(path, 'utf8') });
-  if (files.length === 0) throw new UserError(`No C# or TypeScript files were found in ${path}.`);
+  if (!files.some((f) => languageOf(f.path)))
+    throw new UserError(`No C# or TypeScript files were found in ${path}.`);
+  if (!files.some((f) => f.path.endsWith('.cs'))) return files;
+  const hasProject = files.some((f) => f.path.toLowerCase().endsWith('.csproj'));
+  files.push(...ancestorProjectFiles(dirname(resolve(path)), hasProject));
   return files;
 }
 

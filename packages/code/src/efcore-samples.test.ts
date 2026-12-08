@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { writeFileSync } from 'node:fs';
-import type { DiagramDocument } from '@schemawerk/core';
-import { documentToModel } from '@schemawerk/diagram-er';
+import { documentToModel, formatIndex } from '@schemawerk/diagram-er';
 import { describe, expect, it } from 'vitest';
 import {
   CSPROJ,
@@ -14,8 +13,9 @@ import {
 } from './compile-helpers';
 import { createCodeExportService } from './gen-service';
 import { ESHOP_ROOT, GIG_ROOT, SAMPLES, hasSample, readCSharp } from './sample-files';
+import { readProjectNullable } from './msbuild';
 import { createCodeImportService } from './service';
-import { erSignature, reimport } from './test-signatures';
+import { erSignature, reimport, sameStructure } from './test-signatures';
 import { nodeWasm } from './test-utils';
 
 /**
@@ -58,6 +58,27 @@ const relationsOf = (m: ReturnType<typeof documentToModel>, source: string) =>
     .map((r) => `${r.target}:${r.foreignKey?.columns.join('+')}`)
     .sort();
 
+const indexesOf = (m: ReturnType<typeof documentToModel>, table: string) =>
+  (m.entities.find((e) => e.name === table)?.indexes ?? []).map(formatIndex).sort();
+
+const NULLABLE_GUESS = /guessed from the code/;
+
+/** Importerer med filerne ændret (fx uden eller med en anden Nullable i projektfilerne). */
+async function importWith(name: SampleName, change: (path: string, text: string) => string | null) {
+  const s = SAMPLES[name];
+  const files = readCSharp(s.root, s.dirs).flatMap((f) => {
+    const text = change(f.path, f.text);
+    return text === null ? [] : [{ ...f, text }];
+  });
+  const result = await importer.import(files, {
+    languages: ['csharp'],
+    includePrivate: false,
+    target: 'er',
+    efSource: 'context',
+  });
+  return { ...result, model: documentToModel(result.document) };
+}
+
 function describeSample(root: string, label: string, name: string, body: () => void) {
   const present = hasSample(root);
   if (!present)
@@ -88,6 +109,7 @@ describeSample(GIG_ROOT, 'GigBooking', 'GigBooking', () => {
       languages: ['csharp'],
       includePrivate: false,
       target: 'er',
+      efSource: 'context',
     });
     expect(warnings).toEqual([]);
     expect(
@@ -100,11 +122,29 @@ describeSample(GIG_ROOT, 'GigBooking', 'GigBooking', () => {
   it('ModelSnapshot og DbContext giver de samme tabeller, kolonner og nøgler', async () => {
     const context = await importEr('GigBooking');
     const snap = await importEr('GigBooking', 'snapshot');
-    expect(await sameStructure(context.document, snap.document)).toEqual([]);
+    expect(sameStructure(context.document, snap.document)).toEqual([]);
   });
 
   it('frem og tilbage giver samme model, og den genererede kode bygger', async () => {
     await roundTrip('GigBooking');
+  });
+
+  it('nullable læses fra projektfilerne (begge projekter har Nullable=enable), uden at gætte', async () => {
+    const { files, warnings } = await importEr('GigBooking');
+    expect(warnings.some((w) => NULLABLE_GUESS.test(w))).toBe(false);
+    const nullable = readProjectNullable(files, () => undefined);
+    const sources = files.filter((f) => f.path.endsWith('.cs')).map((f) => f.path);
+    expect(sources.length).toBeGreaterThan(10);
+    for (const path of sources) expect(nullable.of(path), path).toBe(true);
+    const without = await importWith('GigBooking', (path, text) =>
+      /\.(csproj|props|targets)$/.test(path) ? null : text,
+    );
+    expect(without.model.entities.map((e) => e.name).sort()).toEqual(['Artists', 'Gigs', 'Venues']);
+  });
+
+  it('har ingen egne indekser; EF Cores automatiske på fremmednøgler vises ikke', async () => {
+    const { model } = await importEr('GigBooking');
+    expect(model.entities.flatMap((e) => e.indexes ?? [])).toEqual([]);
   });
 });
 
@@ -201,7 +241,42 @@ describeSample(ESHOP_ROOT, 'eShop (pnpm fetch:samples)', 'eShop', () => {
     async (name) => {
       const context = await importEr(name);
       const snap = await importEr(name, 'snapshot');
-      expect(await sameStructure(context.document, snap.document)).toEqual([]);
+      expect(sameStructure(context.document, snap.document)).toEqual([]);
+    },
+  );
+
+  it('indekser: HasIndex fra DbContext og ModelSnapshot, og Identitys egne', async () => {
+    for (const source of ['context', 'snapshot'] as const) {
+      const catalog = (await importEr('Catalog', source)).model;
+      expect(indexesOf(catalog, 'Catalog')).toEqual(['IX (Name)']);
+      const webhooks = (await importEr('Webhooks', source)).model;
+      expect(indexesOf(webhooks, 'Subscriptions')).toEqual(['IX (Type)', 'IX (UserId)']);
+      const identity = (await importEr('Identity', source)).model;
+      expect(indexesOf(identity, 'AspNetUsers')).toEqual(['IX EmailIndex (NormalizedEmail)']);
+    }
+  });
+
+  it('nullable læses fra de enkelte projekters .csproj, og Directory.Build.props fra mappen over følger med', async () => {
+    const { files, warnings } = await importEr('Ordering');
+    expect(warnings).toEqual([]);
+    expect(files.map((f) => f.path)).toContain('../Directory.Build.props');
+    expect(files.filter((f) => f.path.endsWith('.csproj'))).toHaveLength(3);
+    const nullable = readProjectNullable(files, () => undefined);
+    expect(nullable.of('Ordering.Domain/AggregatesModel/OrderAggregate/Order.cs')).toBe(
+      /<Nullable>enable/.test(
+        files.find((f) => f.path === 'Ordering.Domain/Ordering.Domain.csproj')?.text ?? '',
+      ),
+    );
+  });
+
+  it.each(['Catalog', 'Webhooks'] as const)(
+    '%s: uden projektfiler gættes nullable, med en besked; med dem gættes der ikke',
+    async (name) => {
+      const guessed = await importWith(name, (path, text) =>
+        /\.(csproj|props|targets)$/.test(path) ? null : text,
+      );
+      expect(guessed.warnings.some((w) => NULLABLE_GUESS.test(w))).toBe(true);
+      expect((await importEr(name)).warnings).toEqual([]);
     },
   );
 
@@ -212,44 +287,6 @@ describeSample(ESHOP_ROOT, 'eShop (pnpm fetch:samples)', 'eShop', () => {
     },
   );
 });
-
-/** Forskelle i tabeller, kolonnenavne, nøgler, nullable og relationer (typenavne og standard-OnDelete ignoreres). */
-async function sameStructure(a: DiagramDocument, b: DiagramDocument): Promise<string[]> {
-  const norm = (doc: DiagramDocument) => {
-    const m = documentToModel(doc);
-    return {
-      tables: Object.fromEntries(
-        m.entities
-          .map(
-            (e) =>
-              [
-                e.name.toLowerCase(),
-                e.attributes
-                  .map(
-                    (x) =>
-                      `${x.name.toLowerCase()}${x.pk ? '*' : ''}${x.nullable ? '?' : ''}${x.unique ? '!' : ''}`,
-                  )
-                  .sort(),
-              ] as const,
-          )
-          .sort(([x], [y]) => x.localeCompare(y)),
-      ),
-      relations: m.relations
-        .map(
-          (r) =>
-            `${r.source}->${r.target}(${r.foreignKey?.columns.join(',')}) ${r.targetCardinality}`,
-        )
-        .sort(),
-    };
-  };
-  const [x, y] = [norm(a), norm(b)];
-  const out: string[] = [];
-  if (JSON.stringify(x.tables) !== JSON.stringify(y.tables))
-    out.push(`tables: ${JSON.stringify(x.tables)} != ${JSON.stringify(y.tables)}`);
-  if (JSON.stringify(x.relations) !== JSON.stringify(y.relations))
-    out.push(`relations: ${x.relations} != ${y.relations}`);
-  return out;
-}
 
 async function roundTrip(name: SampleName) {
   const { document } = await importEr(name);

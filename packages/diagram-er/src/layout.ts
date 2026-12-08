@@ -29,6 +29,7 @@ import {
   type Cardinality,
 } from './constants';
 import { attributesOf, type Attribute } from './entity';
+import { formatIndex, indexesOf } from './indexes';
 
 export const ENTITY_STYLE = {
   name: { size: 14, weight: 700 } satisfies FontSpec,
@@ -38,6 +39,9 @@ export const ENTITY_STYLE = {
   paddingX: 10,
   headerHeight: 34,
   row: 22,
+  /** Indekslinjerne under attributterne. */
+  indexRow: 20,
+  index: { size: 11, weight: 400 } satisfies FontSpec,
   emptyBody: 12,
   /** Kolonnen med PK/FK foran navnet. */
   keyColumn: 42,
@@ -49,6 +53,8 @@ export const ENTITY_STYLE = {
 export interface EntityNodeData {
   readonly name: string;
   readonly attributes: readonly Attribute[];
+  /** Indekserne som tekst (`UQ Navn (A, B) WHERE …`), vist under attributterne. */
+  readonly indexes: readonly string[];
   /** Bredden af navnekolonnen (typer står til højre for den). */
   readonly nameColumn: number;
 }
@@ -80,14 +86,18 @@ export function measureEntity(
   const body =
     ENTITY_STYLE.keyColumn + nameColumn + (typeColumn > 0 ? ENTITY_STYLE.gap + typeColumn : 0);
   const header = Math.ceil(measure(node.text || ' ', ENTITY_STYLE.name));
+  const indexes = indexesOf(node).map(formatIndex);
+  const indexWidth = Math.ceil(Math.max(0, ...indexes.map((i) => measure(i, ENTITY_STYLE.index))));
   const width = Math.max(
     ENTITY_STYLE.minWidth,
-    Math.max(body, header) + 2 * ENTITY_STYLE.paddingX + 2,
+    Math.max(body, header, indexWidth) + 2 * ENTITY_STYLE.paddingX + 2,
   );
   const rows = attributes.length;
   const height =
-    ENTITY_STYLE.headerHeight + (rows > 0 ? rows * ENTITY_STYLE.row + 8 : ENTITY_STYLE.emptyBody);
-  return { width, height, data: { name: node.text, attributes, nameColumn } };
+    ENTITY_STYLE.headerHeight +
+    (rows > 0 ? rows * ENTITY_STYLE.row + 8 : ENTITY_STYLE.emptyBody) +
+    (indexes.length > 0 ? indexes.length * ENTITY_STYLE.indexRow + 8 : 0);
+  return { width, height, data: { name: node.text, attributes, indexes, nameColumn } };
 }
 
 export function cardinalitiesOf(edge: DiagramEdge): { source: Cardinality; target: Cardinality } {

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ImportResult } from '@schemawerk/core';
 import type { Attribute } from './entity';
+import { parseIndexLine, type EntityIndex } from './indexes';
 import { t } from './messages';
 import { linkForeignKeysByName, modelToDocument, type ModelRelation } from './model';
 import { cardinalityFromToken, RELATION_LINE, unquote } from './notation';
@@ -8,6 +9,7 @@ import { cardinalityFromToken, RELATION_LINE, unquote } from './notation';
 interface BuildingEntity {
   readonly name: string;
   readonly attributes: Attribute[];
+  readonly indexes: EntityIndex[];
 }
 
 /**
@@ -28,7 +30,7 @@ export class ModelBuilder {
   entity(raw: string): BuildingEntity {
     const name = this.resolve(raw);
     const key = name.toLowerCase();
-    const found = this.entities.get(key) ?? { name, attributes: [] };
+    const found = this.entities.get(key) ?? { name, attributes: [], indexes: [] };
     this.entities.set(key, found);
     return found;
   }
@@ -55,6 +57,11 @@ export class ModelBuilder {
   blockLine(line: string, index: number, read: (line: string) => Attribute | null): void {
     if (line === '}') {
       this.open = null;
+      return;
+    }
+    const parsedIndex = parseIndexLine(line);
+    if (parsedIndex) {
+      this.open?.indexes.push(parsedIndex);
       return;
     }
     const attribute = read(line);

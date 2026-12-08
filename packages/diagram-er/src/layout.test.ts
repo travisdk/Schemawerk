@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import type { DiagramDocument, JsonValue } from '@schemawerk/core';
 import { describe, expect, it } from 'vitest';
 import { rectsOverlap } from '@schemawerk/uml-common';
 import { arrangeEr } from './arrange';
@@ -46,6 +47,39 @@ describe('layout', () => {
       expect(svg).toContain('VARCHAR(255)');
       expect(svg.match(/data-node=/g)).toHaveLength(3);
     }
+  });
+
+  it('indekser får egne linjer under attributterne, i diagrammet og i SVG', () => {
+    const doc = shopDoc();
+    const plain = layoutErDiagram(doc).nodes.get('o');
+    const indexes: JsonValue = [
+      { columns: ['customer_id', 'id'], unique: true, filter: 'id > 0', name: 'ux' },
+      { columns: ['id'] },
+    ];
+    const withIndexes: DiagramDocument = {
+      ...doc,
+      nodes: doc.nodes.map((n) =>
+        n.id === 'o'
+          ? {
+              ...n,
+              data: {
+                ...n.data,
+                indexes,
+              },
+            }
+          : n,
+      ),
+    };
+    const layout = layoutErDiagram(withIndexes);
+    const node = layout.nodes.get('o');
+    expect(node?.height).toBe((plain?.height ?? 0) + 2 * 20 + 8);
+    expect(entityNodeData(node ?? never()).indexes).toEqual([
+      'UQ ux (customer_id, id) WHERE id > 0',
+      'IX (id)',
+    ]);
+    const svg = renderErSvg(withIndexes, layout, { theme: 'light' });
+    expect(svg).toContain('UQ ux (customer_id, id) WHERE id &gt; 0');
+    expect(svg).toContain('IX (id)');
   });
 });
 
