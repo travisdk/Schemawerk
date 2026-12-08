@@ -41,6 +41,8 @@ export interface CodeMember {
   readonly tags: readonly string[];
   /** Startværdien som skrevet (fx `new List<Item>()`). */
   readonly initializer: string | null;
+  /** Har en property `set` eller `init`? (EF Core finder kun skrivbare properties af sig selv.) */
+  readonly writable: boolean;
 }
 
 export interface EnumValue {
@@ -69,6 +71,10 @@ export interface CodeType {
   readonly tags: readonly string[];
   /** Konfiguration i OnModelCreating, hvis typen er en DbContext. */
   readonly fluent: readonly FluentChain[];
+  /** `BuildModel` i en `ModelSnapshot` fra EF Core-migrationer: den færdigberegnede model. */
+  readonly snapshot: readonly FluentChain[];
+  /** Filen slår nullable reference types til (`#nullable enable` før den første type). */
+  readonly nullableEnabled: boolean;
 }
 
 /** Et kald i en EF Core-kæde: `HasOne(o => o.Customer)` bliver navn + argumenter. */
@@ -80,7 +86,12 @@ export interface FluentCall {
 }
 
 export type FluentArg =
-  | { readonly kind: 'members'; readonly names: readonly string[] }
+  | {
+      readonly kind: 'members';
+      readonly names: readonly string[];
+      /** Kæderne i en lambda der konfigurerer en indlejret builder (`a => { a.Property(…); }`). */
+      readonly body: readonly FluentChain[];
+    }
   | { readonly kind: 'string'; readonly value: string }
   | { readonly kind: 'number'; readonly value: number }
   | { readonly kind: 'bool'; readonly value: boolean }
@@ -111,6 +122,7 @@ export const emptyMember = (kind: MemberKind, name: string): CodeMember => ({
   attributes: [],
   tags: [],
   initializer: null,
+  writable: true,
 });
 
 export const isPrivate = (v: Visibility) => v === 'private' || v === 'private protected';

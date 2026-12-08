@@ -41,7 +41,18 @@ export interface ModelRelation {
   readonly identifying: boolean;
   readonly label: string;
   readonly foreignKey: ModelForeignKey | null;
+  /** Sletteadfærd (EF Core `DeleteBehavior`: `Cascade`, `Restrict`, `SetNull` …), hvis den er angivet. */
+  readonly onDelete?: string;
 }
+
+/** Sletteadfærden EF Core vælger selv: kaskade for påkrævede relationer, ellers `ClientSetNull`. */
+const defaultOnDelete = (r: Pick<ModelRelation, 'targetCardinality'>) =>
+  r.targetCardinality === 'one' ? 'Cascade' : 'ClientSetNull';
+
+/** Teksten på relationen: navnet, ellers en sletteadfærd der afviger fra standarden. */
+const shownLabel = (r: ModelRelation) =>
+  r.label || (r.onDelete && r.onDelete !== defaultOnDelete(r) ? `on delete ${r.onDelete}` : '');
+const ON_DELETE_LABEL = /^on delete (\w+)$/;
 
 export interface ErModel {
   readonly title: string;
@@ -69,8 +80,9 @@ export function documentToModel(doc: DiagramDocument): ErModel {
       sourceCardinality: sc,
       targetCardinality: tc,
       identifying: edge.type === IDENTIFYING,
-      label: typeof edge.data.label === 'string' ? edge.data.label : '',
+      label: nameOf(edge.data.label),
       foreignKey: foreignKeyOf(edge.id, source, target),
+      ...(typeof edge.data.onDelete === 'string' ? { onDelete: edge.data.onDelete } : {}),
     });
   }
   return {
@@ -79,6 +91,10 @@ export function documentToModel(doc: DiagramDocument): ErModel {
     relations,
   };
 }
+
+/** Relationens navn; den viste sletteadfærd (`on delete cascade`) er ikke et navn. */
+const nameOf = (label: unknown) =>
+  typeof label === 'string' && !ON_DELETE_LABEL.test(label) ? label : '';
 
 function foreignKeyOf(
   edgeId: string,
@@ -163,7 +179,8 @@ export function modelToDocument(input: ErModel): DiagramDocument {
     const data = {
       sourceCardinality: r.sourceCardinality,
       targetCardinality: r.targetCardinality,
-      ...(r.label ? { label: r.label } : {}),
+      ...(shownLabel(r) ? { label: shownLabel(r) } : {}),
+      ...(r.onDelete ? { onDelete: r.onDelete } : {}),
     };
     const type = r.identifying ? IDENTIFYING : NON_IDENTIFYING;
     return [{ id: edgeIds[i] ?? createId('e'), type, source, target, data }];

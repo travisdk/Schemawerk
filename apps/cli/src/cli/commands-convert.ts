@@ -26,15 +26,24 @@ const CODE_FORMATS = ['csharp', 'typescript', 'code'] as const;
 async function importFromCode(
   format: (typeof CODE_FORMATS)[number],
   input: string,
-  values: { out: string; private?: boolean | undefined; diagram?: string | undefined },
+  values: {
+    out: string;
+    private?: boolean | undefined;
+    diagram?: string | undefined;
+    'ef-source'?: string | undefined;
+  },
   io: Io,
 ): Promise<number> {
   if (values.diagram !== undefined && values.diagram !== 'class' && values.diagram !== 'er')
     throw new UserError('--diagram must be "class" or "er".');
+  const source = values['ef-source'];
+  if (source !== undefined && source !== 'context' && source !== 'snapshot')
+    throw new UserError('--ef-source must be "context" or "snapshot".');
   const { document, warnings } = await importCode(readSourceFiles(input), {
     languages: format === 'code' ? ['csharp', 'typescript'] : [format],
     includePrivate: values.private === true,
     target: values.diagram === 'er' ? 'er' : 'class',
+    ...(source ? { efSource: source } : {}),
   });
   writeDocumentFile(values.out, document);
   for (const w of warnings) io.err(line(`warning: ${w}`));
@@ -74,7 +83,7 @@ const importCommand: Command = {
   usage:
     'schemawerk import <format> <input|-> --out <file.swerk>\n  formats: ' +
     [...listImporters().map((i) => i.id), ...CODE_FORMATS].join(', ') +
-    '\n  code (csharp, typescript, code): <input> is a file or folder; options --private (include private\n  members) and --diagram class|er (er: EF Core model from a DbContext)',
+    '\n  code (csharp, typescript, code): <input> is a file or folder; options --private (include private\n  members) and --diagram class|er (er: EF Core model from a DbContext);\n  --ef-source context|snapshot (er: read the DbContext and entity classes, or the ModelSnapshot from the migrations)',
   async run(args, io) {
     const { positionals, values } = parse(
       args,
@@ -82,6 +91,7 @@ const importCommand: Command = {
         out: { type: 'string' },
         private: { type: 'boolean' },
         diagram: { type: 'string' },
+        'ef-source': { type: 'string' },
         sheet: { type: 'string' },
       },
       2,

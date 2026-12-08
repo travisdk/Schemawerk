@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CodeImportAnalysis, CodeImportService, CodeLanguage } from '@schemawerk/core';
+import { CodeEfSource } from './CodeEfSource';
 import { t } from './messages';
 
 /** Brugerens valg i kodeimport-dialogen. */
@@ -8,6 +9,8 @@ export interface CodeChoice {
   readonly languages: ReadonlySet<CodeLanguage>;
   readonly includePrivate: boolean;
   readonly target: 'class' | 'er';
+  /** ER-diagram: DbContext og entitetsklasser, eller ModelSnapshot fra migrationerne. */
+  readonly efSource: 'context' | 'snapshot';
 }
 
 interface Props {
@@ -104,6 +107,12 @@ export function CodeImportOptions({
           />
           {t('code.erDiagram')}
         </label>
+        {canEr && choice.target === 'er' && analysis.hasModelSnapshot && (
+          <CodeEfSource
+            value={choice.efSource}
+            onChange={(efSource) => onChange({ ...choice, efSource })}
+          />
+        )}
       </fieldset>
     </div>
   );

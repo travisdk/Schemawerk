@@ -219,6 +219,8 @@ function declare(node: SyntaxNode, kind: TypeKind, exported: boolean, ctx: Conte
     attributes: [],
     tags: umlTags(leadingComments(node.parent?.type === 'export_statement' ? node.parent : node)),
     fluent: [],
+    snapshot: [],
+    nullableEnabled: false,
   };
 }
 

@@ -157,6 +157,11 @@ export const en = {
   'code.diagram': 'Diagram',
   'code.classDiagram': 'Class diagram',
   'code.erDiagram': 'ER diagram (EF Core, C# with a DbContext)',
+  'code.efSource': 'Source of the EF Core model',
+  'code.efSourceHint':
+    'The files include a ModelSnapshot from the migrations. It holds the model EF Core has already computed.',
+  'code.efContext': 'DbContext and entity classes',
+  'code.efSnapshot': 'ModelSnapshot (migrations)',
   'code.warningsIntro':
     'The diagram was created. {count} thing(s) could not be read or were skipped:',
   'code.close': 'Close',

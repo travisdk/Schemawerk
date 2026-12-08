@@ -29,12 +29,19 @@ export interface CodeImportOptions {
   readonly includePrivate: boolean;
   /** Klassediagram, eller ER-diagram af EF Core-modellen (kun C# med en DbContext). */
   readonly target: CodeImportTarget;
+  /**
+   * ER-diagram: `context` læser DbContext og entitetsklasserne (standard); `snapshot` læser EF Cores
+   * `ModelSnapshot` fra migrationerne, som er den færdigberegnede model.
+   */
+  readonly efSource?: 'context' | 'snapshot';
 }
 
 /** Hvad en samling filer indeholder, så dialogen kan tilbyde de rigtige valg. */
 export interface CodeImportAnalysis {
   readonly files: Readonly<Record<CodeLanguage, number>>;
   readonly hasDbContext: boolean;
+  /** Der er en `ModelSnapshot` (EF Core-migrationer) i filerne. */
+  readonly hasModelSnapshot: boolean;
 }
 
 export interface CodeImportService {

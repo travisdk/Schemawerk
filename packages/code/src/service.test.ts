@@ -83,13 +83,17 @@ describe('kodeimport: EF Core til ER-diagram', () => {
   it('bygger et gyldigt ER-diagram med relationer', async () => {
     const files = fixture('efcore');
     const analysis = await service.analyze(files);
-    expect(analysis).toMatchObject({ hasDbContext: true, files: { csharp: 2 } });
+    expect(analysis).toMatchObject({
+      hasDbContext: true,
+      hasModelSnapshot: false,
+      files: { csharp: 2 },
+    });
     const { document, warnings } = await service.import(files, { ...base, target: 'er' });
     valid(document);
     expect(document.diagramType).toBe('er');
     expect(document.nodes).toHaveLength(5);
     expect(document.edges).toHaveLength(4);
-    expect(warnings.some((w) => w.includes('HasData'))).toBe(true);
+    expect(warnings).toEqual([]);
   });
 
   it('uden DbContext giver ER-valget en fejl, og analysen siger det', async () => {

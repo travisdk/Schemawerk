@@ -7,6 +7,7 @@ import { createCodeImportService } from './service';
 import { fixture, nodeWasm } from './test-utils';
 import { fromSql } from '@schemawerk/diagram-er';
 import { sampleClasses } from './test-sample';
+import { MODELS as EF_MODELS } from './efcore-models';
 import {
   CSPROJ,
   cachedEfCoreVersion,
@@ -115,6 +116,38 @@ describe('compile: TypeScript bygget klassediagram', () => {
     }
   });
 });
+
+describe.skipIf(!DOTNET)(
+  'compile: EF Core-modellerne (arv, owned, relationer, konverteringer)',
+  () => {
+    it('genereret kode for alle konstruktioner bygger uden fejl', async () => {
+      if (!EF) return;
+      const root = tempProject();
+      try {
+        let n = 0;
+        for (const source of Object.values(EF_MODELS)) {
+          const doc = (
+            await importer.import([{ path: 'Model.cs', text: source }], {
+              languages: ['csharp'],
+              includePrivate: true,
+              target: 'er',
+            })
+          ).document;
+          const { files } = gen('er', 'csharp-efcore').generate(doc, { namespace: `Model${++n}` });
+          writeFiles(
+            root,
+            files.map((f) => ({ ...f, path: `Model${n}/${f.path}` })),
+          );
+        }
+        writeFileSync(`${root}/Generated.csproj`, CSPROJ(EF));
+        const result = dotnetBuild(root);
+        expect(result.ok, result.output).toBe(true);
+      } finally {
+        removeProject(root);
+      }
+    });
+  },
+);
 
 describe.skipIf(!DOTNET)('compile: ER med EF Core fra fixture', () => {
   it('EF Core-fixturen (med DbContext) bygger uden fejl', async () => {

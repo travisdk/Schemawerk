@@ -59,6 +59,12 @@ function parameters(list: SyntaxNode | undefined): CodeParam[] {
   });
 }
 
+/** Har en property en `set`- eller `init`-accessor? Udtryks-properties (`=>`) har ingen. */
+const isWritable = (node: SyntaxNode) =>
+  named(firstNamed(node, 'accessor_list') ?? node, 'accessor_declaration').some((a) =>
+    children(a).some((c) => c.type === 'set' || c.type === 'init'),
+  );
+
 const base = (words: readonly string[], fallback: Visibility) => ({
   visibility: visibilityOf(words, fallback),
   isStatic: words.includes('static'),
@@ -88,6 +94,7 @@ export function csharpMembers(body: SyntaxNode, fallback: Visibility): CodeMembe
         ...common,
         type: typeText(field(node, 'type')),
         initializer: initializer ? initializer.text.replace(/^=>\s*/, '') : null,
+        writable: isWritable(node),
       });
     } else if (node.type === 'field_declaration' || node.type === 'event_field_declaration') {
       const declaration = firstNamed(node, 'variable_declaration');

@@ -28,12 +28,21 @@ function memberNames(lambda: SyntaxNode): string[] {
   return names.filter(Boolean);
 }
 
+/** Kæderne en lambda konfigurerer (`a => { a.X(); }` eller `a => a.X()`); tom for `o => o.Id`. */
+function lambdaChains(lambda: SyntaxNode): FluentChain[] {
+  const body = lambdaBody(lambda);
+  if (body?.type === 'block') return fluentChains(body, null);
+  if (body?.type !== 'invocation_expression') return [];
+  const calls = unwind(body).map((r) => r.call);
+  return calls.length > 0 ? [{ entity: null, calls }] : [];
+}
+
 function parseArg(arg: SyntaxNode): FluentArg {
   const value = arg.namedChildren.at(-1);
   if (!value) return { kind: 'other', text: '' };
   switch (value.type) {
     case 'lambda_expression':
-      return { kind: 'members', names: memberNames(value) };
+      return { kind: 'members', names: memberNames(value), body: lambdaChains(value) };
     case 'string_literal':
     case 'verbatim_string_literal':
       return { kind: 'string', value: unquote(value.text) };
@@ -55,7 +64,11 @@ interface RawCall {
   readonly lambdas: readonly SyntaxNode[];
 }
 
-/** Kaldene i en kæde `a.B().C(x)`, i den rækkefølge de står (tom hvis det ikke er en kæde). */
+/**
+ * Kaldene i en kæde `a.B().C(x)`, i den rækkefølge de står (tom hvis det ikke er en kæde). En udvidelsesmetode
+ * kaldt statisk (`Npgsql…Extensions.UseHiLo(b.Property<int>("Id"), "seq")`, som i en ModelSnapshot) læses som
+ * `b.Property<int>("Id").UseHiLo("seq")`.
+ */
 function unwind(node: SyntaxNode): RawCall[] {
   const calls: RawCall[] = [];
   let current: SyntaxNode | undefined = node;
@@ -71,13 +84,19 @@ function unwind(node: SyntaxNode): RawCall[] {
           'predefined_type',
           'generic_name',
           'qualified_name',
+          'nullable_type',
+          'array_type',
         ).map((n) => n.text)
       : [];
     const name =
       nameNode?.type === 'generic_name'
         ? (nameNode.namedChildren[0]?.text ?? '')
         : (nameNode?.text ?? '');
-    const args = argList ? named(argList, 'argument') : [];
+    const all = argList ? named(argList, 'argument') : [];
+    const receiver = field(target, 'expression');
+    const wraps = receiver?.type === 'identifier' && /^[A-Z]/.test(receiver.text);
+    const inner = wraps ? all[0]?.namedChildren.at(-1) : undefined;
+    const args = inner?.type === 'invocation_expression' ? all.slice(1) : all;
     calls.push({
       call: {
         name,
@@ -86,9 +105,16 @@ function unwind(node: SyntaxNode): RawCall[] {
       },
       lambdas: args.flatMap((a) => named(a, 'lambda_expression')),
     });
-    current = field(target, 'expression') ?? undefined;
+    current = inner?.type === 'invocation_expression' ? inner : (receiver ?? undefined);
   }
   return calls.reverse();
+}
+
+/** Udtrykket i `var x = b.Property<int>("Id")…;` (ModelSnapshot gemmer kæden i en variabel). */
+function initializerOf(statement: SyntaxNode): SyntaxNode | undefined {
+  const declaration = firstNamed(statement, 'variable_declaration');
+  const declarator = declaration ? firstNamed(declaration, 'variable_declarator') : undefined;
+  return declarator ? children(declarator).find((c) => c.previousSibling?.type === '=') : undefined;
 }
 
 /**
@@ -97,17 +123,27 @@ function unwind(node: SyntaxNode): RawCall[] {
  */
 export function fluentChains(body: SyntaxNode, entity: string | null): FluentChain[] {
   const chains: FluentChain[] = [];
-  for (const statement of named(body, 'expression_statement')) {
-    const expression = statement.namedChildren[0];
+  for (const statement of named(body, 'expression_statement', 'local_declaration_statement')) {
+    const expression =
+      statement.type === 'local_declaration_statement'
+        ? initializerOf(statement)
+        : statement.namedChildren[0];
     const raw = expression ? unwind(expression) : [];
     if (raw.length === 0) continue;
     const first = raw[0];
-    if (first?.call.name === 'Entity' && first.call.typeArgs[0]) {
-      const type = first.call.typeArgs[0];
+    const named0 = first?.call.args[0];
+    const entityName =
+      first?.call.name === 'Entity'
+        ? (first.call.typeArgs[0] ?? (named0?.kind === 'string' ? named0.value : undefined))
+        : undefined;
+    if (first && entityName) {
+      const type = entityName;
       chains.push({ entity: type, calls: raw.slice(1).map((r) => r.call) });
       for (const lambda of first.lambdas) {
         const inner = lambdaBody(lambda);
         if (inner?.type === 'block') chains.push(...fluentChains(inner, type));
+        else if (inner?.type === 'invocation_expression')
+          chains.push({ entity: type, calls: unwind(inner).map((r) => r.call) });
       }
     } else {
       chains.push({ entity, calls: raw.map((r) => r.call) });

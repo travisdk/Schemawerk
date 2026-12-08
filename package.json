@@ -38,7 +38,8 @@
     "size:report": "node scripts/size-report.mjs",
     "size:check": "node scripts/size-baseline.mjs",
     "size:baseline": "node scripts/size-baseline.mjs --update",
-    "bench": "node scripts/bench.mjs"
+    "bench": "node scripts/bench.mjs",
+    "fetch:samples": "node scripts/fetch-samples.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
