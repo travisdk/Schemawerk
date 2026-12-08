@@ -220,7 +220,7 @@ function declare(node: SyntaxNode, kind: TypeKind, exported: boolean, ctx: Conte
     tags: umlTags(leadingComments(node.parent?.type === 'export_statement' ? node.parent : node)),
     fluent: [],
     snapshot: [],
-    nullableEnabled: false,
+    nullableContext: null,
   };
 }
 

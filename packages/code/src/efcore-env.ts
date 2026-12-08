@@ -10,8 +10,8 @@ export interface Env {
   readonly enums: ReadonlyMap<string, string>;
   /** Enums og structs: typer der aldrig er null uden `?`. */
   readonly values: ReadonlySet<string>;
-  /** Er nullable reference types slået til? Afgør om `string` uden `?` er påkrævet. */
-  readonly nullable: boolean;
+  /** Er nullable reference types slået til for typen? Afgør om `string` uden `?` er påkrævet. */
+  readonly nullable: (type: CodeType) => boolean;
   readonly warn: (s: string) => void;
 }
 

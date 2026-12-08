@@ -100,7 +100,7 @@ describe('SQL-import', () => {
       CREATE VIEW v AS SELECT 1;
       ALTER TABLE a ADD COLUMN x INT;`);
     expect(document.nodes.map((n) => n.text)).toEqual(['a']);
-    expect(warnings).toHaveLength(6);
+    expect(warnings).toHaveLength(5);
   });
 
   it('er robust over for halvfærdig og ugyldig SQL', () => {

@@ -1,5 +1,10 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { emptyAttribute, type Attribute, type ModelRelation } from '@schemawerk/diagram-er';
+import {
+  emptyAttribute,
+  type Attribute,
+  type EntityIndex,
+  type ModelRelation,
+} from '@schemawerk/diagram-er';
 import { isDbContext } from './efcore-types';
 import type { Env } from './efcore-env';
 import type { CodeType } from './model';
@@ -129,3 +134,9 @@ export function identityJoinTables(key: string) {
   ];
   return { tables, relations };
 }
+
+/** Identitetens egne indekser: `EmailIndex` er ikke unik; de unikke (`UserNameIndex`, `RoleNameIndex`) er UQ på kolonnen. */
+export const identityIndexes = (table: string): EntityIndex[] =>
+  table === 'AspNetUsers'
+    ? [{ name: 'EmailIndex', columns: ['NormalizedEmail'], unique: false, filter: null }]
+    : [];

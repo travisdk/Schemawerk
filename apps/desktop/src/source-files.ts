@@ -28,6 +28,48 @@ async function walk(
   }
 }
 
+const ANCESTOR_FILES = [
+  'Directory.Build.props',
+  'Directory.Build.targets',
+  'Directory.Packages.props',
+];
+const MAX_LEVELS = 8;
+
+const parentOf = (path: string) => path.replace(/[\\/][^\\/]*[\\/]?$/, '');
+
+/**
+ * Projektfilerne i mapperne ovenfor den valgte (`Directory.Build.props` m.fl. og den nærmeste `.csproj`, hvis
+ * den valgte mappe ingen har), med stier som `../Directory.Build.props`. Mapper programmet ikke må læse
+ * (udenfor den valgte mappes adgang) springes over.
+ */
+async function ancestorProjectFiles(
+  dir: string,
+  hasProject: boolean,
+  out: { path: string; text: string }[],
+): Promise<void> {
+  let needProject = !hasProject;
+  let current = parentOf(dir);
+  for (let level = 0; level < MAX_LEVELS && current !== '' && current !== dir; level++) {
+    try {
+      const sep = separator(current);
+      const prefix = level === 0 ? '' : `${'../'.repeat(level - 1)}..`;
+      const names = (await readDir(current)).filter((e) => !e.isDirectory).map((e) => e.name);
+      const wanted = names.filter(
+        (n) => ANCESTOR_FILES.includes(n) || (needProject && n.toLowerCase().endsWith('.csproj')),
+      );
+      if (wanted.some((n) => n.toLowerCase().endsWith('.csproj'))) needProject = false;
+      for (const name of wanted)
+        out.push({
+          path: prefix ? `${prefix}/${name}` : name,
+          text: await readTextFile(`${current}${sep}${name}`),
+        });
+    } catch {
+      return;
+    }
+    current = parentOf(current);
+  }
+}
+
 /** Vælg en mappe (rekursivt) eller flere filer i den native dialog. */
 export async function pickSourceFiles(request: SourceFilesRequest): Promise<SourceFileSet | null> {
   const wanted = new Set(request.extensions.map((e) => e.toLowerCase()));
@@ -36,6 +78,12 @@ export async function pickSourceFiles(request: SourceFilesRequest): Promise<Sour
     const dir = await open({ directory: true, multiple: false });
     if (typeof dir !== 'string') return null;
     await walk(dir, baseName(dir), wanted, files);
+    if (files.some((f) => f.path.endsWith('.cs')))
+      await ancestorProjectFiles(
+        dir,
+        files.some((f) => f.path.toLowerCase().endsWith('.csproj')),
+        files,
+      );
   } else {
     const picked = await open({
       multiple: true,

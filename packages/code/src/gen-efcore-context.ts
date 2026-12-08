@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CodeGenerated, GeneratedFile } from '@schemawerk/core';
-import type { Attribute, ErModel } from '@schemawerk/diagram-er';
+import type { Attribute, EntityIndex, ErModel } from '@schemawerk/diagram-er';
 import type { RelPlan } from './gen-efcore-relations';
 import { propName } from './gen-names';
 
@@ -14,6 +14,17 @@ const lambda = (props: readonly string[], v = 'e') =>
   props.length === 1
     ? `${v} => ${v}.${props[0]}`
     : `${v} => new { ${props.map((p) => `${v}.${p}`).join(', ')} }`;
+
+const csString = (s: string) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+
+/** `HasIndex(e => new { e.A, e.B }).IsUnique().HasFilter("…").HasDatabaseName("…")`. */
+function indexLine(cls: string, i: EntityIndex): string {
+  const unique = i.unique ? '.IsUnique()' : '';
+  const filter = i.filter ? `.HasFilter(${csString(i.filter)})` : '';
+  const name = i.name ? `.HasDatabaseName(${csString(i.name)})` : '';
+  const columns = lambda(i.columns.map(propName));
+  return `        modelBuilder.Entity<${cls}>().HasIndex(${columns})${unique}${filter}${name};`;
+}
 
 function relationLine(p: RelPlan): string {
   const dep = `        modelBuilder.Entity<${p.dep}>()`;
@@ -42,6 +53,7 @@ function configure(
     if (!cls) continue;
     const pks = e.attributes.filter((a) => a.pk).map((a) => propName(a.name));
     if (pks.length > 1) out.push(`        modelBuilder.Entity<${cls}>().HasKey(${lambda(pks)});`);
+    for (const i of e.indexes ?? []) out.push(indexLine(cls, i));
     for (const a of e.attributes) {
       const prop = propName(a.name);
       if (a.unique && !a.pk)

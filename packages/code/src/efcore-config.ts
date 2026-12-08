@@ -11,7 +11,6 @@ export interface PropertyConfig {
   precision?: string;
   required?: boolean;
   defaultValue?: string;
-  unique?: boolean;
   /** Medlemmet (lambda) eller typen (`HasConversion<string>()`) en værdikonvertering gemmer som. */
   conversion?: { readonly provider?: string; readonly member?: string };
   /** `HasField`: det felt egenskaben læses og skrives gennem. */
@@ -56,10 +55,20 @@ export interface DiscriminatorConfig {
   type?: string;
 }
 
+/** `HasIndex(…)` og `[Index(…)]`: egenskaberne i rækkefølge, unikhed, filter (`HasFilter`) og navn. */
+export interface IndexConfig {
+  readonly props: string[];
+  unique: boolean;
+  filter: string | null;
+  name: string | null;
+}
+
 export interface EntityConfig {
   table?: string;
   schema?: string;
   view?: boolean;
+  /** `ToTable((string)null)`: ingen tabel (den abstrakte rod i TPC). */
+  noTable?: boolean;
   keys?: string[];
   noKey?: boolean;
   baseType?: string;
@@ -69,6 +78,7 @@ export interface EntityConfig {
   ownerKey?: string[];
   readonly properties: Map<string, PropertyConfig>;
   readonly relations: RelationConfig[];
+  readonly indexes: IndexConfig[];
   readonly ignored: Set<string>;
   readonly owned: OwnedConfig[];
   readonly complex: OwnedConfig[];
@@ -81,6 +91,7 @@ export interface EntityConfig {
 export const emptyConfig = (): EntityConfig => ({
   properties: new Map(),
   relations: [],
+  indexes: [],
   ignored: new Set(),
   owned: [],
   complex: [],
@@ -130,6 +141,7 @@ function mergeJoinConfigs(configs: Map<string, EntityConfig>): void {
       for (const [k, v] of join.config.properties)
         target.properties.set(k, { ...target.properties.get(k), ...v });
       target.relations.push(...join.config.relations);
+      target.indexes.push(...join.config.indexes);
       target.table ??= join.config.table;
       target.keys ??= join.config.keys;
     }

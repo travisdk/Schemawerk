@@ -41,6 +41,23 @@ export function EntityNode(props: DiagramNodeProps) {
           <AttributeRow key={i} attribute={a} index={i} />
         ))}
       </div>
+      {d.indexes.length > 0 && (
+        <div className="er-entity-indexes" data-testid="er-indexes">
+          {d.indexes.map((line, i) => (
+            <div
+              key={i}
+              className="er-index"
+              style={{
+                height: ENTITY_STYLE.indexRow,
+                padding: `0 ${ENTITY_STYLE.paddingX}px`,
+                font: cssFont(ENTITY_STYLE.index),
+              }}
+            >
+              {line}
+            </div>
+          ))}
+        </div>
+      )}
       {editing && (
         <EntityForm
           name={node.text}

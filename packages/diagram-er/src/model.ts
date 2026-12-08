@@ -10,6 +10,7 @@ import {
 } from './constants';
 import { uniqueAttributes } from './names';
 import { attributeJson, attributesOf, type Attribute } from './entity';
+import { indexJson, indexesOf, splitIndexes, type EntityIndex } from './indexes';
 import { cardinalitiesOf } from './layout';
 import { t } from './messages';
 
@@ -23,6 +24,8 @@ import { t } from './messages';
 export interface ModelEntity {
   readonly name: string;
   readonly attributes: readonly Attribute[];
+  /** Indekser ud over de unikke enkeltkolonner (som er attributternes UQ). */
+  readonly indexes?: readonly EntityIndex[];
 }
 
 export interface ModelForeignKey {
@@ -87,7 +90,10 @@ export function documentToModel(doc: DiagramDocument): ErModel {
   }
   return {
     title: doc.metadata.title,
-    entities: entities.map((n) => ({ name: n.text, attributes: attributesOf(n) })),
+    entities: entities.map((n) => {
+      const indexes = indexesOf(n);
+      return { name: n.text, attributes: attributesOf(n), ...(indexes.length ? { indexes } : {}) };
+    }),
     relations,
   };
 }
@@ -154,14 +160,17 @@ function foreignKeyLinks(model: ErModel, edgeIds: readonly string[]): Links {
 
 function entityNode(entity: ModelEntity, id: string, links: Links): DiagramNode {
   const own = links.get(entity.name.toLowerCase());
-  const attributes = uniqueAttributes(entity.attributes).map((a) => {
+  const split = splitIndexes(uniqueAttributes(entity.attributes), entity.indexes ?? []);
+  const attributes = split.attributes.map((a) => {
     const link = own?.get(a.name.toLowerCase());
     const linked = link
       ? { ...a, fk: true, relation: link.relation, references: link.references || null }
       : a;
     return attributeJson(linked);
   });
-  return { id, type: ENTITY_NODE, text: entity.name, data: { x: 0, y: 0, attributes } };
+  const indexes = split.indexes.map(indexJson);
+  const data = { x: 0, y: 0, attributes, ...(indexes.length ? { indexes } : {}) };
+  return { id, type: ENTITY_NODE, text: entity.name, data };
 }
 
 /** Laver dokumentet fra en model: nye id'er, koblede fremmednøgler og en pæn placering. */

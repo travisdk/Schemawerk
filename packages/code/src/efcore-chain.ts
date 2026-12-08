@@ -2,10 +2,12 @@
 import {
   emptyConfig,
   type EntityConfig,
+  type IndexConfig,
   type OwnedConfig,
   type PropertyConfig,
   type RelationConfig,
 } from './efcore-config';
+import { PROVIDER_SILENT, SILENT } from './efcore-silent';
 import type { FluentArg, FluentCall } from './model';
 
 /** Tilstanden mens en kæde læses: hvad de næste kald (`HasMaxLength`, `IsRequired` …) gælder. */
@@ -16,7 +18,7 @@ interface Ctx {
   property: PropertyConfig | null;
   relation: RelationConfig | null;
   navigation: string | null;
-  index: string[] | null;
+  index: IndexConfig | null;
   owner: boolean;
 }
 
@@ -158,20 +160,28 @@ function conversion(ctx: Ctx, call: FluentCall) {
 function toTable(ctx: Ctx, call: FluentCall) {
   const [first, second] = call.args;
   if (first?.kind === 'string') ctx.config.table = first.value;
+  else if (first?.kind === 'other' && /^(\(string\))?null$/.test(first.text))
+    ctx.config.noTable = true;
   if (second?.kind === 'string') ctx.config.schema = second.value;
   if (call.name === 'ToView') ctx.config.view = true;
 }
 
+/** `HasIndex(e => e.A, "navn")` eller `HasIndex("A", "B")`: egenskaberne, og et eventuelt navn. */
 function index(ctx: Ctx, call: FluentCall) {
-  ctx.index = keyNames(call.args);
+  const [first, second] = call.args;
+  ctx.index = {
+    props: keyNames(call.args),
+    unique: false,
+    filter: null,
+    name: first?.kind === 'members' && second?.kind === 'string' ? second.value : null,
+  };
+  ctx.config.indexes.push(ctx.index);
   ctx.property = null;
   ctx.relation = null;
 }
 
 const unique: Handler = (ctx, call) => {
-  const [column] = ctx.index ?? [];
-  if (ctx.index?.length === 1 && column && flag(call.args[0]))
-    property(ctx.config, column).unique = true;
+  if (ctx.index) ctx.index.unique = flag(call.args[0]);
 };
 
 const onProperty =
@@ -181,9 +191,7 @@ const onProperty =
   };
 
 const alternateKey: Handler = (ctx, call) => {
-  const columns = keyNames(call.args);
-  const [column] = columns;
-  if (columns.length === 1 && column) property(ctx.config, column).unique = true;
+  ctx.config.indexes.push({ props: keyNames(call.args), unique: true, filter: null, name: null });
 };
 
 const HANDLERS: Record<string, Handler> = {
@@ -195,6 +203,9 @@ const HANDLERS: Record<string, Handler> = {
   Ignore: (ctx, call) => void ctx.config.ignored.add(memberOrString(call.args[0])),
   HasIndex: index,
   IsUnique: unique,
+  HasFilter: (ctx, call) => void (ctx.index && (ctx.index.filter = argText(call.args[0]) || null)),
+  HasDatabaseName: (ctx, call) =>
+    void (ctx.index && (ctx.index.name = argText(call.args[0]) || null)),
   HasAlternateKey: alternateKey,
   HasMaxLength: onProperty(
     (p, c) => void (c.args[0]?.kind === 'number' && (p.maxLength = c.args[0].value)),
@@ -243,76 +254,6 @@ function relationEnd(ctx: Ctx, call: FluentCall) {
   ctx.relation.end = call.name as 'WithOne' | 'WithMany';
   ctx.relation.inverse = memberOrString(call.args[0]);
 }
-
-/** Kald der hverken ændrer tabeller, kolonner, nøgler eller relationer, eller som ikke kan vises. */
-const SILENT = new Set([
-  'HasConstraintName',
-  'HasDatabaseName',
-  'HasName',
-  'HasFilter',
-  'HasComment',
-  'HasAnnotation',
-  'ValueGeneratedOnAdd',
-  'ValueGeneratedNever',
-  'ValueGeneratedOnAddOrUpdate',
-  'ValueGeneratedOnUpdate',
-  'UseIdentityColumn',
-  'UseHiLo',
-  'UseSequence',
-  'HasValueGenerator',
-  'UseIdentityAlwaysColumn',
-  'UseSerialColumn',
-  'IsConcurrencyToken',
-  'IsRowVersion',
-  'IsUnicode',
-  'IsFixedLength',
-  'HasValue',
-  'IsComplete',
-  'HasQueryFilter',
-  'HasData',
-  'ToSqlQuery',
-  'ToFunction',
-  'ToProcedure',
-  'UsePropertyAccessMode',
-  'AutoInclude',
-  'HasCheckConstraint',
-  'HasTrigger',
-  'IsMemoryOptimized',
-  'IsTemporal',
-  'UseXminAsConcurrencyToken',
-  'HasSentinel',
-  'HasValueGeneratorFactory',
-  'HasConversionPrecision',
-  'IsDescending',
-  'IncludeProperties',
-  'UseCollation',
-  'HasMethod',
-  'HasOperators',
-  'HasStorageParameter',
-  'IsClustered',
-  'IsCreatedConcurrently',
-  'HasFillFactor',
-  'UseAutoIncrement',
-  'HasCharSet',
-  'HasComputedColumnSql',
-  'UseMySqlIdentityColumn',
-  'IsSparse',
-  'ValueGeneratedOnAddOrUpdateAndSet',
-  'HasEnumTypeName',
-  'HasAnnotations',
-  'EnableSensitiveDataLogging',
-  'HasTableOptions',
-  'ExcludeFromMigrations',
-  'IsRequiredNavigation',
-  'HasChangeTrackingStrategy',
-  'HasAfterSaveBehavior',
-  'HasBeforeSaveBehavior',
-  'HasSqlDefaultValue',
-  'IsValueGenerated',
-]);
-
-/** Leverandørspecifikke kald om nøglegenerering (`UseIdentityByDefaultColumn`, `UseHiLo` …). */
-const PROVIDER_SILENT = /^Use(Identity|Serial|HiLo|Sequence|Sqlite|Npgsql|SqlServer)/;
 
 /** Læser en kæde efter `Entity<T>`; ukendte kald der kan påvirke strukturen giver en advarsel. */
 export function applyChain(

@@ -46,6 +46,20 @@
   padding-top: 4px;
 }
 
+.er-entity-indexes {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--uml-border);
+  opacity: 0.8;
+}
+
+.er-index {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
 .er-attribute {
   display: flex;
   align-items: center;

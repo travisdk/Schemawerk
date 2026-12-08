@@ -1,6 +1,11 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CodeLanguage, DiagramDocument, GeneratedFile } from '@schemawerk/core';
-import { documentToModel } from '@schemawerk/diagram-er';
+import {
+  documentToModel,
+  formatIndex,
+  splitIndexes,
+  type EntityIndex,
+} from '@schemawerk/diagram-er';
 import { createCodeImportService } from './service';
 import { nodeWasm } from './test-utils';
 
@@ -54,6 +59,7 @@ export function erSignature(doc: DiagramDocument) {
           unique: a.unique,
           default: a.default,
         })),
+        indexes: (e.indexes ?? []).map(formatIndex).sort(),
       }))
       .sort((a, b) => a.name.localeCompare(b.name)),
     relations: model.relations
@@ -82,4 +88,58 @@ export async function reimport(
     files.map((f) => ({ path: f.path, text: f.text })),
     { languages: [language], includePrivate: true, target },
   );
+}
+
+/**
+ * SQL Server lægger selv `WHERE [Kolonne] IS NOT NULL` på unikke indekser over valgfrie kolonner. Det står i
+ * ModelSnapshot, men kan ikke ses i koden; sammenligningen ser bort fra det og bruger UQ-mærket i stedet.
+ */
+const withoutAutomaticFilter = (i: EntityIndex): EntityIndex =>
+  i.unique && i.columns.length === 1 && i.filter === `[${i.columns[0]}] IS NOT NULL`
+    ? { ...i, filter: null }
+    : i;
+
+/** Det to ER-modeller skal have ens: tabeller, kolonnenavne, nøgler, nullable, indekser og relationer. */
+function structureOf(doc: DiagramDocument) {
+  const m = documentToModel(doc);
+  const tables = Object.fromEntries(
+    m.entities
+      .map((e) => {
+        const split = splitIndexes(e.attributes, (e.indexes ?? []).map(withoutAutomaticFilter));
+        const columns = split.attributes.map(
+          (x) =>
+            `${x.name.toLowerCase()}${x.pk ? '*' : ''}${x.nullable ? '?' : ''}${x.unique ? '!' : ''}`,
+        );
+        const indexes = split.indexes.map(
+          (i) =>
+            `${i.unique ? 'UQ' : 'IX'}(${i.columns.join(',')})${i.filter ? ` ${i.filter}` : ''}`,
+        );
+        return [
+          e.name.toLowerCase(),
+          { columns: columns.sort(), indexes: indexes.sort() },
+        ] as const;
+      })
+      .sort(([x], [y]) => x.localeCompare(y)),
+  );
+  const relations = m.relations
+    .map(
+      (r) => `${r.source}->${r.target}(${r.foreignKey?.columns.join(',')}) ${r.targetCardinality}`,
+    )
+    .sort();
+  return { tables, relations };
+}
+
+/** Forskelle mellem to dokumenter (typenavne, kolonnernes rækkefølge og standard-OnDelete ignoreres). */
+export function sameStructure(a: DiagramDocument, b: DiagramDocument): string[] {
+  const [x, y] = [structureOf(a), structureOf(b)];
+  const out: string[] = [];
+  const names = new Set([...Object.keys(x.tables), ...Object.keys(y.tables)]);
+  for (const name of [...names].sort()) {
+    const [l, r] = [x.tables[name], y.tables[name]];
+    if (JSON.stringify(l) !== JSON.stringify(r))
+      out.push(`${name}: ${JSON.stringify(l)} != ${JSON.stringify(r)}`);
+  }
+  if (JSON.stringify(x.relations) !== JSON.stringify(y.relations))
+    out.push(`relations: ${x.relations} != ${y.relations}`);
+  return out;
 }

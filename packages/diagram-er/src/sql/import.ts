@@ -5,6 +5,7 @@ import { emptyAttribute, type Attribute } from '../entity';
 import { t } from '../messages';
 import { modelToDocument, type ModelRelation } from '../model';
 import { DIALECT_NAMES, detectDialect } from './dialect';
+import { isCreateIndex, parseCreateIndex } from './index-parse';
 import { isWord, lex, type Token } from './lexer';
 import {
   applyTableConstraint,
@@ -12,13 +13,14 @@ import {
   parseColumn,
   qualifiedName,
   splitTopLevel,
+  type IndexDef,
   type TableDef,
 } from './parse';
 
 /**
- * Læser SQL DDL: CREATE TABLE og ALTER TABLE … ADD [CONSTRAINT …]
- * PRIMARY KEY/UNIQUE/FOREIGN KEY. Alt andet (INSERT, CREATE INDEX,
- * kommentarer, GO …) springes over med en advarsel. Dialekten genkendes ud
+ * Læser SQL DDL: CREATE TABLE, ALTER TABLE … ADD [CONSTRAINT …]
+ * PRIMARY KEY/UNIQUE/FOREIGN KEY (med ON DELETE) og CREATE [UNIQUE] INDEX (med WHERE). Alt andet
+ * (INSERT, kommentarer, GO …) springes over med en advarsel. Dialekten genkendes ud
  * fra kendetegn og står i titlen; parseren læser alle tre dialekters
  * citering ("x", [x], `x`).
  */
@@ -42,6 +44,7 @@ function createTable(
     primaryKey: [],
     uniques: [],
     foreignKeys: [],
+    indexes: [],
   };
   for (const part of splitTopLevel(body.inner)) {
     if (part.length === 0) continue;
@@ -58,6 +61,28 @@ function alterTable(tables: Map<string, TableDef>, tokens: readonly Token[]): bo
   if (!target || !isWord(tokens[target.next], 'ADD')) return false;
   const table = tables.get(lower(target.name));
   return table ? applyTableConstraint(table, tokens.slice(target.next + 1)) : false;
+}
+
+function createIndex(
+  source: string,
+  tokens: readonly Token[],
+  tables: Map<string, TableDef>,
+  warnings: string[],
+): void {
+  const parsed = parseCreateIndex(source, tokens);
+  const table = parsed && tables.get(lower(parsed.table));
+  if (!parsed) warnings.push(t('import.sqlBadStatement', { start: snippet(tokens) }));
+  else if (!table) warnings.push(t('import.sqlIndexUnknownTable', { table: parsed.table }));
+  else if (!parsed.index) warnings.push(t('import.sqlIndexExpression', { table: parsed.table }));
+  else table.indexes.push(parsed.index);
+}
+
+/** Indekserne i en tabel: CREATE INDEX og unikke begrænsninger over flere kolonner. */
+function indexesOf(table: TableDef): IndexDef[] {
+  const composite = table.uniques
+    .filter((u) => u.length > 1)
+    .map((columns) => ({ name: null, columns, unique: true, filter: null }));
+  return [...composite, ...table.indexes];
 }
 
 function attributesOf(table: TableDef): Attribute[] {
@@ -110,6 +135,7 @@ function relationOf(
     targetCardinality: parent,
     identifying: own.length > 0 && own.every((a) => a.pk),
     label: '',
+    ...(fk.onDelete ? { onDelete: fk.onDelete } : {}),
     foreignKey: { side: 'source', columns: fk.columns, references: fk.references },
   };
 }
@@ -131,6 +157,8 @@ export function fromSql(text: string): ImportResult {
       else tables.set(lower(table.name), table);
     } else if (head === 'ALTER TABLE' && alterTable(tables, tokens)) {
       continue;
+    } else if (isCreateIndex(tokens)) {
+      createIndex(text, tokens, tables, warnings);
     } else warnings.push(t('import.sqlIgnored', { start: snippet(tokens) }));
   }
   if (comments > 0) warnings.push(t('import.sqlComments', { count: comments }));
@@ -139,6 +167,7 @@ export function fromSql(text: string): ImportResult {
   const entities = [...tables.values()].map((table) => ({
     name: table.name,
     attributes: attributesOf(table),
+    indexes: indexesOf(table),
   }));
   const relations = [...tables.values()].flatMap((table, i) => {
     const attributes = entities[i]?.attributes ?? [];
@@ -148,6 +177,10 @@ export function fromSql(text: string): ImportResult {
       return [];
     });
   });
+  const updates = [...tables.values()]
+    .flatMap((table) => table.foreignKeys)
+    .filter((f) => f.onUpdate);
+  if (updates.length > 0) warnings.push(t('import.sqlOnUpdate', { count: updates.length }));
   const dialect = detectDialect(text);
   const title = dialect ? `${t('sql.title')} (${DIALECT_NAMES[dialect]})` : t('sql.title');
   return { document: modelToDocument({ title, entities, relations }), warnings };

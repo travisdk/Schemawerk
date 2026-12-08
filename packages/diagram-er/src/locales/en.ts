@@ -59,6 +59,11 @@ export const en = {
   'import.sqlComments': '{count} SQL comment(s) ignored',
   'import.sqlBatches': '{count} GO separator(s) ignored',
   'import.sqlUnknownTable': 'Foreign key to unknown table {table} ignored',
+  'import.sqlIndexUnknownTable': 'Index on unknown table {table} ignored',
+  'import.sqlIndexExpression':
+    'Index on {table} uses an expression instead of columns and was ignored',
+  'import.sqlOnUpdate':
+    'ON UPDATE actions on {count} foreign key(s) are not supported and were skipped',
   'import.sqlNoTables': 'No CREATE TABLE statements found',
   'sql.title': 'Database',
   'validation.unknownElementType': 'Unknown element type "{type}"',

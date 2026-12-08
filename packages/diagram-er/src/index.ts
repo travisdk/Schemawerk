@@ -17,6 +17,7 @@ export {
   type ModelRelation,
 } from './model';
 export { attributesOf } from './entity';
+export { formatIndex, indexesOf, splitIndexes, type EntityIndex } from './indexes';
 export { CARDINALITIES as CARDINALITY_LIST } from './constants';
 export { createErType } from './type';
 export { fromMermaidEr, toMermaidEr } from './mermaid';

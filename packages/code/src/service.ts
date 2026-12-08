@@ -12,7 +12,9 @@ import { modelToDocument } from '@schemawerk/diagram-er';
 import { buildClassDiagram } from './class-diagram';
 import { parseCSharp } from './csharp';
 import { buildEfModel, createEnv, hasDbContext } from './efcore';
+import { nullableResolver } from './efcore-nullable';
 import { buildSnapshotModel, hasModelSnapshot } from './efcore-snapshot';
+import { PROJECT_EXTENSIONS, readProjectNullable } from './msbuild';
 import type { CodeModel, CodeType } from './model';
 import { parseTypeScript } from './typescript';
 import { createCodeParser, type CodeParser, type WasmLoader } from './wasm';
@@ -65,6 +67,44 @@ const titleOf = (files: readonly SourceFile[]) => {
   return first && !first.includes('.') ? first : 'Imported code';
 };
 
+const SNAPSHOT_DEFAULT =
+  'The files contain a ModelSnapshot, the most precise source, so it was read instead of the DbContext. Choose the DbContext to read that instead.';
+const NULLABLE_GUESSED =
+  'No project file (.csproj) was found for the selected files, so nullable reference types were guessed from the code. Include the project file (or the folder with it) to read the Nullable setting from it.';
+
+/** ER-diagram af EF Core-modellen: ModelSnapshot er forvalgt, når filerne har en. */
+function importEf(
+  model: CodeModel,
+  files: readonly SourceFile[],
+  options: CodeImportOptions,
+  title: string,
+): ImportResult {
+  const warnings: string[] = [...model.warnings];
+  const snapshots = hasModelSnapshot(model.types);
+  const source = options.efSource ?? (snapshots ? 'snapshot' : 'context');
+  if (options.efSource === undefined && snapshots && hasDbContext(model.types))
+    warnings.push(SNAPSHOT_DEFAULT);
+  const nullable = nullableResolver(
+    model.types,
+    readProjectNullable(files, (w) => warnings.push(w)),
+  );
+  const ef =
+    source === 'snapshot'
+      ? buildSnapshotModel(
+          model.types,
+          createEnv(model.types, (w) => warnings.push(w), nullable),
+          title,
+        )
+      : buildEfModel(model.types, title, nullable);
+  if (!ef && source === 'snapshot')
+    throw new Error('No ModelSnapshot was found in the selected files.');
+  if (!ef)
+    throw new Error('No class derived from DbContext was found, so there is no EF Core model.');
+  warnings.push(...ef.warnings);
+  if (nullable.guessed()) warnings.push(NULLABLE_GUESSED);
+  return { document: modelToDocument(ef.model), warnings };
+}
+
 /** Kodeimport med web-tree-sitter; `load` leverer wasm-filerne fra værtens build. */
 export function createCodeImportService(load: WasmLoader): CodeImportService {
   let parser: Promise<CodeParser> | null = null;
@@ -72,6 +112,7 @@ export function createCodeImportService(load: WasmLoader): CodeImportService {
   const all = LANGUAGES.map((l) => l.id);
   return {
     languages: LANGUAGES,
+    projectExtensions: PROJECT_EXTENSIONS,
     async analyze(files): Promise<CodeImportAnalysis> {
       const model = readModel(await getParser(), files, all);
       return {
@@ -85,28 +126,7 @@ export function createCodeImportService(load: WasmLoader): CodeImportService {
       if (model.types.length === 0)
         throw new Error('No classes, interfaces or enums were found in the selected files.');
       const title = titleOf(files);
-      if (options.target === 'er') {
-        const warnings: string[] = [];
-        const snapshot =
-          options.efSource === 'snapshot'
-            ? buildSnapshotModel(
-                model.types,
-                createEnv(model.types, (w) => warnings.push(w)),
-                title,
-              )
-            : null;
-        if (options.efSource === 'snapshot' && !snapshot)
-          throw new Error('No ModelSnapshot was found in the selected files.');
-        const ef = snapshot ?? buildEfModel(model.types, title);
-        if (!ef)
-          throw new Error(
-            'No class derived from DbContext was found, so there is no EF Core model.',
-          );
-        return {
-          document: modelToDocument(ef.model),
-          warnings: [...model.warnings, ...ef.warnings],
-        };
-      }
+      if (options.target === 'er') return importEf(model, files, options, title);
       const diagram = buildClassDiagram(model.types, {
         includePrivate: options.includePrivate,
         title,

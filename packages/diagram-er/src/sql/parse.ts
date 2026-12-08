@@ -15,6 +15,10 @@ export interface ForeignKeyDef {
   readonly columns: string[];
   readonly table: string;
   readonly references: string[];
+  /** Sletteadfærd som EF Core-navn (`Cascade`, `SetNull` …), eller null uden `ON DELETE`. */
+  readonly onDelete: string | null;
+  /** Der stod en `ON UPDATE` med en anden handling end NO ACTION (modellen kender den ikke). */
+  readonly onUpdate: boolean;
 }
 
 export interface TableDef {
@@ -23,6 +27,15 @@ export interface TableDef {
   primaryKey: string[];
   readonly uniques: string[][];
   readonly foreignKeys: ForeignKeyDef[];
+  /** CREATE INDEX (og `UNIQUE` på flere kolonner). */
+  readonly indexes: IndexDef[];
+}
+
+export interface IndexDef {
+  readonly name: string | null;
+  readonly columns: string[];
+  readonly unique: boolean;
+  readonly filter: string | null;
 }
 
 /** Ord der afslutter en kolonnes type (og starter en kolonnebegrænsning). */
@@ -110,16 +123,52 @@ function listAfter(tokens: readonly Token[], from: number): string[] {
   return nameList(tokens, at).names;
 }
 
-/** `REFERENCES tabel (kolonner)` fra `at` (nøgleordet); null hvis ufuldstændig. */
+const ACTIONS: Record<string, string> = {
+  CASCADE: 'Cascade',
+  'SET NULL': 'SetNull',
+  'SET DEFAULT': 'SetDefault',
+  RESTRICT: 'Restrict',
+  'NO ACTION': 'NoAction',
+};
+
+/** `ON DELETE …` og `ON UPDATE …` fra `from`; stopper ved første token der ikke hører til dem. */
+function referentialActions(
+  tokens: readonly Token[],
+  from: number,
+): { onDelete: string | null; onUpdate: boolean; next: number } {
+  let i = from;
+  let onDelete: string | null = null;
+  let onUpdate = false;
+  while (isWord(tokens[i], 'ON')) {
+    const event = tokens[i + 1]?.text.toUpperCase();
+    const two = `${tokens[i + 2]?.text ?? ''} ${tokens[i + 3]?.text ?? ''}`.toUpperCase();
+    const action = ACTIONS[two] === undefined ? (tokens[i + 2]?.text.toUpperCase() ?? '') : two;
+    if (event !== 'DELETE' && event !== 'UPDATE') break;
+    const known = ACTIONS[action];
+    if (event === 'DELETE') onDelete = known ?? null;
+    else onUpdate = known !== undefined && known !== 'NoAction';
+    i += 2 + action.split(' ').length;
+  }
+  return { onDelete, onUpdate, next: i };
+}
+
+/** `REFERENCES tabel (kolonner) [ON DELETE …]` fra `at` (nøgleordet); null hvis ufuldstændig. */
 function referencesAt(
   tokens: readonly Token[],
   at: number,
-): { table: string; columns: string[]; next: number } | null {
+): {
+  table: string;
+  columns: string[];
+  onDelete: string | null;
+  onUpdate: boolean;
+  next: number;
+} | null {
   if (!isWord(tokens[at], 'REFERENCES')) return null;
   const target = qualifiedName(tokens, at + 1);
   if (!target) return null;
   const refs = nameList(tokens, target.next);
-  return { table: target.name, columns: refs.names, next: refs.next };
+  const actions = referentialActions(tokens, refs.next);
+  return { table: target.name, columns: refs.names, ...actions };
 }
 
 /** En tabelbegrænsning: PRIMARY KEY (…), UNIQUE (…) eller FOREIGN KEY (…) REFERENCES t (…). */
@@ -138,7 +187,13 @@ export function applyTableConstraint(table: TableDef, tokens: readonly Token[]):
     const own = nameList(tokens, i + 2);
     const refs = referencesAt(tokens, own.next);
     if (refs)
-      table.foreignKeys.push({ columns: own.names, table: refs.table, references: refs.columns });
+      table.foreignKeys.push({
+        columns: own.names,
+        table: refs.table,
+        references: refs.columns,
+        onDelete: refs.onDelete,
+        onUpdate: refs.onUpdate,
+      });
     return refs !== null;
   }
   return ['CHECK', 'INDEX', 'KEY'].includes(word(0));
@@ -207,12 +262,14 @@ const COLUMN_CONSTRAINTS: Record<string, (c: ColumnContext, i: number) => number
       columns: [c.column.name],
       table: refs.table,
       references: refs.columns,
+      onDelete: refs.onDelete,
+      onUpdate: refs.onUpdate,
     });
     return refs.next;
   },
   CHECK: (c, i) => parenthesized(c.tokens, i + 1)?.next ?? i + 1,
-  // ON DELETE/UPDATE CASCADE | RESTRICT | NO ACTION | SET NULL | SET DEFAULT
-  ON: (c, i) => i + (isWord(c.tokens[i + 2], 'SET') || isWord(c.tokens[i + 2], 'NO') ? 4 : 3),
+  // En løs ON DELETE/UPDATE (uden REFERENCES lige før) har ingen betydning.
+  ON: (c, i) => Math.max(i + 1, referentialActions(c.tokens, i).next),
 };
 
 /** En kolonnedefinition: navn, type (indtil første begrænsning) og begrænsninger. */

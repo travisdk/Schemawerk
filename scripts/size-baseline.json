@@ -51,7 +51,7 @@
     "key": "max-lines packages/code/src/efcore-chain.ts  #1",
     "rule": "max-lines",
     "path": "packages/code/src/efcore-chain.ts",
-    "size": 308
+    "size": 252
   },
   {
     "key": "complexity packages/code/src/efcore-columns.ts typeOfProperty #1",
@@ -69,19 +69,25 @@
     "key": "complexity packages/code/src/efcore-join.ts joinTable #1",
     "rule": "complexity",
     "path": "packages/code/src/efcore-join.ts",
-    "size": 19
-  },
-  {
-    "key": "complexity packages/code/src/efcore-snapshot.ts tablesOf #1",
-    "rule": "complexity",
-    "path": "packages/code/src/efcore-snapshot.ts",
-    "size": 26
+    "size": 18
   },
   {
     "key": "complexity packages/code/src/efcore-snapshot.ts relationsOf #1",
     "rule": "complexity",
     "path": "packages/code/src/efcore-snapshot.ts",
     "size": 16
+  },
+  {
+    "key": "max-lines packages/code/src/efcore-snapshot.ts  #1",
+    "rule": "max-lines",
+    "path": "packages/code/src/efcore-snapshot.ts",
+    "size": 252
+  },
+  {
+    "key": "max-lines packages/code/src/efcore.ts  #1",
+    "rule": "max-lines",
+    "path": "packages/code/src/efcore.ts",
+    "size": 278
   },
   {
     "key": "complexity packages/code/src/gen-csharp-members.ts operationLines #1",
@@ -112,6 +118,12 @@
     "rule": "complexity",
     "path": "packages/code/src/member-lines.ts",
     "size": 19
+  },
+  {
+    "key": "max-lines-per-function packages/code/src/msbuild.ts readProjectNullable #1",
+    "rule": "max-lines-per-function",
+    "path": "packages/code/src/msbuild.ts",
+    "size": 113
   },
   {
     "key": "max-lines-per-function packages/code/src/test-sample.ts sampleClasses #1",
@@ -166,6 +178,30 @@
     "rule": "complexity",
     "path": "packages/core/src/sha256.ts",
     "size": 32
+  },
+  {
+    "key": "max-lines-per-function packages/diagram-er/src/react/EntityNode.tsx EntityNode #1",
+    "rule": "max-lines-per-function",
+    "path": "packages/diagram-er/src/react/EntityNode.tsx",
+    "size": 64
+  },
+  {
+    "key": "complexity packages/diagram-er/src/sql/index-parse.ts parseCreateIndex #1",
+    "rule": "complexity",
+    "path": "packages/diagram-er/src/sql/index-parse.ts",
+    "size": 19
+  },
+  {
+    "key": "max-lines packages/diagram-er/src/sql/parse.ts  #1",
+    "rule": "max-lines",
+    "path": "packages/diagram-er/src/sql/parse.ts",
+    "size": 258
+  },
+  {
+    "key": "max-lines-per-function packages/diagram-er/src/svg.ts entitySvg #1",
+    "rule": "max-lines-per-function",
+    "path": "packages/diagram-er/src/svg.ts",
+    "size": 64
   },
   {
     "key": "complexity packages/diagram-mindmap/src/formats/freemind.ts readNode #1",
@@ -597,7 +633,7 @@
     "key": "max-lines-per-function packages/editor/src/CodeImportDialog.tsx CodeImportDialog #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/CodeImportDialog.tsx",
-    "size": 118
+    "size": 132
   },
   {
     "key": "max-lines-per-function packages/editor/src/CodeImportOptions.tsx CodeImportOptions #1",
@@ -741,7 +777,7 @@
     "key": "complexity packages/uml-common/src/mermaid.ts readMermaid #1",
     "rule": "complexity",
     "path": "packages/uml-common/src/mermaid.ts",
-    "size": 23
+    "size": 25
   },
   {
     "key": "max-lines-per-function packages/uml-common/src/react/FieldForm.tsx FieldForm #1",

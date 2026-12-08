@@ -10,6 +10,7 @@ import { collectConfig, emptyConfig, type EntityConfig } from './efcore-config';
 import type { EntityInfo, Env } from './efcore-env';
 import { buildEntities, findEntities, rootOf } from './efcore-entities';
 import {
+  identityIndexes,
   identityJoinTables,
   identityOf,
   roleColumns,
@@ -17,8 +18,9 @@ import {
   type IdentityInfo,
 } from './efcore-identity';
 import { joinTable, keyColumns } from './efcore-join';
+import { finishIndexes } from './efcore-indexes';
 import { findLinks, type Link } from './efcore-links';
-import { usesNullableReferences } from './efcore-nullable';
+import { nullableResolver, type NullableResolver } from './efcore-nullable';
 import { addColumns, buildLayout, type Layout, type Shared } from './efcore-tables';
 import { attr, isDbContext } from './efcore-types';
 import type { CodeType } from './model';
@@ -43,7 +45,7 @@ function navRequired(l: Link, env: Env): boolean | null {
   const slot = l.dependent.slots.get(l.nav);
   if (!slot) return null;
   if (attr(slot.member, 'Required') || l.dependent.config.requiredNavs.has(l.nav)) return true;
-  return env.nullable && !parseTypeExpr(slot.type).nullable ? true : null;
+  return env.nullable(slot.owner) && !parseTypeExpr(slot.type).nullable ? true : null;
 }
 
 /** Fremmednøglekolonnerne: eksisterende kolonner genbruges, manglende (skygge-egenskaber) oprettes. */
@@ -183,23 +185,31 @@ function entityByName(types: readonly CodeType[]): Map<string, CodeType> {
 const enumUnderlying = (t: CodeType) =>
   t.bases.find((b) => /^(u?(byte|short|int|long)|sbyte)$/.test(b)) ?? 'int';
 
-export function createEnv(types: readonly CodeType[], warn: (s: string) => void): Env {
+export function createEnv(
+  types: readonly CodeType[],
+  warn: (s: string) => void,
+  nullable: NullableResolver = nullableResolver(types, null),
+): Env {
   return {
     byName: entityByName(types),
     enums: new Map(types.filter((t) => t.kind === 'enum').map((t) => [t.name, enumUnderlying(t)])),
     values: new Set(
       types.filter((t) => t.kind === 'enum' || t.kind === 'struct').map((t) => t.name),
     ),
-    nullable: usesNullableReferences(types),
+    nullable: (type) => nullable.of(type),
     warn,
   };
 }
 
 /** Bygger ER-modellen af en EF Core-model i de indlæste typer. Null hvis der ikke er en DbContext. */
-export function buildEfModel(types: readonly CodeType[], title: string): EfResult | null {
+export function buildEfModel(
+  types: readonly CodeType[],
+  title: string,
+  nullable?: NullableResolver,
+): EfResult | null {
   if (!hasDbContext(types)) return null;
   const warnings: string[] = [];
-  const env = createEnv(types, (s) => warnings.push(s));
+  const env = createEnv(types, (s) => warnings.push(s), nullable);
   const configs = collectConfig(types, env.warn);
   const { sets, names, embedded } = findEntities(types, env, configs);
   const identity = identityOf(types, env);
@@ -214,12 +224,42 @@ export function buildEfModel(types: readonly CodeType[], title: string): EfResul
     const join = joinTable(m, layout, shared);
     if (join) relations.push(...join.relations);
   }
+  const joinTypes = new Set(manyToMany.flatMap((m) => m.join?.type ?? []));
   if (identity) addIdentity(layout, identity.key, relations);
   const out: ModelEntity[] = [...layout.tables.values()].map((t) => ({
     name: t.name,
     attributes: t.columns,
+    ...(t.indexes.length > 0 ? { indexes: t.indexes } : {}),
   }));
-  return { model: { title, entities: out, relations: dedupe(relations) }, warnings };
+  const keyed = markJoinKeys(layout, shared, joinTypes, relations);
+  const model = finishIndexes({ title, entities: out, relations: dedupe(keyed) });
+  return { model, warnings };
+}
+
+/**
+ * En koblingsklasse (`UsingEntity<Joined>()`) uden egen nøgle får som i EF Core en sammensat nøgle af de to
+ * fremmednøgler; relationerne til den bliver dermed identificerende.
+ */
+function markJoinKeys(
+  layout: Layout,
+  shared: Shared,
+  joinTypes: ReadonlySet<string>,
+  relations: readonly ModelRelation[],
+): ModelRelation[] {
+  const joined = new Set<string>();
+  for (const name of joinTypes) {
+    const info = shared.entities.get(name);
+    const table = info && layout.tableOf.get(info);
+    const columns = table ? layout.tables.get(table)?.columns : undefined;
+    if (!table || !columns || columns.some((c) => c.pk)) continue;
+    const fks = relations.filter((r) => r.source === table && r.foreignKey?.side === 'source');
+    const names = new Set(fks.flatMap((r) => r.foreignKey?.columns ?? []));
+    columns.forEach((c, i) => {
+      if (names.has(c.name)) columns[i] = { ...c, pk: true, nullable: false };
+    });
+    joined.add(table);
+  }
+  return relations.map((r) => (joined.has(r.source) ? { ...r, identifying: true } : r));
 }
 
 /** Brugerklassen og rolleklassen i en IdentityDbContext hedder AspNetUsers og AspNetRoles. */
@@ -246,10 +286,11 @@ function addIdentity(layout: Layout, key: string, relations: ModelRelation[]): v
   ] as const) {
     const own = layout.tables.get(table)?.columns ?? [];
     const merged = [...base, ...own.filter((c) => !base.some((b) => b.name === c.name))];
-    layout.tables.set(table, { name: table, columns: merged, owner: null });
+    const indexes = [...(layout.tables.get(table)?.indexes ?? []), ...identityIndexes(table)];
+    layout.tables.set(table, { name: table, columns: merged, indexes, owner: null });
   }
   const extra = identityJoinTables(key);
-  for (const t of extra.tables) layout.tables.set(t.name, { ...t, owner: null });
+  for (const t of extra.tables) layout.tables.set(t.name, { ...t, indexes: [], owner: null });
   relations.push(...extra.relations);
 }
 

@@ -62,15 +62,15 @@ describe('EF Core: owned types', () => {
       public class Line { public string Text {get;set;} = ""; public int Qty {get;set;} }
       public class Order { public int Id {get;set;} public List<Line> Lines {get;set;} = new(); }
       ${context({ Order: 'Orders' }, `modelBuilder.Entity<Order>().OwnsMany(o => o.Lines);`)}`);
-    expect(names(m)).toEqual(['Order_Lines', 'Orders']);
-    expect(columns(m, 'Order_Lines').sort()).toEqual(['Id', 'OrderId', 'Qty', 'Text']);
+    expect(names(m)).toEqual(['Line', 'Orders']);
+    expect(columns(m, 'Line').sort()).toEqual(['Id', 'OrderId', 'Qty', 'Text']);
     expect(
-      table(m, 'Order_Lines')
+      table(m, 'Line')
         .attributes.filter((a) => a.pk)
         .map((a) => a.name)
         .sort(),
     ).toEqual(['Id', 'OrderId']);
-    expect(relation(m, 'Order_Lines', 'Orders')).toMatchObject({
+    expect(relation(m, 'Line', 'Orders')).toMatchObject({
       sourceCardinality: 'zero-or-more',
       identifying: true,
     });

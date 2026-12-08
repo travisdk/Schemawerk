@@ -60,4 +60,25 @@ describe('generering: C# med EF Core', () => {
     expect(text(r, 'B.cs')).toContain('[ForeignKey(nameof(A))]');
     expect(contextText(r)).not.toContain('HasOne');
   });
+
+  it('indekser skrives med HasIndex, IsUnique, HasFilter og HasDatabaseName', () => {
+    const r =
+      gen(`CREATE TABLE item (id INT PRIMARY KEY, sku VARCHAR(20) NOT NULL, cat VARCHAR(20), rank_no INT);
+      CREATE UNIQUE INDEX ux_item_cat_rank ON item (cat, rank_no) WHERE cat IS NOT NULL;
+      CREATE INDEX ix_item_sku ON item (sku);
+      CREATE UNIQUE INDEX ux_sku ON item (sku);`);
+    const context = contextText(r);
+    expect(context).toContain(
+      'HasIndex(e => new { e.Cat, e.RankNo }).IsUnique().HasFilter("cat IS NOT NULL").HasDatabaseName("ux_item_cat_rank");',
+    );
+    expect(context).toContain('HasIndex(e => e.Sku).HasDatabaseName("ix_item_sku");');
+    expect(context).toContain('HasIndex(e => e.Sku).IsUnique();');
+    expect(r.warnings).toEqual([]);
+  });
+
+  it('anførselstegn og omvendt skråstreg i et filter escapes', () => {
+    const r = gen(`CREATE TABLE t (id INT PRIMARY KEY, a TEXT);
+      CREATE INDEX ix ON t (a) WHERE a <> 'x';`);
+    expect(contextText(r)).toContain('.HasFilter("a <> \'x\'")');
+  });
 });

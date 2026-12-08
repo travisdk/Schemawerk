@@ -159,7 +159,7 @@ export const en = {
   'code.erDiagram': 'ER diagram (EF Core, C# with a DbContext)',
   'code.efSource': 'Source of the EF Core model',
   'code.efSourceHint':
-    'The files include a ModelSnapshot from the migrations. It holds the model EF Core has already computed.',
+    'The files include a ModelSnapshot from the migrations. It holds the model EF Core has already computed and is the most precise source, so it is chosen by default. You can still read the DbContext instead.',
   'code.efContext': 'DbContext and entity classes',
   'code.efSnapshot': 'ModelSnapshot (migrations)',
   'code.warningsIntro':

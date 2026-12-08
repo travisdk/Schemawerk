@@ -2,12 +2,14 @@
 import {
   emptyAttribute,
   type Attribute,
+  type EntityIndex,
   type ErModel,
   type ModelRelation,
 } from '@schemawerk/diagram-er';
 import { applyChain } from './efcore-chain';
 import { emptyConfig, type EntityConfig, type OwnedConfig } from './efcore-config';
 import { typeOfProperty } from './efcore-columns';
+import { addIndexes, finishIndexes, indexesOf } from './efcore-indexes';
 import type { EfResult } from './efcore';
 import type { Env } from './efcore-env';
 import { isValueType } from './efcore-types';
@@ -24,6 +26,7 @@ export const hasModelSnapshot = (types: readonly CodeType[]) =>
 interface Table {
   readonly name: string;
   readonly columns: Attribute[];
+  readonly indexes: EntityIndex[];
 }
 
 interface Built {
@@ -45,7 +48,6 @@ function column(
   return {
     ...emptyAttribute(c.columnName ?? `${prefix}${prop}`, typeOfProperty(type, c, null, env)),
     pk,
-    unique: c.unique === true,
     nullable: !pk && !required,
     default: c.defaultValue ?? null,
   };
@@ -59,13 +61,18 @@ function columnsOf(
   skip: ReadonlySet<string>,
   built: Built,
   owner: string,
+  indexes: EntityIndex[],
 ): Attribute[] {
   const keys = prefix === '' ? (cfg.keys ?? []) : [];
   const out = [...cfg.properties.keys()]
     .filter((p) => !skip.has(p))
     .map((p) => column(p, cfg, env, prefix, keys));
+  addIndexes(
+    indexes,
+    indexesOf(cfg, (p) => cfg.properties.get(p)?.columnName ?? `${prefix}${p}`),
+  );
   for (const o of cfg.complex)
-    out.push(...columnsOf(o.config, env, `${prefix}${o.nav}_`, new Set(), built, owner));
+    out.push(...columnsOf(o.config, env, `${prefix}${o.nav}_`, new Set(), built, owner, indexes));
   for (const o of cfg.owned) {
     if (o.collection || (o.config.table && o.config.table !== (cfg.table ?? owner)))
       separateOwned(o, cfg, env, built, owner);
@@ -78,6 +85,7 @@ function columnsOf(
           new Set([...(o.config.ownerKey ?? []), ...(o.config.keys ?? [])]),
           built,
           owner,
+          indexes,
         ),
       );
   }
@@ -92,11 +100,12 @@ function separateOwned(
   ownerName: string,
 ): void {
   const name = o.config.table ?? `${ownerName}_${o.nav}`;
-  const columns = columnsOf(o.config, env, '', new Set(), built, name).map((c) => ({
+  const indexes: EntityIndex[] = [];
+  const columns = columnsOf(o.config, env, '', new Set(), built, name, indexes).map((c) => ({
     ...c,
     pk: (o.config.keys ?? []).includes(c.name),
   }));
-  built.tables.set(name, { name, columns });
+  built.tables.set(name, { name, columns, indexes });
   const fk = o.config.ownerKey ?? [];
   built.relations.push({
     source: name,
@@ -118,36 +127,83 @@ function rootOf(name: string, configs: ReadonlyMap<string, EntityConfig>): strin
     : name;
 }
 
+/** Baseklassernes konfiguration (nærmeste først) for en type i et TPC-hierarki: de har selv kolonner i tabellen. */
+function tpcAncestors(name: string, configs: ReadonlyMap<string, EntityConfig>): EntityConfig[] {
+  const out: EntityConfig[] = [];
+  for (let base = configs.get(name)?.baseType; base; base = configs.get(short(base))?.baseType) {
+    const cfg = configs.get(short(base));
+    if (cfg) out.push(cfg);
+    if (out.length > 32) break;
+  }
+  return out.reverse();
+}
+
+interface Placement {
+  readonly root: string;
+  readonly rootCfg: EntityConfig | undefined;
+  readonly table: string;
+  /** Egen tabel i et hierarki (TPT og TPC). */
+  readonly separate: boolean;
+  /** Deler tabel med roden (TPH): kolonnerne er valgfrie. */
+  readonly derived: boolean;
+  readonly keys: string[];
+}
+
+function placementOf(
+  name: string,
+  cfg: EntityConfig,
+  configs: Map<string, EntityConfig>,
+): Placement {
+  const root = rootOf(name, configs);
+  const rootCfg = configs.get(root);
+  const separate = root !== name && cfg.table !== undefined && cfg.table !== rootCfg?.table;
+  const table = separate || root === name ? (cfg.table ?? name) : (rootCfg?.table ?? root);
+  const keys = root !== name ? (rootCfg?.keys ?? []) : (cfg.keys ?? []);
+  return { root, rootCfg, table, separate, derived: root !== name && !separate, keys };
+}
+
+/** Kolonnerne en entitet bidrager med: rodens nøgle (TPT), baseklassernes (TPC) og egne. */
+function entityColumns(
+  name: string,
+  cfg: EntityConfig,
+  place: Placement,
+  ctx: { configs: Map<string, EntityConfig>; env: Env; built: Built; indexes: EntityIndex[] },
+): Attribute[] {
+  const { configs, env, built, indexes } = ctx;
+  const read = (c: EntityConfig, into: EntityIndex[]) =>
+    columnsOf({ ...c, keys: place.keys }, env, '', new Set(), built, place.table, into);
+  const tpc = place.rootCfg?.mapping === 'tpc' && place.root !== name;
+  const inherited = tpc ? tpcAncestors(name, configs).flatMap((c) => read(c, indexes)) : [];
+  const keyColumns =
+    place.separate && place.rootCfg ? read(place.rootCfg, []).filter((c) => c.pk) : [];
+  return [...keyColumns, ...inherited, ...read(cfg, indexes)];
+}
+
 function tablesOf(configs: Map<string, EntityConfig>, env: Env, built: Built): Map<string, string> {
   const tableOf = new Map<string, string>();
   for (const [name, cfg] of configs) {
-    const root = rootOf(name, configs);
-    const rootCfg = configs.get(root);
-    const separate = root !== name && cfg.table !== undefined && cfg.table !== rootCfg?.table;
-    const table = separate || root === name ? (cfg.table ?? name) : (rootCfg?.table ?? root);
-    tableOf.set(name, table);
-    const target = built.tables.get(table) ?? { name: table, columns: [] };
-    built.tables.set(table, target);
-    const derived = root !== name && !separate;
-    const keys = root !== name ? (rootCfg?.keys ?? []) : (cfg.keys ?? []);
-    const own = columnsOf({ ...cfg, keys }, env, '', new Set(), built, table);
-    const keyColumns = separate
-      ? rootCfg
-        ? columnsOf({ ...rootCfg, keys }, env, '', new Set(), built, table).filter((c) => c.pk)
-        : []
-      : [];
-    for (const c of [...keyColumns, ...own])
+    if (cfg.noTable) continue;
+    const place = placementOf(name, cfg, configs);
+    tableOf.set(name, place.table);
+    const target = built.tables.get(place.table) ?? { name: place.table, columns: [], indexes: [] };
+    built.tables.set(place.table, target);
+    const columns = entityColumns(name, cfg, place, {
+      configs,
+      env,
+      built,
+      indexes: target.indexes,
+    });
+    for (const c of columns)
       if (!target.columns.some((x) => x.name === c.name))
-        target.columns.push(derived && !c.pk ? { ...c, nullable: true } : c);
-    if (
-      root === name &&
-      cfg.discriminator &&
-      [...configs.values()].some((o) => o.baseType && short(o.baseType) === name)
-    )
+        target.columns.push(place.derived && !c.pk ? { ...c, nullable: true } : c);
+    if (place.root === name && cfg.discriminator && hasDerived(name, configs))
       addDiscriminator(target, cfg.discriminator.column ?? 'Discriminator');
   }
   return tableOf;
 }
+
+const hasDerived = (name: string, configs: ReadonlyMap<string, EntityConfig>) =>
+  [...configs.values()].some((o) => o.baseType && short(o.baseType) === name);
 
 function addDiscriminator(table: Table, column: string): void {
   if (!table.columns.some((c) => c.name === column))
@@ -212,8 +268,12 @@ export function buildSnapshotModel(
   relationsOf(configs, tableOf, built);
   const model: ErModel = {
     title,
-    entities: [...built.tables.values()].map((t) => ({ name: t.name, attributes: t.columns })),
+    entities: [...built.tables.values()].map((t) => ({
+      name: t.name,
+      attributes: t.columns,
+      ...(t.indexes.length > 0 ? { indexes: t.indexes } : {}),
+    })),
     relations: built.relations,
   };
-  return { model, warnings: [...new Set(warnings)] };
+  return { model: finishIndexes(model), warnings: [...new Set(warnings)] };
 }

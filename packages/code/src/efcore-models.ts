@@ -54,4 +54,13 @@ export const MODELS: Record<string, string> = {
        modelBuilder.Entity<Ticket>().Property<DateTime>("Created");
        modelBuilder.Entity<Ticket>().HasMany(t => t.Lines).WithOne().HasForeignKey("TicketId");`,
     )}`,
+  'sammensatte, unikke, filtrerede og navngivne indekser': `#nullable enable
+    [Index(nameof(Number), nameof(Placed), IsUnique = true, Name = "UX_Number_Placed")]
+    public class Order { public int Id {get;set;} public int Number {get;set;} public DateTime Placed {get;set;} public string? Ref {get;set;} public string Note {get;set;} = ""; }
+    ${context(
+      { Order: 'Orders' },
+      `modelBuilder.Entity<Order>().HasIndex(o => o.Ref).IsUnique().HasFilter("[Ref] IS NOT NULL").HasDatabaseName("UX_Ref");
+       modelBuilder.Entity<Order>().HasIndex(o => new { o.Note, o.Placed });
+       modelBuilder.Entity<Order>().HasIndex(o => o.Note).HasFilter("[Note] <> \\"\\"");`,
+    )}`,
 };
