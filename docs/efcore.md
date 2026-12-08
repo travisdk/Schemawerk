@@ -40,7 +40,7 @@ Om `string` og andre referencetyper uden `?` er påkrævede, afgøres som i MSBu
 
 Projektfilerne følger med, når en mappe vælges: i dialogen og kommandolinjen læses `.csproj`, `.props` og
 `.targets` sammen med kildefilerne (de tæller ikke som kildefiler), og kommandolinjen og desktop-appen tager
-også `Directory.Build.props` m.fl. og den nærmeste `.csproj` fra mapperne *ovenfor* den valgte med (som
+også `Directory.Build.props` m.fl. og den nærmeste `.csproj` fra mapperne _ovenfor_ den valgte med (som
 `../Directory.Build.props`). Browseren (web) kan kun læse det der er valgt: vælg løsningens mappe, eller tag
 `.csproj`-filen med, hvis `Nullable` står i en overliggende `Directory.Build.props`. MCP-serveren har ingen
 kodeimport. ModelSnapshot kender nullable præcist og bruger ingen af delene.
@@ -57,9 +57,9 @@ Andre attributter ignoreres uden advarsel.
 
 | Område             | Kald                                                                                                                                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Nøgler og tabeller | `HasKey`, `HasNoKey`, `HasAlternateKey` (som et unikt indeks), `ToTable` (navn, skema, `(string)null`), `ToView`, `Ignore`                                                                                                         |
+| Nøgler og tabeller | `HasKey`, `HasNoKey`, `HasAlternateKey` (som et unikt indeks), `ToTable` (navn, skema, `(string)null`), `ToView`, `Ignore`                                                                                          |
 | Kolonner           | `Property` (også `Property<T>("navn")` for skyggeegenskaber og felter), `HasColumnName`, `HasColumnType`, `HasMaxLength`, `HasPrecision`, `HasDefaultValue`, `HasDefaultValueSql`, `IsRequired`, `HasField`         |
-| Indekser           | `HasIndex(...)` (flere kolonner, navn som andet argument), `IsUnique`, `HasFilter`, `HasDatabaseName`                |
+| Indekser           | `HasIndex(...)` (flere kolonner, navn som andet argument), `IsUnique`, `HasFilter`, `HasDatabaseName`                                                                                                               |
 | Konvertering       | `HasConversion<T>()` (typen bliver kolonnetypen), `HasConversion(x => x.Value, …)` (typen af medlemmet), enums som tal (underliggende type) eller tekst                                                             |
 | Relationer         | `HasOne`/`HasMany` (også `HasOne<T>()` og `HasMany<T>("felt")`), `WithOne`/`WithMany`, `HasForeignKey` (også sammensat og `<T>`), `HasPrincipalKey`, `OnDelete`, `Navigation(…).HasField/IsRequired`, `UsingEntity` |
 | Arv                | `HasBaseType`, `HasDiscriminator`, `UseTphMappingStrategy`, `UseTptMappingStrategy`, `UseTpcMappingStrategy`                                                                                                        |
