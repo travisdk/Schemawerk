@@ -4,7 +4,14 @@ import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createCodeImportService, isMsbuildFile, languageOf } from '@schemawerk/code';
-import type { CodeImportOptions, ImportResult, SourceFile } from '@schemawerk/core';
+import type {
+  CodeImportOptions,
+  CodeImportService,
+  CodeUpdateResult,
+  DiagramDocument,
+  ImportResult,
+  SourceFile,
+} from '@schemawerk/core';
 import { UserError } from './types';
 
 const FILES = {
@@ -120,13 +127,24 @@ export function readSourceFiles(path: string): SourceFile[] {
   return files;
 }
 
+/** Kører tjenesten og gør fejlene til beskeder til brugeren. */
+function withService<T>(run: (service: CodeImportService) => Promise<T>): Promise<T> {
+  return run(createCodeImportService(loadWasm)).catch((error: unknown) => {
+    throw error instanceof UserError ? error : new UserError((error as Error).message);
+  });
+}
+
 export function importCode(
   files: readonly SourceFile[],
   options: CodeImportOptions,
 ): Promise<ImportResult> {
-  return createCodeImportService(loadWasm)
-    .import(files, options)
-    .catch((error: unknown) => {
-      throw error instanceof UserError ? error : new UserError((error as Error).message);
-    });
+  return withService((service) => service.import(files, options));
+}
+
+export function updateFromCode(
+  current: DiagramDocument,
+  files: readonly SourceFile[],
+  options: CodeImportOptions,
+): Promise<CodeUpdateResult> {
+  return withService((service) => service.update(current, files, options));
 }

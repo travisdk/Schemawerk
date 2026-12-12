@@ -16,7 +16,9 @@ export {
   type ModelEntity,
   type ModelRelation,
 } from './model';
-export { attributesOf } from './entity';
+export { attributeJson, attributesOf } from './entity';
+export { indexJson } from './indexes';
+export { measureEntity } from './layout';
 export { formatIndex, indexesOf, splitIndexes, type EntityIndex } from './indexes';
 export { CARDINALITIES as CARDINALITY_LIST } from './constants';
 export { createErType } from './type';

@@ -40,6 +40,7 @@ export function ToolbarFileGroup(props: ToolbarFileGroupProps) {
     onImport: (id) => api.openImport(id),
     onFile: () => void api.importFile(),
     onCode: () => api.openCodeImport(),
+    onCodeUpdate: type.updatableFromCode ? () => api.openCodeUpdate() : undefined,
   });
   return (
     <>

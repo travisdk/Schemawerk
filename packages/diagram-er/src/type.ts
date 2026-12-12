@@ -157,6 +157,7 @@ export function createErType<TNodeComponent, TEdgeComponent = unknown>(
     createAt: entityAt,
     textExports,
     textImports,
+    updatableFromCode: true,
     ...erDrawings,
   };
 }

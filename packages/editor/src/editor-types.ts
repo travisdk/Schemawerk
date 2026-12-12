@@ -29,6 +29,8 @@ export interface EditorApi {
   importFile(): Promise<boolean>;
   /** Åbner dialogen der læser C#- og TypeScript-kode som diagram. */
   openCodeImport(): void;
+  /** Åbner dialogen der opdaterer det åbne diagram efter ændringer i koden. */
+  openCodeUpdate(): void;
   /** Åbner dialogen der eksporterer klassediagrammer, ER-diagrammer m.m. som kode. */
   openCodeExport(): void;
   undo(): void;

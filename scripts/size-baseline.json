@@ -633,13 +633,13 @@
     "key": "max-lines-per-function packages/editor/src/CodeImportDialog.tsx CodeImportDialog #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/CodeImportDialog.tsx",
-    "size": 132
+    "size": 78
   },
   {
     "key": "max-lines-per-function packages/editor/src/CodeImportOptions.tsx CodeImportOptions #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/CodeImportOptions.tsx",
-    "size": 86
+    "size": 72
   },
   {
     "key": "max-lines-per-function packages/editor/src/context-menu-items.ts elementMenuItems #1",

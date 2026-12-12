@@ -164,6 +164,23 @@ export const en = {
   'code.efSnapshot': 'ModelSnapshot (migrations)',
   'code.warningsIntro':
     'The diagram was created. {count} thing(s) could not be read or were skipped:',
+  'code.updateMenu': 'Update from code…',
+  'code.updateTitle': 'Update the diagram from code',
+  'code.updateIntro':
+    'Choose the project code again. Positions, colors and what you have drawn yourself are kept. You see the changes before they are applied.',
+  'code.showChanges': 'Show changes',
+  'code.apply': 'Update diagram',
+  'code.noChanges': 'The diagram matches the code.',
+  'code.changesIntro': '{count} changes compared with the code:',
+  'command.codeUpdate': 'Update from code',
+  'code.change.added': 'Added',
+  'code.change.removed': 'Removed',
+  'code.change.changed': 'Changed',
+  'code.change.renamed': 'Renamed',
+  'code.element.table': 'table',
+  'code.element.column': 'column',
+  'code.element.index': 'index',
+  'code.element.relation': 'relation',
   'code.close': 'Close',
   'import.title': 'Import {format}',
   'import.markdownIntro':

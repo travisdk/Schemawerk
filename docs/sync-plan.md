@@ -1,6 +1,6 @@
 # Plan: hold diagrammet ajour med koden
 
-Status: forslag, ikke påbegyndt.
+Status: trin 1 er lavet for ER-diagrammer; klassediagrammer mangler. Trin 2 og 3 er ikke påbegyndt.
 
 Et diagram, der er importeret fra kode, skal kunne opdateres, når koden ændres, uden at miste det der er lavet
 i diagrammet. Koden er sandheden. Den modsatte vej (diagram → kode) er ikke med i planen.

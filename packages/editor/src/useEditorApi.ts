@@ -15,6 +15,7 @@ import type { EditorStore } from './store';
 import { goHome, newDocument, openDocument, openExample, saveDocument } from './file-actions';
 import { exportDocument } from './export-actions';
 import { printApi } from './open-print';
+import { codeApi } from './open-code';
 import { importFromFile } from './file-import-actions';
 
 export interface EditorApiDeps {
@@ -64,8 +65,7 @@ export function useEditorApi(deps: EditorApiDeps): EditorApi {
         else dialogs.setImporter(found);
       },
       importFile: () => after(importFromFile(store, platform, dialogs)),
-      openCodeImport: () => void codeImport?.().then(dialogs.setCodeService),
-      openCodeExport: () => void codeExport?.().then(dialogs.setExportService),
+      ...codeApi(codeImport, codeExport, dialogs),
       undo: () => store.getState().undo(),
       redo: () => store.getState().redo(),
       fitToScreen: () => canvas.current?.fit(),

@@ -152,6 +152,23 @@ export const da: Translation<typeof en> = {
   'code.efSnapshot': 'ModelSnapshot (migrationer)',
   'code.warningsIntro':
     'Diagrammet er oprettet. {count} ting kunne ikke læses eller blev sprunget over:',
+  'code.updateMenu': 'Opdater fra kode…',
+  'code.updateTitle': 'Opdater diagrammet fra koden',
+  'code.updateIntro':
+    'Vælg projektets kode igen. Placering, farver og det du selv har tegnet, bevares. Du ser ændringerne, før de anvendes.',
+  'code.showChanges': 'Vis ændringer',
+  'code.apply': 'Opdater diagrammet',
+  'code.noChanges': 'Diagrammet svarer til koden.',
+  'code.changesIntro': '{count} ændringer i forhold til koden:',
+  'command.codeUpdate': 'Opdater fra kode',
+  'code.change.added': 'Tilføjet',
+  'code.change.removed': 'Fjernet',
+  'code.change.changed': 'Ændret',
+  'code.change.renamed': 'Omdøbt',
+  'code.element.table': 'tabel',
+  'code.element.column': 'kolonne',
+  'code.element.index': 'indeks',
+  'code.element.relation': 'relation',
   'code.close': 'Luk',
   'import.title': 'Importér {format}',
   'import.markdownIntro':

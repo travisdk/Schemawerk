@@ -144,6 +144,8 @@ export interface ImportMenuOptions {
   readonly onImport: (importerId: string) => void;
   readonly onFile: () => void;
   readonly onCode: () => void;
+  /** Sat når det åbne diagram kan opdateres fra kode. */
+  readonly onCodeUpdate?: (() => void) | undefined;
 }
 
 /** Menuen «Importér» med én post pr. importør (og kodeimport, når den findes). */
@@ -159,6 +161,16 @@ export function importMenuItems(opts: ImportMenuOptions): MenuItem[] {
     })),
     ...(opts.codeImport
       ? [{ id: 'code', label: t('code.menu'), icon: 'code', onSelect: opts.onCode }]
+      : []),
+    ...(opts.codeImport && opts.onCodeUpdate
+      ? [
+          {
+            id: 'code-update',
+            label: t('code.updateMenu'),
+            icon: 'code',
+            onSelect: opts.onCodeUpdate,
+          },
+        ]
       : []),
   ];
 }

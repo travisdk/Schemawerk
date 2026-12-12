@@ -45,6 +45,23 @@ export interface CodeImportAnalysis {
   readonly hasModelSnapshot: boolean;
 }
 
+/** En forskel mellem diagrammet og koden, vist før opdateringen anvendes. */
+export interface CodeChange {
+  readonly kind: 'added' | 'removed' | 'changed' | 'renamed';
+  readonly element: 'table' | 'column' | 'index' | 'relation';
+  /** Fx `Booking`, `Booking.Fee` eller `Booking → Artist`. */
+  readonly name: string;
+  /** Hvad der er ændret (`type int → long`) eller det gamle navn. */
+  readonly detail?: string;
+}
+
+export interface CodeUpdateResult {
+  /** Diagrammet opdateret efter koden; id'er, placering og stil er bevaret. */
+  readonly document: DiagramDocument;
+  readonly changes: readonly CodeChange[];
+  readonly warnings: readonly string[];
+}
+
 export interface CodeImportService {
   readonly languages: readonly CodeLanguageInfo[];
   /**
@@ -55,6 +72,17 @@ export interface CodeImportService {
   analyze(files: readonly SourceFile[]): Promise<CodeImportAnalysis>;
   /** Kaster, hvis ingen af filerne kan give et diagram; advarsler samles i resultatet. */
   import(files: readonly SourceFile[], options: CodeImportOptions): Promise<ImportResult>;
+  /** Kilden et ER-diagram sidst blev læst fra, eller null hvis det ikke vides. */
+  efSourceOf(document: DiagramDocument): 'context' | 'snapshot' | null;
+  /**
+   * Fletter koden ind i et eksisterende diagram. Kaster, hvis diagramtypen ikke kan opdateres
+   * (indtil videre kun ER), eller hvis filerne ikke kan give et diagram.
+   */
+  update(
+    current: DiagramDocument,
+    files: readonly SourceFile[],
+    options: CodeImportOptions,
+  ): Promise<CodeUpdateResult>;
 }
 
 export interface GeneratedFile {

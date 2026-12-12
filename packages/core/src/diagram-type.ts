@@ -280,6 +280,8 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   setColor?(ctx: EditorContext, colorId: string | null): EditorEffect | null;
   readonly textExports?: readonly TextExport[];
   readonly textImports?: readonly TextImport[];
+  /** Diagrammet kan opdateres efter kildekoden (`CodeImportService.update`). */
+  readonly updatableFromCode?: boolean;
   renderSvg?(doc: DiagramDocument, layout: LayoutResult, options: SvgRenderOptions): string;
   /** Forenklet tegning til minikortet; udeladt tegnes kasser og lige linjer. */
   readonly overview?: DiagramOverview;

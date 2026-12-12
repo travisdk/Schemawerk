@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
@@ -78,4 +79,52 @@ test('ER-valget er slået fra uden DbContext', async ({ page }) => {
   const dialog = await openCodeDialog(page);
   await chooseFolder(page, 'typescript');
   await expect(dialog.getByLabel('ER diagram (EF Core, C# with a DbContext)')).toBeDisabled();
+});
+
+test('Opdater fra kode viser ændringen, bevarer placeringen og kan fortrydes', async ({
+  page,
+}, testInfo) => {
+  const folder = testInfo.outputPath('Shop');
+  const write = (extra: string) => {
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(
+      join(folder, 'Db.cs'),
+      `public class Customer { public int Id {get;set;} ${extra} }
+public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
+    );
+  };
+  const columns = () =>
+    page.evaluate(() => JSON.stringify(window.schemawerk?.store.getState().doc.nodes[0]?.data));
+  const choose = async () => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('dialog').getByRole('button', { name: 'Choose folder…' }).click();
+    await (await chooser).setFiles(folder);
+  };
+
+  write('');
+  await openCodeDialog(page);
+  await choose();
+  await page.getByLabel('ER diagram (EF Core, C# with a DbContext)').check();
+  await page.getByRole('dialog').getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(node(page, 'Customers')).toBeAttached();
+  const position = async () => {
+    const data = JSON.parse((await columns()) ?? '{}') as { x: number; y: number };
+    return [data.x, data.y];
+  };
+  const before = await position();
+
+  write('public int Points {get;set;}');
+  await page.getByRole('button', { name: 'Import' }).click();
+  await page.getByRole('menuitem', { name: 'Update from code…' }).click();
+  await choose();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Show changes' }).click();
+  await expect(dialog.getByTestId('code-changes')).toContainText('Customers.Points');
+  await dialog.getByRole('button', { name: 'Update diagram' }).click();
+  await expect.poll(columns).toContain('Points');
+  expect(await position()).toEqual(before);
+
+  await page.evaluate(() => window.schemawerk?.store.getState().undo());
+  await expect.poll(columns).not.toContain('Points');
 });

@@ -16,6 +16,8 @@ export interface DialogState {
   /** En filimport der venter på et valg (formatliste eller ark). */
   readonly importFlow: ImportFlow | null;
   readonly codeService: CodeImportService | null;
+  /** Åben «Opdater fra kode»-dialog. */
+  readonly updateService: CodeImportService | null;
   readonly exportService: CodeExportService | null;
   readonly aboutOpen: boolean;
   readonly prefsOpen: boolean;
@@ -37,6 +39,7 @@ export interface DialogSetters {
   setBinaryImporter(value: TextImport | null): void;
   setImportFlow(value: ImportFlow | null): void;
   setCodeService(value: CodeImportService | null): void;
+  setUpdateService(value: CodeImportService | null): void;
   setExportService(value: CodeExportService | null): void;
   setAboutOpen(value: boolean): void;
   setPrefsOpen(value: boolean): void;
@@ -50,6 +53,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
   const [binaryImporter, setBinaryImporter] = useState<TextImport | null>(null);
   const [importFlow, setImportFlow] = useState<ImportFlow | null>(null);
   const [codeService, setCodeService] = useState<CodeImportService | null>(null);
+  const [updateService, setUpdateService] = useState<CodeImportService | null>(null);
   const [exportService, setExportService] = useState<CodeExportService | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
@@ -62,6 +66,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       binaryImporter,
       importFlow,
       codeService,
+      updateService,
       exportService,
       aboutOpen,
       prefsOpen,
@@ -74,6 +79,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       binaryImporter,
       importFlow,
       codeService,
+      updateService,
       exportService,
       aboutOpen,
       prefsOpen,
@@ -88,6 +94,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       setBinaryImporter,
       setImportFlow,
       setCodeService,
+      setUpdateService,
       setExportService,
       setAboutOpen,
       setPrefsOpen,
