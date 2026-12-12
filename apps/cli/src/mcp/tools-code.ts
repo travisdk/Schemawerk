@@ -13,7 +13,7 @@ export const importCodeTool = defineTool({
   name: 'import_code',
   title: 'Import code',
   description:
-    'Create a .swerk file from C# or TypeScript source code (a file or folder): a class diagram, or with diagram "er" the EF Core model. Class diagrams show the domain model by default; handlers, DTOs, controllers, tests and other infrastructure are left out and counted in "leftOut". The source folder is only read.',
+    'Create a .swerk file from C# or TypeScript source code (a file or folder): a class diagram (the classes), or with diagram "er" the database as an ER diagram (tables, columns, keys and indexes, read from EF Core). Class diagrams show the domain model by default; repositories, domain services, domain events, handlers, DTOs, controllers, tests and other infrastructure are left out and counted in "leftOut". The source folder is only read.',
   schema: {
     source: z.string().describe('Source file or folder to read'),
     path: pathArg,
@@ -22,7 +22,9 @@ export const importCodeTool = defineTool({
     focus: z
       .enum(FOCUSES as [string, ...string[]])
       .optional()
-      .describe('domain (default), ef (EF Core entities only), projects or all'),
+      .describe(
+        'domain: Domain model (default; what is the system about?). ef: Data model (EF Core), only the classes EF Core stores (what gets saved?). projects: One or more projects. all: Everything.',
+      ),
     projects: names('Project names for the focus "projects"'),
     roles: names(`Left-out groups to include anyway: ${ROLES.join(', ')}`),
     include: names('Branches to include, as Project/Namespace'),

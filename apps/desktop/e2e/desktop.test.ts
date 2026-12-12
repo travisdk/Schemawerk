@@ -455,7 +455,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       async () => undefined,
       (names) => names.includes('Order') && !names.includes('PlaceOrderHandler'),
     );
-    // Kun EF Core-entiteter.
+    // Datamodel (EF Core).
     await importing(
       () => focus(1),
       (names) => names.join() === 'Customer,Entity<TId>,Money,Order,OrderLine,OrderStatus',

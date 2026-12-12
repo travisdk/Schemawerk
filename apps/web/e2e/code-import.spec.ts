@@ -68,7 +68,7 @@ test('importerer TypeScript, og de private medlemmer kan vælges til', async ({ 
 test('EF Core: ER-diagram kan vælges når mappen har en DbContext', async ({ page }) => {
   const dialog = await openCodeDialog(page);
   await chooseFolder(page, 'efcore');
-  await dialog.getByLabel('ER diagram (EF Core, C# with a DbContext)').check();
+  await dialog.getByLabel('Database (ER diagram)').check();
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(node(page, 'Customers')).toBeAttached();
   await expect(node(page, 'OrderLines')).toBeAttached();
@@ -78,7 +78,7 @@ test('EF Core: ER-diagram kan vælges når mappen har en DbContext', async ({ pa
 test('ER-valget er slået fra uden DbContext', async ({ page }) => {
   const dialog = await openCodeDialog(page);
   await chooseFolder(page, 'typescript');
-  await expect(dialog.getByLabel('ER diagram (EF Core, C# with a DbContext)')).toBeDisabled();
+  await expect(dialog.getByLabel('Database (ER diagram)')).toBeDisabled();
 });
 
 test('Opdater fra kode viser ændringen, bevarer placeringen og kan fortrydes', async ({
@@ -104,7 +104,7 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
   write('');
   await openCodeDialog(page);
   await choose();
-  await page.getByLabel('ER diagram (EF Core, C# with a DbContext)').check();
+  await page.getByLabel('Database (ER diagram)').check();
   await page.getByRole('dialog').getByRole('button', { name: 'Import', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(node(page, 'Customers')).toBeAttached();

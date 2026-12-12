@@ -88,7 +88,7 @@ const importCommand: Command = {
   usage:
     'schemawerk import <format> <input|-> --out <file.swerk>\n  formats: ' +
     [...listImporters().map((i) => i.id), ...CODE_FORMATS].join(', ') +
-    '\n  code (csharp, typescript, code): <input> is a file or folder; options --private (include private\n  members) and --diagram class|er (er: EF Core model from a DbContext);\n  --ef-source context|snapshot (er: read the DbContext and entity classes, or the ModelSnapshot from the migrations;\n  the ModelSnapshot is the default when the files contain one, as the most precise source)\n' +
+    '\n  code (csharp, typescript, code): <input> is a file or folder; options --private (include private\n  members) and --diagram class|er (class: the classes; er: the database as tables, columns, keys and indexes,\n  read from EF Core);\n  --ef-source context|snapshot (er: read the DbContext and entity classes, or the ModelSnapshot from the migrations;\n  the ModelSnapshot is the default when the files contain one, as the most precise source)\n' +
     FOCUS_USAGE,
   async run(args, io) {
     const { positionals, values } = parse(

@@ -233,6 +233,16 @@ describe('Clean Architecture', () => {
     );
   });
 
+  it('en hændelse, EF Core udelader med [NotMapped] eller Ignore, hører til gruppen', async () => {
+    const text = `namespace App.Domain;
+public class Order { public int Id {get;set;} public List<PaidEvent> Paid {get;set;} public List<SentEvent> Sent {get;set;} }
+public class PaidEvent { public int Id {get;set;} }
+[NotMapped] public class SentEvent { public int Id {get;set;} }
+public class Db : DbContext { public DbSet<Order> Orders {get;set;}
+  protected override void OnModelCreating(ModelBuilder b) { b.Entity<Order>().Ignore(o => o.Paid); } }`;
+    expect(await chosen([{ path: 'App/M.cs', text }])).toEqual(['Order']);
+  });
+
   it('tilvalgte hændelser vises som klasser med relationen fra entiteten', async () => {
     const { document } = await service.import(club, options({ roles: ['domain-event'] }));
     const id = (name: string) => document.nodes.find((n) => n.text === name)?.id;

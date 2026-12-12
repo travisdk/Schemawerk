@@ -75,4 +75,44 @@ public class CustomerValidator { public void Check() {} }`;
     expect((await cli(['sync', out, code])).code).toBe(0);
     expect(readFileSync(out, 'utf8')).toContain('secret');
   });
+
+  it('takes the same choices as import, saves them and uses them next time', async () => {
+    const dir = tempDir();
+    const code = join(dir, 'App');
+    mkdirSync(code);
+    const source = join(code, 'Shop.cs');
+    const out = join(dir, 'a.swerk');
+    writeFileSync(
+      source,
+      `namespace Shop.Domain;
+public class Customer { public int Id {get;set;} private int secret; }
+public record CustomerRegisteredEvent(int Id);`,
+    );
+    await cli(['import', 'csharp', code, '--out', out]);
+    expect(readFileSync(out, 'utf8')).not.toContain('CustomerRegisteredEvent');
+
+    const result = await cli(['sync', out, code, '--role', 'domain-event']);
+    expect(result.code, result.err).toBe(0);
+    expect(result.out).toContain('Because of the new choices:');
+    expect(result.out).toContain('added class CustomerRegisteredEvent');
+    const again = await cli(['sync', out, code, '--check']);
+    expect(again.code).toBe(0);
+    expect(again.out).not.toContain('CustomerRegisteredEvent');
+
+    const without = await cli(['sync', out, code, '--private']);
+    expect(without.out).toContain('removed class CustomerRegisteredEvent');
+    expect(without.out).toContain('added member Customer.secret');
+  });
+
+  it('refuses class options for an ER diagram', async () => {
+    const dir = tempDir();
+    const code = join(dir, 'App');
+    mkdirSync(code);
+    writeFileSync(join(code, 'Db.cs'), context(''));
+    const out = join(dir, 'a.swerk');
+    await cli(['import', 'csharp', code, '--diagram', 'er', '--out', out]);
+    const result = await cli(['sync', out, code, '--focus', 'all']);
+    expect(result.code).toBe(1);
+    expect(result.err).toContain('only applies to class diagrams');
+  });
 });

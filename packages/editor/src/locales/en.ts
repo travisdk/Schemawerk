@@ -157,7 +157,7 @@ export const en = {
   'code.foldInherited': 'Fold inherited members into the classes',
   'code.diagram': 'Diagram',
   'code.classDiagram': 'Class diagram',
-  'code.erDiagram': 'ER diagram (EF Core, C# with a DbContext)',
+  'code.erDiagram': 'Database (ER diagram)',
   'code.efSource': 'Source of the EF Core model',
   'code.efSourceHint':
     'The files include a ModelSnapshot from the migrations. It holds the model EF Core has already computed and is the most precise source, so it is chosen by default. You can still read the DbContext instead.',
@@ -170,7 +170,7 @@ export const en = {
   'code.updateIntro':
     'Choose the project code again. Positions, colors and what you have drawn yourself are kept. You see the changes before they are applied.',
   'code.updateClassIntro':
-    'Choose the project code again. A class diagram is read with the same focus and folding as when it was imported. Positions, colors and what you have drawn yourself are kept. You see the changes before they are applied.',
+    'Choose the project code again. You can keep or change what the diagram shows. Positions and what you have drawn yourself are kept, and you see the changes before they are applied.',
   'code.exampleHint':
     'This diagram is an example. You can try the update without code of your own.',
   'code.exampleUse': 'Use version 2 of the example',
@@ -189,9 +189,9 @@ export const en = {
   'code.element.column': 'column',
   'code.element.index': 'index',
   'code.element.relation': 'relation',
-  'code.focus': 'Focus',
+  'code.focus': 'What should the diagram show?',
   'code.focus.domain': 'Domain model',
-  'code.focus.ef': 'EF Core entities only',
+  'code.focus.ef': 'Data model (EF Core)',
   'code.focus.projects': 'One or more projects',
   'code.focus.all': 'Everything',
   'code.projects': 'Projects',
@@ -219,6 +219,40 @@ export const en = {
   'code.role.domain-service': 'Domain services (…Service)',
   'code.role.domain-event': 'Domain events',
   'code.role.other': 'Other, outside the model',
+  'code.focus.domain.hint':
+    'What is the system about? Its concepts, e.g. Order, Customer and Money.',
+  'code.focus.ef.hint':
+    'What gets saved? Only the classes stored by EF Core, the database library.',
+  'code.focus.efUnavailable':
+    'Needs a DbContext (EF Core’s description of the database). None was found.',
+  'code.focus.projects.hint': 'What is in certain projects? E.g. only Shop.Domain.',
+  'code.focus.all.hint': 'What is in the code? Every type, also tests and web code.',
+  'code.classDiagram.hint': 'The classes and how they are connected. You choose which ones below.',
+  'code.erDiagram.hint': 'How is it stored? Tables, columns, keys and indexes, read from EF Core.',
+  'code.erDiagram.unavailable':
+    'Needs C# code with a DbContext (EF Core’s description of the database).',
+  'code.help': 'Which one should I choose?',
+  'code.help.domain':
+    'What is the system about? The entities (things with their own identity, such as a customer) and what they use: value objects (values without an identity, such as an address), enums (fixed lists of choices) and their own base classes, also those that are not saved. Without EF Core in the code, it is the types in the Domain, Core or Entities projects and folders.',
+  'code.help.data':
+    'What gets saved? Only the classes EF Core stores, including join classes (a class that links two others) and owned types (a part saved together with its owner). In smaller projects it is often nearly the same as the domain model.',
+  'code.help.database':
+    'How is it stored? The ER diagram shows the database itself: tables, columns, keys and indexes.',
+  'code.help.differences': 'The same code looks different in the two kinds of diagram:',
+  'code.help.inheritance':
+    'Inheritance: arrows between classes. In the database often one table, with a column saying which kind each row is.',
+  'code.help.owned':
+    'Owned types: a class of their own. In the database usually columns in the owner’s table.',
+  'code.help.manyToMany':
+    'Many-to-many: one line between the two classes. In the database an extra table that links them.',
+  'code.help.extras':
+    'Repositories (code that fetches and saves), domain services (rules that belong to no single object) and domain events (messages that something has happened) are left out of the domain model. Tick them under “Left out” to show the architecture.',
+  'code.resetChoices': 'Reset to the choices from the import',
+  'code.backToChoices': 'Back to the choices',
+  'code.changesCode': 'Changes in the code',
+  'code.changesChoices': 'Because of your new choices',
+  'code.changesIntroChoices': '{count} changes to the diagram:',
+  'code.choicesOnly': 'Nothing in the diagram changes, but it will remember your new choices.',
   'code.close': 'Close',
   'import.title': 'Import {format}',
   'import.markdownIntro':

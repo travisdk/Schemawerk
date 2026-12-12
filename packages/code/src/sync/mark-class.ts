@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type {
+  CodeClassChoices,
   CodeFilter,
   CodeLanguage,
   DiagramDocument,
@@ -13,15 +14,9 @@ import { labelOf } from './mark';
 
 /**
  * Mærkerne i et klassediagram: hver klasse fra koden husker sin nøgle (navnerum og navn), de
- * medlemmer koden leverede, og de valg den blev importeret med, så en opdatering bruger de samme.
+ * medlemmer koden leverede, og valgene (dem den bruger nu, og dem den først blev importeret med),
+ * så en opdatering bruger de samme.
  */
-
-export interface ClassSettings {
-  readonly languages: readonly CodeLanguage[];
-  readonly includePrivate: boolean;
-  readonly foldInherited: boolean;
-  readonly filter: CodeFilter;
-}
 
 export const classKey = (node: DiagramNode) =>
   `${typeof node.data.namespace === 'string' ? node.data.namespace : ''}.${node.text}`;
@@ -40,7 +35,11 @@ export function memberKey(line: string): string {
   return parsed?.isOperation ? `${name}(${parsed.params.map((p) => p.type).join(',')})` : name;
 }
 
-export const markClassNode = (node: DiagramNode, settings: ClassSettings): DiagramNode => ({
+export const markClassNode = (
+  node: DiagramNode,
+  settings: CodeClassChoices,
+  imported: CodeClassChoices = settings,
+): DiagramNode => ({
   ...node,
   data: {
     ...node.data,
@@ -48,6 +47,7 @@ export const markClassNode = (node: DiagramNode, settings: ClassSettings): Diagr
       key: classKey(node),
       members: [...attributeLines(node), ...operationLines(node)].map(memberKey),
       settings: settings as unknown as JsonValue,
+      imported: imported as unknown as JsonValue,
     },
   },
 });
@@ -57,10 +57,14 @@ export const markClassEdge = (edge: DiagramEdge): DiagramEdge => ({
   data: { ...edge.data, code: { label: labelOf(edge), type: edge.type } },
 });
 
-export function markClassDocument(doc: DiagramDocument, settings: ClassSettings): DiagramDocument {
+export function markClassDocument(
+  doc: DiagramDocument,
+  settings: CodeClassChoices,
+  imported: CodeClassChoices = settings,
+): DiagramDocument {
   return {
     ...doc,
-    nodes: doc.nodes.map((n) => (n.type === CLASS_NODE ? markClassNode(n, settings) : n)),
+    nodes: doc.nodes.map((n) => (n.type === CLASS_NODE ? markClassNode(n, settings, imported) : n)),
     edges: doc.edges.map(markClassEdge),
   };
 }
@@ -70,20 +74,29 @@ const object = (v: unknown) =>
 const strings = (v: unknown) =>
   Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : [];
 
-/** Valgene diagrammet blev importeret med, eller null for et diagram uden mærker. */
-export function classSettingsOf(doc: DiagramDocument): ClassSettings | null {
+/** Valg læst fra et mærke; ukendte eller manglende felter får standardværdien. */
+function choicesFrom(value: unknown): CodeClassChoices | null {
+  const found = object(value);
+  if (!found) return null;
+  const languages = strings(found.languages).filter(
+    (l): l is CodeLanguage => l === 'csharp' || l === 'typescript',
+  );
+  return {
+    languages: languages.length > 0 ? languages : ['csharp'],
+    includePrivate: found.includePrivate === true,
+    foldInherited: found.foldInherited === true,
+    filter: (object(found.filter) ?? {}) as CodeFilter,
+  };
+}
+
+/** Diagrammets valg nu og ved første import, eller null for et diagram uden mærker. */
+export function classChoicesOf(
+  doc: DiagramDocument,
+): { current: CodeClassChoices; imported: CodeClassChoices } | null {
   for (const node of doc.nodes) {
-    const found = object(object(node.data.code)?.settings);
-    if (!found) continue;
-    const languages = strings(found.languages).filter(
-      (l): l is CodeLanguage => l === 'csharp' || l === 'typescript',
-    );
-    return {
-      languages: languages.length > 0 ? languages : ['csharp'],
-      includePrivate: found.includePrivate === true,
-      foldInherited: found.foldInherited === true,
-      filter: (object(found.filter) ?? {}) as CodeFilter,
-    };
+    const mark = object(node.data.code);
+    const current = choicesFrom(mark?.settings);
+    if (current) return { current, imported: choicesFrom(mark?.imported) ?? current };
   }
   return null;
 }

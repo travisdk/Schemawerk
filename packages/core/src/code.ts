@@ -82,6 +82,14 @@ export interface CodeOutline {
   readonly warnings: readonly string[];
 }
 
+/** Valgene bag et klassediagram: det diagrammet husker, og det en opdatering kan ændre. */
+export interface CodeClassChoices {
+  readonly languages: readonly CodeLanguage[];
+  readonly includePrivate: boolean;
+  readonly foldInherited: boolean;
+  readonly filter: CodeFilter;
+}
+
 export interface CodeImportOptions {
   /** Udvælgelsen til et klassediagram. */
   readonly filter?: CodeFilter;
@@ -116,6 +124,8 @@ export interface CodeChange {
   readonly name: string;
   /** Hvad der er ændret (`type int → long`) eller det gamle navn. */
   readonly detail?: string;
+  /** Ændringen skyldes nye valg (`choices`), ikke koden. Udeladt: koden. */
+  readonly cause?: 'choices';
 }
 
 export interface CodeUpdateResult {
@@ -123,6 +133,8 @@ export interface CodeUpdateResult {
   readonly document: DiagramDocument;
   readonly changes: readonly CodeChange[];
   readonly warnings: readonly string[];
+  /** Diagrammet får andre valg at huske, også hvis intet andet ændres. */
+  readonly choicesChanged?: boolean;
 }
 
 export interface CodeImportService {
@@ -143,6 +155,13 @@ export interface CodeImportService {
   /** Kilden et ER-diagram sidst blev læst fra, eller null hvis det ikke vides. */
   efSourceOf(document: DiagramDocument): 'context' | 'snapshot' | null;
   /**
+   * Et klassediagrams valg: dem det husker nu (`current`), og dem det først blev importeret med
+   * (`imported`). null hvis diagrammet ikke husker nogen.
+   */
+  classChoicesOf(
+    document: DiagramDocument,
+  ): { readonly current: CodeClassChoices; readonly imported: CodeClassChoices } | null;
+  /**
    * Fletter koden ind i et eksisterende diagram. Kaster, hvis diagramtypen ikke kan opdateres
    * (ER- og klassediagrammer), eller hvis filerne ikke kan give et diagram.
    */
@@ -150,6 +169,8 @@ export interface CodeImportService {
     current: DiagramDocument,
     files: readonly SourceFile[],
     options: CodeImportOptions,
+    /** Klassediagram: nye valg. Udeladt: dem diagrammet husker. */
+    choices?: CodeClassChoices,
   ): Promise<CodeUpdateResult>;
   /** Typerne i filerne og hvilke `options.filter` vælger til et klassediagram. */
   outline(files: readonly SourceFile[], options: CodeImportOptions): Promise<CodeOutline>;

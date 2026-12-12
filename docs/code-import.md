@@ -4,13 +4,27 @@ Et klassediagram af et helt projekt drukner domænemodellen i handlere, DTO’er
 derfor et **fokus** og nogle filtre. De er de samme i dialogen, i kommandolinjen og i MCP-serveren, og koden
 ligger i `packages/code/src/focus/`. ER-diagrammer af EF Core er beskrevet i [efcore.md](efcore.md).
 
-## Fokus
+## Klassediagram eller database
+
+Samme kode kan give tre slags billeder. Dialogen og hjælpen «Hvilken skal jeg vælge?» bruger disse navne:
+
+| Vælg                       | Spørgsmålet                     | Viser                                                  |
+| -------------------------- | ------------------------------- | ------------------------------------------------------ |
+| Klassediagram: Domænemodel | Hvad handler systemet om?       | Entiteterne og det, de bruger                          |
+| Klassediagram: Datamodel   | Hvad bliver gemt?               | Kun de klasser, EF Core gemmer                         |
+| Database (ER-diagram)      | Hvordan ligger det i databasen? | Tabeller, kolonner, nøgler og indeks, læst fra EF Core |
+
+I mindre projekter er domænemodellen og datamodellen ofte næsten ens. Forskellen på klassediagram og ER-diagram:
+arv er pile mellem klasser, men i databasen ofte én tabel med en kolonne for typen; en owned type er en klasse for
+sig, men som regel kolonner i ejerens tabel; mange-til-mange er én linje, men i databasen en ekstra tabel.
+
+## Fokus (klassediagrammer)
 
 | Fokus                                 | Tager med                                                                                                                                                                                         |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Domænemodel (`domain`, standard)      | Med DbContext: EF Core-typerne, det de henviser til gennem egenskaber og basetyper (også de interfaces de implementerer), og de enums de bruger. Ellers: domæneområdet. Uden de udeladte grupper. |
-| Kun EF Core-entiteter (`ef`)          | Typerne i DbContext-modellen: entiteter, owned og komplekse typer, koblingsklasser, deres enums og egne baseklasser. Kræver en DbContext.                                                         |
-| Ét eller flere projekter (`projects`) | Typerne i de valgte projekter, uden de udeladte grupper.                                                                                                                                          |
+| Datamodel (EF Core) (`ef`)            | Typerne i DbContext-modellen: entiteter, owned og komplekse typer, koblingsklasser, deres enums og egne baseklasser. Kræver en DbContext.                                                         |
+| Et eller flere projekter (`projects`) | Typerne i de valgte projekter, uden de udeladte grupper.                                                                                                                                          |
 | Alt (`all`)                           | Alle typer.                                                                                                                                                                                       |
 
 **Domænet** er projekter med `Domain` eller `Core` som led i navnet (`Shop.Domain`). Findes ingen, er det typer i
@@ -72,12 +86,19 @@ og arven følges gennem egne typer (`ICommand : IRequest` gør også dem der imp
 | `infrastructure`  | `IEntityTypeConfiguration`, `BackgroundService`, `IHostedService`, `IDesignTimeDbContextFactory`                                                            | Projekter som `Infrastructure`, `Persistence`, `Presentation`, `WebAPI`, `Api`, `Web`, `UI` \*                                                                                        |
 | `repository`      | `IUnitOfWork`, `I…Repository` (også generiske som `IRepository<T>` og `IReadRepository<T>`): klasser der implementerer dem, og interfaces der arver fra dem | Et interface der selv hedder `IUnitOfWork` eller `I…Repository`                                                                                                                       |
 | `domain-service`  |                                                                                                                                                             | Kun i domæneområdet og uden for EF Core-modellen: klasser `…Service`, interfaces `I…Service`, og klasser og interfaces i en mappe eller et navnerum `Services` eller `DomainServices` |
+| `domain-event`    | `IDomainEvent`, `DomainEvent`, `INotification` (MediatR), også gennem egne interfaces og basetyper; de tre typer selv hører med                             | Kun i domæneområdet og uden for EF Core-modellen: typer `…Event`, og typer i en mappe eller et navnerum `Events` eller `DomainEvents`                                                 |
 | `entry`           |                                                                                                                                                             | `Program`, `Startup`, `DependencyInjection`, `AssemblyReference`                                                                                                                      |
 | `extension`       |                                                                                                                                                             | `…Extensions`, eller en klasse med kun udvidelsesmetoder                                                                                                                              |
 | `generated`       |                                                                                                                                                             | `.g.cs`, `.Designer.cs`, `.generated.cs`, eller `<auto-generated>`/`@generated` i filens hoved                                                                                        |
 | `other`           |                                                                                                                                                             | Ved `domain`: typer uden særlig rolle, som ikke hører til modellen (fx `Result`, `Error` og ubrugte interfaces)                                                                       |
 
 \* Kun **uden for domænet**: en entitet eller et domænebegreb som `LoanRequest` i domænemappen bliver stående.
+**Domænehændelser:** enums er ikke selv hændelser, men følger med, når en tilvalgt hændelse bruger dem. En
+entitet i EF Core-modellen er aldrig en hændelse, uanset navn. Uden DbContext holder en klasse, der arver fra
+`Entity` eller `AggregateRoot`, også fast i modellen, hvis den hedder `…Event`; uden en sådan baseklasse afgør
+navnet det, og den kan vælges til som hændelse. Har en entitet en egenskab med hændelser
+(`IReadOnlyCollection<IDomainEvent> DomainEvents`), tegnes relationen, når gruppen er valgt til.
+
 Infrastrukturprojekter genkendes kun på navnet, når løsningen har mere end ét projekt. EF Cores egne typer er
 altid med i domænemodellen, uanset navn (en entitet må gerne hedde `CleaningService`). En DbContext der
 implementerer `IUnitOfWork`, hører til `dbcontext`. Ved flere typer med samme navn vinder domænets, derefter den i
@@ -100,7 +121,8 @@ domæne eller applikationslogik efter navn.
 
 Dialogen husker fokus, tilvalgte grupper, træets valg, relationsled, «private medlemmer» og indfoldningen pr. mappe (desktop:
 mappens fulde sti; web kender den ikke og bruger løsningsfilens eller mappens navn), for de 30 senest brugte.
-Kommandolinjen og MCP husker intet; dér angives valgene hver gang.
+Kommandolinjen og MCP husker intet ved import; dér angives valgene hver gang. `schemawerk sync` bruger
+diagrammets egne.
 
 ## Opdatér fra kode
 
@@ -110,11 +132,16 @@ diagrammet ejer, står i [sync-plan.md](sync-plan.md).
 - **ER-diagrammer:** hvilke tabeller der er med, bestemmes af EF Core-modellen, ved import og opdatering ens.
   Fokus, udeladte grupper, træ og relationsled bruges derfor ikke. Kilden (DbContext eller ModelSnapshot) huskes i
   diagrammet, og dialogen lader dig vælge mapper.
-- **Klassediagrammer:** diagrammet husker sprog, private medlemmer, indfoldning, fokus og filtre fra importen og
-  bruger dem igen, uanset hvad der senere er valgt for mappen. Uden mærker (ældre diagrammer) bruges
-  domænemodellen. Et diagram, der er importeret før grupperne `repository` og `domain-service` fandtes, får
-  derfor foreslået repositories og domænetjenester fjernet ved næste opdatering; ændringslisten viser dem, før noget
-  anvendes, og grupperne kan vælges til ved en ny import.
+- **Klassediagrammer:** dialogen viser de samme valg som importen, udfyldt med dem diagrammet husker (sprog,
+  private medlemmer, indfoldning, fokus, tilvalgte grupper, træ og relationsled), uanset hvad der senere er valgt
+  for mappen. De kan ændres. **Nulstil til valgene fra importen** sætter dem tilbage til dem, diagrammet først blev
+  importeret med. **Vis ændringer** deler listen i «Ændringer i koden» og «På grund af dine nye valg»: den første er
+  det, koden ville have ændret med de gamle valg. Når opdateringen anvendes, husker diagrammet de nye valg, også
+  hvis intet andet ændres. Elementer, der falder ud, fjernes kun, hvis de er mærket fra koden; det du har tegnet,
+  bliver. Fravælges en klasse og vælges til igen, placeres den som et nyt element.
+- **Ældre diagrammer:** uden mærker bruges domænemodellen. Et diagram, der er importeret før grupperne
+  `repository`, `domain-service` og `domain-event` fandtes, får foreslået dem fjernet ved næste opdatering;
+  ændringslisten viser det, før noget anvendes, og grupperne kan sættes på igen i samme dialog.
 
 ## Kommandolinje og MCP
 
@@ -125,7 +152,14 @@ schemawerk import csharp <mappe> --out m.swerk --project Shop.Domain --project S
 schemawerk import csharp <mappe> --out m.swerk --role dto --exclude Shop.Domain/Primitives
 schemawerk import csharp <mappe> --out m.swerk --around Order --depth 2
 schemawerk import csharp <mappe> --out m.swerk --fold-inherited
+schemawerk import csharp <mappe> --out m.swerk --diagram er              # databasen
+schemawerk sync m.swerk <mappe>                                          # diagrammets egne valg
+schemawerk sync m.swerk <mappe> --focus ef --role domain-event           # nye valg, som gemmes
 ```
+
+Gives `--private` eller en af fokus-mulighederne til `sync`, erstatter de **alle** diagrammets valg (det, der ikke
+angives, får standardværdien, som ved import), undtagen sprogene. Ændringer på grund af valgene listes for sig.
+`--check` skriver intet. ER-diagrammer afviser mulighederne.
 
 MCP-værktøjet `import_code` har de samme valg (`focus`, `projects`, `roles`, `include`, `exclude`, `around`,
 `depth`, `foldInherited`) og svarer med, hvad der blev udeladt.

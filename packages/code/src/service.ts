@@ -17,6 +17,7 @@ import { hasModelSnapshot } from './efcore-snapshot';
 import { selectTypes, type Selection } from './focus/select';
 import { PROJECT_EXTENSIONS } from './msbuild';
 import { sourceOfDocument } from './sync/mark';
+import { classChoicesOf } from './sync/mark-class';
 import { languagesFor, updateDocument } from './sync/update';
 import type { CodeModel, CodeType } from './model';
 import { parseTypeScript } from './typescript';
@@ -124,10 +125,11 @@ export function createCodeImportService(load: WasmLoader): CodeImportService {
       return importClasses(model, files, options, title);
     },
     efSourceOf: sourceOfDocument,
-    async update(current, files, options): Promise<CodeUpdateResult> {
-      const languages = languagesFor(current, options);
+    classChoicesOf,
+    async update(current, files, options, choices): Promise<CodeUpdateResult> {
+      const languages = languagesFor(current, options, choices);
       const model = readModel(await getParser(), files, languages);
-      return updateDocument(current, model, files, { ...options, languages });
+      return updateDocument(current, model, files, { ...options, languages }, choices);
     },
   };
 }

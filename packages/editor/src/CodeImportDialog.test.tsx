@@ -47,6 +47,7 @@ function setup(
     }),
     import: imported,
     efSourceOf: () => null,
+    classChoicesOf: () => null,
     update: async () => ({ document: {} as never, changes: [], warnings: [] }),
   };
   const request = vi.fn(async () => ({ files: FILES }));

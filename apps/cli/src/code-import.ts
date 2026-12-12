@@ -10,6 +10,7 @@ import {
   languageOf,
 } from '@schemawerk/code';
 import type {
+  CodeClassChoices,
   CodeImportOptions,
   CodeUpdateResult,
   DiagramDocument,
@@ -149,9 +150,13 @@ export function updateFromCode(
   current: DiagramDocument,
   files: readonly SourceFile[],
   options: CodeImportOptions,
+  choices?: CodeClassChoices,
 ): Promise<CodeUpdateResult> {
-  return service().update(current, files, options).catch(asUserError);
+  return service().update(current, files, options, choices).catch(asUserError);
 }
+
+/** Valgene et klassediagram husker, eller null. */
+export const classChoicesOf = (current: DiagramDocument) => service().classChoicesOf(current);
 
 export interface FocusedImport extends ImportResult {
   /** Hvad fokus udelod (klassediagrammer), fx `18 test, 14 handler`; ellers tom. */

@@ -1,5 +1,11 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { CodeChange, DiagramDocument, DiagramEdge, DiagramNode } from '@schemawerk/core';
+import type {
+  CodeChange,
+  CodeClassChoices,
+  DiagramDocument,
+  DiagramEdge,
+  DiagramNode,
+} from '@schemawerk/core';
 import { CLASS_NODE, measureNode } from '@schemawerk/diagram-uml-class';
 import { mergeMembers } from './class-members';
 import { CLASS_EDGES } from './class-relations';
@@ -8,10 +14,8 @@ import {
   attributeLines,
   classKey,
   markClassDocument,
-  markClassNode,
   memberKey,
   operationLines,
-  type ClassSettings,
 } from './mark-class';
 import { matchNodes, type MatchRules, type NodeMatch } from './match';
 import type { MergeResult } from './merge-er';
@@ -21,7 +25,11 @@ import { mergeRelations } from './relations';
 export interface ClassMergeOptions {
   /** Fjern intet: koden kunne kun læses delvist (syntaksfejl). */
   readonly keepRemoved?: boolean;
-  readonly settings: ClassSettings;
+  readonly settings: CodeClassChoices;
+  /** Valgene ved første import; udeladt: `settings`. */
+  readonly imported?: CodeClassChoices;
+  /** Nøgler på alle typer i koden: en klasse der stadig findes, er ikke omdøbt, selv om den fravælges. */
+  readonly inCode?: ReadonlySet<string>;
 }
 
 const CLASS_NODES: MatchRules = {
@@ -64,10 +72,18 @@ function mergedNode(
   };
   const merged = { ...old, text: name, data: data as DiagramNode['data'] };
   // Mærket husker kun det koden leverede, ikke det der er skrevet i diagrammet.
-  return {
-    ...merged,
-    data: { ...merged.data, code: markClassNode(fresh, options.settings).data.code ?? null },
-  };
+  return { ...merged, data: { ...merged.data, code: fresh.data.code ?? null } };
+}
+
+function remember(node: DiagramNode, options: ClassMergeOptions): DiagramNode {
+  const mark = node.data.code;
+  if (!mark || typeof mark !== 'object' || Array.isArray(mark)) return node;
+  const code = {
+    ...mark,
+    settings: options.settings,
+    imported: options.imported ?? options.settings,
+  } as unknown as DiagramNode['data'][string];
+  return { ...node, data: { ...node.data, code } };
 }
 
 function mergeNodes(
@@ -90,7 +106,8 @@ function mergeNodes(
   const kept = current.nodes.flatMap((old) => {
     const merged = next.get(old.id);
     if (merged) return [merged];
-    if (options.keepRemoved || !match.gone.has(old.id)) return [old];
+    // Bliver en klasse fra koden stående (syntaksfejl), skal den huske de samme valg som resten.
+    if (options.keepRemoved || !match.gone.has(old.id)) return [remember(old, options)];
     changes.push({ kind: 'removed', element: 'class', name: old.text });
     return [];
   });
@@ -103,10 +120,13 @@ export function mergeClass(
   imported: DiagramDocument,
   options: ClassMergeOptions,
 ): MergeResult {
-  const fresh = markClassDocument(imported, options.settings);
+  const fresh = markClassDocument(imported, options.settings, options.imported);
   const keep = options.keepRemoved ?? false;
   const classes = current.nodes.filter((n) => n.type === CLASS_NODE);
-  const match = matchNodes(classes, fresh.nodes, CLASS_NODES);
+  const match = matchNodes(classes, fresh.nodes, {
+    ...CLASS_NODES,
+    stillInCode: (n) => options.inCode?.has(classKey(n)) ?? false,
+  });
   const nodeId = (id: string) => match.pairs.get(id)?.id ?? id;
   const names = new Map(
     [...current.nodes, ...fresh.nodes.map((n) => ({ ...n, id: nodeId(n.id) }))].map((n) => [

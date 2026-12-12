@@ -40,9 +40,16 @@ i diagrammet. Koden er sandheden. Den modsatte vej (diagram → kode) er ikke me
 - `CodeImportService.update(dokument, filer, valg)` giver nyt dokument, ændringsliste og advarsler. Diagramtyper,
   der kan opdateres, sætter `updatableFromCode`.
 - Editoren: **Import → Opdater fra kode…** (`CodeUpdateDialog.tsx`), anvendt med `replaceDocument` via `dispatch`.
-- Kommandolinjen: `schemawerk sync <fil.swerk> <mappe> [--check]`.
+- Kommandolinjen: `schemawerk sync <fil.swerk> <mappe> [--check]`, for klassediagrammer også med importens valg.
 - Webdemoen har eksemplet «Webshop fra C#-kode» (`apps/web/src/code-shop/`) med en version 2 af koden.
-- Klassediagrammer husker desuden importvalgene i `data.code`, så en opdatering bruger samme fokus og filtre.
+- Klassediagrammer husker desuden valgene i `data.code`: `settings` (dem diagrammet bruger nu) og `imported`
+  (dem fra den første import, som «Nulstil» går tilbage til). En opdatering uden nye valg bruger `settings`.
+- **Ændrede valg** (`update-class.ts`): dialogen og `sync` kan give nye valg. Koden læses én gang, og diagrammet
+  flettes med de nye valg; med de gamle beregnes, hvad koden alene ville have ændret. Forskellen mærkes
+  `cause: 'choices'` og vises for sig. Reglerne ovenfor gælder uændret: kun mærkede elementer fjernes, og en
+  klasse, der stadig findes i koden under samme navn, regnes aldrig som omdøbt, fordi den fravælges. `choicesChanged`
+  gør, at valgene kan gemmes, selv om intet element ændres. En klasse, der vælges fra og siden til igen, placeres
+  som et nyt element; fortryd giver den gamle placering.
 
 **Færdigt når** er opfyldt for begge typer og testet: uden kodeændringer er der ingen ændringer; flyttede
 elementer står uændret efter ændringer i koden; fortryd tager opdateringen i ét trin; `data.code` overlever

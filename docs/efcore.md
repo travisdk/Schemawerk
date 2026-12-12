@@ -1,5 +1,8 @@
 # EF Core i kodeimport og -eksport
 
+I dialogen hedder valget **Database (ER-diagram)**; klassediagrammet af de samme klasser hedder **Datamodel
+(EF Core)**, se [code-import.md](code-import.md).
+
 `packages/code` læser en EF Core-model i C# og laver et ER-diagram af den (tabeller, kolonner, nøgler,
 relationer), og genererer C# med EF Core ud fra et ER-diagram. Kilden er enten **DbContext og
 entitetsklasserne** eller **ModelSnapshot** fra migrationerne (EF Cores færdigberegnede model).

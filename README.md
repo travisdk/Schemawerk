@@ -469,9 +469,12 @@ men der laves ingen typeanalyse; typer matches på navn. Nullable reference type
 Ukendt EF Core-konfiguration (fx `HasData`, `OwnsOne`, konverteringer) springes over med en advarsel.
 Wasm-grammatikkerne (`tree-sitter-c-sharp`, `tree-sitter-typescript`, MIT) hentes aldrig fra nettet.
 
+Koden kan vises på tre måder: **Domænemodel** (hvad handler systemet om?), **Datamodel (EF Core)** (hvad bliver
+gemt?) og **Database (ER-diagram)** (hvordan ligger det i databasen?). Dialogen forklarer forskellen.
+
 Et **klassediagram** viser som standard domænemodellen: tests, handlere, DTO’er, controllere,
-repositories, domænetjenester og anden infrastruktur udelades og kan tilvælges. Interfaces og enums er kun med, når
-modellen bruger dem. Du kan også vælge kun EF Core-entiteterne, bestemte projekter eller alt,
+repositories, domænetjenester, domænehændelser og anden infrastruktur udelades og kan tilvælges. Interfaces og enums er kun med, når
+modellen bruger dem. Du kan også vælge datamodellen (kun det EF Core gemmer), et eller flere projekter eller alt,
 fravælge navnerum i et træ og nøjes med typerne tæt på en klasse. Stærkt typede id’er (`ArtistId`) vises som
 relationer til entiteten, også uden navigation, og medlemmer fra egne baseklasser kan foldes ind. Reglerne står i
 [docs/code-import.md](docs/code-import.md).
@@ -488,7 +491,10 @@ update is a single undo step. Positions, column comments, your own relation labe
 relations you drew yourself are kept. New elements are placed next to something they are related to, and
 nothing else moves. Where the code and the diagram disagree about something that came from the code, the code
 wins. The diagram remembers how it was imported (EF Core source, or focus, filters, folding and private
-members).
+members). For a class diagram those choices are shown again and can be changed: **Domain model**, **Data model
+(EF Core)**, **One or more projects** or **Everything**, plus the left-out groups such as domain events. The
+preview lists what the new choices add and remove separately from changes in the code, and one button resets to
+the choices from the import.
 
 To try it without code of your own, open **Web shop from C# code** on the start page of the web app, choose
 **Import → Update from code…** and then **Use version 2 of the example**.
@@ -498,6 +504,7 @@ From the command line (built from this repository with `pnpm build:cli`):
 ```bash
 node apps/cli/dist/schemawerk.mjs sync docs/model.swerk src           # update the diagram
 node apps/cli/dist/schemawerk.mjs sync docs/model.swerk src --check   # only report
+node apps/cli/dist/schemawerk.mjs sync docs/model.swerk src --focus ef  # new choices for a class diagram
 ```
 
 With `--check` nothing is written. The exit code is 0 when the diagram matches the code, 1 when it is behind
