@@ -40,6 +40,10 @@
 
 .dmx-dialog {
   width: min(560px, calc(100vw - 32px));
+  /* En høj dialog ruller, så knapperne altid kan nås. */
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
   background: var(--dmx-surface);
   color: var(--dmx-ink);
   border: 1px solid var(--dmx-line);

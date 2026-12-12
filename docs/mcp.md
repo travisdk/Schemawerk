@@ -96,6 +96,7 @@ der siger hvad der er galt og hvad der er gyldigt (fx listen over elementtyper e
 | `arrange`            | Automatisk arrangering.                                                                         |
 | `validate`           | Fejl og advarsler.                                                                              |
 | `import_text`        | Ny fil fra Mermaid, PlantUML, SQL eller Markdown.                                               |
+| `import_code`        | Ny fil fra C#/TypeScript-kode, med fokus og filtre som i [code-import.md](code-import.md).      |
 | `export_text`        | Mermaid, PlantUML, SQL eller Markdown som tekst.                                                |
 | `export_svg`         | SVG som tekst.                                                                                  |
 | `export_pdf`         | Skriver en PDF til filen `out` (se nedenfor).                                                   |

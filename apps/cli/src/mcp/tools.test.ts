@@ -45,6 +45,7 @@ describe('værktøjer: oversigt', () => {
         'set_image',
         'set_marker',
         'export_text',
+        'import_code',
         'import_text',
         'list_diagram_types',
         'read_document',

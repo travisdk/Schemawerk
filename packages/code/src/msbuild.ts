@@ -34,6 +34,10 @@ export const isMsbuildFile = (path: string) => /\.(csproj|props|targets)$/i.test
 /** Kan en sti være en projektfil (`.csproj`, `.props`, `.targets`)? Dem læser kodeimporten også. */
 export const PROJECT_EXTENSIONS: readonly string[] = ['csproj', 'props', 'targets'];
 
+/** Løsnings- og pakkefiler; kodeimporten finder projekterne ud fra dem. */
+export const isSolutionFile = (path: string) =>
+  /\.slnx?$/i.test(path) || /(^|\/)package\.json$/.test(path);
+
 export interface ProjectNullable {
   /** Er nullable reference types slået til for filen? null: ingen projektfil hører til filen. */
   of(path: string): boolean | null;

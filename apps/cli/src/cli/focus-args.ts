@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import type { CodeFilter } from '@schemawerk/core';
+import { codeFilter } from '../code-filter';
+
+export const FOCUS_FLAGS = {
+  focus: { type: 'string' },
+  project: { type: 'string', multiple: true },
+  role: { type: 'string', multiple: true },
+  include: { type: 'string', multiple: true },
+  exclude: { type: 'string', multiple: true },
+  around: { type: 'string', multiple: true },
+  depth: { type: 'string' },
+} as const;
+
+export const FOCUS_USAGE =
+  '  class diagrams: --focus domain (default)|ef|projects|all; --project <name> (projects);\n' +
+  '  --role <group> brings a left-out group back (test, handler, message, dto, controller ...);\n' +
+  '  --include/--exclude <Project/Namespace>; --around <Type> [--depth <steps>]\n';
+
+export interface FocusValues {
+  readonly focus?: string | undefined;
+  readonly project?: string[] | undefined;
+  readonly role?: string[] | undefined;
+  readonly include?: string[] | undefined;
+  readonly exclude?: string[] | undefined;
+  readonly around?: string[] | undefined;
+  readonly depth?: string | undefined;
+}
+
+export function focusFilter(values: FocusValues): CodeFilter {
+  return codeFilter({
+    focus: values.focus,
+    projects: values.project,
+    roles: values.role,
+    include: values.include,
+    exclude: values.exclude,
+    around: values.around,
+    depth: values.depth === undefined ? undefined : Number(values.depth),
+  });
+}

@@ -39,7 +39,8 @@ export async function pickSourceFiles(request: SourceFilesRequest): Promise<Sour
   for (const file of picked) {
     const path = file.webkitRelativePath || file.name;
     const extension = path.split('.').pop()?.toLowerCase() ?? '';
-    if (!wanted.has(extension) || SKIPPED.test(path)) continue;
+    const named = request.names?.includes(path.split('/').pop() ?? '') ?? false;
+    if ((!wanted.has(extension) && !named) || SKIPPED.test(path)) continue;
     files.push({ path, text: await file.text() });
   }
   return { files };

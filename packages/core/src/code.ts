@@ -23,7 +23,65 @@ export interface CodeLanguageInfo {
 
 export type CodeImportTarget = 'class' | 'er';
 
+/**
+ * Hvad et klassediagram skal vise: domænemodellen, præcis EF Core-modellen, udvalgte projekter
+ * eller alt.
+ */
+export type CodeFocus = 'domain' | 'ef' | 'projects' | 'all';
+
+/** Grupper der udelades som standard; `other` er typer uden for domænet. */
+export type CodeRole =
+  | 'test'
+  | 'migration'
+  | 'dbcontext'
+  | 'entry'
+  | 'extension'
+  | 'controller'
+  | 'handler'
+  | 'message'
+  | 'validator'
+  | 'dto'
+  | 'mapping'
+  | 'infrastructure'
+  | 'config'
+  | 'generated'
+  | 'other';
+
+export interface CodeFilter {
+  /** Udeladt: `domain`. */
+  readonly focus?: CodeFocus;
+  /** Projektnavne ved fokus `projects`; udeladt: alle. */
+  readonly projects?: readonly string[];
+  /** Udeladte grupper der alligevel skal med. */
+  readonly roles?: readonly CodeRole[];
+  /** Grene i træet (`Projekt/Navnerum/…`) der skal med hhv. ikke med; den længste sti vinder. */
+  readonly include?: readonly string[];
+  readonly exclude?: readonly string[];
+  /** Kun typer højst `depth` relationsled fra de navngivne typer. */
+  readonly around?: { readonly types: readonly string[]; readonly depth: number };
+}
+
+export interface CodeOutlineType {
+  readonly name: string;
+  /** Projekt og derefter navnerum (C#) eller mapper (TypeScript). */
+  readonly path: readonly string[];
+  /** Gruppen typen genkendes som; null for typer uden en særlig rolle. */
+  readonly role: CodeRole | null;
+  readonly selected: boolean;
+}
+
+/** Hvad filerne indeholder, og hvad valgene vil tage med, så det kan vises før importen. */
+export interface CodeOutline {
+  readonly types: readonly CodeOutlineType[];
+  readonly projects: readonly string[];
+  /** Navnet på løsningsfilen (`.sln`/`.slnx`), hvis der er en. */
+  readonly solution: string | null;
+  readonly warnings: readonly string[];
+}
+
 export interface CodeImportOptions {
+  /** Udvælgelsen til et klassediagram. */
+  readonly filter?: CodeFilter;
   readonly languages: readonly CodeLanguage[];
   /** Tag private (og private protected) medlemmer med. */
   readonly includePrivate: boolean;
@@ -52,9 +110,16 @@ export interface CodeImportService {
    * de tæller ikke som kildefiler, men `Nullable` læses fra dem.
    */
   readonly projectExtensions: readonly string[];
+  /** Løsnings- og pakkefiler (`.sln`, `.slnx`, `package.json`), som projekterne findes ud fra. */
+  readonly solutionFiles: {
+    readonly extensions: readonly string[];
+    readonly names: readonly string[];
+  };
   analyze(files: readonly SourceFile[]): Promise<CodeImportAnalysis>;
   /** Kaster, hvis ingen af filerne kan give et diagram; advarsler samles i resultatet. */
   import(files: readonly SourceFile[], options: CodeImportOptions): Promise<ImportResult>;
+  /** Typerne i filerne og hvilke `options.filter` vælger til et klassediagram. */
+  outline(files: readonly SourceFile[], options: CodeImportOptions): Promise<CodeOutline>;
 }
 
 export interface GeneratedFile {

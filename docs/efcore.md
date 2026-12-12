@@ -182,5 +182,6 @@ nøgler, nullable, indekser og relationer. Skal modellen ændres: opret et midle
 kør `dotnet ef migrations add Init`, kopiér snapshotten til fixturen og slet projektet.
 
 `pnpm fetch:samples` henter Microsofts eShop (fastlåst commit, til `.samples/`, ignoreret af git).
-`efcore-samples.test.ts` importerer eShops fire kontekster og GigBooking (`~/Programmering/ClaudeCode/GigBooking`,
-kun læst) og springes over med en besked, hvis mapperne ikke findes.
+`efcore-samples.test.ts` importerer eShops fire kontekster og GigBooking (kun læst) og springes over med en besked,
+hvis mapperne ikke findes. Stien til GigBooking sættes i `SCHEMAWERK_GIGBOOKING` eller i `.samples/config.json`
+(`{ "gigbooking": "/sti/til/GigBooking" }`, ignoreret af git).
