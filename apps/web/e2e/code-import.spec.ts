@@ -115,10 +115,17 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
   const before = await position();
 
   write('public int Points {get;set;}');
+  // Mappen er siden læst som klassediagram; opdateringen skal stadig være ER med mappevalg.
+  await page.evaluate(() =>
+    localStorage.setItem('schemawerk.codeFocus', '{"Shop":{"target":"class"}}'),
+  );
   await page.getByRole('button', { name: 'Import' }).click();
   await page.getByRole('menuitem', { name: 'Update from code…' }).click();
   await choose();
   const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Shop (1)').uncheck();
+  await expect(dialog.getByRole('button', { name: 'Show changes' })).toBeDisabled();
+  await dialog.getByLabel('Shop (1)').check();
   await dialog.getByRole('button', { name: 'Show changes' }).click();
   await expect(dialog.getByTestId('code-changes')).toContainText('Customers.Points');
   await dialog.getByRole('button', { name: 'Update diagram' }).click();

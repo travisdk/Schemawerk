@@ -21,7 +21,15 @@ const FILES: SourceFile[] = [
   { path: 'Directory.Build.props', text: '' },
 ];
 
-function setup(analysis: Partial<CodeImportAnalysis> = {}) {
+function setup(
+  analysis: Partial<CodeImportAnalysis> = {},
+  outlineOf: CodeImportService['outline'] = async () => ({
+    types: [],
+    projects: [],
+    solution: null,
+    warnings: [],
+  }),
+) {
   const imported = vi.fn(async (_files: readonly SourceFile[], _options: CodeImportOptions) => ({
     document: {} as never,
     warnings: [] as string[],
@@ -29,6 +37,8 @@ function setup(analysis: Partial<CodeImportAnalysis> = {}) {
   const service: CodeImportService = {
     languages: [{ id: 'csharp', label: 'C#', extensions: ['cs'] }],
     projectExtensions: ['csproj', 'props', 'targets'],
+    solutionFiles: { extensions: ['sln', 'slnx'], names: ['package.json'] },
+    outline: outlineOf,
     analyze: async () => ({
       files: { csharp: 2, typescript: 0 },
       hasDbContext: true,
@@ -92,8 +102,11 @@ describe('CodeImportDialog: projektfiler', () => {
     await chooseFolder();
     expect(request).toHaveBeenCalledWith({
       mode: 'directory',
-      extensions: ['cs', 'csproj', 'props', 'targets'],
+      extensions: ['cs', 'csproj', 'props', 'targets', 'sln', 'slnx'],
+      names: ['package.json'],
     });
+    // Mappevalget hører til ER-diagrammet; klassediagrammet vælger i træet.
+    fireEvent.click(screen.getByLabelText(t('code.erDiagram')));
     expect(screen.getByLabelText(/^App \(/)).toBeTruthy();
     expect(screen.queryByLabelText(/Directory\.Build\.props/)).toBeNull();
     fireEvent.click(screen.getByLabelText(/^App \(/));
@@ -101,5 +114,43 @@ describe('CodeImportDialog: projektfiler', () => {
     await waitFor(() => expect(imported).toHaveBeenCalled());
     const sent = imported.mock.calls[0]?.[0] ?? [];
     expect(sent.map((f) => f.path)).toEqual(['App/App.csproj', 'Directory.Build.props']);
+  });
+});
+
+describe('CodeImportDialog: fokus', () => {
+  const outline = vi.fn(async (_files: readonly SourceFile[], options: CodeImportOptions) => ({
+    types: [
+      { name: 'Order', path: ['App', 'Domain'], role: null, selected: true },
+      {
+        name: 'PlaceOrder',
+        path: ['App', 'Commands'],
+        role: 'message' as const,
+        selected: Boolean(options.filter?.roles?.includes('message')),
+      },
+    ],
+    projects: ['App'],
+    solution: null,
+    warnings: [],
+  }));
+
+  it('domænemodellen er forvalgt, grupper kan tilvælges, og valgene huskes pr. mappe', async () => {
+    localStorage.clear();
+    const { imported } = setup({}, outline);
+    await chooseFolder();
+    const domain = (await screen.findByLabelText(t('code.focus.domain'))) as HTMLInputElement;
+    expect(domain.checked).toBe(true);
+    fireEvent.click(await screen.findByLabelText(`${t('code.role.message')} (1)`));
+    fireEvent.click(screen.getByLabelText('App/Domain'));
+    fireEvent.click(screen.getByRole('button', { name: t('import.import') }));
+    await waitFor(() => expect(imported).toHaveBeenCalled());
+    const filter = { focus: 'domain', roles: ['message'], exclude: ['App/Domain'] };
+    expect(imported.mock.calls[0]?.[1].filter).toMatchObject(filter);
+
+    cleanup();
+    const again = setup({}, outline);
+    await chooseFolder();
+    fireEvent.click(screen.getByRole('button', { name: t('import.import') }));
+    await waitFor(() => expect(again.imported).toHaveBeenCalled());
+    expect(again.imported.mock.calls[0]?.[1].filter).toMatchObject(filter);
   });
 });

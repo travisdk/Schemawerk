@@ -16,7 +16,8 @@ import {
 } from '../ops';
 import { PDF_FLAGS, PDF_USAGE, pdfOptions } from './pdf-args';
 import { UserError } from '../types';
-import { importCode, readSourceFiles } from '../code-import';
+import { importFocused, readSourceFiles } from '../code-import';
+import { FOCUS_FLAGS, FOCUS_USAGE, focusFilter, type FocusValues } from './focus-args';
 import { parse, type Command } from './commands-doc';
 import { line, readInput, type Io } from './io';
 
@@ -31,7 +32,7 @@ async function importFromCode(
     private?: boolean | undefined;
     diagram?: string | undefined;
     'ef-source'?: string | undefined;
-  },
+  } & FocusValues,
   io: Io,
 ): Promise<number> {
   if (values.diagram !== undefined && values.diagram !== 'class' && values.diagram !== 'er')
@@ -39,14 +40,16 @@ async function importFromCode(
   const source = values['ef-source'];
   if (source !== undefined && source !== 'context' && source !== 'snapshot')
     throw new UserError('--ef-source must be "context" or "snapshot".');
-  const { document, warnings } = await importCode(readSourceFiles(input), {
+  const { document, warnings, leftOut } = await importFocused(readSourceFiles(input), {
     languages: format === 'code' ? ['csharp', 'typescript'] : [format],
     includePrivate: values.private === true,
     target: values.diagram === 'er' ? 'er' : 'class',
     ...(source ? { efSource: source } : {}),
+    filter: focusFilter(values),
   });
   writeDocumentFile(values.out, document);
   for (const w of warnings) io.err(line(`warning: ${w}`));
+  if (leftOut) io.err(line(`left out: ${leftOut} (see --focus and --role)`));
   io.out(line(`Imported ${document.nodes.length} element(s) into ${values.out}`));
   return 0;
 }
@@ -83,7 +86,8 @@ const importCommand: Command = {
   usage:
     'schemawerk import <format> <input|-> --out <file.swerk>\n  formats: ' +
     [...listImporters().map((i) => i.id), ...CODE_FORMATS].join(', ') +
-    '\n  code (csharp, typescript, code): <input> is a file or folder; options --private (include private\n  members) and --diagram class|er (er: EF Core model from a DbContext);\n  --ef-source context|snapshot (er: read the DbContext and entity classes, or the ModelSnapshot from the migrations;\n  the ModelSnapshot is the default when the files contain one, as the most precise source)',
+    '\n  code (csharp, typescript, code): <input> is a file or folder; options --private (include private\n  members) and --diagram class|er (er: EF Core model from a DbContext);\n  --ef-source context|snapshot (er: read the DbContext and entity classes, or the ModelSnapshot from the migrations;\n  the ModelSnapshot is the default when the files contain one, as the most precise source)\n' +
+    FOCUS_USAGE,
   async run(args, io) {
     const { positionals, values } = parse(
       args,
@@ -93,6 +97,7 @@ const importCommand: Command = {
         diagram: { type: 'string' },
         'ef-source': { type: 'string' },
         sheet: { type: 'string' },
+        ...FOCUS_FLAGS,
       },
       2,
     );

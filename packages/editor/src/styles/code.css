@@ -25,3 +25,24 @@
   padding-left: 20px;
   font-size: 13px;
 }
+.dmx-code-tree {
+  max-height: 220px;
+  overflow: auto;
+}
+.dmx-code-tree ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+.dmx-code-tree ul ul {
+  padding-left: 20px;
+}
+.dmx-code-tree label {
+  padding: 1px 0;
+}
+.dmx-code-fieldset input[type='text'] {
+  flex: 1;
+}
+.dmx-code-fieldset input[type='number'] {
+  width: 4em;
+}

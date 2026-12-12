@@ -55,6 +55,7 @@ function parameters(list: SyntaxNode | undefined): CodeParam[] {
       type: typeText(field(p, 'type')),
       optional: defaultValue !== null,
       defaultValue,
+      ...(modifierWords(p).includes('this') ? { isThis: true } : {}),
     };
   });
 }

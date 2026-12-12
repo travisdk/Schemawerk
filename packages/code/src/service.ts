@@ -7,6 +7,7 @@ import {
   type CodeLanguageInfo,
   type CodeUpdateResult,
   type DiagramDocument,
+  type CodeOutline,
   type ImportResult,
   type SourceFile,
 } from '@schemawerk/core';
@@ -16,6 +17,7 @@ import { parseCSharp } from './csharp';
 import { buildEfModel, createEnv, hasDbContext } from './efcore';
 import { nullableResolver } from './efcore-nullable';
 import { buildSnapshotModel, hasModelSnapshot } from './efcore-snapshot';
+import { selectTypes, type Selection } from './focus/select';
 import { PROJECT_EXTENSIONS, readProjectNullable } from './msbuild';
 import { markDocument, sourceOfDocument } from './sync/mark';
 import { mergeEr } from './sync/merge-er';
@@ -138,14 +140,61 @@ function updateEr(
   return { document, changes, warnings };
 }
 
+const NOTHING_SELECTED =
+  'The chosen focus and filters leave no types. Choose another focus or include more.';
+
+/** Klassediagrammet af de typer, fokus og filtre vælger. */
+function importClasses(
+  model: CodeModel,
+  files: readonly SourceFile[],
+  options: CodeImportOptions,
+  title: string,
+): ImportResult {
+  const { selected, warnings } = selectTypes(model.types, files, options.filter ?? {});
+  if (selected.size === 0) throw new Error([NOTHING_SELECTED, ...warnings].join(' '));
+  const diagram = buildClassDiagram(
+    model.types.filter((t) => selected.has(t)),
+    { includePrivate: options.includePrivate, title },
+  );
+  return {
+    document: diagram.document,
+    warnings: [...model.warnings, ...warnings, ...diagram.warnings],
+  };
+}
+
+function outlineOf({ infos, selected, layout, warnings }: Selection): CodeOutline {
+  return {
+    types: infos.map((i) => ({
+      name: i.type.name,
+      path: i.path,
+      role: i.role,
+      selected: selected.has(i.type),
+    })),
+    projects: [...new Set(infos.map((i) => i.project.name))].sort(),
+    solution: layout.solution,
+    warnings,
+  };
+}
+
 /** Kodeimport med web-tree-sitter; `load` leverer wasm-filerne fra værtens build. */
 export function createCodeImportService(load: WasmLoader): CodeImportService {
   let parser: Promise<CodeParser> | null = null;
   const getParser = () => (parser ??= createCodeParser(load));
   const all = LANGUAGES.map((l) => l.id);
+  // Dialogen spørger om udvælgelsen ved hvert valg; filerne parses kun én gang.
+  const parsed = new WeakMap<readonly SourceFile[], Map<string, CodeModel>>();
+  const read = async (files: readonly SourceFile[], languages: readonly CodeLanguage[]) => {
+    const byLanguage = parsed.get(files) ?? new Map<string, CodeModel>();
+    parsed.set(files, byLanguage);
+    const key = [...languages].sort().join();
+    const model = byLanguage.get(key) ?? readModel(await getParser(), files, languages);
+    byLanguage.set(key, model);
+    return model;
+  };
   return {
     languages: LANGUAGES,
     projectExtensions: PROJECT_EXTENSIONS,
+    solutionFiles: { extensions: ['sln', 'slnx'], names: ['package.json'] },
     async analyze(files): Promise<CodeImportAnalysis> {
       const model = readModel(await getParser(), files, all);
       return {
@@ -154,17 +203,17 @@ export function createCodeImportService(load: WasmLoader): CodeImportService {
         hasModelSnapshot: hasModelSnapshot(model.types),
       };
     },
+    async outline(files, options): Promise<CodeOutline> {
+      const model = await read(files, options.languages);
+      return outlineOf(selectTypes(model.types, files, options.filter ?? {}));
+    },
     async import(files, options: CodeImportOptions): Promise<ImportResult> {
-      const model = readModel(await getParser(), files, options.languages);
+      const model = await read(files, options.languages);
       if (model.types.length === 0)
         throw new Error('No classes, interfaces or enums were found in the selected files.');
       const title = titleOf(files);
       if (options.target === 'er') return importEf(model, files, options, title);
-      const diagram = buildClassDiagram(model.types, {
-        includePrivate: options.includePrivate,
-        title,
-      });
-      return { document: diagram.document, warnings: [...model.warnings, ...diagram.warnings] };
+      return importClasses(model, files, options, title);
     },
     efSourceOf: sourceOfDocument,
     async update(current, files, options): Promise<CodeUpdateResult> {

@@ -1,14 +1,16 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useId, useState } from 'react';
 import type { CodeImportService, ImportResult } from '@schemawerk/core';
-import { CodeImportOptions } from './CodeImportOptions';
+import { CodeChoices } from './CodeChoices';
+import { CodeImportActions } from './CodeImportActions';
 import { CodeImportWarnings } from './CodeImportWarnings';
 import { CodeSourceButtons } from './CodeSourceButtons';
 import type { PlatformServices } from './platform';
 import { errorText } from './errors';
+import { useCodeFiles } from './useCodeFiles';
+import { useCodeOutline } from './useCodeOutline';
 import { t } from './messages';
 import { Dialog } from './Dialog';
-import { useCodeFiles } from './useCodeFiles';
 
 interface Props {
   readonly service: CodeImportService;
@@ -30,8 +32,11 @@ export function CodeImportDialog(props: Props) {
   const warnings = shownWarnings ?? own;
   const [busy, setBusy] = useState(false);
   const code = useCodeFiles(service, platform);
-  const { analysis, choice, setChoice, chosen, groupCounts, error, setError, pick } = code;
+  const { analysis, choice, chosen, error, setError, pick } = code;
   const canEr = Boolean(analysis?.hasDbContext) && choice.languages.has('csharp');
+  const target = canEr ? choice.target : 'class';
+  const { outline, error: outlineError } = useCodeOutline(service, chosen, { ...choice, target });
+  const message = error ?? outlineError;
 
   const run = async () => {
     setBusy(true);
@@ -40,9 +45,11 @@ export function CodeImportDialog(props: Props) {
       const result = await service.import(chosen, {
         languages: [...choice.languages],
         includePrivate: choice.includePrivate,
-        target: canEr ? choice.target : 'class',
+        target,
         efSource: choice.efSource,
+        ...(target === 'class' ? { filter: choice.filter } : {}),
       });
+      code.remember();
       if (!(await onImport(result))) return;
       if (result.warnings.length > 0) setWarnings(result.warnings);
       else onClose();
@@ -63,38 +70,29 @@ export function CodeImportDialog(props: Props) {
           <p className="dmx-dialog-text">{t('code.intro')}</p>
           <CodeSourceButtons onPick={pick} />
           {analysis && (
-            <CodeImportOptions
+            <CodeChoices
               service={service}
-              analysis={analysis}
-              choice={choice}
-              groupCounts={groupCounts}
+              code={code}
               canEr={canEr}
-              onChange={setChoice}
+              target={target}
+              outline={outline}
             />
           )}
-          {error && (
+          {message && (
             <p className="dmx-dialog-text" role="alert">
-              {error}
+              {message}
             </p>
           )}
         </>
       )}
-      <div className="dmx-dialog-actions">
-        <span className="dmx-spacer" />
-        <button type="button" className="dmx-button" onClick={onClose}>
-          {warnings ? t('code.close') : t('import.cancel')}
-        </button>
-        {!warnings && (
-          <button
-            type="button"
-            className="dmx-button dmx-primary"
-            disabled={busy || chosen.length === 0 || choice.languages.size === 0}
-            onClick={() => void run()}
-          >
-            {t('import.import')}
-          </button>
-        )}
-      </div>
+      <CodeImportActions
+        done={Boolean(warnings)}
+        disabled={
+          busy || chosen.length === 0 || choice.languages.size === 0 || Boolean(outlineError)
+        }
+        onImport={() => void run()}
+        onClose={onClose}
+      />
     </Dialog>
   );
 }

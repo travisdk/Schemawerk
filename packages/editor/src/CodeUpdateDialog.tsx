@@ -21,7 +21,11 @@ interface Props {
 /** Vælg koden, se hvad der er ændret, og opdatér diagrammet. */
 export function CodeUpdateDialog({ store, service, platform, onClose }: Props) {
   const titleId = useId();
-  const code = useCodeFiles(service, platform, service.efSourceOf(store.getState().doc));
+  const efSource = service.efSourceOf(store.getState().doc);
+  const code = useCodeFiles(service, platform, {
+    target: 'er',
+    ...(efSource ? { efSource } : {}),
+  });
   const update = useCodeUpdate(store, service, code.setError);
   const { result } = update;
   const hasChanges = Boolean(result && result.changes.length > 0);

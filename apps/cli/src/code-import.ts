@@ -3,15 +3,20 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createCodeImportService, isMsbuildFile, languageOf } from '@schemawerk/code';
+import {
+  createCodeImportService,
+  isMsbuildFile,
+  isSolutionFile,
+  languageOf,
+} from '@schemawerk/code';
 import type {
   CodeImportOptions,
-  CodeImportService,
   CodeUpdateResult,
   DiagramDocument,
   ImportResult,
   SourceFile,
 } from '@schemawerk/core';
+import { checkProjects, leftOut } from './code-filter';
 import { UserError } from './types';
 
 const FILES = {
@@ -66,7 +71,7 @@ function collect(dir: string, prefix: string, out: SourceFile[]): void {
     const relative = `${prefix}/${entry.name}`;
     if (entry.isDirectory()) {
       if (!SKIPPED.has(entry.name)) collect(path, relative, out);
-    } else if (languageOf(relative) || isMsbuildFile(relative))
+    } else if (languageOf(relative) || isMsbuildFile(relative) || isSolutionFile(relative))
       out.push({ path: relative, text: readFileSync(path, 'utf8') });
   }
 }
@@ -127,18 +132,17 @@ export function readSourceFiles(path: string): SourceFile[] {
   return files;
 }
 
-/** Kører tjenesten og gør fejlene til beskeder til brugeren. */
-function withService<T>(run: (service: CodeImportService) => Promise<T>): Promise<T> {
-  return run(createCodeImportService(loadWasm)).catch((error: unknown) => {
-    throw error instanceof UserError ? error : new UserError((error as Error).message);
-  });
-}
+const service = () => createCodeImportService(loadWasm);
+
+const asUserError = (error: unknown): never => {
+  throw error instanceof UserError ? error : new UserError((error as Error).message);
+};
 
 export function importCode(
   files: readonly SourceFile[],
   options: CodeImportOptions,
 ): Promise<ImportResult> {
-  return withService((service) => service.import(files, options));
+  return service().import(files, options).catch(asUserError);
 }
 
 export function updateFromCode(
@@ -146,5 +150,23 @@ export function updateFromCode(
   files: readonly SourceFile[],
   options: CodeImportOptions,
 ): Promise<CodeUpdateResult> {
-  return withService((service) => service.update(current, files, options));
+  return service().update(current, files, options).catch(asUserError);
+}
+
+export interface FocusedImport extends ImportResult {
+  /** Hvad fokus udelod (klassediagrammer), fx `18 test, 14 handler`; ellers tom. */
+  readonly leftOut: string;
+}
+
+/** Importerer med fokus og fortæller, hvad der ikke kom med. Filerne parses kun én gang. */
+export async function importFocused(
+  files: readonly SourceFile[],
+  options: CodeImportOptions,
+): Promise<FocusedImport> {
+  const code = service();
+  if (options.target !== 'class') return { ...(await importCode(files, options)), leftOut: '' };
+  const outline = await code.outline(files, options).catch(asUserError);
+  checkProjects(options.filter ?? {}, outline);
+  const result = await code.import(files, options).catch(asUserError);
+  return { ...result, leftOut: leftOut(outline) };
 }

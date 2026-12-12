@@ -13,7 +13,7 @@ const baseName = (path: string) => path.split(/[\\/]/).filter(Boolean).pop() ?? 
 async function walk(
   dir: string,
   prefix: string,
-  wanted: ReadonlySet<string>,
+  wanted: (name: string) => boolean,
   out: { path: string; text: string }[],
 ): Promise<void> {
   const sep = separator(dir);
@@ -22,7 +22,7 @@ async function walk(
     const relative = `${prefix}/${entry.name}`;
     if (entry.isDirectory) {
       if (!SKIPPED.has(entry.name)) await walk(full, relative, wanted, out);
-    } else if (wanted.has(entry.name.split('.').pop()?.toLowerCase() ?? '')) {
+    } else if (wanted(entry.name)) {
       out.push({ path: relative, text: await readTextFile(full) });
     }
   }
@@ -72,7 +72,10 @@ async function ancestorProjectFiles(
 
 /** Vælg en mappe (rekursivt) eller flere filer i den native dialog. */
 export async function pickSourceFiles(request: SourceFilesRequest): Promise<SourceFileSet | null> {
-  const wanted = new Set(request.extensions.map((e) => e.toLowerCase()));
+  const extensions = new Set(request.extensions.map((e) => e.toLowerCase()));
+  const wanted = (name: string) =>
+    extensions.has(name.split('.').pop()?.toLowerCase() ?? '') ||
+    Boolean(request.names?.includes(name));
   const files: { path: string; text: string }[] = [];
   if (request.mode === 'directory') {
     const dir = await open({ directory: true, multiple: false });
@@ -84,6 +87,7 @@ export async function pickSourceFiles(request: SourceFilesRequest): Promise<Sour
         files.some((f) => f.path.toLowerCase().endsWith('.csproj')),
         files,
       );
+    return { files, root: dir };
   } else {
     const picked = await open({
       multiple: true,
