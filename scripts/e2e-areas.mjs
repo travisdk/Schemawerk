@@ -6,6 +6,7 @@
  */
 export const SPEC_AREAS = {
   'about.spec.ts': ['mindmap'],
+  'code-focus.spec.ts': ['code', 'class'],
   'code-export.spec.ts': ['code', 'class'],
   'code-import.spec.ts': ['code', 'class', 'er', 'mindmap'],
   'context-menu.spec.ts': ['mindmap', 'class'],

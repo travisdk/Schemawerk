@@ -415,6 +415,77 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     assert.equal(built.nodes.length, 5);
     assert.equal(built.edges.length, 4);
   });
+  it('kodeimport: hver fokus-tilstand, og et navnerum fravalgt i træet', async () => {
+    const project = join(DIR, 'focus');
+    cpSync(resolve(here, '../../../packages/code/fixtures/focus-cqrs'), project, {
+      recursive: true,
+    });
+    const press = (css: string) =>
+      session.execute(`document.querySelector(${JSON.stringify(css)}).click(); return true;`);
+    const focus = (index: number) =>
+      session.execute(
+        `document.querySelectorAll('input[name=code-focus]')[${index}].click(); return true;`,
+      );
+
+    /** Importerer mappen med de valg `choose` laver, og venter på præcis de navne. */
+    async function importing(
+      choose: () => Promise<unknown>,
+      expected: (names: string[]) => boolean,
+    ) {
+      await session.execute(
+        'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
+      );
+      await start('openCodeImport()');
+      const known = x11.windows(pid);
+      await session.click(await session.find('button', 'Choose folder…'));
+      await chooseDirectory(pid, known, project);
+      await session.find('[data-testid=code-tree]');
+      await choose();
+      await session.click(await session.find('[role=dialog] button.dmx-primary', 'Import'));
+      await waitFor('klassediagram med de valgte typer', async () =>
+        expected((await state()).nodes.map((n) => n.text).sort()),
+      );
+      await waitFor('dialogen lukker', () =>
+        session.execute<boolean>("return !document.querySelector('[role=dialog]')"),
+      );
+    }
+
+    // Domænemodel (forvalgt).
+    await importing(
+      async () => undefined,
+      (names) => names.includes('Order') && !names.includes('PlaceOrderHandler'),
+    );
+    // Kun EF Core-entiteter.
+    await importing(
+      () => focus(1),
+      (names) => names.join() === 'Customer,Money,Order,OrderLine,OrderStatus',
+    );
+    // Projekter: kun Shop.Application tilbage.
+    await importing(
+      async () => {
+        await focus(2);
+        for (const name of ['Api', 'Checks', 'Domain', 'Infrastructure'])
+          await session.execute(
+            `[...document.querySelectorAll('[role=dialog] label')].find((l) => l.textContent.trim() === 'Shop.${name}').querySelector('input').click(); return true;`,
+          );
+      },
+      (names) => names.join() === 'IClock',
+    );
+    // Alt.
+    await importing(
+      () => focus(3),
+      (names) => names.includes('OrderTests') && names.includes('PlaceOrderHandler'),
+    );
+    // Et navnerum fravalgt i træet.
+    await importing(
+      async () => {
+        await focus(0);
+        await press('input[aria-label="Shop.Domain/Entities"]');
+      },
+      (names) => names.join() === 'CustomerId,Entity<TId>,IOrderRepository,Money',
+    );
+  });
+
   it('mind map-formater: FreeMind, OPML og XMind importeres fra fil, og mind map eksporteres til Mermaid', async () => {
     const mindmapFixtures = resolve(here, '../../../packages/diagram-mindmap/fixtures');
     // Dokumentet skal være gemt, så importen ikke spørger med en native bekræftelse.
