@@ -218,6 +218,9 @@ export async function chooseDirectory(
   await sleep(150);
   x11.type(`${path}/`);
   await sleep(250);
+  // GTK foreslår en fortsættelse (markeret), når undermapperne begynder ens (`Shop.`); den fjernes.
+  x11.key('Delete');
+  await sleep(150);
   x11.key('Return');
   await sleep(600);
   if (x11.windows(pid).includes(dialog)) x11.key('Return');
