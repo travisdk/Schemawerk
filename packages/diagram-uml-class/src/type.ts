@@ -115,6 +115,9 @@ const actions: readonly DiagramAction[] = [
   },
 ];
 
+const defaultClassSize = () =>
+  measureClass({ id: '?', type: CLASS_NODE, text: t('default.className'), data: {} });
+
 /** Laver klassediagram-typen med de givne (platformsspecifikke) komponenter. */
 export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
   nodeComponents: Readonly<Record<string, TNodeComponent>>,
@@ -122,6 +125,7 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
 ): DiagramType<TNodeComponent, TEdgeComponent> {
   return {
     id: UML_CLASS_TYPE_ID,
+    updatableFromCode: true,
     displayName: t('type.name'),
     description: t('type.description'),
     icon: 'box',
@@ -132,12 +136,7 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
         title: options.title ?? t('type.untitled'),
         ...(options.now ? { now: options.now } : {}),
       });
-      const size = measureClass({
-        id: '?',
-        type: CLASS_NODE,
-        text: t('default.className'),
-        data: {},
-      });
+      const size = defaultClassSize();
       const { command } = addClass(empty, {
         at: { x: -size.width / 2, y: -size.height / 2 },
         exact: true,
@@ -200,12 +199,7 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
       return command ? { command } : null;
     },
     createAt(ctx, point) {
-      const size = measureClass({
-        id: '?',
-        type: CLASS_NODE,
-        text: t('default.className'),
-        data: {},
-      });
+      const size = defaultClassSize();
       const { command, nodeId } = addClass(ctx.doc, {
         at: { x: point.x - size.width / 2, y: point.y - size.height / 2 },
         exact: true,

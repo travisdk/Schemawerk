@@ -1,6 +1,6 @@
 # Plan: hold diagrammet ajour med koden
 
-Status: trin 1 er lavet for ER-diagrammer; klassediagrammer mangler. Trin 2 og 3 er ikke påbegyndt.
+Status: trin 1 er lavet for ER-diagrammer og klassediagrammer. Trin 2 og 3 er ikke påbegyndt.
 
 Et diagram, der er importeret fra kode, skal kunne opdateres, når koden ændres, uden at miste det der er lavet
 i diagrammet. Koden er sandheden. Den modsatte vej (diagram → kode) er ikke med i planen.
@@ -32,30 +32,29 @@ i diagrammet. Koden er sandheden. Den modsatte vej (diagram → kode) er ikke me
 - **Ældre diagrammer** uden mærkning: første opdatering matcher på navn og mærker det der passer. Det der ikke
   passer, regnes som tegnet i hånden og bliver stående.
 
-## Trin 1: «Opdater fra kode»
+## Trin 1: «Opdater fra kode» (lavet)
 
-1. `packages/code/src/sync/`: rene funktioner med tests.
-   - `match.ts`: parrer gamle og nye elementer (nøgle, derefter omdøbning).
-   - `merge-er.ts` og `merge-class.ts`: fletter efter reglerne ovenfor og bevarer id'er, også
-     fremmednøglernes `relation`.
-   - `changes.ts`: listen over tilføjet, ændret, omdøbt og fjernet.
-2. Placering af nye elementer i `uml-common`.
-3. Kontrakten `CodeImportService.update(dokument, filer, valg)` i `core/src/code.ts` giver nyt dokument,
-   ændringsliste og advarsler. Editoren kender stadig ingen diagrampakke.
-4. Editor: menupunkt i `toolbar-items.ts`, `SyncDialog.tsx` med ændringslisten, anvendt med
-   `replaceDocument` via `dispatch`. Virker i web og desktop.
-5. Kommandolinje: `schemawerk sync <fil.swerk> <mappe>`. Med `--check` skrives intet, og afslutningskoden
-   fortæller, om diagrammet er bagud (til git-hook eller CI).
+- `packages/code/src/sync/`: `match.ts` (nøgle, derefter omdøbning), `merge-er.ts` og `merge-class.ts` (med
+  `er-columns.ts`, `class-members.ts` og relationsreglerne oven på `relations.ts`), `place.ts` (nye elementer ved
+  en nabo, uden om elementer og linjer), `mark.ts` og `mark-class.ts` (`data.code`) og `update.ts`.
+- `CodeImportService.update(dokument, filer, valg)` giver nyt dokument, ændringsliste og advarsler. Diagramtyper,
+  der kan opdateres, sætter `updatableFromCode`.
+- Editoren: **Import → Opdater fra kode…** (`CodeUpdateDialog.tsx`), anvendt med `replaceDocument` via `dispatch`.
+- Kommandolinjen: `schemawerk sync <fil.swerk> <mappe> [--check]`.
+- Webdemoen har eksemplet «Webshop fra C#-kode» (`apps/web/src/code-shop/`) med en version 2 af koden.
+- Klassediagrammer husker desuden importvalgene i `data.code`, så en opdatering bruger samme fokus og filtre.
 
-ER-diagrammer først, derefter klassediagrammer.
+**Færdigt når** er opfyldt for begge typer og testet: uden kodeændringer er der ingen ændringer; flyttede
+elementer står uændret efter ændringer i koden; fortryd tager opdateringen i ét trin; `data.code` overlever
+redigering og gem (`merge-er.test.ts`, `merge-class.test.ts`, `e2e/code-update.spec.ts`).
 
-**Færdigt når:** en opdatering uden kodeændringer giver ingen ændringer; flyttede og farvede elementer står
-uændret efter en tilføjet kolonne; fortryd tager hele opdateringen i ét trin; `data.code` overlever redigering,
-kopiering og gem.
+Kendte grænser: ER- og klassediagrammer har ingen farve- eller størrelsesvælger; en farve i filen bevares.
+Omdøbte kolonner og medlemmer vises som fjernet og tilføjet. Et element fra koden, der slettes eller omdøbes i
+diagrammet, kommer tilbage som koden har det.
 
 ## Trin 2: migrationerne
 
-Bygger på `changes.ts` fra trin 1. Begge dele sammenligner to modeller og viser forskellen; intet flettes ind i
+Bygger på sammenligningen fra trin 1 (`sync/`). Begge dele sammenligner to modeller og viser forskellen; intet flettes ind i
 brugerens diagram, før de vælger «Opdater».
 
 1. **Historik:** «hvad ændrede denne migration?»

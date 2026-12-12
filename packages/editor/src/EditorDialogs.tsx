@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import type { ExampleRegistry } from '@schemawerk/core';
 import type { AboutInfo } from './AboutDialog';
 import { CodeDialogs } from './CodeDialogs';
 import { ImportDialogs } from './ImportDialogs';
@@ -16,6 +17,7 @@ export interface EditorDialogsProps {
   readonly set: DialogSetters;
   readonly refocus: () => void;
   readonly after: <T>(promise: Promise<T>) => Promise<T>;
+  readonly examples: ExampleRegistry | undefined;
 }
 
 /** De åbne dialoger: import, kode, info (ikoner, noter, om og indstillinger) og PDF/udskrift. Kun den åbne vises. */
@@ -31,7 +33,14 @@ export function EditorDialogs(props: EditorDialogsProps) {
         refocus={refocus}
         after={after}
       />
-      <CodeDialogs store={store} platform={platform} state={state} set={set} refocus={refocus} />
+      <CodeDialogs
+        store={store}
+        platform={platform}
+        state={state}
+        set={set}
+        refocus={refocus}
+        examples={props.examples}
+      />
       <InfoDialogs store={store} about={about} state={state} set={set} refocus={refocus} />
       {state.print && (
         <PrintDialog

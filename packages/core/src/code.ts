@@ -108,7 +108,7 @@ export interface CodeImportAnalysis {
 /** En forskel mellem diagrammet og koden, vist før opdateringen anvendes. */
 export interface CodeChange {
   readonly kind: 'added' | 'removed' | 'changed' | 'renamed';
-  readonly element: 'table' | 'column' | 'index' | 'relation';
+  readonly element: 'table' | 'column' | 'index' | 'relation' | 'class' | 'member';
   /** Fx `Booking`, `Booking.Fee` eller `Booking → Artist`. */
   readonly name: string;
   /** Hvad der er ændret (`type int → long`) eller det gamle navn. */
@@ -141,7 +141,7 @@ export interface CodeImportService {
   efSourceOf(document: DiagramDocument): 'context' | 'snapshot' | null;
   /**
    * Fletter koden ind i et eksisterende diagram. Kaster, hvis diagramtypen ikke kan opdateres
-   * (indtil videre kun ER), eller hvis filerne ikke kan give et diagram.
+   * (ER- og klassediagrammer), eller hvis filerne ikke kan give et diagram.
    */
   update(
     current: DiagramDocument,

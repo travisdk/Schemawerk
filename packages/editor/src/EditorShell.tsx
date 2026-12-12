@@ -6,6 +6,7 @@ import { ContextMenu } from './ContextMenu';
 import { EditorDialogs } from './EditorDialogs';
 import { EditorStage } from './EditorStage';
 import type { SchemawerkEditorProps } from './editor-types';
+import type { EditorRegistry } from './types';
 import { useContextMenu } from './useContextMenu';
 import { useDialogs } from './useDialogs';
 import { useEditorApi } from './useEditorApi';
@@ -21,6 +22,9 @@ import { t } from './messages';
 import { Toolbar } from './Toolbar';
 import { WelcomeView } from './WelcomeView';
 import { exampleMenuItems } from './toolbar-items';
+
+const importersOf = (registry: EditorRegistry) =>
+  registry.types.flatMap((t) => t.textImports ?? []);
 
 /**
  * Editorens skal: sætter hooks og dialoger sammen. Ingen funktionalitet bor her; ny funktion
@@ -66,10 +70,7 @@ export function EditorShell({
       }),
     [refocus],
   );
-  const allImporters = useMemo(
-    () => registry.types.flatMap((t) => t.textImports ?? []),
-    [registry],
-  );
+  const allImporters = useMemo(() => importersOf(registry), [registry]);
   const { chooseImage, imageAction, onDragOver, onDrop } = useImageActions(
     store,
     platform,
@@ -139,6 +140,7 @@ export function EditorShell({
       set={setDialogs}
       refocus={refocus}
       after={after}
+      examples={examples}
     />
   );
 

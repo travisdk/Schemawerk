@@ -9,6 +9,7 @@ export const SPEC_AREAS = {
   'code-focus.spec.ts': ['code', 'class', 'mindmap'],
   'code-export.spec.ts': ['code', 'class'],
   'code-import.spec.ts': ['code', 'class', 'er', 'mindmap'],
+  'code-update.spec.ts': ['code', 'class', 'er', 'mindmap'],
   'context-menu.spec.ts': ['mindmap', 'class'],
   'editing.spec.ts': ['mindmap'],
   'er-diagram.spec.ts': ['er', 'mindmap'],

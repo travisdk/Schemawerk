@@ -169,6 +169,11 @@ export const en = {
   'code.updateTitle': 'Update the diagram from code',
   'code.updateIntro':
     'Choose the project code again. Positions, colors and what you have drawn yourself are kept. You see the changes before they are applied.',
+  'code.updateClassIntro':
+    'Choose the project code again. A class diagram is read with the same focus and folding as when it was imported. Positions, colors and what you have drawn yourself are kept. You see the changes before they are applied.',
+  'code.exampleHint':
+    'This diagram is an example. You can try the update without code of your own.',
+  'code.exampleUse': 'Use version 2 of the example',
   'code.showChanges': 'Show changes',
   'code.apply': 'Update diagram',
   'code.noChanges': 'The diagram matches the code.',
@@ -178,6 +183,8 @@ export const en = {
   'code.change.removed': 'Removed',
   'code.change.changed': 'Changed',
   'code.change.renamed': 'Renamed',
+  'code.element.class': 'class',
+  'code.element.member': 'member',
   'code.element.table': 'table',
   'code.element.column': 'column',
   'code.element.index': 'index',

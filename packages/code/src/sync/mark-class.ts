@@ -1,0 +1,89 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import type {
+  CodeFilter,
+  CodeLanguage,
+  DiagramDocument,
+  DiagramEdge,
+  DiagramNode,
+  JsonValue,
+} from '@schemawerk/core';
+import { CLASS_NODE } from '@schemawerk/diagram-uml-class';
+import { parseMember } from '../member-lines';
+import { labelOf } from './mark';
+
+/**
+ * Mærkerne i et klassediagram: hver klasse fra koden husker sin nøgle (navnerum og navn), de
+ * medlemmer koden leverede, og de valg den blev importeret med, så en opdatering bruger de samme.
+ */
+
+export interface ClassSettings {
+  readonly languages: readonly CodeLanguage[];
+  readonly includePrivate: boolean;
+  readonly foldInherited: boolean;
+  readonly filter: CodeFilter;
+}
+
+export const classKey = (node: DiagramNode) =>
+  `${typeof node.data.namespace === 'string' ? node.data.namespace : ''}.${node.text}`;
+
+const lines = (node: DiagramNode, field: 'attributes' | 'operations'): string[] => {
+  const value = node.data[field];
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+};
+export const attributeLines = (node: DiagramNode) => lines(node, 'attributes');
+export const operationLines = (node: DiagramNode) => lines(node, 'operations');
+
+/** Navnet på et medlem (`+ Total: Money`, `+ Pay(a: int): void`, `Paid = 1`), med parametre for metoder. */
+export function memberKey(line: string): string {
+  const parsed = parseMember(line);
+  const name = parsed?.name ?? line.split('=')[0]?.trim() ?? line;
+  return parsed?.isOperation ? `${name}(${parsed.params.map((p) => p.type).join(',')})` : name;
+}
+
+export const markClassNode = (node: DiagramNode, settings: ClassSettings): DiagramNode => ({
+  ...node,
+  data: {
+    ...node.data,
+    code: {
+      key: classKey(node),
+      members: [...attributeLines(node), ...operationLines(node)].map(memberKey),
+      settings: settings as unknown as JsonValue,
+    },
+  },
+});
+
+export const markClassEdge = (edge: DiagramEdge): DiagramEdge => ({
+  ...edge,
+  data: { ...edge.data, code: { label: labelOf(edge), type: edge.type } },
+});
+
+export function markClassDocument(doc: DiagramDocument, settings: ClassSettings): DiagramDocument {
+  return {
+    ...doc,
+    nodes: doc.nodes.map((n) => (n.type === CLASS_NODE ? markClassNode(n, settings) : n)),
+    edges: doc.edges.map(markClassEdge),
+  };
+}
+
+const object = (v: unknown) =>
+  v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+const strings = (v: unknown) =>
+  Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : [];
+
+/** Valgene diagrammet blev importeret med, eller null for et diagram uden mærker. */
+export function classSettingsOf(doc: DiagramDocument): ClassSettings | null {
+  for (const node of doc.nodes) {
+    const found = object(object(node.data.code)?.settings);
+    if (!found) continue;
+    const languages = strings(found.languages).filter(
+      (l): l is CodeLanguage => l === 'csharp' || l === 'typescript',
+    );
+    return {
+      languages: languages.length > 0 ? languages : ['csharp'],
+      includePrivate: found.includePrivate === true,
+      foldInherited: found.foldInherited === true,
+      filter: (object(found.filter) ?? {}) as CodeFilter,
+    };
+  }
+  return null;
+}
