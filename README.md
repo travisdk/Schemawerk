@@ -475,15 +475,45 @@ fravælge navnerum i et træ og nøjes med typerne tæt på en klasse. Stærkt t
 relationer til entiteten, også uden navigation, og medlemmer fra egne baseklasser kan foldes ind. Reglerne står i
 [docs/code-import.md](docs/code-import.md).
 
-### Hold et ER-diagram ajour med koden
+### Living diagrams from code
 
-**Import → Opdater fra kode…** (kun ER-diagrammer) læser koden igen, viser hvad der er tilføjet, ændret,
-omdøbt og fjernet, og opdaterer diagrammet i ét trin, der kan fortrydes. Placering, farver, kommentarer og det
-der er tegnet i hånden, bevares. Koden vinder, hvis det samme er ændret begge steder. Har en fil syntaksfejl,
-fjernes intet. Diagrammet husker, om det er læst fra DbContext eller ModelSnapshot, og bruger samme kilde igen.
+A diagram imported from code can be updated when the code changes, without losing the work done in it.
+This works for **ER diagrams** (C# with EF Core, read from the `DbContext` or from the `ModelSnapshot`) and
+**UML class diagrams** (C# and TypeScript).
 
-Fra kommandolinjen: `schemawerk sync <fil.swerk> <mappe>`. Med `--check` skrives intet, og afslutningskoden er
-1, hvis diagrammet er bagud (til git-hook eller CI).
+In the web and desktop app, choose **Import → Update from code…**, pick the code again, and read the list of
+added, changed, renamed and removed tables, classes, columns, members and relations before applying it. The
+update is a single undo step. Positions, column comments, your own relation labels, and notes, elements and
+relations you drew yourself are kept. New elements are placed next to something they are related to, and
+nothing else moves. Where the code and the diagram disagree about something that came from the code, the code
+wins. The diagram remembers how it was imported (EF Core source, or focus, filters, folding and private
+members).
+
+To try it without code of your own, open **Web shop from C# code** on the start page of the web app, choose
+**Import → Update from code…** and then **Use version 2 of the example**.
+
+From the command line (built from this repository with `pnpm build:cli`):
+
+```bash
+node apps/cli/dist/schemawerk.mjs sync docs/model.swerk src           # update the diagram
+node apps/cli/dist/schemawerk.mjs sync docs/model.swerk src --check   # only report
+```
+
+With `--check` nothing is written. The exit code is 0 when the diagram matches the code, 1 when it is behind
+(or the command failed, for instance on a missing folder) and 2 on wrong usage, so the same line fails a CI
+step. As a git hook, in `.git/hooks/pre-commit` (made executable), with `SCHEMAWERK` set to the path of
+`schemawerk.mjs`:
+
+```sh
+#!/bin/sh
+exec node "$SCHEMAWERK" sync docs/model.swerk src --check
+```
+
+Limitations: a renamed column or member shows as one removed and one added, so a comment on that column is
+lost. A renamed table or class is only recognised when it has at least two columns or members, most of them
+unchanged, and there is one candidate. While a file has syntax errors nothing is removed, so `--check` does not
+report removals then. Code without project files takes the folder name as its project name, so use the same
+folder name if the import filtered on projects.
 
 ### Diagram som kode
 

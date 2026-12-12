@@ -99,10 +99,15 @@ Kommandolinjen og MCP husker intet; dér angives valgene hver gang.
 
 ## Opdatér fra kode
 
-**Opdatér fra kode** og `schemawerk sync` gælder kun ER-diagrammer. Fokus, udeladte grupper, træ og relationsled
-vælger typer til _klassediagrammer_ og bruges derfor ikke: hvilke tabeller der er i et ER-diagram, bestemmes af EF
-Core-modellen, ved import og opdatering ens. Opdateringen bruger den kilde (DbContext eller ModelSnapshot),
-diagrammet er læst fra, og ændrer ikke de huskede valg.
+**Opdatér fra kode** og `schemawerk sync` gælder ER-diagrammer og klassediagrammer. Reglerne for, hvad koden og
+diagrammet ejer, står i [sync-plan.md](sync-plan.md).
+
+- **ER-diagrammer:** hvilke tabeller der er med, bestemmes af EF Core-modellen, ved import og opdatering ens.
+  Fokus, udeladte grupper, træ og relationsled bruges derfor ikke. Kilden (DbContext eller ModelSnapshot) huskes i
+  diagrammet, og dialogen lader dig vælge mapper.
+- **Klassediagrammer:** diagrammet husker sprog, private medlemmer, indfoldning, fokus og filtre fra importen og
+  bruger dem igen, uanset hvad der senere er valgt for mappen. Uden mærker (ældre diagrammer) bruges
+  domænemodellen.
 
 ## Kommandolinje og MCP
 

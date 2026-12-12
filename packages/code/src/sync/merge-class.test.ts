@@ -236,4 +236,24 @@ describe('opdatering af klassediagrammer', () => {
     const edited = command?.apply(current).doc ?? current;
     expect(node(edited, 'Order').data.code).toEqual(order.data.code);
   });
+
+  it('virker for TypeScript', async () => {
+    const source = (member: string): SourceFile[] => [
+      {
+        path: 'shop/src/domain/order.ts',
+        text: `export class Customer { id: number; name: string; }
+export class Order { id: number; buyer: Customer; ${member} }`,
+      },
+    ];
+    const typescript = { ...options, languages: ['typescript' as const] };
+    const current = (await service.import(source('total: number;'), typescript)).document;
+    expect((await service.update(current, source('total: number;'), options)).changes).toEqual([]);
+    const { document, changes } = await service.update(
+      current,
+      source('total: number; note?: string;'),
+      options,
+    );
+    expect(lines(changes)).toEqual(['added member Order.note']);
+    expect(node(document, 'Order').data.x).toBe(node(current, 'Order').data.x);
+  });
 });
