@@ -471,7 +471,8 @@ Wasm-grammatikkerne (`tree-sitter-c-sharp`, `tree-sitter-typescript`, MIT) hente
 
 Et **klassediagram** viser som standard domænemodellen: tests, handlere, DTO’er, controllere og anden
 infrastruktur udelades og kan tilvælges. Du kan også vælge kun EF Core-entiteterne, bestemte projekter eller alt,
-fravælge navnerum i et træ og nøjes med typerne tæt på en klasse. Reglerne står i
+fravælge navnerum i et træ og nøjes med typerne tæt på en klasse. Stærkt typede id’er (`ArtistId`) vises som
+relationer til entiteten, også uden navigation, og medlemmer fra egne baseklasser kan foldes ind. Reglerne står i
 [docs/code-import.md](docs/code-import.md).
 
 ### Hold et ER-diagram ajour med koden

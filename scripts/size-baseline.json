@@ -54,9 +54,9 @@
     "size": 252
   },
   {
-    "key": "complexity packages/code/src/efcore-columns.ts typeOfProperty #1",
+    "key": "complexity packages/code/src/efcore-column-types.ts typeOfProperty #1",
     "rule": "complexity",
-    "path": "packages/code/src/efcore-columns.ts",
+    "path": "packages/code/src/efcore-column-types.ts",
     "size": 26
   },
   {
@@ -87,7 +87,7 @@
     "key": "max-lines packages/code/src/efcore.ts  #1",
     "rule": "max-lines",
     "path": "packages/code/src/efcore.ts",
-    "size": 278
+    "size": 276
   },
   {
     "key": "complexity packages/code/src/gen-csharp-members.ts operationLines #1",
@@ -346,12 +346,6 @@
     "rule": "complexity",
     "path": "packages/diagram-uml-class/src/plantuml.ts",
     "size": 52
-  },
-  {
-    "key": "max-lines packages/diagram-uml-class/src/plantuml.ts  #1",
-    "rule": "max-lines",
-    "path": "packages/diagram-uml-class/src/plantuml.ts",
-    "size": 256
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-class/src/react/ClassNode.tsx ClassNode #1",
@@ -633,13 +627,13 @@
     "key": "max-lines-per-function packages/editor/src/CodeImportDialog.tsx CodeImportDialog #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/CodeImportDialog.tsx",
-    "size": 69
+    "size": 63
   },
   {
     "key": "max-lines-per-function packages/editor/src/CodeImportOptions.tsx CodeImportOptions #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/CodeImportOptions.tsx",
-    "size": 64
+    "size": 61
   },
   {
     "key": "max-lines-per-function packages/editor/src/context-menu-items.ts elementMenuItems #1",

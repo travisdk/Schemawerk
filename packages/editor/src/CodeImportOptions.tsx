@@ -7,6 +7,7 @@ import type {
 } from '@schemawerk/core';
 import { CodeEfSource } from './CodeEfSource';
 import { toggled } from './CodeFolderList';
+import { CodeMemberOptions } from './CodeMemberOptions';
 import { t } from './messages';
 
 /** Brugerens valg i kodeimport-dialogen. */
@@ -14,6 +15,8 @@ export interface CodeChoice {
   readonly groups: ReadonlySet<string>;
   readonly languages: ReadonlySet<CodeLanguage>;
   readonly includePrivate: boolean;
+  /** Klassediagram: nedarvede medlemmer vises i de afledte klasser. */
+  readonly foldInherited: boolean;
   readonly target: 'class' | 'er';
   /** ER-diagram: DbContext og entitetsklasser, eller ModelSnapshot fra migrationerne. */
   readonly efSource: 'context' | 'snapshot';
@@ -56,14 +59,11 @@ export function CodeImportOptions({ service, analysis, choice, canEr, onChange }
           </label>
         ))}
       </fieldset>
-      <label>
-        <input
-          type="checkbox"
-          checked={choice.includePrivate}
-          onChange={(e) => onChange({ ...choice, includePrivate: e.target.checked })}
-        />
-        {t('code.includePrivate')}
-      </label>
+      <CodeMemberOptions
+        choice={choice}
+        target={canEr ? choice.target : 'class'}
+        onChange={onChange}
+      />
       <fieldset className="dmx-code-fieldset">
         <legend>{t('code.diagram')}</legend>
         <label>

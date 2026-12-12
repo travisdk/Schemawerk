@@ -83,7 +83,7 @@ export function findEntities(
   const embedded = embeddedTypes(configs, env, sets);
   const wanted = new Set<string>(
     [...sets.keys(), ...configs.keys(), ...identityTypes(types, env)].filter(
-      (n) => isClassLike(env.byName.get(n)) && !embedded.has(n),
+      (n) => isClassLike(env.byName.get(n)) && !embedded.has(n) && !env.ids.has(n),
     ),
   );
   const queue = [...wanted];
@@ -92,12 +92,14 @@ export function findEntities(
     if (!type) continue;
     for (const slot of slotsOf(type, env, new Set()).values()) {
       if (slot.member.kind !== 'property' || !isNavCandidate(slot)) continue;
+      if (configs.get(type.name)?.ignored.has(slot.name)) continue;
       const { name } = targetOf(slot.type);
       const target = env.byName.get(name);
       if (
         isClassLike(target) &&
         !wanted.has(name) &&
         !embedded.has(name) &&
+        !env.ids.has(name) &&
         !isDbContext(target, env.byName)
       ) {
         wanted.add(name);

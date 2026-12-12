@@ -7,13 +7,21 @@ import {
 } from '@schemawerk/core';
 import { buildClassDocument, CLASS_NODE } from '@schemawerk/diagram-uml-class';
 import { associationOf, type Association } from './associations';
+import { typesByName } from './by-name';
+import { idReferenceOf, withoutNavigated, type IdReference } from './class-ids';
+import { foldedView, plainView, type ClassView } from './class-view';
 import { formatMember } from './member-lines';
 import { isPrivate, type CodeMember, type CodeType } from './model';
-import { resolveBases, TypeIndex } from './resolve';
+import { TypeIndex } from './resolve';
+import { strongIds } from './strong-ids';
 
 export interface ClassDiagramOptions {
   readonly includePrivate: boolean;
   readonly title: string;
+  /** Nedarvede medlemmer vises i de afledte klasser i stedet for i tekniske baseklasser. */
+  readonly foldInherited?: boolean;
+  /** Alle indlæste typer, når kun nogle vises; id-typer og baseklasser slås op her. */
+  readonly model?: readonly CodeType[];
 }
 
 const STEREOTYPES = {
@@ -118,36 +126,78 @@ export interface ClassDiagram {
   readonly warnings: string[];
 }
 
+const idEdge = (r: IdReference, ids: Map<CodeType, string>) =>
+  edge('uml.id-reference', ids.get(r.owner) ?? '', ids.get(r.target) ?? '', {
+    label: `«id» ${r.member.name}`,
+    targetLabel: r.multiplicity,
+  });
+
+/** Typerne der vises. En id-type udelades, når dens entitet er med; så står den som egenskabens type. */
+function viewOf(all: readonly CodeType[], options: ClassDiagramOptions) {
+  const model = options.model ?? all;
+  const byName = typesByName(model);
+  const ids = strongIds(model, byName);
+  const present = new Set(all);
+  const types = all.filter((t) => {
+    const id = ids.get(t.name);
+    return t.kind !== 'alias' && !(id?.type === t && present.has(id.entity));
+  });
+  const index = new TypeIndex(types);
+  const view: ClassView = options.foldInherited
+    ? foldedView(types, index, byName)
+    : plainView(types, index);
+  return { view, byName, ids, index: new TypeIndex(view.types) };
+}
+
+/** Medlemmerne delt i det der står i klassen, associationer og referencer via id. */
+function relate(
+  type: CodeType,
+  { view, byName, ids, index }: ReturnType<typeof viewOf>,
+  shown: ReadonlySet<CodeType>,
+  includePrivate: boolean,
+) {
+  const members: CodeMember[] = [];
+  const associations: Association[] = [];
+  const references: IdReference[] = [];
+  for (const member of view.membersOf(type)) {
+    if (!includePrivate && isPrivate(member.visibility)) continue;
+    const reference = idReferenceOf(type, member, ids, shown, byName);
+    const association = reference ? null : associationOf(type, member, index);
+    if (reference) references.push(reference);
+    if (association) associations.push(association);
+    else members.push(member);
+  }
+  return { members, associations, references };
+}
+
 /** Bygger et klassediagram af de indlæste typer: klasser, arv, implementering og associationer. */
 export function buildClassDiagram(
   all: readonly CodeType[],
   options: ClassDiagramOptions,
 ): ClassDiagram {
-  const warnings: string[] = [];
-  const types = all.filter((t) => t.kind !== 'alias');
-  const index = new TypeIndex(types);
-  const ids = new Map(types.map((t) => [t, createId('n')] as const));
+  const context = viewOf(all, options);
+  const { view, index } = context;
+  const shown = new Set(view.types);
+  const ids = new Map(view.types.map((t) => [t, createId('n')] as const));
   const nodes: DiagramNode[] = [];
   const edges: DiagramEdge[] = [];
   const associations: Association[] = [];
-  for (const type of types) {
-    const visible = type.members.filter((m) => options.includePrivate || !isPrivate(m.visibility));
-    const shown: CodeMember[] = [];
-    for (const member of visible) {
-      const association = associationOf(type, member, index);
-      if (association) associations.push(association);
-      else shown.push(member);
-    }
-    nodes.push(node(type, ids.get(type) ?? '', shown));
-    for (const base of resolveBases(type, index)) {
-      if (!base.target || base.target === type) continue;
+  const references: IdReference[] = [];
+  for (const type of view.types) {
+    const related = relate(type, context, shown, options.includePrivate);
+    associations.push(...related.associations);
+    references.push(...related.references);
+    nodes.push(node(type, ids.get(type) ?? '', related.members));
+    for (const base of view.basesOf(type)) {
+      if (!base.target || base.target === type || !shown.has(base.target)) continue;
       const kind = base.role === 'implements' ? 'uml.realization' : 'uml.generalization';
       edges.push(edge(kind, ids.get(type) ?? '', ids.get(base.target) ?? '', {}));
     }
   }
   edges.push(...associationEdges(associations, ids));
-  for (const name of new Set(types.map((t) => t.name)))
-    if (index.isAmbiguous(name))
-      warnings.push(`Several types are named ${name}; relations may point to the wrong one.`);
+  edges.push(...withoutNavigated(references, associations).map((r) => idEdge(r, ids)));
+  const warnings = [...new Set(view.types.map((t) => t.name))]
+    .filter((name) => index.isAmbiguous(name))
+    .map((name) => `Several types are named ${name}; relations may point to the wrong one.`);
   return { document: buildClassDocument(nodes, edges, options.title), warnings };
 }

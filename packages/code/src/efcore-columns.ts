@@ -1,58 +1,12 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { emptyAttribute, type Attribute } from '@schemawerk/diagram-er';
-import type { EntityConfig, OwnedConfig, PropertyConfig } from './efcore-config';
-import { slotsOf, type Env, type Slot } from './efcore-env';
+import type { EntityConfig, OwnedConfig } from './efcore-config';
+import type { Env, Slot } from './efcore-env';
 import { targetOf, type EmbeddedKinds } from './efcore-entities';
-import { attr, columnType, isValueType } from './efcore-types';
-import type { CodeMember, CodeType } from './model';
-import { parseTypeExpr } from './type-text';
-
-const num = (v: string | undefined) => (v !== undefined && /^\d+$/.test(v) ? Number(v) : null);
-
-const ENUM_TYPES: Record<string, string> = { byte: 'tinyint', short: 'smallint', long: 'bigint' };
-
-/** Kolonnetypen for en C#-type efter værdikonvertering, enum og eksplicit type. */
-export function typeOfProperty(
-  type: string,
-  cfg: PropertyConfig,
-  member: CodeMember | null,
-  env: Env,
-  depth = 0,
-): string {
-  const column = member ? attr(member, 'Column') : undefined;
-  const explicit = cfg.columnType ?? column?.args.find((a) => a.startsWith('TypeName='))?.slice(9);
-  if (explicit) return explicit;
-  const maxLength =
-    cfg.maxLength ??
-    num(member ? attr(member, 'MaxLength')?.args[0] : undefined) ??
-    num(member ? attr(member, 'StringLength')?.args[0] : undefined);
-  const expr = parseTypeExpr(type);
-  const conv = cfg.conversion;
-  let result: string;
-  if (conv?.provider) result = columnType(conv.provider, maxLength, env.enums);
-  else if (conv?.member && depth < 3)
-    result = viaMember(expr.name, conv.member, maxLength, env, depth);
-  else if (env.enums.has(expr.name)) result = ENUM_TYPES[env.enums.get(expr.name) ?? ''] ?? 'int';
-  else result = columnType(type, maxLength, env.enums);
-  const precision =
-    cfg.precision ?? attr(member ?? { attributes: [] }, 'Precision')?.args.join(',');
-  return precision && result === 'decimal' ? `decimal(${precision})` : result;
-}
-
-/** `HasConversion(id => id.Value, …)`: kolonnen får typen af medlemmet på værditypen. */
-function viaMember(
-  typeName: string,
-  member: string,
-  maxLength: number | null,
-  env: Env,
-  depth: number,
-): string {
-  const owner = env.byName.get(typeName);
-  const slot = owner ? slotsOf(owner, env, new Set()).get(member) : undefined;
-  return slot
-    ? typeOfProperty(slot.type, maxLength ? { maxLength } : {}, slot.member, env, depth + 1)
-    : columnType(typeName, maxLength, env.enums);
-}
+import { typeOfProperty } from './efcore-column-types';
+import { attr, isValueType } from './efcore-types';
+import type { CodeType } from './model';
+import { elementOf, parseTypeExpr, type TypeExpr } from './type-text';
 
 export interface Classified {
   readonly scalars: Slot[];
@@ -155,7 +109,7 @@ export function columnFor(
       (!expr.nullable &&
         (isValueType(slot.type, env.values) ||
           (expr.name === 'string' && env.nullable(slot.owner)) ||
-          (env.nullable(slot.owner) && isReferenceEntity(expr.name, env)))));
+          (env.nullable(slot.owner) && isRequiredReference(expr, env)))));
   const name =
     cfg.columnName ?? column?.args.find((a) => !a.includes('=')) ?? `${prefix}${slot.name}`;
   return {
@@ -167,4 +121,9 @@ export function columnFor(
 }
 
 /** En klasse (ikke enum eller struct) er en referencetype og dermed påkrævet i nullable-kontekst. */
-const isReferenceEntity = (name: string, env: Env) => env.byName.get(name)?.kind === 'class';
+const isRequiredReference = (expr: TypeExpr, env: Env) => {
+  const kind = env.byName.get(expr.name)?.kind;
+  if (kind === 'class' || (kind === 'record' && env.ids.has(expr.name))) return true;
+  // En samling af id'er ligger i én kolonne, som EF Core gør påkrævet.
+  return env.ids.has(elementOf(expr)?.name ?? '');
+};

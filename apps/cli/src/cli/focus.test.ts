@@ -40,7 +40,7 @@ describe('kommandolinjen: fokus og filtre', () => {
   it.each([
     [
       ['--focus', 'ef'],
-      ['Customer', 'Money', 'Order', 'OrderLine', 'OrderStatus'],
+      ['Customer', 'Entity<TId>', 'Money', 'Order', 'OrderLine', 'OrderStatus'],
     ],
     [['--project', 'Shop.Application'], ['IClock']],
     [

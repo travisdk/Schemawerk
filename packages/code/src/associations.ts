@@ -19,7 +19,7 @@ const CLASS_LIKE = new Set(['class', 'interface', 'record', 'struct']);
 /** [T, ...T[]] er TypeScripts «mindst ét». */
 const NON_EMPTY_TUPLE = /^\[\s*([\w.<>]+)\s*,\s*\.\.\.\s*\1\s*\[\]\s*\]$/;
 
-function multiplicityOf(member: CodeMember): { target: string; multiplicity: Multiplicity } {
+export function multiplicityOf(member: CodeMember): { target: string; multiplicity: Multiplicity } {
   const tuple = NON_EMPTY_TUPLE.exec(member.type.trim());
   if (tuple?.[1]) return { target: tuple[1], multiplicity: '1..*' };
   const type = parseTypeExpr(member.type);

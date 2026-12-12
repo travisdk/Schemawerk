@@ -154,7 +154,12 @@ function importClasses(
   if (selected.size === 0) throw new Error([NOTHING_SELECTED, ...warnings].join(' '));
   const diagram = buildClassDiagram(
     model.types.filter((t) => selected.has(t)),
-    { includePrivate: options.includePrivate, title },
+    {
+      includePrivate: options.includePrivate,
+      foldInherited: options.foldInherited === true,
+      model: model.types,
+      title,
+    },
   );
   return {
     document: diagram.document,

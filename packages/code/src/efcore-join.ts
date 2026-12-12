@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { emptyAttribute, type Attribute, type ModelRelation } from '@schemawerk/diagram-er';
 import type { PropertyConfig, RelationConfig } from './efcore-config';
-import { typeOfProperty } from './efcore-columns';
+import { typeOfProperty } from './efcore-column-types';
 import { rootOf } from './efcore-entities';
 import { isValueType } from './efcore-types';
 import type { ManyToMany } from './efcore-links';

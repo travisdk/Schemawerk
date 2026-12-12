@@ -54,6 +54,47 @@ describe.skipIf(!hasSample(GIG_ROOT))('GigBooking: domænemodel', () => {
   });
 });
 
+describe.skipIf(!hasSample(GIG_ROOT))('GigBooking: diagrammerne', () => {
+  /** Diagrammets noder og relationer med navne i stedet for id’er. */
+  async function diagram(target: 'class' | 'er', foldInherited = false) {
+    const { document } = await service.import(readProjects(GIG_ROOT), {
+      languages: ['csharp'],
+      includePrivate: false,
+      target,
+      foldInherited,
+    });
+    const name = new Map(document.nodes.map((n) => [n.id, n.text]));
+    return {
+      relations: document.edges.map((e) => `${name.get(e.source)} → ${name.get(e.target)}`),
+      attributes: (text: string) =>
+        JSON.stringify(document.nodes.find((n) => n.text === text)?.data.attributes),
+    };
+  }
+
+  it('klassediagrammet har Gig → Artist og Gig → Venue, og Id på basisklassen', async () => {
+    const d = await diagram('class');
+    expect(d.relations).toEqual(
+      expect.arrayContaining(['Gig → Artist', 'Gig → Venue', 'Artist → Entity<TId>']),
+    );
+    expect(d.attributes('Entity<TId>')).toContain('Id: TId');
+  });
+
+  it('foldet ind står Id på entiteterne', async () => {
+    const d = await diagram('class', true);
+    expect(d.relations).toEqual(expect.arrayContaining(['Gig → Artist', 'Gig → Venue']));
+    expect(d.attributes('Artist')).toContain('Id: ArtistId');
+    expect(d.attributes('Gig')).toContain('Id: GigId');
+    expect(d.attributes('Venue')).toContain('Id: VenueId');
+  });
+
+  it('ER-diagrammet har de to relationer og Id i alle tabeller', async () => {
+    const d = await diagram('er');
+    expect(d.relations).toEqual(expect.arrayContaining(['Gigs → Artists', 'Gigs → Venues']));
+    for (const table of ['Artists', 'Gigs', 'Venues'])
+      expect(d.attributes(table)).toContain('"name":"Id"');
+  });
+});
+
 describe.skipIf(!hasSample(ESHOP_ROOT))('eShop: domænemodel', () => {
   let outline: CodeOutline;
   beforeAll(async () => {
@@ -64,6 +105,10 @@ describe.skipIf(!hasSample(ESHOP_ROOT))('eShop: domænemodel', () => {
     expect(names(outline)).toEqual(
       expect.arrayContaining(['Order', 'OrderItem', 'Buyer', 'Address', 'CatalogItem']),
     );
+  });
+
+  it('domænemodellen har samme typer som før de stærkt typede id’er og domænetjenesterne', () => {
+    expect(selected(outline)).toHaveLength(23);
   });
 
   it('har ingen commands, handlers, DTO’er eller controllere med', () => {

@@ -30,15 +30,23 @@ export const importCodeTool = defineTool({
     around: names('Only types close to these types'),
     depth: z.number().int().min(0).optional().describe('Relation steps from "around" (default 1)'),
     includePrivate: z.boolean().optional(),
+    foldInherited: z
+      .boolean()
+      .optional()
+      .describe('Class diagrams: show inherited members in the derived classes, not base classes'),
     overwrite: z.boolean().optional(),
   },
   readOnly: false,
-  async run({ source, path, language = 'code', diagram, includePrivate, overwrite, ...filter }) {
+  async run(input) {
+    const { source, path, language = 'code', diagram, includePrivate, overwrite } = input;
+    const { foldInherited, focus, projects, roles, include, exclude, around, depth } = input;
+    const filter = { focus, projects, roles, include, exclude, around, depth };
     if (existsSync(path) && !overwrite)
       throw new UserError(`${path} already exists. Pass overwrite: true to replace it.`);
     const { document, warnings, leftOut } = await importFocused(readSourceFiles(source), {
       languages: language === 'code' ? ['csharp', 'typescript'] : [language],
       includePrivate: includePrivate === true,
+      foldInherited: foldInherited === true,
       target: diagram ?? 'class',
       filter: codeFilter(filter),
     });

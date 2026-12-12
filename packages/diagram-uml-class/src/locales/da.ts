@@ -26,6 +26,8 @@ export const da: Translation<typeof en> = {
   'relation.realization': 'Realisering',
   'relation.realizationHint': 'klasse → interface',
   'relation.dependency': 'Afhængighed',
+  'relation.idReference': 'Reference via id',
+  'relation.idReferenceHint': 'egenskab med en anden entitets id',
   'relation.aggregation': 'Aggregering',
   'relation.compositionHint': 'helhed → del',
   'relation.composition': 'Komposition',

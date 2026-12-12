@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { EntityConfig } from './efcore-config';
 import type { CodeMember, CodeType } from './model';
+import type { StrongIds } from './strong-ids';
 import { parseTypeExpr } from './type-text';
 
 /** Det en EF Core-import arbejder på: typerne, enums, nullable-kontekst og advarsler. */
@@ -12,6 +13,8 @@ export interface Env {
   readonly values: ReadonlySet<string>;
   /** Er nullable reference types slået til for typen? Afgør om `string` uden `?` er påkrævet. */
   readonly nullable: (type: CodeType) => boolean;
+  /** Stærkt typede id'er: typens navn → den omsluttede type og entiteten. */
+  readonly ids: StrongIds;
   readonly warn: (s: string) => void;
 }
 
@@ -51,7 +54,11 @@ interface Ancestor {
 }
 
 /** Baseklasserne (nærmeste først) med deres generiske parametre bundet til de faktiske typer. */
-export function ancestors(type: CodeType, env: Env, map = new Map<string, string>()): Ancestor[] {
+export function ancestors(
+  type: CodeType,
+  env: Pick<Env, 'byName'>,
+  map = new Map<string, string>(),
+): Ancestor[] {
   const out: Ancestor[] = [];
   for (const b of type.bases) {
     const expr = parseTypeExpr(substitute(b, map));

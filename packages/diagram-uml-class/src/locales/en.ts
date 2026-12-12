@@ -24,6 +24,8 @@ export const en = {
   'relation.realization': 'Realization',
   'relation.realizationHint': 'class → interface',
   'relation.dependency': 'Dependency',
+  'relation.idReference': 'Reference by id',
+  'relation.idReferenceHint': "property holding another entity's id",
   'relation.aggregation': 'Aggregation',
   'relation.compositionHint': 'whole → part',
   'relation.composition': 'Composition',

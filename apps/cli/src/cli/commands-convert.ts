@@ -30,6 +30,7 @@ async function importFromCode(
   values: {
     out: string;
     private?: boolean | undefined;
+    'fold-inherited'?: boolean | undefined;
     diagram?: string | undefined;
     'ef-source'?: string | undefined;
   } & FocusValues,
@@ -43,6 +44,7 @@ async function importFromCode(
   const { document, warnings, leftOut } = await importFocused(readSourceFiles(input), {
     languages: format === 'code' ? ['csharp', 'typescript'] : [format],
     includePrivate: values.private === true,
+    foldInherited: values['fold-inherited'] === true,
     target: values.diagram === 'er' ? 'er' : 'class',
     ...(source ? { efSource: source } : {}),
     filter: focusFilter(values),

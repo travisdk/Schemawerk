@@ -6,19 +6,49 @@ ligger i `packages/code/src/focus/`. ER-diagrammer af EF Core er beskrevet i [ef
 
 ## Fokus
 
-| Fokus                                 | Tager med                                                                                                                                 |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Domænemodel (`domain`, standard)      | Med DbContext: EF Core-typerne og alt de henviser til gennem egenskaber og basetyper, samt domænets enums og interfaces. Ellers: domænet. |
-| Kun EF Core-entiteter (`ef`)          | Præcis typerne i DbContext-modellen: entiteter, owned og komplekse typer, koblingsklasser og de enums de bruger. Kræver en DbContext.     |
-| Ét eller flere projekter (`projects`) | Typerne i de valgte projekter, uden de udeladte grupper.                                                                                  |
-| Alt (`all`)                           | Alle typer.                                                                                                                               |
+| Fokus                                 | Tager med                                                                                                                                                  |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domænemodel (`domain`, standard)      | Med DbContext: EF Core-typerne og alt de henviser til gennem egenskaber og basetyper, samt domænets enums, interfaces og domænetjenester. Ellers: domænet. |
+| Kun EF Core-entiteter (`ef`)          | Typerne i DbContext-modellen: entiteter, owned og komplekse typer, koblingsklasser, deres enums og egne baseklasser. Kræver en DbContext.                  |
+| Ét eller flere projekter (`projects`) | Typerne i de valgte projekter, uden de udeladte grupper.                                                                                                   |
+| Alt (`all`)                           | Alle typer.                                                                                                                                                |
 
 **Domænet** er projekter med `Domain` eller `Core` som led i navnet (`Shop.Domain`). Findes ingen, er det typer i
 mapper eller navnerum der hedder `Domain`, `Core` eller `Entities`. Findes heller ikke det (og ingen DbContext),
 tages alt med, som ikke er en udeladt gruppe, og importen siger det i en advarsel.
 
+**Domænetjenester** hører til domænemodellen: klasser i domænet der hedder `…Service` eller ligger i en mappe
+eller et navnerum `Services` eller `DomainServices`. De indeholder forretningsregler der går på tværs af
+aggregater. Resten af domæneprojektet (fx `Result` og `Error`) er stadig udeladt og kan tilvælges.
+
 **Projekter** findes ud fra `.csproj`, løsningsfiler (`.sln`, `.slnx`) og `package.json`. Uden projektfil er den
 øverste mappe projektet. Vælg løsningens mappe, så alle projekter kan ses.
+
+## Stærkt typede id’er
+
+En type er et stærkt typet id, når den kun omslutter en nøgleværdi (`Guid`, heltal, `Ulid` eller `string`, evt.
+sammen med `bool`-flag), og den er en entitets id: entiteten har `Id` eller `<Navn>Id` af typen (også arvet, fx
+`Artist : Entity<ArtistId>`), eller typen hedder `<Entitet>Id`. `record struct`, `record`, `struct` og `class`
+genkendes.
+
+En egenskab af id-typen et andet sted er en **reference via id**, også uden navigation:
+
+- Klassediagrammet: en stiplet pil til entiteten med teksten `«id» ArtistId` og multipliciteten `1`, `0..1`
+  (nullable) eller `0..*` (samling). Egenskaben står stadig i klassen. Selve id-typen vises ikke som klasse, når
+  dens entitet er med. Har klassen også en navigation (`Artist` ved siden af `ArtistId`), vises kun den.
+- ER-diagrammet: se [efcore.md](efcore.md).
+
+PlantUML og Mermaid har ingen egen pil til det; referencen eksporteres som en afhængighed og genkendes på
+`«id»` i teksten ved import.
+
+## Arv fra egne baseklasser
+
+Baseklasser vises med arvepil, også ved `domain` og `ef`. Med **Fold nedarvede medlemmer ind**
+(`--fold-inherited`, MCP `foldInherited`) står medlemmerne i stedet i de afledte klasser, så fx `Id: ArtistId`
+står direkte på `Artist`. Kun tekniske baseklasser foldes: abstrakte, eller navngivet `Entity`, `AggregateRoot`,
+`ValueObject`, `Base…`/`…Base`. En konkret overtype (`Singer : Person`) er en del af modellen og bliver stående.
+`Equals`, `GetHashCode`, `ToString`, operatorer, konstruktører og private medlemmer gentages ikke. Bruger en
+anden klasse baseklassen som type, bliver den også stående. ER-diagrammet har altid de nedarvede kolonner.
 
 ## Udeladte grupper
 
@@ -53,7 +83,7 @@ DbContext’ens projekt.
 - Træet viser projekter og derunder navnerum (C#) eller mapper (TypeScript) med valgte/alle typer. Til- og
   fravalg går forud for fokus; den længste sti vinder. Et nyt fokus nulstiller træets valg.
 - **Kun typer tæt på:** vælg en eller flere startklasser og et antal relationsled (arv, implementering, felter og
-  egenskaber, begge veje). Kun typer blandt de allerede valgte følges.
+  egenskaber og referencer via id, begge veje). Kun typer blandt de allerede valgte følges.
 
 ## TypeScript
 
@@ -63,7 +93,7 @@ domæne eller applikationslogik efter navn.
 
 ## Huskede valg
 
-Dialogen husker fokus, tilvalgte grupper, træets valg, relationsled og «private medlemmer» pr. mappe (desktop:
+Dialogen husker fokus, tilvalgte grupper, træets valg, relationsled, «private medlemmer» og indfoldningen pr. mappe (desktop:
 mappens fulde sti; web kender den ikke og bruger løsningsfilens eller mappens navn), for de 30 senest brugte.
 Kommandolinjen og MCP husker intet; dér angives valgene hver gang.
 
@@ -82,7 +112,8 @@ schemawerk import csharp <mappe> --out m.swerk --focus ef
 schemawerk import csharp <mappe> --out m.swerk --project Shop.Domain --project Shop.Application
 schemawerk import csharp <mappe> --out m.swerk --role dto --exclude Shop.Domain/Primitives
 schemawerk import csharp <mappe> --out m.swerk --around Order --depth 2
+schemawerk import csharp <mappe> --out m.swerk --fold-inherited
 ```
 
 MCP-værktøjet `import_code` har de samme valg (`focus`, `projects`, `roles`, `include`, `exclude`, `around`,
-`depth`) og svarer med, hvad der blev udeladt.
+`depth`, `foldInherited`) og svarer med, hvad der blev udeladt.
