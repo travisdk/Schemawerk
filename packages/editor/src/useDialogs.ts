@@ -8,6 +8,7 @@ import type {
 } from '@schemawerk/core';
 import type { ImportFlow } from './file-import-actions';
 import type { PrintIntent } from './PrintDialog';
+import { useCodeDialogState } from './useCodeDialogState';
 
 /** Hvilke dialoger der er åbne, og hvilke data de har. */
 export interface DialogState {
@@ -16,6 +17,10 @@ export interface DialogState {
   /** En filimport der venter på et valg (formatliste eller ark). */
   readonly importFlow: ImportFlow | null;
   readonly codeService: CodeImportService | null;
+  /** Advarsler fra den seneste kodeimport, så de vises, også når dialogen monteres igen. */
+  readonly codeWarnings: readonly string[] | null;
+  /** Åben «Opdater fra kode»-dialog. */
+  readonly updateService: CodeImportService | null;
   readonly exportService: CodeExportService | null;
   readonly aboutOpen: boolean;
   readonly prefsOpen: boolean;
@@ -37,6 +42,8 @@ export interface DialogSetters {
   setBinaryImporter(value: TextImport | null): void;
   setImportFlow(value: ImportFlow | null): void;
   setCodeService(value: CodeImportService | null): void;
+  setCodeWarnings(value: readonly string[] | null): void;
+  setUpdateService(value: CodeImportService | null): void;
   setExportService(value: CodeExportService | null): void;
   setAboutOpen(value: boolean): void;
   setPrefsOpen(value: boolean): void;
@@ -49,20 +56,18 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
   const [importer, setImporter] = useState<TextImport | null>(null);
   const [binaryImporter, setBinaryImporter] = useState<TextImport | null>(null);
   const [importFlow, setImportFlow] = useState<ImportFlow | null>(null);
-  const [codeService, setCodeService] = useState<CodeImportService | null>(null);
-  const [exportService, setExportService] = useState<CodeExportService | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [iconsOpen, setIconsOpen] = useState(false);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [print, setPrint] = useState<PrintSession | null>(null);
+  const code = useCodeDialogState();
   const state = useMemo<DialogState>(
     () => ({
+      ...code.state,
       importer,
       binaryImporter,
       importFlow,
-      codeService,
-      exportService,
       aboutOpen,
       prefsOpen,
       iconsOpen,
@@ -70,11 +75,10 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       print,
     }),
     [
+      code.state,
       importer,
       binaryImporter,
       importFlow,
-      codeService,
-      exportService,
       aboutOpen,
       prefsOpen,
       iconsOpen,
@@ -84,18 +88,17 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
   );
   const set = useMemo<DialogSetters>(
     () => ({
+      ...code.set,
       setImporter,
       setBinaryImporter,
       setImportFlow,
-      setCodeService,
-      setExportService,
       setAboutOpen,
       setPrefsOpen,
       setIconsOpen,
       setNoteFor,
       setPrint,
     }),
-    [],
+    [code.set],
   );
   return { state, set };
 }

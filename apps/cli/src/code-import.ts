@@ -9,7 +9,13 @@ import {
   isSolutionFile,
   languageOf,
 } from '@schemawerk/code';
-import type { CodeImportOptions, ImportResult, SourceFile } from '@schemawerk/core';
+import type {
+  CodeImportOptions,
+  CodeUpdateResult,
+  DiagramDocument,
+  ImportResult,
+  SourceFile,
+} from '@schemawerk/core';
 import { checkProjects, leftOut } from './code-filter';
 import { UserError } from './types';
 
@@ -137,6 +143,14 @@ export function importCode(
   options: CodeImportOptions,
 ): Promise<ImportResult> {
   return service().import(files, options).catch(asUserError);
+}
+
+export function updateFromCode(
+  current: DiagramDocument,
+  files: readonly SourceFile[],
+  options: CodeImportOptions,
+): Promise<CodeUpdateResult> {
+  return service().update(current, files, options).catch(asUserError);
 }
 
 export interface FocusedImport extends ImportResult {

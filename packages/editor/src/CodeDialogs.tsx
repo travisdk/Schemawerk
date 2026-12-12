@@ -2,6 +2,7 @@
 import { CodeExportDialog } from './CodeExportDialog';
 import { CodeImportDialog } from './CodeImportDialog';
 import { loadCodeImport } from './code-import-actions';
+import { CodeUpdateDialog } from './CodeUpdateDialog';
 import type { PlatformServices } from './platform';
 import type { EditorStore } from './store';
 import type { DialogSetters, DialogState } from './useDialogs';
@@ -20,16 +21,33 @@ export function CodeDialogs({
   readonly set: DialogSetters;
   readonly refocus: () => void;
 }) {
-  const { codeService, exportService } = state;
+  const { codeService, updateService, exportService } = state;
   return (
     <>
       {codeService && (
         <CodeImportDialog
           service={codeService}
           platform={platform}
-          onImport={(result) => loadCodeImport(store, platform, result)}
+          shownWarnings={state.codeWarnings}
+          onImport={async (result) => {
+            const loaded = await loadCodeImport(store, platform, result);
+            if (loaded && result.warnings.length > 0) set.setCodeWarnings(result.warnings);
+            return loaded;
+          }}
           onClose={() => {
+            set.setCodeWarnings(null);
             set.setCodeService(null);
+            refocus();
+          }}
+        />
+      )}
+      {updateService && (
+        <CodeUpdateDialog
+          store={store}
+          service={updateService}
+          platform={platform}
+          onClose={() => {
+            set.setUpdateService(null);
             refocus();
           }}
         />

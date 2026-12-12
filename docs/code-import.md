@@ -67,6 +67,13 @@ Dialogen husker fokus, tilvalgte grupper, træets valg, relationsled og «privat
 mappens fulde sti; web kender den ikke og bruger løsningsfilens eller mappens navn), for de 30 senest brugte.
 Kommandolinjen og MCP husker intet; dér angives valgene hver gang.
 
+## Opdatér fra kode
+
+**Opdatér fra kode** og `schemawerk sync` gælder kun ER-diagrammer. Fokus, udeladte grupper, træ og relationsled
+vælger typer til _klassediagrammer_ og bruges derfor ikke: hvilke tabeller der er i et ER-diagram, bestemmes af EF
+Core-modellen, ved import og opdatering ens. Opdateringen bruger den kilde (DbContext eller ModelSnapshot),
+diagrammet er læst fra, og ændrer ikke de huskede valg.
+
 ## Kommandolinje og MCP
 
 ```sh

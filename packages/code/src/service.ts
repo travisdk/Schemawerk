@@ -5,11 +5,13 @@ import {
   type CodeImportService,
   type CodeLanguage,
   type CodeLanguageInfo,
+  type CodeUpdateResult,
+  type DiagramDocument,
   type CodeOutline,
   type ImportResult,
   type SourceFile,
 } from '@schemawerk/core';
-import { modelToDocument } from '@schemawerk/diagram-er';
+import { ER_TYPE_ID, modelToDocument } from '@schemawerk/diagram-er';
 import { buildClassDiagram } from './class-diagram';
 import { parseCSharp } from './csharp';
 import { buildEfModel, createEnv, hasDbContext } from './efcore';
@@ -17,6 +19,8 @@ import { nullableResolver } from './efcore-nullable';
 import { buildSnapshotModel, hasModelSnapshot } from './efcore-snapshot';
 import { selectTypes, type Selection } from './focus/select';
 import { PROJECT_EXTENSIONS, readProjectNullable } from './msbuild';
+import { markDocument, sourceOfDocument } from './sync/mark';
+import { mergeEr } from './sync/merge-er';
 import type { CodeModel, CodeType } from './model';
 import { parseTypeScript } from './typescript';
 import { createCodeParser, type CodeParser, type WasmLoader } from './wasm';
@@ -104,7 +108,36 @@ function importEf(
     throw new Error('No class derived from DbContext was found, so there is no EF Core model.');
   warnings.push(...ef.warnings);
   if (nullable.guessed()) warnings.push(NULLABLE_GUESSED);
-  return { document: modelToDocument(ef.model), warnings };
+  return { document: markDocument(modelToDocument(ef.model), source), warnings };
+}
+
+const SYNTAX_KEEPS =
+  'Some files have syntax errors, so nothing was removed from the diagram. Fix the errors and update again.';
+
+/** Fletter EF Core-modellen i koden ind i et ER-diagram. */
+function updateEr(
+  current: DiagramDocument,
+  model: CodeModel,
+  files: readonly SourceFile[],
+  options: CodeImportOptions,
+): CodeUpdateResult {
+  if (current.diagramType !== ER_TYPE_ID)
+    throw new Error('Only ER diagrams can be updated from code.');
+  const efSource = options.efSource ?? sourceOfDocument(current) ?? undefined;
+  const imported = importEf(
+    model,
+    files,
+    { ...options, ...(efSource ? { efSource } : {}) },
+    current.metadata.title,
+  );
+  const partial = model.warnings.length > 0;
+  const source = sourceOfDocument(imported.document) ?? undefined;
+  const { document, changes } = mergeEr(current, imported.document, {
+    keepRemoved: partial,
+    ...(source ? { source } : {}),
+  });
+  const warnings = partial ? [...imported.warnings, SYNTAX_KEEPS] : imported.warnings;
+  return { document, changes, warnings };
 }
 
 const NOTHING_SELECTED =
@@ -181,6 +214,11 @@ export function createCodeImportService(load: WasmLoader): CodeImportService {
       const title = titleOf(files);
       if (options.target === 'er') return importEf(model, files, options, title);
       return importClasses(model, files, options, title);
+    },
+    efSourceOf: sourceOfDocument,
+    async update(current, files, options): Promise<CodeUpdateResult> {
+      const model = readModel(await getParser(), files, options.languages);
+      return updateEr(current, model, files, options);
     },
   };
 }

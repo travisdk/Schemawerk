@@ -46,6 +46,8 @@ function setup(
       ...analysis,
     }),
     import: imported,
+    efSourceOf: () => null,
+    update: async () => ({ document: {} as never, changes: [], warnings: [] }),
   };
   const request = vi.fn(async () => ({ files: FILES }));
   const platform = { openSourceFiles: request } as unknown as PlatformServices;

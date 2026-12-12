@@ -41,7 +41,15 @@ function initialChoice(
 }
 
 /** Valg af mappe eller filer til kodeimport og -opdatering, og hvad der skal med. */
-export function useCodeFiles(service: CodeImportService, platform: PlatformServices) {
+export function useCodeFiles(
+  service: CodeImportService,
+  platform: PlatformServices,
+  /**
+   * Valg der går forud for de huskede: opdatering gælder altid ER-diagrammet og den kilde, det
+   * allerede er læst fra.
+   */
+  preset: Partial<CodeChoice> = {},
+) {
   const [key, setKey] = useState('');
   const [files, setFiles] = useState<readonly SourceFile[]>([]);
   const [analysis, setAnalysis] = useState<CodeImportAnalysis | null>(null);
@@ -88,7 +96,7 @@ export function useCodeFiles(service: CodeImportService, platform: PlatformServi
       setAnalysis(found);
       const nextKey = focusKey(set.files, set.root);
       setKey(nextKey);
-      setChoice(initialChoice(service, set.files, found, nextKey));
+      setChoice({ ...initialChoice(service, set.files, found, nextKey), ...preset });
     } catch (e) {
       setError(errorText(e));
     }

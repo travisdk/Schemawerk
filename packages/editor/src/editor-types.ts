@@ -27,8 +27,12 @@ export interface EditorApi {
   openImport(importerId?: string): void;
   /** Vælger en fil og importerer den; formatet udledes af endelsen. */
   importFile(): Promise<boolean>;
+  /** Værten har kodeimport og kan vælge kildefiler. */
+  readonly canImportCode: boolean;
   /** Åbner dialogen der læser C#- og TypeScript-kode som diagram. */
   openCodeImport(): void;
+  /** Åbner dialogen der opdaterer det åbne diagram efter ændringer i koden. */
+  openCodeUpdate(): void;
   /** Åbner dialogen der eksporterer klassediagrammer, ER-diagrammer m.m. som kode. */
   openCodeExport(): void;
   undo(): void;

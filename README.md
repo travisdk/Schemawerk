@@ -474,6 +474,16 @@ infrastruktur udelades og kan tilvælges. Du kan også vælge kun EF Core-entite
 fravælge navnerum i et træ og nøjes med typerne tæt på en klasse. Reglerne står i
 [docs/code-import.md](docs/code-import.md).
 
+### Hold et ER-diagram ajour med koden
+
+**Import → Opdater fra kode…** (kun ER-diagrammer) læser koden igen, viser hvad der er tilføjet, ændret,
+omdøbt og fjernet, og opdaterer diagrammet i ét trin, der kan fortrydes. Placering, farver, kommentarer og det
+der er tegnet i hånden, bevares. Koden vinder, hvis det samme er ændret begge steder. Har en fil syntaksfejl,
+fjernes intet. Diagrammet husker, om det er læst fra DbContext eller ModelSnapshot, og bruger samme kilde igen.
+
+Fra kommandolinjen: `schemawerk sync <fil.swerk> <mappe>`. Med `--check` skrives intet, og afslutningskoden er
+1, hvis diagrammet er bagud (til git-hook eller CI).
+
 ### Diagram som kode
 
 **Eksport → Kode (C#, TypeScript)…** i web og desktop (eller `schemawerk export <fil> --format csharp-classes|typescript-classes|csharp-efcore --out <mappe>`)

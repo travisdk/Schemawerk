@@ -2,6 +2,7 @@
 import { useId, useState } from 'react';
 import type { CodeImportService, ImportResult } from '@schemawerk/core';
 import { CodeChoices } from './CodeChoices';
+import { CodeImportActions } from './CodeImportActions';
 import { CodeImportWarnings } from './CodeImportWarnings';
 import { CodeSourceButtons } from './CodeSourceButtons';
 import type { PlatformServices } from './platform';
@@ -17,14 +18,18 @@ interface Props {
   /** Indlæser resultatet; false hvis brugeren afviste at forlade det åbne dokument. */
   onImport(result: ImportResult): Promise<boolean>;
   onClose(): void;
+  /** Advarsler fra en import, der er gennemført, før dialogen blev monteret igen. */
+  readonly shownWarnings?: readonly string[] | null;
 }
 
 // Over 60 linjer bevidst: komponenten er mest markup (to visninger i samme dialog); tilstanden og
 // handlingerne hører sammen med den.
 /** Vælg mappe eller filer, vælg hvad der skal med, og læs dem som et diagram. */
-export function CodeImportDialog({ service, platform, onImport, onClose }: Props) {
+export function CodeImportDialog(props: Props) {
+  const { service, platform, onImport, onClose, shownWarnings = null } = props;
   const titleId = useId();
-  const [warnings, setWarnings] = useState<readonly string[] | null>(null);
+  const [own, setWarnings] = useState<readonly string[] | null>(null);
+  const warnings = shownWarnings ?? own;
   const [busy, setBusy] = useState(false);
   const code = useCodeFiles(service, platform);
   const { analysis, choice, chosen, error, setError, pick } = code;
@@ -80,24 +85,14 @@ export function CodeImportDialog({ service, platform, onImport, onClose }: Props
           )}
         </>
       )}
-      <div className="dmx-dialog-actions">
-        <span className="dmx-spacer" />
-        <button type="button" className="dmx-button" onClick={onClose}>
-          {warnings ? t('code.close') : t('import.cancel')}
-        </button>
-        {!warnings && (
-          <button
-            type="button"
-            className="dmx-button dmx-primary"
-            disabled={
-              busy || chosen.length === 0 || choice.languages.size === 0 || Boolean(outlineError)
-            }
-            onClick={() => void run()}
-          >
-            {t('import.import')}
-          </button>
-        )}
-      </div>
+      <CodeImportActions
+        done={Boolean(warnings)}
+        disabled={
+          busy || chosen.length === 0 || choice.languages.size === 0 || Boolean(outlineError)
+        }
+        onImport={() => void run()}
+        onClose={onClose}
+      />
     </Dialog>
   );
 }
