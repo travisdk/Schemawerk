@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useId } from 'react';
-import type { CodeImportService } from '@schemawerk/core';
+import type { CodeImportService, ExampleRegistry } from '@schemawerk/core';
 import { CodeChangeList } from './CodeChangeList';
+import { CodeExampleUpdate } from './CodeExampleUpdate';
 import { CodeSourceButtons } from './CodeSourceButtons';
 import { CodeUpdateOptions } from './CodeUpdateOptions';
 import { Dialog } from './Dialog';
@@ -15,17 +16,16 @@ interface Props {
   readonly store: EditorStore;
   readonly service: CodeImportService;
   readonly platform: PlatformServices;
+  readonly examples: ExampleRegistry | undefined;
   onClose(): void;
 }
 
 /** Vælg koden, se hvad der er ændret, og opdatér diagrammet. */
-export function CodeUpdateDialog({ store, service, platform, onClose }: Props) {
+export function CodeUpdateDialog({ store, service, platform, examples, onClose }: Props) {
   const titleId = useId();
+  const target = store.getState().type.id === 'er' ? 'er' : 'class';
   const efSource = service.efSourceOf(store.getState().doc);
-  const code = useCodeFiles(service, platform, {
-    target: 'er',
-    ...(efSource ? { efSource } : {}),
-  });
+  const code = useCodeFiles(service, platform, { target, ...(efSource ? { efSource } : {}) });
   const update = useCodeUpdate(store, service, code.setError);
   const { result } = update;
   const hasChanges = Boolean(result && result.changes.length > 0);
@@ -36,9 +36,17 @@ export function CodeUpdateDialog({ store, service, platform, onClose }: Props) {
   return (
     <Dialog labelledBy={titleId} onClose={onClose}>
       <h2 id={titleId}>{t('code.updateTitle')}</h2>
-      <p className="dmx-dialog-text">{t('code.updateIntro')}</p>
+      <p className="dmx-dialog-text">
+        {t(target === 'er' ? 'code.updateIntro' : 'code.updateClassIntro')}
+      </p>
       <CodeSourceButtons onPick={pick} />
-      {code.analysis && !result && <CodeUpdateOptions code={code} />}
+      <CodeExampleUpdate
+        doc={store.getState().doc}
+        examples={examples}
+        code={code}
+        onPicked={update.reset}
+      />
+      {code.analysis && !result && <CodeUpdateOptions code={code} target={target} />}
       {result && <CodeChangeList changes={result.changes} warnings={result.warnings} />}
       {code.error && (
         <p className="dmx-dialog-text" role="alert">

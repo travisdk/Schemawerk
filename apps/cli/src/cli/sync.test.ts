@@ -53,4 +53,26 @@ describe('sync', () => {
     expect(result.err).toContain('nothing was removed');
     expect(readFileSync(out, 'utf8')).toContain('Age');
   });
+
+  it('keeps a class diagram up to date with the choices from the import', async () => {
+    const dir = tempDir();
+    const code = join(dir, 'App');
+    mkdirSync(code);
+    const source = join(code, 'Shop.cs');
+    const out = join(dir, 'a.swerk');
+    const classes = (extra: string) =>
+      `public class Customer { public int Id {get;set;} ${extra} private int secret; }
+public class CustomerValidator { public void Check() {} }`;
+    writeFileSync(source, classes(''));
+    expect((await cli(['import', 'csharp', code, '--private', '--out', out])).code).toBe(0);
+    expect((await cli(['sync', out, code, '--check'])).code).toBe(0);
+
+    writeFileSync(source, classes('public string Name {get;set;}'));
+    const check = await cli(['sync', out, code, '--check']);
+    expect(check.code, check.err).toBe(1);
+    expect(check.out).toContain('added member Customer.Name');
+    expect(check.out).not.toContain('Validator');
+    expect((await cli(['sync', out, code])).code).toBe(0);
+    expect(readFileSync(out, 'utf8')).toContain('secret');
+  });
 });

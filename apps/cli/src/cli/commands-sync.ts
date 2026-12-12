@@ -11,11 +11,13 @@ const describe = (c: CodeChange) =>
 
 const syncCommand: Command = {
   name: 'sync',
-  summary: 'Update an ER diagram after changes in the C# code, keeping positions and drawings',
+  summary:
+    'Update an ER or class diagram after changes in the code, keeping positions and drawings',
   usage:
     'schemawerk sync <file.swerk> <folder|file> [--check] [--ef-source context|snapshot]\n' +
-    '  --check writes nothing and exits 1 if the diagram is behind the code. The source the diagram was\n' +
-    '  imported from is used again, unless --ef-source says otherwise.',
+    '  --check writes nothing and exits 1 if the diagram is behind the code. The diagram remembers how it\n' +
+    '  was imported: the EF Core source (ER, override with --ef-source), and focus, filters, folding and\n' +
+    '  private members (class diagrams).',
   async run(args, io) {
     const { positionals, values } = parse(
       args,
@@ -28,9 +30,9 @@ const syncCommand: Command = {
       throw new UserError('--ef-source must be "context" or "snapshot".');
     const current = readDocumentFile(file);
     const { document, changes, warnings } = await updateFromCode(current, readSourceFiles(input), {
-      languages: ['csharp'],
+      languages: ['csharp', 'typescript'],
       includePrivate: false,
-      target: 'er',
+      target: current.diagramType === 'uml-class' ? 'class' : 'er',
       ...(source ? { efSource: source } : {}),
     });
     for (const w of warnings) io.err(line(`warning: ${w}`));

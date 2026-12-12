@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CodeChange, DiagramDocument, DiagramEdge, DiagramNode } from '@schemawerk/core';
-import { attributeJson, attributesOf, indexJson } from '@schemawerk/diagram-er';
+import { attributeJson, attributesOf, indexJson, measureEntity } from '@schemawerk/diagram-er';
 import { mergeColumns, mergeIndexes } from './er-columns';
-import { mergeRelations } from './er-relations';
+import { ER_EDGES } from './er-relations';
 import { edgeMark, markDocument, markNode, markOfEntity, nodeMark, type EfSource } from './mark';
-import { matchNodes, type NodeMatch } from './match';
+import { matchNodes, type MatchRules, type NodeMatch } from './match';
 import { placeNew } from './place';
+import { mergeRelations } from './relations';
 
 export interface MergeOptions {
   /** Fjern intet: koden kunne kun læses delvist (syntaksfejl). */
@@ -25,6 +26,12 @@ interface Context {
   readonly source: EfSource | undefined;
   readonly changes: CodeChange[];
 }
+
+/** En tabel kendes på sit navn og sine kolonner. */
+const ER_NODES: MatchRules = {
+  keyOf: (n) => n.text.toLowerCase(),
+  membersOf: (n) => new Set(attributesOf(n).map((a) => a.name.toLowerCase())),
+};
 
 /** En parret tabel: navn, kolonner og indekser efter koden; id, placering og resten som før. */
 function mergedNode(old: DiagramNode, fresh: DiagramNode, ctx: Context): DiagramNode {
@@ -96,7 +103,7 @@ export function mergeEr(
 ): MergeResult {
   const fresh = markDocument(imported, options.source);
   const keep = options.keepRemoved ?? false;
-  const match = matchNodes(current.nodes, fresh.nodes);
+  const match = matchNodes(current.nodes, fresh.nodes, ER_NODES);
   const nodeId = (id: string) => match.pairs.get(id)?.id ?? id;
   const names = new Map(
     [...current.nodes, ...fresh.nodes.map((n) => ({ ...n, id: nodeId(n.id) }))].map((n) => [
@@ -111,6 +118,7 @@ export function mergeEr(
     nodeId,
     (id) => names.get(id) ?? id,
     (e) => lost(e) || (!keep && edgeMark(e) !== null),
+    ER_EDGES,
   );
   const ctx: Context = {
     relationOf: (id) => relations.ids.get(id) ?? id,
@@ -124,7 +132,7 @@ export function mergeEr(
   const newIds = new Set(added.map((n) => n.id));
   const placed = linked.filter((n) => !newIds.has(n.id));
   const fresher = linked.filter((n) => newIds.has(n.id));
-  const nodes = [...placed, ...placeNew(placed, fresher, relations.edges)];
+  const nodes = [...placed, ...placeNew(placed, fresher, relations.edges, measureEntity)];
   const ids = new Set([...nodes.map((n) => n.id), ...edgeIds]);
   const styles = Object.fromEntries(Object.entries(current.styles).filter(([id]) => ids.has(id)));
   return {

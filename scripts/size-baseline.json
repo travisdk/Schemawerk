@@ -363,7 +363,7 @@
     "key": "max-lines-per-function packages/diagram-uml-class/src/type.ts createUmlClassType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-class/src/type.ts",
-    "size": 131
+    "size": 122
   },
   {
     "key": "complexity packages/diagram-uml-sequence/src/commands.ts setRefText #1",
@@ -675,7 +675,7 @@
     "key": "max-lines-per-function packages/editor/src/EditorShell.tsx EditorShell #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/EditorShell.tsx",
-    "size": 147
+    "size": 145
   },
   {
     "key": "max-lines-per-function packages/editor/src/flow-elements.tsx DiagramNodeViewImpl #1",

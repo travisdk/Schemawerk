@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import type { ExampleRegistry } from '@schemawerk/core';
 import { CodeExportDialog } from './CodeExportDialog';
 import { CodeImportDialog } from './CodeImportDialog';
 import { loadCodeImport } from './code-import-actions';
@@ -14,14 +15,20 @@ export function CodeDialogs({
   state,
   set,
   refocus,
+  examples,
 }: {
   readonly store: EditorStore;
   readonly platform: PlatformServices;
   readonly state: DialogState;
   readonly set: DialogSetters;
   readonly refocus: () => void;
+  readonly examples: ExampleRegistry | undefined;
 }) {
   const { codeService, updateService, exportService } = state;
+  const close = (clear: (value: null) => void) => () => {
+    clear(null);
+    refocus();
+  };
   return (
     <>
       {codeService && (
@@ -46,10 +53,8 @@ export function CodeDialogs({
           store={store}
           service={updateService}
           platform={platform}
-          onClose={() => {
-            set.setUpdateService(null);
-            refocus();
-          }}
+          examples={examples}
+          onClose={close(set.setUpdateService)}
         />
       )}
       {exportService && (
@@ -58,10 +63,7 @@ export function CodeDialogs({
           diagramType={store.getState().type.id}
           doc={store.getState().doc}
           platform={platform}
-          onClose={() => {
-            set.setExportService(null);
-            refocus();
-          }}
+          onClose={close(set.setExportService)}
         />
       )}
     </>

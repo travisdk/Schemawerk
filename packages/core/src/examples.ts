@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { importResult, type DiagramType } from './diagram-type';
+import type { SourceFile } from './code';
 import { getLocale } from './i18n';
 import { createId } from './ids';
 import type { DiagramDocument, JsonValue } from './model';
@@ -19,6 +20,8 @@ export interface DiagramExample {
   description(): string;
   /** .swerk-indholdet pr. sprog ("en", "da"); engelsk bruges, hvis sproget mangler. */
   readonly content: Readonly<Record<string, unknown>>;
+  /** En senere udgave af den kode, eksemplet er læst fra, så «Opdater fra kode» kan prøves uden egen kode. */
+  readonly updateFiles?: readonly SourceFile[];
 }
 
 export interface ExampleRegistry {

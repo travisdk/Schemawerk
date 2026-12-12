@@ -24,11 +24,12 @@ export function useCodeUpdate(
     setBusy(true);
     onError(null);
     try {
+      const { doc, type } = store.getState();
       setResult(
-        await service.update(store.getState().doc, files, {
-          languages: ['csharp'],
+        await service.update(doc, files, {
+          languages: [...choice.languages],
           includePrivate: false,
-          target: 'er',
+          target: type.id === 'er' ? 'er' : 'class',
           efSource: choice.efSource,
         }),
       );

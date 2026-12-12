@@ -157,6 +157,10 @@ export const da: Translation<typeof en> = {
   'code.updateTitle': 'Opdater diagrammet fra koden',
   'code.updateIntro':
     'Vælg projektets kode igen. Placering, farver og det du selv har tegnet, bevares. Du ser ændringerne, før de anvendes.',
+  'code.updateClassIntro':
+    'Vælg projektets kode igen. Klassediagrammet læses med samme fokus og indfoldning som ved importen. Placering, farver og det du selv har tegnet, bevares. Du ser ændringerne, før de anvendes.',
+  'code.exampleHint': 'Diagrammet er fra et eksempel. Du kan prøve opdateringen uden egen kode.',
+  'code.exampleUse': 'Brug eksemplets version 2',
   'code.showChanges': 'Vis ændringer',
   'code.apply': 'Opdater diagrammet',
   'code.noChanges': 'Diagrammet svarer til koden.',
@@ -166,6 +170,8 @@ export const da: Translation<typeof en> = {
   'code.change.removed': 'Fjernet',
   'code.change.changed': 'Ændret',
   'code.change.renamed': 'Omdøbt',
+  'code.element.class': 'klasse',
+  'code.element.member': 'medlem',
   'code.element.table': 'tabel',
   'code.element.column': 'kolonne',
   'code.element.index': 'indeks',
