@@ -217,6 +217,7 @@ export const en = {
   'code.role.generated': 'Generated files',
   'code.role.repository': 'Repositories and unit of work',
   'code.role.domain-service': 'Domain services (…Service)',
+  'code.role.domain-event': 'Domain events',
   'code.role.other': 'Other, outside the model',
   'code.close': 'Close',
   'import.title': 'Import {format}',

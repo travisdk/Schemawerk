@@ -94,6 +94,27 @@ const isExtensionClass = (type: CodeType) => {
   return methods.length > 0 && methods.every((m) => m.isStatic && m.params[0]?.isThis);
 };
 
+/** Basetyper og interfaces der gør en type til en domænehændelse (INotification er MediatR's). */
+const EVENT_BASE = /^(IDomainEvent|DomainEvent|INotification)$/;
+/** Entiteter efter baseklassen: de er aldrig hændelser, uanset navn og mappe. */
+const ENTITY_BASE = /^(Entity|AggregateRoot)$/;
+const EVENT_NAME = /\wEvent$/;
+const EVENT_FOLDER = /^(Domain)?Events$/i;
+
+/**
+ * Domænehændelser: arver eller implementerer IDomainEvent, DomainEvent eller INotification (også
+ * gennem egne typer), hedder `…Event`, eller ligger i en mappe eller et navnerum `Events` eller
+ * `DomainEvents`. Kaldes kun for typer i domænet uden anden rolle og uden for EF Core-modellen.
+ */
+export function isDomainEvent(type: CodeType, path: readonly string[], index: TypeIndex): boolean {
+  if (type.language !== 'csharp' || type.kind === 'enum') return false;
+  const bases = allBases(type, index);
+  if (bases.some((b) => EVENT_BASE.test(b))) return true;
+  if (bases.some((b) => ENTITY_BASE.test(b))) return false;
+  const folders = [...path.slice(1), ...type.file.split('/').slice(0, -1)];
+  return EVENT_NAME.test(type.name) || folders.some((f) => EVENT_FOLDER.test(f));
+}
+
 /**
  * Domænetjenester: klasser der hedder `…Service`, interfaces der hedder `I…Service`, og klasser og
  * interfaces i en `Services`-mappe. Kaldes kun for typer i domænet uden anden rolle og uden for
