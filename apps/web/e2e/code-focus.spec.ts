@@ -16,13 +16,15 @@ const names = (page: Page) =>
     (window.schemawerk?.store.getState().doc.nodes ?? []).map((n) => n.text).sort(),
   );
 
-async function openAndChoose(page: Page) {
+const club = join(project, '../focus-clean');
+
+async function openAndChoose(page: Page, folder = project) {
   await page.getByRole('button', { name: 'Import' }).click();
   await page.getByRole('menuitem', { name: /^Code \(C#, TypeScript\)/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Import code as a diagram' });
   const chooser = page.waitForEvent('filechooser');
   await dialog.getByRole('button', { name: 'Choose folder…' }).click();
-  await (await chooser).setFiles(project);
+  await (await chooser).setFiles(folder);
   await expect(dialog.getByTestId('code-tree')).toBeVisible();
   return dialog;
 }
@@ -64,7 +66,7 @@ test('repositories og domænetjenester er grupper med antal, der kan tilvælges'
 
 test('kun EF Core, udvalgte projekter og alt', async ({ page }) => {
   let dialog = await openAndChoose(page);
-  await dialog.getByLabel('EF Core entities only').check();
+  await dialog.getByLabel('Data model (EF Core)').check();
   await runImport(page);
   await expect
     .poll(() => names(page))
@@ -128,4 +130,39 @@ test('nedarvede medlemmer foldes ind efter valg, og valget huskes', async ({ pag
 
   dialog = await openAndChoose(page);
   await expect(dialog.getByLabel('Fold inherited members into the classes')).toBeChecked();
+});
+
+test('valgene forklares, og hjælpen er foldet sammen til den åbnes', async ({ page }) => {
+  const dialog = await openAndChoose(page);
+  await expect(dialog).toContainText('What should the diagram show?');
+  await expect(dialog.getByLabel('Domain model')).toHaveAccessibleDescription(
+    /What is the system about\?/,
+  );
+  await expect(dialog.getByLabel('Data model (EF Core)')).toHaveAccessibleDescription(
+    /What gets saved\?/,
+  );
+  await expect(dialog.getByLabel('Class diagram')).toBeChecked();
+  await expect(dialog.getByLabel('Database (ER diagram)')).toHaveAccessibleDescription(
+    /Tables, columns, keys and indexes/,
+  );
+
+  const help = dialog.getByTestId('code-help');
+  const inheritance = help.getByText('Inheritance: arrows between classes.', { exact: false });
+  await expect(inheritance).toBeHidden();
+  await help.getByText('Which one should I choose?').click();
+  await expect(inheritance).toBeVisible();
+  await expect(help).toContainText('Data model (EF Core). What gets saved?');
+  await expect(help).toContainText('domain events');
+});
+
+test('domænehændelser er udeladt, og kan tilvælges med antal', async ({ page }) => {
+  const dialog = await openAndChoose(page, club);
+  await expect(dialog.getByTestId('code-roles')).toContainText('Domain events (5)');
+  await dialog.getByLabel('Domain events (5)').check();
+  await runImport(page);
+  await expect
+    .poll(() => names(page))
+    .toEqual(
+      expect.arrayContaining(['DomainEvent', 'IDomainEvent', 'MemberSuspended', 'ConcertEvent']),
+    );
 });

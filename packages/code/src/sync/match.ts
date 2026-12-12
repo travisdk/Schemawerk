@@ -18,6 +18,8 @@ export interface MatchRules {
   keyOf(node: DiagramNode): string;
   /** Kolonne- eller medlemsnavnene (små), til genkendelse af omdøbninger. */
   membersOf(node: DiagramNode): ReadonlySet<string>;
+  /** Findes noden stadig i koden under sin nøgle? Så kan den ikke være omdøbt. */
+  stillInCode?(node: DiagramNode): boolean;
 }
 
 function alike(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
@@ -74,7 +76,8 @@ export function matchNodes(
   const added = () => fresh.filter((n) => !pairs.has(n.id));
   const pair = (node: DiagramNode, old: DiagramNode) => void pairs.set(node.id, old);
   // Samme navn et andet sted (flyttet navnerum), derefter omdøbt med de samme medlemmer.
-  pairUnique(lost(), added(), (a, b) => a.text === b.text, pair);
-  pairUnique(lost(), added(), (a, b) => alike(rules.membersOf(a), rules.membersOf(b)), pair);
+  const moved = () => lost().filter((n) => !rules.stillInCode?.(n));
+  pairUnique(moved(), added(), (a, b) => a.text === b.text, pair);
+  pairUnique(moved(), added(), (a, b) => alike(rules.membersOf(a), rules.membersOf(b)), pair);
   return { pairs, gone: new Set(lost().map((n) => n.id)) };
 }

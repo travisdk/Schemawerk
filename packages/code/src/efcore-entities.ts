@@ -97,6 +97,7 @@ export function findEntities(
       const target = env.byName.get(name);
       if (
         isClassLike(target) &&
+        !attr(target, 'NotMapped') &&
         !wanted.has(name) &&
         !embedded.has(name) &&
         !env.ids.has(name) &&

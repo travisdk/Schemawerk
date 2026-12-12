@@ -630,12 +630,6 @@
     "size": 63
   },
   {
-    "key": "max-lines-per-function packages/editor/src/CodeImportOptions.tsx CodeImportOptions #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/editor/src/CodeImportOptions.tsx",
-    "size": 61
-  },
-  {
     "key": "max-lines-per-function packages/editor/src/context-menu-items.ts elementMenuItems #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/context-menu-items.ts",

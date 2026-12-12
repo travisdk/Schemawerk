@@ -14,8 +14,13 @@ export const FOCUS_FLAGS = {
 } as const;
 
 export const FOCUS_USAGE =
-  '  class diagrams: --focus domain (default)|ef|projects|all; --project <name> (projects);\n' +
-  '  --role <group> brings a left-out group back (repository, domain-service, handler, dto ...);\n' +
+  '  class diagrams, --focus says what to show:\n' +
+  '    domain    Domain model (default): what is the system about?\n' +
+  '    ef        Data model (EF Core): what gets saved?\n' +
+  '    projects  One or more projects (--project <name>): what is in them?\n' +
+  '    all       Everything\n' +
+  '  --role <group> brings a left-out group back (repository, domain-service, domain-event,\n' +
+  '  handler, dto ...);\n' +
   '  --include/--exclude <Project/Namespace>; --around <Type> [--depth <steps>];\n' +
   '  --fold-inherited shows inherited members in the derived classes instead of base classes\n';
 

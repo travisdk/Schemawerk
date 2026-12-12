@@ -22,8 +22,7 @@ async function importCode(page: Page, folder: string, kind: 'class' | 'er') {
   await page.getByRole('button', { name: 'Import' }).click();
   await page.getByRole('menuitem', { name: /^Code \(C#, TypeScript\)/ }).click();
   await chooseCode(page, folder);
-  if (kind === 'er')
-    await dialogOf(page).getByLabel('ER diagram (EF Core, C# with a DbContext)').check();
+  if (kind === 'er') await dialogOf(page).getByLabel('Database (ER diagram)').check();
   await dialogOf(page).getByRole('button', { name: 'Import', exact: true }).click();
   await expect(dialogOf(page)).toHaveCount(0);
 }
@@ -35,7 +34,9 @@ async function openUpdate(page: Page) {
 
 async function showChanges(page: Page) {
   await dialogOf(page).getByRole('button', { name: 'Show changes' }).click();
-  await expect(dialogOf(page).getByText(/compared with the code|matches the code/)).toBeVisible();
+  await expect(
+    dialogOf(page).getByText(/compared with the code|matches the code|changes to the diagram/),
+  ).toBeVisible();
 }
 
 const changeLines = (page: Page) =>
@@ -294,4 +295,84 @@ test('eksemplet: fra velkomstskærmen til version 2 af koden uden egne filer', a
   await page.getByTestId('canvas').focus();
   await page.keyboard.press('Control+z');
   await expect.poll(() => docState(page)).toEqual(before);
+});
+
+const SHOP = `namespace Shop.Domain;
+public class Customer { public int Id {get;set;} public string Name {get;set;} }
+public class Order { public int Id {get;set;} public Customer Buyer {get;set;} public List<IDomainEvent> Events {get;set;} }
+public interface IDomainEvent {}
+public record OrderPlacedEvent(int OrderId) : IDomainEvent;
+public class Db : DbContext { public DbSet<Customer> Customers {get;set;} public DbSet<Order> Orders {get;set;} }`;
+
+const choiceLines = (page: Page) =>
+  dialogOf(page).getByTestId('code-choice-changes').getByRole('listitem');
+
+async function openChoices(page: Page, folder: string) {
+  await openUpdate(page);
+  await chooseCode(page, folder);
+  await expect(dialogOf(page).getByTestId('code-tree')).toBeVisible();
+}
+
+test('klasser: valgene kan ændres ved opdatering, huskes og nulstilles', async ({
+  page,
+}, testInfo) => {
+  const folder = testInfo.outputPath('Shop');
+  const write = writer(folder);
+  write(SHOP);
+  await openApp(page);
+  await importCode(page, folder, 'class');
+  await drag(page, 'Customer', -60, 90);
+  await page.getByRole('button', { name: 'New note' }).click();
+  await page.getByRole('textbox', { name: 'Note' }).fill('Husk samtykke');
+  await page.keyboard.press('Control+Enter');
+  const customer = await position(page, 'Customer');
+  const note = await position(page, 'Husk samtykke');
+  const before = await docState(page);
+
+  write(SHOP.replace('public string Name {get;set;}', '$& public int Age {get;set;}'));
+  await openChoices(page, folder);
+  await expect(dialogOf(page).getByLabel('Domain model')).toBeChecked();
+  await expect(dialogOf(page).getByLabel('Domain events (2)')).not.toBeChecked();
+  await dialogOf(page).getByLabel('Domain events (2)').check();
+  await showChanges(page);
+  await expect(dialogOf(page)).toContainText('Changes in the code');
+  await expect(changeLines(page)).toHaveText(['Added member Customer.Age']);
+  await expect(dialogOf(page)).toContainText('Because of your new choices');
+  await expect(choiceLines(page)).toHaveText([
+    'Removed member Order.Events',
+    'Added class IDomainEvent',
+    'Added class OrderPlacedEvent',
+    'Added relation OrderPlacedEvent → IDomainEvent',
+    'Added relation Order → IDomainEvent',
+  ]);
+  await applyUpdate(page);
+  await expectElement(page, 'OrderPlacedEvent');
+  expect(await position(page, 'Customer')).toEqual(customer);
+  expect(await position(page, 'Husk samtykke')).toEqual(note);
+  expect(await overlapping(page, ['OrderPlacedEvent'])).toEqual([]);
+
+  // Diagrammet husker de nye valg; nulstillingen går tilbage til importens.
+  await openChoices(page, folder);
+  await expect(dialogOf(page).getByLabel('Domain events (2)')).toBeChecked();
+  await showChanges(page);
+  await expect(dialogOf(page)).toContainText('The diagram matches the code.');
+  await dialogOf(page).getByRole('button', { name: 'Back to the choices' }).click();
+  await dialogOf(page)
+    .getByRole('button', { name: 'Reset to the choices from the import' })
+    .click();
+  await expect(dialogOf(page).getByLabel('Domain events (2)')).not.toBeChecked();
+  await showChanges(page);
+  await expect(choiceLines(page)).toHaveText([
+    'Added member Order.Events',
+    'Removed class IDomainEvent',
+    'Removed class OrderPlacedEvent',
+    'Removed relation OrderPlacedEvent → IDomainEvent',
+    'Removed relation Order → IDomainEvent',
+  ]);
+  await applyUpdate(page);
+  await expect
+    .poll(async () => (await docState(page)).nodes.map((n) => n.text).sort())
+    .toEqual(before.nodes.map((n) => n.text).sort());
+  expect(await position(page, 'Customer')).toEqual(customer);
+  expect(await position(page, 'Husk samtykke')).toEqual(note);
 });

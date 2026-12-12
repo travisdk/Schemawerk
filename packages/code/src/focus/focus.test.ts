@@ -157,12 +157,14 @@ describe('Clean Architecture', () => {
     'Booking',
     'BookingId',
     'CleaningService',
+    'ConcertEvent',
     'Entity',
     'IAuditable',
     'Member',
     'MemberId',
     'MemberState',
     'SuspensionReason',
+    'TournamentEvent',
   ];
   const REPOSITORIES = [
     'IBookings',
@@ -174,6 +176,15 @@ describe('Clean Architecture', () => {
     'UnitOfWork',
   ];
   const SERVICES = ['BookingService', 'IBookingService'];
+  const EVENTS = [
+    'BookingPlacedEvent',
+    'DomainEvent',
+    'IDomainEvent',
+    'MemberSuspended',
+    'WelcomeSent',
+  ];
+  /** Uden Infrastructure er der ingen DbContext. */
+  const domainOnly = club.filter((f) => !f.path.includes('Club.Infrastructure'));
 
   it('domænemodellen har kun entiteter, værdiobjekter, deres enums og baseklasser', async () => {
     // IAuditable implementeres af Member; SuspensionReason bruges kun som parameter; en entitet må
@@ -193,10 +204,58 @@ describe('Clean Architecture', () => {
     );
   });
 
-  it('også ved projektfokus udelades repositories og domænetjenester', async () => {
+  it('domænehændelser er en gruppe, der kan tilvælges, med de enums de bruger', async () => {
+    expect(await chosen(club, { roles: ['domain-event'] })).toEqual(
+      [...MODEL, ...EVENTS, 'SuspensionKind'].sort(),
+    );
+    const outline = await service.outline(club, options());
+    const found = outline.types.filter((t) => t.role === 'domain-event').map((t) => t.name);
+    expect(found.sort()).toEqual(EVENTS);
+  });
+
+  it('en entitet i EF Core-modellen er aldrig en hændelse, heller ikke uden entitetsbase', async () => {
+    const outline = await service.outline(club, options());
+    for (const name of ['ConcertEvent', 'TournamentEvent'])
+      expect(outline.types.find((t) => t.name === name)).toMatchObject({
+        role: null,
+        selected: true,
+      });
+  });
+
+  it('uden DbContext udelades hændelserne også, og en klasse med entitetsbase bliver', async () => {
+    const names = await chosen(domainOnly);
+    for (const name of EVENTS) expect(names).not.toContain(name);
+    expect(names).toContain('TournamentEvent');
+    // Uden DbContext og entitetsbase afgør navnet det: ConcertEvent regnes som hændelse.
+    expect(names).not.toContain('ConcertEvent');
+    expect(await chosen(domainOnly, { roles: ['domain-event'] })).toEqual(
+      expect.arrayContaining(EVENTS),
+    );
+  });
+
+  it('en hændelse, EF Core udelader med [NotMapped] eller Ignore, hører til gruppen', async () => {
+    const text = `namespace App.Domain;
+public class Order { public int Id {get;set;} public List<PaidEvent> Paid {get;set;} public List<SentEvent> Sent {get;set;} }
+public class PaidEvent { public int Id {get;set;} }
+[NotMapped] public class SentEvent { public int Id {get;set;} }
+public class Db : DbContext { public DbSet<Order> Orders {get;set;}
+  protected override void OnModelCreating(ModelBuilder b) { b.Entity<Order>().Ignore(o => o.Paid); } }`;
+    expect(await chosen([{ path: 'App/M.cs', text }])).toEqual(['Order']);
+  });
+
+  it('tilvalgte hændelser vises som klasser med relationen fra entiteten', async () => {
+    const { document } = await service.import(club, options({ roles: ['domain-event'] }));
+    const id = (name: string) => document.nodes.find((n) => n.text === name)?.id;
+    for (const name of EVENTS) expect(id(name), name).toBeDefined();
+    expect(
+      document.edges.some((e) => e.source === id('Member') && e.target === id('IDomainEvent')),
+    ).toBe(true);
+  });
+
+  it('også ved projektfokus udelades repositories, tjenester og hændelser', async () => {
     const domain = await chosen(club, { focus: 'projects', projects: ['Club.Domain'] });
     expect(domain).toContain('Member');
-    expect(domain.filter((n) => [...REPOSITORIES, ...SERVICES].includes(n))).toEqual([]);
+    expect(domain.filter((n) => [...REPOSITORIES, ...SERVICES, ...EVENTS].includes(n))).toEqual([]);
   });
 
   it('en DbContext med IUnitOfWork er stadig en DbContext', async () => {

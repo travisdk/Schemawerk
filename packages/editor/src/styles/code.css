@@ -46,3 +46,42 @@
 .dmx-code-fieldset input[type='number'] {
   width: 4em;
 }
+
+/* Et valg med forklaring under navnet */
+.dmx-code-choice {
+  display: grid;
+}
+.dmx-code-hint {
+  padding-left: 26px;
+  color: var(--dmx-muted);
+  font-size: 12px;
+}
+.dmx-code-help summary {
+  cursor: pointer;
+  margin-top: 4px;
+  font-weight: 500;
+}
+.dmx-code-help p,
+.dmx-code-help ul {
+  margin: 8px 0 0;
+}
+.dmx-code-help ul {
+  padding-left: 20px;
+}
+.dmx-code-reset {
+  margin-top: 12px;
+  border: 1px solid var(--dmx-line);
+}
+.dmx-dialog h3 {
+  margin: 8px 0 4px;
+  font-size: 13px;
+}
+/* Kodedialogerne er høje: knapperne bliver stående nederst, mens indholdet ruller. */
+.dmx-dialog:has(.dmx-code-options) > .dmx-dialog-actions:last-child {
+  position: sticky;
+  bottom: -22px;
+  margin: 14px -22px -22px;
+  padding: 12px 22px 22px;
+  background: var(--dmx-surface);
+  border-top: 1px solid var(--dmx-line);
+}

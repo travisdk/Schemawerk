@@ -145,7 +145,7 @@ export const da: Translation<typeof en> = {
   'code.foldInherited': 'Fold nedarvede medlemmer ind i klasserne',
   'code.diagram': 'Diagram',
   'code.classDiagram': 'Klassediagram',
-  'code.erDiagram': 'ER-diagram (EF Core, C# med en DbContext)',
+  'code.erDiagram': 'Database (ER-diagram)',
   'code.efSource': 'Kilde til EF Core-modellen',
   'code.efSourceHint':
     'Filerne har en ModelSnapshot fra migrationerne. Den indeholder EF Cores færdigberegnede model og er den mest præcise kilde, så den er valgt på forhånd. Du kan stadig vælge DbContext i stedet.',
@@ -158,7 +158,7 @@ export const da: Translation<typeof en> = {
   'code.updateIntro':
     'Vælg projektets kode igen. Placering, farver og det du selv har tegnet, bevares. Du ser ændringerne, før de anvendes.',
   'code.updateClassIntro':
-    'Vælg projektets kode igen. Klassediagrammet læses med samme fokus og indfoldning som ved importen. Placering, farver og det du selv har tegnet, bevares. Du ser ændringerne, før de anvendes.',
+    'Vælg projektets kode igen. Du kan beholde eller ændre, hvad diagrammet viser. Placering og det, du selv har tegnet, bevares, og du ser ændringerne, før de anvendes.',
   'code.exampleHint': 'Diagrammet er fra et eksempel. Du kan prøve opdateringen uden egen kode.',
   'code.exampleUse': 'Brug eksemplets version 2',
   'code.showChanges': 'Vis ændringer',
@@ -176,10 +176,10 @@ export const da: Translation<typeof en> = {
   'code.element.column': 'kolonne',
   'code.element.index': 'indeks',
   'code.element.relation': 'relation',
-  'code.focus': 'Fokus',
+  'code.focus': 'Hvad skal diagrammet vise?',
   'code.focus.domain': 'Domænemodel',
-  'code.focus.ef': 'Kun EF Core-entiteter',
-  'code.focus.projects': 'Ét eller flere projekter',
+  'code.focus.ef': 'Datamodel (EF Core)',
+  'code.focus.projects': 'Et eller flere projekter',
   'code.focus.all': 'Alt',
   'code.projects': 'Projekter',
   'code.tree': 'Projekter og navnerum',
@@ -204,7 +204,41 @@ export const da: Translation<typeof en> = {
   'code.role.generated': 'Genererede filer',
   'code.role.repository': 'Repositories og unit of work',
   'code.role.domain-service': 'Domænetjenester (…Service)',
+  'code.role.domain-event': 'Domænehændelser',
   'code.role.other': 'Andet uden for modellen',
+  'code.focus.domain.hint': 'Hvad handler systemet om? Dets begreber, fx Order, Customer og Money.',
+  'code.focus.ef.hint': 'Hvad bliver gemt? Kun de klasser, databasebiblioteket EF Core gemmer.',
+  'code.focus.efUnavailable':
+    'Kræver en DbContext (EF Cores beskrivelse af databasen). Der blev ikke fundet nogen.',
+  'code.focus.projects.hint': 'Hvad ligger i bestemte projekter? Fx kun Shop.Domain.',
+  'code.focus.all.hint': 'Hvad står der i koden? Alle typer, også tests og webkode.',
+  'code.classDiagram.hint': 'Klasserne og hvordan de hænger sammen. Du vælger nedenfor hvilke.',
+  'code.erDiagram.hint':
+    'Hvordan ligger det i databasen? Tabeller, kolonner, nøgler og indeks, læst fra EF Core.',
+  'code.erDiagram.unavailable':
+    'Kræver C#-kode med en DbContext (EF Cores beskrivelse af databasen).',
+  'code.help': 'Hvilken skal jeg vælge?',
+  'code.help.domain':
+    'Hvad handler systemet om? Entiteterne (ting med deres egen identitet, fx en kunde) og det, de bruger: værdiobjekter (værdier uden identitet, fx en adresse), enums (faste lister af valg) og egne basisklasser, også dem der ikke gemmes. Uden EF Core i koden er det typerne i projekter og mapper med navnet Domain, Core eller Entities.',
+  'code.help.data':
+    'Hvad bliver gemt? Kun de klasser, EF Core gemmer, inklusive koblingsklasser (en klasse der forbinder to andre) og owned types (en del, der gemmes sammen med sin ejer). I mindre projekter er den ofte næsten den samme som domænemodellen.',
+  'code.help.database':
+    'Hvordan ligger det i databasen? ER-diagrammet viser selve databasen: tabeller, kolonner, nøgler og indeks.',
+  'code.help.differences': 'Den samme kode ser forskellig ud i de to slags diagrammer:',
+  'code.help.inheritance':
+    'Arv: pile mellem klasser. I databasen ofte én tabel med en kolonne, der siger hvilken slags hver række er.',
+  'code.help.owned':
+    'Owned types: en klasse for sig. I databasen som regel kolonner i ejerens tabel.',
+  'code.help.manyToMany':
+    'Mange-til-mange: én linje mellem de to klasser. I databasen en ekstra tabel, der forbinder dem.',
+  'code.help.extras':
+    'Repositories (kode der henter og gemmer), domænetjenester (regler der ikke hører til ét bestemt objekt) og domænehændelser (beskeder om, at noget er sket) er udeladt af domænemodellen. Sæt kryds under «Udeladt» for at vise arkitekturen.',
+  'code.resetChoices': 'Nulstil til valgene fra importen',
+  'code.backToChoices': 'Tilbage til valgene',
+  'code.changesCode': 'Ændringer i koden',
+  'code.changesChoices': 'På grund af dine nye valg',
+  'code.changesIntroChoices': '{count} ændringer i diagrammet:',
+  'code.choicesOnly': 'Intet i diagrammet ændres, men det husker dine nye valg.',
   'code.close': 'Luk',
   'import.title': 'Importér {format}',
   'import.markdownIntro':

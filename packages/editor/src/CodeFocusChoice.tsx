@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CodeFilter, CodeFocus } from '@schemawerk/core';
 import { toggled } from './CodeFolderList';
+import { CodeHintedRadio } from './CodeHintedRadio';
 import { t } from './messages';
 
 const FOCUS: readonly CodeFocus[] = ['domain', 'ef', 'projects', 'all'];
@@ -42,17 +43,20 @@ export function CodeFocusChoice(props: Props) {
       <fieldset className="dmx-code-fieldset">
         <legend>{t('code.focus')}</legend>
         {FOCUS.map((value) => (
-          <label key={value}>
-            <input
-              type="radio"
-              name="code-focus"
-              checked={focus === value}
-              disabled={value === 'ef' && !hasDbContext}
-              // Nyt fokus begynder forfra med træet; de tilvalgte grupper beholdes.
-              onChange={() => onChange({ ...filter, focus: value, include: [], exclude: [] })}
-            />
-            {t(`code.focus.${value}`)}
-          </label>
+          <CodeHintedRadio
+            key={value}
+            name="code-focus"
+            label={t(`code.focus.${value}`)}
+            hint={t(
+              value === 'ef' && !hasDbContext
+                ? 'code.focus.efUnavailable'
+                : `code.focus.${value}.hint`,
+            )}
+            checked={focus === value}
+            disabled={value === 'ef' && !hasDbContext}
+            // Nyt fokus begynder forfra med træet; de tilvalgte grupper beholdes.
+            onChange={() => onChange({ ...filter, focus: value, include: [], exclude: [] })}
+          />
         ))}
       </fieldset>
       {focus === 'projects' && <ProjectList {...props} />}

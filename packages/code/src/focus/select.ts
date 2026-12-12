@@ -7,7 +7,7 @@ import { around } from './around';
 import { efTypes, preferred, usedEnums, withReferences } from './domain';
 import { projectLayout, type Project, type ProjectLayout } from './layout';
 import { inDomainFolder, isDomainProject, pathOf } from './paths';
-import { isDomainService, isInfrastructureProject, roleOf } from './roles';
+import { isDomainEvent, isDomainService, isInfrastructureProject, roleOf } from './roles';
 
 /** Udvælgelsen til et klassediagram: fokus, udeladte grupper, træets til- og fravalg og relationsled. */
 
@@ -68,14 +68,17 @@ const candidatesOf = (infos: readonly TypeInfo[]) =>
       .map((i) => ({ type: i.type, project: i.project.name, domain: i.domain })),
   );
 
-/** Domænetjenester får deres gruppe, når EF Core-modellen er kendt: en entitet er aldrig en tjeneste. */
-function withServices(infos: readonly TypeInfo[]): TypeInfo[] {
+/**
+ * Domænehændelser og domænetjenester får deres gruppe, når EF Core-modellen er kendt: en entitet er
+ * aldrig nogen af delene, uanset navn.
+ */
+function withDomainGroups(infos: readonly TypeInfo[], index: TypeIndex): TypeInfo[] {
   const ef = efTypes(candidatesOf(infos));
-  return infos.map((i) =>
-    i.role === null && i.domain && !ef?.has(i.type) && isDomainService(i.type, i.path)
-      ? { ...i, role: 'domain-service' }
-      : i,
-  );
+  return infos.map((i) => {
+    if (i.role !== null || !i.domain || ef?.has(i.type)) return i;
+    if (isDomainEvent(i.type, i.path, index)) return { ...i, role: 'domain-event' };
+    return isDomainService(i.type, i.path) ? { ...i, role: 'domain-service' } : i;
+  });
 }
 
 /**
@@ -91,14 +94,18 @@ function domainSet(infos: readonly TypeInfo[], index: TypeIndex, warnings: strin
   if (ef) {
     const allowed = new Set(plain.map((i) => i.type));
     for (const t of withReferences(ef, index, (t) => allowed.has(t))) out.add(t);
-    const areaTypes = new Set(area.map((i) => i.type));
-    for (const t of usedEnums(out, index, (e) => areaTypes.has(e))) out.add(t);
     return out;
   }
   const csharp = plain.filter((i) => i.type.language === 'csharp');
   if (csharp.length > 0 && area.length === 0) warnings.push(NO_DOMAIN);
   for (const i of area.length > 0 ? area : csharp) out.add(i.type);
   return out;
+}
+
+/** Enums i domæneområdet, som de valgte typer bruger i egenskaber, returtyper eller parametre. */
+function addUsedEnums(selected: Set<CodeType>, infos: readonly TypeInfo[], index: TypeIndex): void {
+  const area = new Set(infos.filter((i) => i.domain && i.role === null).map((i) => i.type));
+  for (const t of usedEnums(selected, index, (e) => area.has(e))) selected.add(t);
 }
 
 /** Egne baseklasser hører med, så arven kan vises (eller foldes ind). */
@@ -121,6 +128,17 @@ function focusSet(
     if (!ef) throw new Error(NO_EF);
     return ef;
   }
+  return filteredSet(focus, filter, infos, index, warnings);
+}
+
+/** Domænemodellen eller de valgte projekter, med de tilvalgte grupper. */
+function filteredSet(
+  focus: 'domain' | 'projects',
+  filter: CodeFilter,
+  infos: readonly TypeInfo[],
+  index: TypeIndex,
+  warnings: string[],
+): Set<CodeType> {
   const added = new Set(filter.roles ?? []);
   const projects = filter.projects ? new Set(filter.projects) : null;
   const base =
@@ -136,6 +154,8 @@ function focusSet(
     const role = i.role ?? (base.has(i.type) ? null : 'other');
     if (inScope && role && added.has(role)) base.add(i.type);
   }
+  // Enums som de tilvalgte typer (fx hændelser) bruger, hører også med.
+  if (focus === 'domain') addUsedEnums(base, infos, index);
   return base;
 }
 
@@ -159,7 +179,7 @@ export function selectTypes(
   const index = new TypeIndex(types);
   const described = describeTypes(types, files, index);
   const { layout } = described;
-  const infos = withServices(described.infos);
+  const infos = withDomainGroups(described.infos, index);
   const warnings: string[] = [];
   const focus = filter.focus ?? 'domain';
   let selected = focusSet(focus, filter, infos, index, warnings);
