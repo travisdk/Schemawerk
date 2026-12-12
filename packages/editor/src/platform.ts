@@ -139,8 +139,12 @@ export interface OutputFile {
 export interface SourceFilesRequest {
   readonly mode: 'directory' | 'files';
   readonly extensions: readonly string[];
+  /** Filer der også skal med, uanset endelsen (fx `package.json`). */
+  readonly names?: readonly string[];
 }
 
 export interface SourceFileSet {
+  /** Den valgte mappes fulde sti, når platformen kender den; bruges til at huske valgene. */
+  readonly root?: string;
   readonly files: readonly { readonly path: string; readonly text: string }[];
 }

@@ -1,6 +1,12 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { CodeImportAnalysis, CodeImportService, CodeLanguage } from '@schemawerk/core';
+import type {
+  CodeFilter,
+  CodeImportAnalysis,
+  CodeImportService,
+  CodeLanguage,
+} from '@schemawerk/core';
 import { CodeEfSource } from './CodeEfSource';
+import { toggled } from './CodeFolderList';
 import { t } from './messages';
 
 /** Brugerens valg i kodeimport-dialogen. */
@@ -11,34 +17,21 @@ export interface CodeChoice {
   readonly target: 'class' | 'er';
   /** ER-diagram: DbContext og entitetsklasser, eller ModelSnapshot fra migrationerne. */
   readonly efSource: 'context' | 'snapshot';
+  /** Klassediagrammets udvælgelse. */
+  readonly filter: CodeFilter;
 }
 
 interface Props {
   readonly service: CodeImportService;
   readonly analysis: CodeImportAnalysis;
   readonly choice: CodeChoice;
-  readonly groupCounts: ReadonlyMap<string, number>;
   /** ER-diagram kan vælges (der er en DbContext, og C# er valgt). */
   readonly canEr: boolean;
   onChange(choice: CodeChoice): void;
 }
 
-function toggled<T>(set: ReadonlySet<T>, value: T, on: boolean): Set<T> {
-  const next = new Set(set);
-  if (on) next.add(value);
-  else next.delete(value);
-  return next;
-}
-
 // Over 60 linjer bevidst: ren formular-markup uden logik; en opdeling i mikrokomponenter ville være kunstig.
-export function CodeImportOptions({
-  service,
-  analysis,
-  choice,
-  groupCounts,
-  canEr,
-  onChange,
-}: Props) {
+export function CodeImportOptions({ service, analysis, choice, canEr, onChange }: Props) {
   return (
     <div className="dmx-code-options">
       <p className="dmx-dialog-text" data-testid="code-summary">
@@ -60,21 +53,6 @@ export function CodeImportOptions({
               }
             />
             {l.label} ({analysis.files[l.id]})
-          </label>
-        ))}
-      </fieldset>
-      <fieldset className="dmx-code-fieldset">
-        <legend>{t('code.folders')}</legend>
-        {[...groupCounts].map(([name, count]) => (
-          <label key={name}>
-            <input
-              type="checkbox"
-              checked={choice.groups.has(name)}
-              onChange={(e) =>
-                onChange({ ...choice, groups: toggled(choice.groups, name, e.target.checked) })
-              }
-            />
-            {name} ({count})
           </label>
         ))}
       </fieldset>

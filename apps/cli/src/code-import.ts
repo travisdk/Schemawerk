@@ -3,7 +3,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createCodeImportService, isMsbuildFile, languageOf } from '@schemawerk/code';
+import {
+  createCodeImportService,
+  isMsbuildFile,
+  isSolutionFile,
+  languageOf,
+} from '@schemawerk/code';
 import type { CodeImportOptions, ImportResult, SourceFile } from '@schemawerk/core';
 import { UserError } from './types';
 
@@ -59,7 +64,7 @@ function collect(dir: string, prefix: string, out: SourceFile[]): void {
     const relative = `${prefix}/${entry.name}`;
     if (entry.isDirectory()) {
       if (!SKIPPED.has(entry.name)) collect(path, relative, out);
-    } else if (languageOf(relative) || isMsbuildFile(relative))
+    } else if (languageOf(relative) || isMsbuildFile(relative) || isSolutionFile(relative))
       out.push({ path: relative, text: readFileSync(path, 'utf8') });
   }
 }

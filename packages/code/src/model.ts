@@ -22,6 +22,8 @@ export interface CodeParam {
   readonly type: string;
   readonly optional: boolean;
   readonly defaultValue: string | null;
+  /** C#: første parameter i en udvidelsesmetode (`this string value`). */
+  readonly isThis?: boolean;
 }
 
 export type MemberKind = 'field' | 'property' | 'method' | 'constructor';

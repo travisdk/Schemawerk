@@ -1,0 +1,137 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import type { CodeRole } from '@schemawerk/core';
+import type { CodeType } from '../model';
+import type { TypeIndex } from '../resolve';
+import { parseTypeExpr } from '../type-text';
+
+/**
+ * Genkendelsen af infrastruktur og applikationslogik, samlet ét sted. Arv og interfaces vejer
+ * tungere end navne; en ny regel er en linje i en af tabellerne. Se docs/code-import.md.
+ */
+
+export interface RoleContext {
+  readonly index: TypeIndex;
+  readonly testProject: boolean;
+  /** Ligger typen i et domæneprojekt eller en domænemappe? Så bruges de usikre navneregler ikke. */
+  readonly domain: boolean;
+  /** Projektet er et infrastrukturprojekt i en løsning med flere projekter. */
+  readonly infrastructureProject: boolean;
+  /** Filen er markeret som genereret i sit hoved. */
+  readonly generated: boolean;
+}
+
+/** Basetyper og interfaces (navn uden typeargumenter) → gruppen. Arves gennem egne typer. */
+const BASE_RULES: readonly (readonly [CodeRole, RegExp])[] = [
+  ['dbcontext', /^\w*DbContext$/],
+  ['migration', /^(Migration|ModelSnapshot)$/],
+  ['validator', /^(AbstractValidator|IValidator)$/],
+  [
+    'handler',
+    /^(IRequestHandler|INotificationHandler|IStreamRequestHandler|IPipelineBehavior|ICommandHandler|IQueryHandler|IConsumer|IHandleMessages)$/,
+  ],
+  ['message', /^(IRequest|IStreamRequest|IBaseRequest|ICommand|IQuery)$/],
+  [
+    'controller',
+    /^(Controller|ControllerBase|ApiController|IEndpoint|ICarterModule|CarterModule|Endpoint|EndpointWithoutRequest|Hub)$/,
+  ],
+  ['mapping', /^(Profile|IRegister|IMapFrom)$/],
+  [
+    'infrastructure',
+    /^(IEntityTypeConfiguration|BackgroundService|IHostedService|IDesignTimeDbContextFactory)$/,
+  ],
+];
+
+/** Navneregler der er sikre overalt, også i domænet. */
+const NAME_RULES: readonly (readonly [CodeRole, RegExp])[] = [
+  ['entry', /^(Program|Startup|DependencyInjection|AssemblyReference)$/],
+  ['extension', /Extensions?$/],
+  ['dbcontext', /DbContext$/],
+  ['validator', /Validator$/],
+  ['controller', /Controller$/],
+  ['mapping', /Mapp(ing|er)(Profile|Config|Configuration)?$/],
+];
+
+/** Navne der også kan være domænebegreber; bruges kun uden for domænet. */
+const WEAK_NAME_RULES: readonly (readonly [CodeRole, RegExp])[] = [
+  ['handler', /(Handler|Behaviou?r)$/],
+  ['message', /(Command|Query)$/],
+  ['dto', /(Dto|DTO|ViewModel|Vm|Request|Response)$/],
+  ['controller', /Endpoints?$/],
+];
+
+const TS_FILE_RULES: readonly (readonly [CodeRole, RegExp])[] = [
+  ['test', /(\.(test|spec)\.[cm]?tsx?$)|(^|\/)(__tests__|__mocks__|tests?|e2e)\//],
+  ['config', /\.config\.[cm]?tsx?$/],
+  ['generated', /(\.(generated|gen|g)\.[cm]?tsx?$)|(^|\/)(generated|__generated__)\//],
+];
+
+/** Alle basetyper, også dem der arves gennem typer i kildekoden. */
+function allBases(type: CodeType, index: TypeIndex): string[] {
+  const seen = new Set<CodeType>([type]);
+  const names: string[] = [];
+  const walk = (current: CodeType) => {
+    for (const text of [...current.bases, ...(current.implemented ?? [])]) {
+      const name = parseTypeExpr(text).name.split('.').pop() ?? '';
+      names.push(name, text.replace(/<.*$/, '').split('.').pop() ?? '');
+      const target = index.find(name, current);
+      if (target && !seen.has(target)) {
+        seen.add(target);
+        walk(target);
+      }
+    }
+  };
+  walk(type);
+  return names;
+}
+
+const isExtensionClass = (type: CodeType) => {
+  const methods = type.members.filter((m) => m.kind === 'method');
+  return methods.length > 0 && methods.every((m) => m.isStatic && m.params[0]?.isThis);
+};
+
+const implementsRepository = (type: CodeType, bases: readonly string[]) =>
+  type.kind === 'class' && bases.some((b) => /^I\w*Repository$/.test(b));
+
+function csharpRole(type: CodeType, context: RoleContext): CodeRole | null {
+  if (context.testProject) return 'test';
+  const bases = allBases(type, context.index);
+  const byBase = BASE_RULES.find(([, pattern]) => bases.some((b) => pattern.test(b)));
+  if (byBase) return byBase[0];
+  if (implementsRepository(type, bases)) return 'infrastructure';
+  if (/(^|\/)Migrations\//i.test(type.file)) return 'migration';
+  if (/\.(g|generated|designer)\.cs$/i.test(type.file)) return 'generated';
+  if (context.generated) return 'generated';
+  if (type.kind === 'enum') return null;
+  const named = NAME_RULES.find(([, pattern]) => pattern.test(type.name));
+  if (named) return named[0];
+  // Efter navnene: `DependencyInjection` består også af udvidelsesmetoder, men er opstartskode.
+  if (isExtensionClass(type)) return 'extension';
+  if (!context.domain) {
+    const weak = WEAK_NAME_RULES.find(([, pattern]) => pattern.test(type.name));
+    if (weak) return weak[0];
+    if (/(^|\/)(DTOs?|ViewModels)\//i.test(type.file)) return 'dto';
+    if (context.infrastructureProject) return 'infrastructure';
+  }
+  return null;
+}
+
+export function roleOf(type: CodeType, context: RoleContext): CodeRole | null {
+  if (type.language === 'csharp') return csharpRole(type, context);
+  const file = TS_FILE_RULES.find(([, pattern]) => pattern.test(type.file));
+  if (file) return file[0];
+  if (context.testProject) return 'test';
+  return context.generated ? 'generated' : null;
+}
+
+const INFRASTRUCTURE = new Set([
+  'infrastructure',
+  'persistence',
+  'presentation',
+  'webapi',
+  'api',
+  'web',
+  'ui',
+]);
+
+export const isInfrastructureProject = (name: string) =>
+  name.split(/[./-]/).some((s) => INFRASTRUCTURE.has(s.toLowerCase()));
