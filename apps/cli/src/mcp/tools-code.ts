@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { existsSync } from 'node:fs';
+import { z } from 'zod';
+import { codeFilter, FOCUSES, ROLES } from '../code-filter';
+import { importFocused, readSourceFiles } from '../code-import';
+import { writeDocumentFile } from '../ops';
+import { UserError } from '../types';
+import { defineTool, pathArg } from './tool';
+
+const names = (description: string) => z.array(z.string()).optional().describe(description);
+
+export const importCodeTool = defineTool({
+  name: 'import_code',
+  title: 'Import code',
+  description:
+    'Create a .swerk file from C# or TypeScript source code (a file or folder): a class diagram, or with diagram "er" the EF Core model. Class diagrams show the domain model by default; handlers, DTOs, controllers, tests and other infrastructure are left out and counted in "leftOut". The source folder is only read.',
+  schema: {
+    source: z.string().describe('Source file or folder to read'),
+    path: pathArg,
+    language: z.enum(['csharp', 'typescript', 'code']).optional().describe('Default: code (both)'),
+    diagram: z.enum(['class', 'er']).optional(),
+    focus: z
+      .enum(FOCUSES as [string, ...string[]])
+      .optional()
+      .describe('domain (default), ef (EF Core entities only), projects or all'),
+    projects: names('Project names for the focus "projects"'),
+    roles: names(`Left-out groups to include anyway: ${ROLES.join(', ')}`),
+    include: names('Branches to include, as Project/Namespace'),
+    exclude: names('Branches to leave out, as Project/Namespace'),
+    around: names('Only types close to these types'),
+    depth: z.number().int().min(0).optional().describe('Relation steps from "around" (default 1)'),
+    includePrivate: z.boolean().optional(),
+    overwrite: z.boolean().optional(),
+  },
+  readOnly: false,
+  async run({ source, path, language = 'code', diagram, includePrivate, overwrite, ...filter }) {
+    if (existsSync(path) && !overwrite)
+      throw new UserError(`${path} already exists. Pass overwrite: true to replace it.`);
+    const { document, warnings, leftOut } = await importFocused(readSourceFiles(source), {
+      languages: language === 'code' ? ['csharp', 'typescript'] : [language],
+      includePrivate: includePrivate === true,
+      target: diagram ?? 'class',
+      filter: codeFilter(filter),
+    });
+    writeDocumentFile(path, document);
+    return { path, elements: document.nodes.length, leftOut, warnings };
+  },
+});
+
+export const codeTools = [importCodeTool];
