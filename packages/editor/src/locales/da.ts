@@ -202,7 +202,9 @@ export const da: Translation<typeof en> = {
   'code.role.infrastructure': 'Infrastruktur',
   'code.role.config': 'Konfiguration',
   'code.role.generated': 'Genererede filer',
-  'code.role.other': 'Andet uden for domænet',
+  'code.role.repository': 'Repositories og unit of work',
+  'code.role.domain-service': 'Domænetjenester (…Service)',
+  'code.role.other': 'Andet uden for modellen',
   'code.close': 'Luk',
   'import.title': 'Importér {format}',
   'import.markdownIntro':

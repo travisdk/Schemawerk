@@ -9,16 +9,7 @@ const project = join(
   '../../../packages/code/fixtures/focus-cqrs',
 );
 
-const DOMAIN = [
-  'Customer',
-  'Entity<TId>',
-  'IOrderRepository',
-  'Money',
-  'Order',
-  'OrderLine',
-  'OrderStatus',
-  'PriceCalculator',
-];
+const DOMAIN = ['Customer', 'Entity<TId>', 'Money', 'Order', 'OrderLine', 'OrderStatus'];
 
 const names = (page: Page) =>
   page.evaluate(() =>
@@ -59,6 +50,18 @@ test('domænemodellen er forvalgt, og udeladte grupper kan tilvælges', async ({
   await expect.poll(() => names(page)).toContain('OrderDto');
 });
 
+test('repositories og domænetjenester er grupper med antal, der kan tilvælges', async ({
+  page,
+}) => {
+  const dialog = await openAndChoose(page);
+  await dialog.getByLabel('Repositories and unit of work (2)').check();
+  await dialog.getByLabel('Domain services (…Service) (1)').check();
+  await runImport(page);
+  await expect
+    .poll(() => names(page))
+    .toEqual([...DOMAIN, 'IOrderRepository', 'OrderStore', 'PriceCalculator'].sort());
+});
+
 test('kun EF Core, udvalgte projekter og alt', async ({ page }) => {
   let dialog = await openAndChoose(page);
   await dialog.getByLabel('EF Core entities only').check();
@@ -86,10 +89,10 @@ test('kun EF Core, udvalgte projekter og alt', async ({ page }) => {
 test('et navnerum fravælges i træet, og valget huskes til næste import', async ({ page }) => {
   let dialog = await openAndChoose(page);
   await dialog.getByLabel('Shop.Domain/Entities').uncheck();
-  await expect(dialog.getByTestId('code-count')).toContainText('5 of');
+  await expect(dialog.getByTestId('code-count')).toContainText('3 of');
   await runImport(page);
   // Uden Customer vises CustomerId igen som en type.
-  const rest = ['CustomerId', 'Entity<TId>', 'IOrderRepository', 'Money', 'PriceCalculator'];
+  const rest = ['CustomerId', 'Entity<TId>', 'Money'];
   await expect.poll(() => names(page)).toEqual(rest);
 
   dialog = await openAndChoose(page);

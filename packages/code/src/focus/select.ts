@@ -4,10 +4,10 @@ import type { CodeType } from '../model';
 import { baseClasses } from '../inherit';
 import { TypeIndex } from '../resolve';
 import { around } from './around';
-import { efTypes, preferred, withReferences } from './domain';
+import { efTypes, preferred, usedEnums, withReferences } from './domain';
 import { projectLayout, type Project, type ProjectLayout } from './layout';
 import { inDomainFolder, isDomainProject, pathOf } from './paths';
-import { isInfrastructureProject, roleOf } from './roles';
+import { isDomainService, isInfrastructureProject, roleOf } from './roles';
 
 /** Udvælgelsen til et klassediagram: fokus, udeladte grupper, træets til- og fravalg og relationsled. */
 
@@ -57,7 +57,7 @@ function describeTypes(
 }
 
 const NO_DOMAIN =
-  'No Domain, Core or Entities project, folder or namespace and no DbContext was found, so every type that is not infrastructure or application logic was included.';
+  'No Domain, Core or Entities project, folder or namespace and no DbContext was found, so every type that is not infrastructure, application logic or a repository was included.';
 const NO_EF = 'No class derived from DbContext was found, so there is no EF Core model.';
 
 /** Typerne EF Core-modellen læses af: uden testprojekter, og med det rigtige valg ved navnesammenfald. */
@@ -68,7 +68,20 @@ const candidatesOf = (infos: readonly TypeInfo[]) =>
       .map((i) => ({ type: i.type, project: i.project.name, domain: i.domain })),
   );
 
-/** Domænet: EF Cores entiteter med det de henviser til, ellers domæneområdet. */
+/** Domænetjenester får deres gruppe, når EF Core-modellen er kendt: en entitet er aldrig en tjeneste. */
+function withServices(infos: readonly TypeInfo[]): TypeInfo[] {
+  const ef = efTypes(candidatesOf(infos));
+  return infos.map((i) =>
+    i.role === null && i.domain && !ef?.has(i.type) && isDomainService(i.type, i.path)
+      ? { ...i, role: 'domain-service' }
+      : i,
+  );
+}
+
+/**
+ * Domænet: EF Cores entiteter med det de henviser til (også de interfaces de implementerer) og de
+ * enums de bruger. Uden DbContext: domæneområdet.
+ */
 function domainSet(infos: readonly TypeInfo[], index: TypeIndex, warnings: string[]) {
   const plain = infos.filter((i) => i.role === null);
   const area = plain.filter((i) => i.domain);
@@ -78,9 +91,8 @@ function domainSet(infos: readonly TypeInfo[], index: TypeIndex, warnings: strin
   if (ef) {
     const allowed = new Set(plain.map((i) => i.type));
     for (const t of withReferences(ef, index, (t) => allowed.has(t))) out.add(t);
-    for (const i of area)
-      if (i.type.kind === 'interface' || i.type.kind === 'enum' || isDomainService(i))
-        out.add(i.type);
+    const areaTypes = new Set(area.map((i) => i.type));
+    for (const t of usedEnums(out, index, (e) => areaTypes.has(e))) out.add(t);
     return out;
   }
   const csharp = plain.filter((i) => i.type.language === 'csharp');
@@ -88,11 +100,6 @@ function domainSet(infos: readonly TypeInfo[], index: TypeIndex, warnings: strin
   for (const i of area.length > 0 ? area : csharp) out.add(i.type);
   return out;
 }
-
-/** Domænetjenester: klasser i domænet der hedder `…Service` eller ligger i en `Services`-mappe. */
-const isDomainService = (i: TypeInfo) =>
-  i.type.kind === 'class' &&
-  (/Service$/.test(i.type.name) || i.path.slice(1).some((s) => /^(Domain)?Services$/i.test(s)));
 
 /** Egne baseklasser hører med, så arven kan vises (eller foldes ind). */
 function addBases(selected: Set<CodeType>, infos: readonly TypeInfo[], index: TypeIndex): void {
@@ -150,7 +157,9 @@ export function selectTypes(
   filter: CodeFilter,
 ): Selection {
   const index = new TypeIndex(types);
-  const { infos, layout } = describeTypes(types, files, index);
+  const described = describeTypes(types, files, index);
+  const { layout } = described;
+  const infos = withServices(described.infos);
   const warnings: string[] = [];
   const focus = filter.focus ?? 'domain';
   let selected = focusSet(focus, filter, infos, index, warnings);

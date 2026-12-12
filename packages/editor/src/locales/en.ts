@@ -215,7 +215,9 @@ export const en = {
   'code.role.infrastructure': 'Infrastructure',
   'code.role.config': 'Configuration',
   'code.role.generated': 'Generated files',
-  'code.role.other': 'Other, outside the domain',
+  'code.role.repository': 'Repositories and unit of work',
+  'code.role.domain-service': 'Domain services (…Service)',
+  'code.role.other': 'Other, outside the model',
   'code.close': 'Close',
   'import.title': 'Import {format}',
   'import.markdownIntro':

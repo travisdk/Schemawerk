@@ -29,20 +29,10 @@ async function chosen(files: readonly SourceFile[], filter?: CodeFilter) {
     .sort();
 }
 
-const DOMAIN = [
-  'Customer',
-  'CustomerId',
-  'Entity',
-  'IOrderRepository',
-  'Money',
-  'Order',
-  'OrderLine',
-  'OrderStatus',
-  'PriceCalculator',
-];
+const DOMAIN = ['Customer', 'CustomerId', 'Entity', 'Money', 'Order', 'OrderLine', 'OrderStatus'];
 
 describe('fokus', () => {
-  it('domænemodellen er standard: entiteter, værdiobjekter, enums og domæne-interfaces', async () => {
+  it('domænemodellen er standard: entiteter, værdiobjekter, enums og baseklasser', async () => {
     expect(await chosen(cqrs)).toEqual(DOMAIN);
     expect(await chosen(cqrs, { focus: 'domain' })).toEqual(DOMAIN);
   });
@@ -99,7 +89,9 @@ const EXPECTED: Partial<Record<CodeRole, readonly string[]>> = {
   validator: ['OrderRules', 'PlaceOrderValidator'],
   dto: ['OrderDto', 'PlaceOrderRequest'],
   mapping: ['OrderMaps'],
-  infrastructure: ['OrderConfiguration', 'OrderStore', 'SystemClock'],
+  infrastructure: ['OrderConfiguration', 'SystemClock'],
+  repository: ['IOrderRepository', 'OrderStore'],
+  'domain-service': ['PriceCalculator'],
   other: ['IClock'],
 };
 
@@ -119,13 +111,7 @@ describe('genkendelse og udeladte grupper', () => {
 describe('træ og relationsled', () => {
   it('fravalg af en gren, med et tilvalg længere nede', async () => {
     const without = await chosen(cqrs, { exclude: ['Shop.Domain/Entities'] });
-    expect(without).toEqual([
-      'CustomerId',
-      'Entity',
-      'IOrderRepository',
-      'Money',
-      'PriceCalculator',
-    ]);
+    expect(without).toEqual(['CustomerId', 'Entity', 'Money']);
     const back = await chosen(cqrs, {
       exclude: ['Shop.Domain'],
       include: ['Shop.Domain/ValueObjects'],
@@ -161,6 +147,61 @@ public class Money { public int A {get;set;} public int B {get;set;} public int 
     const outline = await service.outline([...cqrs, client], options({ focus: 'ef' }));
     const money = outline.types.filter((t) => t.name === 'Money' && t.selected);
     expect(money.map((t) => t.path[0])).toEqual(['Shop.Domain']);
+  });
+});
+
+describe('Clean Architecture', () => {
+  const club = fixtureFiles('focus-clean');
+  const MODEL = [
+    'Address',
+    'Booking',
+    'BookingId',
+    'CleaningService',
+    'Entity',
+    'IAuditable',
+    'Member',
+    'MemberId',
+    'MemberState',
+    'SuspensionReason',
+  ];
+  const REPOSITORIES = [
+    'IBookings',
+    'IMemberRepository',
+    'IReadRepository',
+    'IRepository',
+    'IUnitOfWork',
+    'MemberStore',
+    'UnitOfWork',
+  ];
+  const SERVICES = ['BookingService', 'IBookingService'];
+
+  it('domænemodellen har kun entiteter, værdiobjekter, deres enums og baseklasser', async () => {
+    // IAuditable implementeres af Member; SuspensionReason bruges kun som parameter; en entitet må
+    // hedde …Service; ExportFormat, Result, Error og IOutcome hører ikke til modellen.
+    expect(await chosen(club)).toEqual(MODEL);
+  });
+
+  it('repositories og unit of work er en gruppe, der kan tilvælges', async () => {
+    expect(await chosen(club, { roles: ['repository'] })).toEqual(
+      [...MODEL, ...REPOSITORIES].sort(),
+    );
+  });
+
+  it('domænetjenester er en gruppe, der kan tilvælges', async () => {
+    expect(await chosen(club, { roles: ['domain-service'] })).toEqual(
+      [...MODEL, ...SERVICES].sort(),
+    );
+  });
+
+  it('også ved projektfokus udelades repositories og domænetjenester', async () => {
+    const domain = await chosen(club, { focus: 'projects', projects: ['Club.Domain'] });
+    expect(domain).toContain('Member');
+    expect(domain.filter((n) => [...REPOSITORIES, ...SERVICES].includes(n))).toEqual([]);
+  });
+
+  it('en DbContext med IUnitOfWork er stadig en DbContext', async () => {
+    const outline = await service.outline(club, options());
+    expect(outline.types.find((t) => t.name === 'ClubContext')?.role).toBe('dbcontext');
   });
 });
 
