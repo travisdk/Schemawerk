@@ -10,6 +10,7 @@ const LIMIT = 30;
 export interface RememberedFocus {
   readonly filter: CodeFilter;
   readonly includePrivate: boolean;
+  readonly foldInherited: boolean;
   readonly target: 'class' | 'er';
 }
 
@@ -37,6 +38,7 @@ export function loadFocus(key: string): RememberedFocus | null {
   const around = filter.around as { types?: unknown; depth?: unknown } | undefined;
   return {
     includePrivate: found.includePrivate === true,
+    foldInherited: found.foldInherited === true,
     target: found.target === 'er' ? 'er' : 'class',
     filter: {
       focus: (focus ?? 'domain') as NonNullable<CodeFilter['focus']>,

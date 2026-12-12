@@ -458,7 +458,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     // Kun EF Core-entiteter.
     await importing(
       () => focus(1),
-      (names) => names.join() === 'Customer,Money,Order,OrderLine,OrderStatus',
+      (names) => names.join() === 'Customer,Entity<TId>,Money,Order,OrderLine,OrderStatus',
     );
     // Projekter: kun Shop.Application tilbage.
     await importing(
@@ -482,8 +482,90 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
         await focus(0);
         await press('input[aria-label="Shop.Domain/Entities"]');
       },
-      (names) => names.join() === 'CustomerId,Entity<TId>,IOrderRepository,Money',
+      (names) => names.join() === 'CustomerId,Entity<TId>,IOrderRepository,Money,PriceCalculator',
     );
+  });
+
+  it('kodeimport: nedarvede medlemmer med og uden indfoldning', async () => {
+    const project = join(DIR, 'focus');
+    const attributes = async () =>
+      session.execute<string>(
+        "return JSON.stringify(window.schemawerk.store.getState().doc.nodes.find((n) => n.text === 'Customer')?.data.attributes ?? null)",
+      );
+    for (const fold of [true, false]) {
+      await session.execute(
+        'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
+      );
+      await start('openCodeImport()');
+      const known = x11.windows(pid);
+      await session.click(await session.find('button', 'Choose folder…'));
+      await chooseDirectory(pid, known, project);
+      await session.find('[data-testid=code-tree]');
+      // Det forrige trin fravalgte en gren; begynd forfra med fokus, og sæt indfoldningen.
+      await session.execute(
+        `const boxes = [...document.querySelectorAll('[role=dialog] label')];
+         document.querySelectorAll('input[name=code-focus]')[1].click();
+         document.querySelectorAll('input[name=code-focus]')[0].click();
+         const box = boxes.find((l) => l.textContent.trim() === 'Fold inherited members into the classes').querySelector('input');
+         if (box.checked !== ${fold}) box.click();
+         return true;`,
+      );
+      await session.click(await session.find('[role=dialog] button.dmx-primary', 'Import'));
+      await waitFor('dialogen lukker', () =>
+        session.execute<boolean>("return !document.querySelector('[role=dialog]')"),
+      );
+      await waitFor(fold ? 'foldede medlemmer' : 'basisklasse', async () => {
+        const names = (await state()).nodes.map((n) => n.text);
+        return names.includes('Entity<TId>') === !fold;
+      });
+      assert.equal((await attributes()).includes('Id: CustomerId'), fold);
+    }
+  });
+
+  it('kodeimport: «Opdater fra kode» tilføjer en ny kolonne og bevarer diagrammet', async () => {
+    const project = join(DIR, 'updated');
+    mkdirSync(project, { recursive: true });
+    const write = (extra: string) =>
+      writeFileSync(
+        join(project, 'Db.cs'),
+        `public class Customer { public int Id {get;set;} ${extra} }
+public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
+      );
+    const choose = async () => {
+      const known = x11.windows(pid);
+      await session.click(await session.find('button', 'Choose folder…'));
+      await chooseDirectory(pid, known, project);
+    };
+    const columns = () =>
+      session.execute<string>(
+        'return JSON.stringify(window.schemawerk.store.getState().doc.nodes[0]?.data ?? null)',
+      );
+
+    write('');
+    await session.execute(
+      'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
+    );
+    await start('openCodeImport()');
+    await choose();
+    await session.find('[data-testid=code-summary]');
+    await session.execute(
+      "document.querySelectorAll('input[name=code-target]')[1].click(); return true;",
+    );
+    await session.click(await session.find('[role=dialog] button.dmx-primary', 'Import'));
+    await waitFor('ER-diagrammet', async () => (await columns()).includes('"Id"'));
+
+    write('public int Points {get;set;}');
+    await session.click(await session.find('button', 'Import'));
+    await session.click(await session.find('[role=menuitem]', 'Update from code…'));
+    await choose();
+    await session.click(await session.find('[role=dialog] button.dmx-primary', 'Show changes'));
+    await waitFor('ændringslisten', () =>
+      session.execute<boolean>(
+        "return Boolean(document.querySelector('[data-testid=code-changes]')?.textContent.includes('Customers.Points'))",
+      ),
+    );
+    await session.click(await session.find('[role=dialog] button.dmx-primary', 'Update diagram'));
+    await waitFor('kolonnen', async () => (await columns()).includes('Points'));
   });
 
   it('mind map-formater: FreeMind, OPML og XMind importeres fra fil, og mind map eksporteres til Mermaid', async () => {

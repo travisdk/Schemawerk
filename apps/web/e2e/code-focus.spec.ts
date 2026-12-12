@@ -11,13 +11,13 @@ const project = join(
 
 const DOMAIN = [
   'Customer',
-  'CustomerId',
   'Entity<TId>',
   'IOrderRepository',
   'Money',
   'Order',
   'OrderLine',
   'OrderStatus',
+  'PriceCalculator',
 ];
 
 const names = (page: Page) =>
@@ -65,7 +65,7 @@ test('kun EF Core, udvalgte projekter og alt', async ({ page }) => {
   await runImport(page);
   await expect
     .poll(() => names(page))
-    .toEqual(['Customer', 'Money', 'Order', 'OrderLine', 'OrderStatus']);
+    .toEqual(['Customer', 'Entity<TId>', 'Money', 'Order', 'OrderLine', 'OrderStatus']);
 
   dialog = await openAndChoose(page);
   await dialog.getByLabel('One or more projects').check();
@@ -86,9 +86,10 @@ test('kun EF Core, udvalgte projekter og alt', async ({ page }) => {
 test('et navnerum fravælges i træet, og valget huskes til næste import', async ({ page }) => {
   let dialog = await openAndChoose(page);
   await dialog.getByLabel('Shop.Domain/Entities').uncheck();
-  await expect(dialog.getByTestId('code-count')).toContainText('4 of');
+  await expect(dialog.getByTestId('code-count')).toContainText('5 of');
   await runImport(page);
-  const rest = ['CustomerId', 'Entity<TId>', 'IOrderRepository', 'Money'];
+  // Uden Customer vises CustomerId igen som en type.
+  const rest = ['CustomerId', 'Entity<TId>', 'IOrderRepository', 'Money', 'PriceCalculator'];
   await expect.poll(() => names(page)).toEqual(rest);
 
   dialog = await openAndChoose(page);
@@ -101,4 +102,27 @@ test('kun typerne tæt på en startklasse', async ({ page }) => {
   await expect(dialog.getByTestId('code-count')).toContainText('3 of');
   await runImport(page);
   await expect.poll(() => names(page)).toEqual(['Entity<TId>', 'Order', 'OrderLine']);
+});
+
+test('nedarvede medlemmer foldes ind efter valg, og valget huskes', async ({ page }) => {
+  const attributes = (name: string) =>
+    page.evaluate(
+      (text) =>
+        window.schemawerk?.store.getState().doc.nodes.find((n) => n.text === text)?.data.attributes,
+      name,
+    );
+
+  await openAndChoose(page);
+  await runImport(page);
+  await expect.poll(() => names(page)).toContain('Entity<TId>');
+  expect(await attributes('Customer')).toEqual(['+ Name: string']);
+
+  let dialog = await openAndChoose(page);
+  await dialog.getByLabel('Fold inherited members into the classes').check();
+  await runImport(page);
+  await expect.poll(() => names(page)).not.toContain('Entity<TId>');
+  expect(await attributes('Customer')).toContain('+ Id: CustomerId');
+
+  dialog = await openAndChoose(page);
+  await expect(dialog.getByLabel('Fold inherited members into the classes')).toBeChecked();
 });

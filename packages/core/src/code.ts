@@ -85,6 +85,8 @@ export interface CodeImportOptions {
   readonly languages: readonly CodeLanguage[];
   /** Tag private (og private protected) medlemmer med. */
   readonly includePrivate: boolean;
+  /** Klassediagram: vis nedarvede medlemmer i de afledte klasser i stedet for i tekniske baseklasser. */
+  readonly foldInherited?: boolean;
   /** Klassediagram, eller ER-diagram af EF Core-modellen (kun C# med en DbContext). */
   readonly target: CodeImportTarget;
   /**

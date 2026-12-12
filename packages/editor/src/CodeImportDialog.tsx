@@ -1,6 +1,11 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useId, useState } from 'react';
-import type { CodeImportService, ImportResult } from '@schemawerk/core';
+import type {
+  CodeImportOptions as CodeImportOptionsData,
+  CodeImportService,
+  ImportResult,
+} from '@schemawerk/core';
+import type { CodeChoice } from './CodeImportOptions';
 import { CodeChoices } from './CodeChoices';
 import { CodeImportActions } from './CodeImportActions';
 import { CodeImportWarnings } from './CodeImportWarnings';
@@ -22,6 +27,15 @@ interface Props {
   readonly shownWarnings?: readonly string[] | null;
 }
 
+const importOptions = (choice: CodeChoice, target: 'class' | 'er'): CodeImportOptionsData => ({
+  languages: [...choice.languages],
+  includePrivate: choice.includePrivate,
+  foldInherited: choice.foldInherited,
+  target,
+  efSource: choice.efSource,
+  ...(target === 'class' ? { filter: choice.filter } : {}),
+});
+
 // Over 60 linjer bevidst: komponenten er mest markup (to visninger i samme dialog); tilstanden og
 // handlingerne hører sammen med den.
 /** Vælg mappe eller filer, vælg hvad der skal med, og læs dem som et diagram. */
@@ -42,13 +56,7 @@ export function CodeImportDialog(props: Props) {
     setBusy(true);
     setError(null);
     try {
-      const result = await service.import(chosen, {
-        languages: [...choice.languages],
-        includePrivate: choice.includePrivate,
-        target,
-        efSource: choice.efSource,
-        ...(target === 'class' ? { filter: choice.filter } : {}),
-      });
+      const result = await service.import(chosen, importOptions(choice, target));
       code.remember();
       if (!(await onImport(result))) return;
       if (result.warnings.length > 0) setWarnings(result.warnings);

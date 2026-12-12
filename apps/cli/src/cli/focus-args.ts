@@ -10,12 +10,14 @@ export const FOCUS_FLAGS = {
   exclude: { type: 'string', multiple: true },
   around: { type: 'string', multiple: true },
   depth: { type: 'string' },
+  'fold-inherited': { type: 'boolean' },
 } as const;
 
 export const FOCUS_USAGE =
   '  class diagrams: --focus domain (default)|ef|projects|all; --project <name> (projects);\n' +
   '  --role <group> brings a left-out group back (test, handler, message, dto, controller ...);\n' +
-  '  --include/--exclude <Project/Namespace>; --around <Type> [--depth <steps>]\n';
+  '  --include/--exclude <Project/Namespace>; --around <Type> [--depth <steps>];\n' +
+  '  --fold-inherited shows inherited members in the derived classes instead of base classes\n';
 
 export interface FocusValues {
   readonly focus?: string | undefined;

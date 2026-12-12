@@ -19,6 +19,7 @@ const NO_CHOICE: CodeChoice = {
   groups: new Set(),
   languages: new Set(),
   includePrivate: false,
+  foldInherited: false,
   target: 'class',
   efSource: 'context',
   filter: { focus: 'domain' },
@@ -103,8 +104,8 @@ export function useCodeFiles(
   };
 
   const remember = () => {
-    const { filter, includePrivate, target } = choice;
-    if (key) storeFocus(key, { filter, includePrivate, target });
+    const { filter, includePrivate, foldInherited, target } = choice;
+    if (key) storeFocus(key, { filter, includePrivate, foldInherited, target });
   };
 
   return { analysis, choice, setChoice, chosen, groupCounts, error, setError, pick, remember };

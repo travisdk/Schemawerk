@@ -38,6 +38,7 @@ const DOMAIN = [
   'Order',
   'OrderLine',
   'OrderStatus',
+  'PriceCalculator',
 ];
 
 describe('fokus', () => {
@@ -49,6 +50,7 @@ describe('fokus', () => {
   it('kun EF Core giver typerne i modellen', async () => {
     expect(await chosen(cqrs, { focus: 'ef' })).toEqual([
       'Customer',
+      'Entity',
       'Money',
       'Order',
       'OrderLine',
@@ -61,9 +63,7 @@ describe('fokus', () => {
   });
 
   it('projekter: de valgte, stadig uden infrastruktur og applikationslogik', async () => {
-    expect(await chosen(cqrs, { focus: 'projects', projects: ['Shop.Domain'] })).toEqual(
-      [...DOMAIN, 'PriceCalculator'].sort(),
-    );
+    expect(await chosen(cqrs, { focus: 'projects', projects: ['Shop.Domain'] })).toEqual(DOMAIN);
     expect(await chosen(cqrs, { focus: 'projects', projects: ['Shop.Application'] })).toEqual([
       'IClock',
     ]);
@@ -100,7 +100,7 @@ const EXPECTED: Partial<Record<CodeRole, readonly string[]>> = {
   dto: ['OrderDto', 'PlaceOrderRequest'],
   mapping: ['OrderMaps'],
   infrastructure: ['OrderConfiguration', 'OrderStore', 'SystemClock'],
-  other: ['IClock', 'PriceCalculator'],
+  other: ['IClock'],
 };
 
 describe('genkendelse og udeladte grupper', () => {
@@ -119,7 +119,13 @@ describe('genkendelse og udeladte grupper', () => {
 describe('træ og relationsled', () => {
   it('fravalg af en gren, med et tilvalg længere nede', async () => {
     const without = await chosen(cqrs, { exclude: ['Shop.Domain/Entities'] });
-    expect(without).toEqual(['CustomerId', 'Entity', 'IOrderRepository', 'Money']);
+    expect(without).toEqual([
+      'CustomerId',
+      'Entity',
+      'IOrderRepository',
+      'Money',
+      'PriceCalculator',
+    ]);
     const back = await chosen(cqrs, {
       exclude: ['Shop.Domain'],
       include: ['Shop.Domain/ValueObjects'],
@@ -140,7 +146,8 @@ describe('træ og relationsled', () => {
       options({ exclude: ['Shop.Domain/Primitives'] }),
     );
     expect(document.nodes.map((n) => n.text)).not.toContain('Entity<TId>');
-    expect(document.nodes).toHaveLength(DOMAIN.length - 1);
+    // Uden Entity, og CustomerId vises som Customers id-type frem for som en klasse.
+    expect(document.nodes).toHaveLength(DOMAIN.length - 2);
   });
 });
 

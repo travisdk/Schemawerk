@@ -22,6 +22,24 @@ Egenskaber medtages efter EF Cores egne regler: offentlige egenskaber med `set`/
 og alt der nævnes i `Property(…)`. Skrivebeskyttede samlinger af entiteter er navigationer (også når de
 kun har et privat felt). `[NotMapped]` og `Ignore` udelader.
 
+## Stærkt typede id’er
+
+Typer der omslutter en nøgle og er en entitets id (reglerne står i [code-import.md](code-import.md)) behandles
+også uden konfiguration:
+
+- Kolonnen får den omsluttede type (`ArtistId(Guid)` → `uuid`). En konfigureret `HasConversion` eller
+  kolonnetype går forud. En `record`-id er aldrig en entitet.
+- En egenskab af en anden entitets id-type bliver en fremmednøgle med relation, også uden navigation og uden
+  `HasOne`: `zero-or-more → one`, eller `zero-or-one` når den er nullable. Er relationen allerede sat op
+  (`HasOne<Artist>().WithMany().HasForeignKey(…)` eller en navigation), laves der ikke en ekstra.
+- En samling af id’er (`List<TagId>`) er én tekstkolonne (JSON) og en mange-til-mange-relation uden
+  fremmednøgle. Databasen har dér ingen constraint; relationen viser modellens sammenhæng.
+- Nedarvede egenskaber (`Entity<TId>.Id`) er kolonner i entitetens tabel.
+
+Id’er i owned og komplekse typer (fx en ordrelinje der er owned) giver ikke en relation.
+
+`Ignore(…)` på en navigation betyder, at typen ikke medtages gennem den.
+
 ## Nullable
 
 Om `string` og andre referencetyper uden `?` er påkrævede, afgøres som i MSBuild og compileren (`msbuild.ts`):

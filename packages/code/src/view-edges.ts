@@ -30,8 +30,19 @@ export function addEdge(
 ): void {
   if (GENERALIZATION.has(edge.type)) return inheritanceEdge(edge, source, target, ctx);
   if (ASSOCIATION.has(edge.type)) return associationEdge(edge, source, target, ctx);
+  // Referencen står allerede som egenskab med id-typen i klassen.
+  if (edge.type === 'uml.id-reference' && declares(source, edge.data.label)) return;
   ctx.warnings.push(
     `Forbindelsen ${edge.type} (${source.text} → ${target.text}) kan ikke udtrykkes i kode og bevares ikke.`,
+  );
+}
+
+/** Har klassen en egenskab med navnet fra etiketten `«id» navn`? */
+function declares(node: DiagramNode, label: unknown): boolean {
+  const name = typeof label === 'string' ? label.replace(/^«id»\s*/, '') : '';
+  const attributes = Array.isArray(node.data.attributes) ? node.data.attributes : [];
+  return attributes.some(
+    (a) => typeof a === 'string' && parseMember(a)?.name.toLowerCase() === name.toLowerCase(),
   );
 }
 

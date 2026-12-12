@@ -8,7 +8,8 @@ import {
 import { mermaidHeader, readMermaid } from '@schemawerk/uml-common';
 import { classSpecOf, normalizeStereotype } from './class-text';
 import { CLASS_NODE, NOTE_LINK, NOTE_NODE, relationOf } from './constants';
-import { ARROW_PATTERN, ARROWS, buildClassDocument, importedRelation } from './plantuml';
+import { ARROW_PATTERN, ARROWS, importedRelation } from './arrows';
+import { buildClassDocument } from './plantuml';
 
 /** Mermaid-id'er holdes til ASCII; andre navne får et alias med navnet som etiket. */
 const PLAIN_ID = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -187,7 +188,7 @@ export function fromMermaidClass(text: string): DiagramDocument {
       const label = rel[6]?.trim() ?? '';
       edges.push({
         id: createId('e'),
-        type: importedRelation(nodes, arrow.kind, source, target),
+        type: importedRelation(nodes, arrow.kind, source, target, label),
         source,
         target,
         data: {

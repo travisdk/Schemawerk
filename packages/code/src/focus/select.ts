@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CodeFilter, CodeFocus, CodeRole, SourceFile } from '@schemawerk/core';
 import type { CodeType } from '../model';
+import { baseClasses } from '../inherit';
 import { TypeIndex } from '../resolve';
 import { around } from './around';
 import { efTypes, preferred, withReferences } from './domain';
@@ -78,13 +79,26 @@ function domainSet(infos: readonly TypeInfo[], index: TypeIndex, warnings: strin
     const allowed = new Set(plain.map((i) => i.type));
     for (const t of withReferences(ef, index, (t) => allowed.has(t))) out.add(t);
     for (const i of area)
-      if (i.type.kind === 'interface' || i.type.kind === 'enum') out.add(i.type);
+      if (i.type.kind === 'interface' || i.type.kind === 'enum' || isDomainService(i))
+        out.add(i.type);
     return out;
   }
   const csharp = plain.filter((i) => i.type.language === 'csharp');
   if (csharp.length > 0 && area.length === 0) warnings.push(NO_DOMAIN);
   for (const i of area.length > 0 ? area : csharp) out.add(i.type);
   return out;
+}
+
+/** Domænetjenester: klasser i domænet der hedder `…Service` eller ligger i en `Services`-mappe. */
+const isDomainService = (i: TypeInfo) =>
+  i.type.kind === 'class' &&
+  (/Service$/.test(i.type.name) || i.path.slice(1).some((s) => /^(Domain)?Services$/i.test(s)));
+
+/** Egne baseklasser hører med, så arven kan vises (eller foldes ind). */
+function addBases(selected: Set<CodeType>, infos: readonly TypeInfo[], index: TypeIndex): void {
+  const byName = new Map(infos.map((i) => [i.type.name, i.type]));
+  for (const type of [...selected])
+    for (const base of baseClasses(type, byName)) selected.add(index.find(base.name, type) ?? base);
 }
 
 function focusSet(
@@ -138,7 +152,9 @@ export function selectTypes(
   const index = new TypeIndex(types);
   const { infos, layout } = describeTypes(types, files, index);
   const warnings: string[] = [];
-  let selected = focusSet(filter.focus ?? 'domain', filter, infos, index, warnings);
+  const focus = filter.focus ?? 'domain';
+  let selected = focusSet(focus, filter, infos, index, warnings);
+  if (focus === 'domain' || focus === 'ef') addBases(selected, infos, index);
   for (const info of infos) {
     const choice = overridden(info.path, filter);
     if (choice === true) selected.add(info.type);

@@ -6,6 +6,7 @@ import {
   type ModelEntity,
   type ModelRelation,
 } from '@schemawerk/diagram-er';
+import { typesByName } from './by-name';
 import { collectConfig, emptyConfig, type EntityConfig } from './efcore-config';
 import type { EntityInfo, Env } from './efcore-env';
 import { buildEntities, findEntities, rootOf } from './efcore-entities';
@@ -19,11 +20,13 @@ import {
 } from './efcore-identity';
 import { joinTable, keyColumns } from './efcore-join';
 import { finishIndexes } from './efcore-indexes';
+import { idCollections, idLinks } from './efcore-id-links';
 import { findLinks, type Link } from './efcore-links';
 import { nullableResolver, type NullableResolver } from './efcore-nullable';
 import { addColumns, buildLayout, type Layout, type Shared } from './efcore-tables';
 import { attr, isDbContext } from './efcore-types';
 import type { CodeType } from './model';
+import { strongIds } from './strong-ids';
 import { parseTypeExpr } from './type-text';
 
 export interface EfResult {
@@ -171,17 +174,6 @@ function structuralRelations(layout: Layout, shared: Shared): ModelRelation[] {
   return out;
 }
 
-/** Navn → type; ved flere typer med samme navn (`Errors.Artist` og `Artist`) vinder den med flest egenskaber. */
-function entityByName(types: readonly CodeType[]): Map<string, CodeType> {
-  const score = (t: CodeType) => t.members.filter((m) => m.kind === 'property').length;
-  const out = new Map<string, CodeType>();
-  for (const t of types) {
-    const old = out.get(t.name);
-    if (!old || score(t) > score(old)) out.set(t.name, t);
-  }
-  return out;
-}
-
 const enumUnderlying = (t: CodeType) =>
   t.bases.find((b) => /^(u?(byte|short|int|long)|sbyte)$/.test(b)) ?? 'int';
 
@@ -190,8 +182,10 @@ export function createEnv(
   warn: (s: string) => void,
   nullable: NullableResolver = nullableResolver(types, null),
 ): Env {
+  const byName = typesByName(types);
   return {
-    byName: entityByName(types),
+    byName,
+    ids: strongIds(types, byName),
     enums: new Map(types.filter((t) => t.kind === 'enum').map((t) => [t.name, enumUnderlying(t)])),
     values: new Set(
       types.filter((t) => t.kind === 'enum' || t.kind === 'struct').map((t) => t.name),
@@ -218,8 +212,10 @@ export function buildEfModel(
   const shared: Shared = { env, entities, embedded };
   const layout = buildLayout(shared);
   const { links, manyToMany } = findLinks(shared, warnings);
+  links.push(...idLinks(shared, links));
   const relations = links.flatMap((l) => relationOf(l, layout, shared, warnings) ?? []);
   relations.push(...structuralRelations(layout, shared));
+  relations.push(...idCollections(shared, layout));
   for (const m of manyToMany) {
     const join = joinTable(m, layout, shared);
     if (join) relations.push(...join.relations);

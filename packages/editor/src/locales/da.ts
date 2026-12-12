@@ -142,6 +142,7 @@ export const da: Translation<typeof en> = {
   'code.languages': 'Sprog',
   'code.folders': 'Mapper og filer',
   'code.includePrivate': 'Tag private medlemmer med',
+  'code.foldInherited': 'Fold nedarvede medlemmer ind i klasserne',
   'code.diagram': 'Diagram',
   'code.classDiagram': 'Klassediagram',
   'code.erDiagram': 'ER-diagram (EF Core, C# med en DbContext)',

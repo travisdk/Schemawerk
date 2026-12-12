@@ -8,7 +8,7 @@ import {
 } from '@schemawerk/diagram-er';
 import { applyChain } from './efcore-chain';
 import { emptyConfig, type EntityConfig, type OwnedConfig } from './efcore-config';
-import { typeOfProperty } from './efcore-columns';
+import { typeOfProperty } from './efcore-column-types';
 import { addIndexes, finishIndexes, indexesOf } from './efcore-indexes';
 import type { EfResult } from './efcore';
 import type { Env } from './efcore-env';

@@ -154,6 +154,7 @@ export const en = {
   'code.languages': 'Languages',
   'code.folders': 'Folders and files',
   'code.includePrivate': 'Include private members',
+  'code.foldInherited': 'Fold inherited members into the classes',
   'code.diagram': 'Diagram',
   'code.classDiagram': 'Class diagram',
   'code.erDiagram': 'ER diagram (EF Core, C# with a DbContext)',

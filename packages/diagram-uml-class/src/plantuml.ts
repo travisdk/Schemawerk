@@ -11,15 +11,14 @@ import { classSpecOf, normalizeStereotype } from './class-text';
 import {
   arrangeDirection,
   CLASS_NODE,
-  NOTE_LINK,
   NOTE_NODE,
-  RELATIONS,
   relationOf,
   STEREOTYPES,
   UML_CLASS_TYPE_ID,
 } from './constants';
 import { measureNode } from './layout';
 import { t } from './messages';
+import { ARROW_PATTERN, ARROWS, importedRelation } from './arrows';
 
 const IDENTIFIER = /^[\p{L}_][\p{L}\p{N}_]*$/u;
 
@@ -84,24 +83,6 @@ export function toPlantUml(doc: DiagramDocument): string {
   out.push('@enduml');
   return `${out.join('\n')}\n`;
 }
-
-/** Pile fra PlantUML. Omvendte pile byttes om, så kilde → mål svarer til vores retning. */
-export const ARROWS: Record<string, { kind: string; reverse: boolean }> = {};
-for (const [kind, r] of Object.entries(RELATIONS)) {
-  ARROWS[r.plantuml] = { kind, reverse: false };
-}
-Object.assign(ARROWS, {
-  '<|--': { kind: 'uml.generalization', reverse: true },
-  '<|..': { kind: 'uml.realization', reverse: true },
-  '--*': { kind: 'uml.composition', reverse: true },
-  '--o': { kind: 'uml.aggregation', reverse: true },
-  '<--': { kind: 'uml.directed-association', reverse: true },
-  '<..': { kind: 'uml.dependency', reverse: true },
-});
-export const ARROW_PATTERN = Object.keys(ARROWS)
-  .sort((a, b) => b.length - a.length)
-  .map((a) => a.replace(/[|*.]/g, (c) => `\\${c}`))
-  .join('|');
 
 const NAME = String.raw`(?:"[^"]*"|[^\s"]+)`;
 const CLASS_HEAD = new RegExp(
@@ -218,8 +199,8 @@ export function fromPlantUml(text: string): DiagramDocument {
         [source, target] = [target, source];
         [sourceLabel, targetLabel] = [targetLabel, sourceLabel];
       }
-      const kind = importedRelation(nodes, arrow.kind, source, target);
       const label = rel[6]?.trim() ?? '';
+      const kind = importedRelation(nodes, arrow.kind, source, target, label);
       edges.push({
         id: createId('e'),
         type: kind,
@@ -235,19 +216,6 @@ export function fromPlantUml(text: string): DiagramDocument {
   }
 
   return buildClassDocument(nodes, edges, title);
-}
-
-/** Relationstypen for en importeret pil; note-forbindelser vælges når en note er med. */
-export function importedRelation(
-  nodes: readonly DiagramNode[],
-  kind: string,
-  source: string,
-  target: string,
-): string {
-  const noteInvolved = [source, target].some(
-    (id) => nodes.find((n) => n.id === id)?.type === NOTE_NODE,
-  );
-  return noteInvolved ? NOTE_LINK : kind === NOTE_LINK ? 'uml.dependency' : kind;
 }
 
 /** Placerer importerede klasser og noter automatisk og laver dokumentet. */
