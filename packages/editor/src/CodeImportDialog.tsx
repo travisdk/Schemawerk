@@ -2,6 +2,7 @@
 import { useId, useState } from 'react';
 import type { CodeImportService, ImportResult } from '@schemawerk/core';
 import { CodeImportOptions } from './CodeImportOptions';
+import { CodeImportWarnings } from './CodeImportWarnings';
 import { CodeSourceButtons } from './CodeSourceButtons';
 import type { PlatformServices } from './platform';
 import { errorText } from './errors';
@@ -15,14 +16,18 @@ interface Props {
   /** Indlæser resultatet; false hvis brugeren afviste at forlade det åbne dokument. */
   onImport(result: ImportResult): Promise<boolean>;
   onClose(): void;
+  /** Advarsler fra en import, der er gennemført, før dialogen blev monteret igen. */
+  readonly shownWarnings?: readonly string[] | null;
 }
 
 // Over 60 linjer bevidst: komponenten er mest markup (to visninger i samme dialog); tilstanden og
 // handlingerne hører sammen med den.
 /** Vælg mappe eller filer, vælg hvad der skal med, og læs dem som et diagram. */
-export function CodeImportDialog({ service, platform, onImport, onClose }: Props) {
+export function CodeImportDialog(props: Props) {
+  const { service, platform, onImport, onClose, shownWarnings = null } = props;
   const titleId = useId();
-  const [warnings, setWarnings] = useState<readonly string[] | null>(null);
+  const [own, setWarnings] = useState<readonly string[] | null>(null);
+  const warnings = shownWarnings ?? own;
   const [busy, setBusy] = useState(false);
   const code = useCodeFiles(service, platform);
   const { analysis, choice, setChoice, chosen, groupCounts, error, setError, pick } = code;
@@ -52,14 +57,7 @@ export function CodeImportDialog({ service, platform, onImport, onClose }: Props
     <Dialog labelledBy={titleId} onClose={onClose}>
       <h2 id={titleId}>{t('code.title')}</h2>
       {warnings ? (
-        <>
-          <p className="dmx-dialog-text">{t('code.warningsIntro', { count: warnings.length })}</p>
-          <ul className="dmx-code-list" data-testid="code-warnings">
-            {warnings.map((w, i) => (
-              <li key={i}>{w}</li>
-            ))}
-          </ul>
-        </>
+        <CodeImportWarnings warnings={warnings} />
       ) : (
         <>
           <p className="dmx-dialog-text">{t('code.intro')}</p>

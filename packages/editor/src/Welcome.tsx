@@ -18,6 +18,8 @@ export interface WelcomeProps {
   onNew(typeId: string): void;
   onOpen(): void;
   onImport(importerId: string): void;
+  /** Kodeimport (C#/TypeScript); udelades når værten ikke har den. */
+  onImportCode?: (() => void) | undefined;
   onOpenExample?(exampleId: string): void;
   onAbout?(): void;
   onPreferences?(): void;
@@ -57,7 +59,8 @@ function ExistingActions({
   openShortcut,
   onOpen,
   onImport,
-}: Pick<WelcomeProps, 'importers' | 'openShortcut' | 'onOpen' | 'onImport'>) {
+  onImportCode,
+}: Pick<WelcomeProps, 'importers' | 'openShortcut' | 'onOpen' | 'onImport' | 'onImportCode'>) {
   return (
     <div className="dmx-welcome-actions">
       <button type="button" className="dmx-button dmx-welcome-action" onClick={onOpen}>
@@ -70,13 +73,18 @@ function ExistingActions({
           label={t('welcome.import')}
           icon="upload"
           title={t('welcome.importTitle')}
-          items={importers.map((imp) => ({
-            id: imp.id,
-            label: imp.label,
-            icon: 'list-tree',
-            hint: `.${imp.extensions[0] ?? 'txt'}`,
-            onSelect: () => onImport(imp.id),
-          }))}
+          items={[
+            ...importers.map((imp) => ({
+              id: imp.id,
+              label: imp.label,
+              icon: 'list-tree',
+              hint: `.${imp.extensions[0] ?? 'txt'}`,
+              onSelect: () => onImport(imp.id),
+            })),
+            ...(onImportCode
+              ? [{ id: 'code', label: t('code.menu'), icon: 'code', onSelect: onImportCode }]
+              : []),
+          ]}
         />
       )}
     </div>

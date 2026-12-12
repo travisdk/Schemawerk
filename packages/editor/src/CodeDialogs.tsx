@@ -28,8 +28,14 @@ export function CodeDialogs({
         <CodeImportDialog
           service={codeService}
           platform={platform}
-          onImport={(result) => loadCodeImport(store, platform, result)}
+          shownWarnings={state.codeWarnings}
+          onImport={async (result) => {
+            const loaded = await loadCodeImport(store, platform, result);
+            if (loaded && result.warnings.length > 0) set.setCodeWarnings(result.warnings);
+            return loaded;
+          }}
           onClose={() => {
+            set.setCodeWarnings(null);
             set.setCodeService(null);
             refocus();
           }}

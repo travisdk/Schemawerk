@@ -128,3 +128,16 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
   await page.evaluate(() => window.schemawerk?.store.getState().undo());
   await expect.poll(columns).not.toContain('Points');
 });
+
+test('velkomstskærmen har kodeimport, og advarslerne bliver stående efter skiftet', async ({
+  page,
+}) => {
+  await page.evaluate(() => window.schemawerk?.store.getState().showWelcome());
+  const dialog = await openCodeDialog(page);
+  await chooseFolder(page, 'csharp');
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(node(page, 'Book')).toBeAttached();
+  await expect(dialog.getByTestId('code-warnings')).toContainText('Broken.cs');
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

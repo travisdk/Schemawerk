@@ -32,6 +32,7 @@ export function WelcomeView({
         onNew={(typeId) => void api.newDocument(typeId)}
         onOpen={() => void api.open()}
         onImport={(id) => api.openImport(id)}
+        onImportCode={api.canImportCode ? () => api.openCodeImport() : undefined}
         {...(examples
           ? {
               examples: examples.examples,

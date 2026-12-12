@@ -65,7 +65,7 @@ export function useEditorApi(deps: EditorApiDeps): EditorApi {
         else dialogs.setImporter(found);
       },
       importFile: () => after(importFromFile(store, platform, dialogs)),
-      ...codeApi(codeImport, codeExport, dialogs),
+      ...codeApi(codeImport, codeExport, dialogs, platform),
       undo: () => store.getState().undo(),
       redo: () => store.getState().redo(),
       fitToScreen: () => canvas.current?.fit(),
