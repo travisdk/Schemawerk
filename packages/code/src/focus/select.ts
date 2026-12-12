@@ -3,7 +3,7 @@ import type { CodeFilter, CodeFocus, CodeRole, SourceFile } from '@schemawerk/co
 import type { CodeType } from '../model';
 import { TypeIndex } from '../resolve';
 import { around } from './around';
-import { efTypes, withReferences } from './domain';
+import { efTypes, preferred, withReferences } from './domain';
 import { projectLayout, type Project, type ProjectLayout } from './layout';
 import { inDomainFolder, isDomainProject, pathOf } from './paths';
 import { isInfrastructureProject, roleOf } from './roles';
@@ -59,13 +59,21 @@ const NO_DOMAIN =
   'No Domain, Core or Entities project, folder or namespace and no DbContext was found, so every type that is not infrastructure or application logic was included.';
 const NO_EF = 'No class derived from DbContext was found, so there is no EF Core model.';
 
+/** Typerne EF Core-modellen læses af: uden testprojekter, og med det rigtige valg ved navnesammenfald. */
+const candidatesOf = (infos: readonly TypeInfo[]) =>
+  preferred(
+    infos
+      .filter((i) => !i.project.isTest)
+      .map((i) => ({ type: i.type, project: i.project.name, domain: i.domain })),
+  );
+
 /** Domænet: EF Cores entiteter med det de henviser til, ellers domæneområdet. */
 function domainSet(infos: readonly TypeInfo[], index: TypeIndex, warnings: string[]) {
   const plain = infos.filter((i) => i.role === null);
   const area = plain.filter((i) => i.domain);
   // TypeScript har ingen regler for domænet: alt uden en udeladt rolle er med.
   const out = new Set(plain.filter((i) => i.type.language === 'typescript').map((i) => i.type));
-  const ef = efTypes(infos.filter((i) => i.project.isTest === false).map((i) => i.type));
+  const ef = efTypes(candidatesOf(infos));
   if (ef) {
     const allowed = new Set(plain.map((i) => i.type));
     for (const t of withReferences(ef, index, (t) => allowed.has(t))) out.add(t);
@@ -88,7 +96,7 @@ function focusSet(
 ): Set<CodeType> {
   if (focus === 'all') return new Set(infos.map((i) => i.type));
   if (focus === 'ef') {
-    const ef = efTypes(infos.map((i) => i.type));
+    const ef = efTypes(candidatesOf(infos));
     if (!ef) throw new Error(NO_EF);
     return ef;
   }

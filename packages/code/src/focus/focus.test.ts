@@ -144,6 +144,19 @@ describe('træ og relationsled', () => {
   });
 });
 
+describe('navnesammenfald', () => {
+  it('en klasse med samme navn i en klientapp fortrænger ikke domænets', async () => {
+    const client = {
+      path: 'focus-cqrs/Shop.Api/Client/Money.cs',
+      text: `namespace Shop.Api.Client;
+public class Money { public int A {get;set;} public int B {get;set;} public int C {get;set;} }`,
+    };
+    const outline = await service.outline([...cqrs, client], options({ focus: 'ef' }));
+    const money = outline.types.filter((t) => t.name === 'Money' && t.selected);
+    expect(money.map((t) => t.path[0])).toEqual(['Shop.Domain']);
+  });
+});
+
 describe('TypeScript', () => {
   it('tests, konfiguration og genererede filer udelades, og pakker kan vælges', async () => {
     expect(await chosen(ts)).toEqual(['AdminPanel', 'Cart', 'CartItem']);

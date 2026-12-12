@@ -5,6 +5,24 @@ import { createEnv, hasDbContext } from '../efcore';
 import type { CodeType } from '../model';
 import type { TypeIndex } from '../resolve';
 
+export interface Candidate {
+  readonly type: CodeType;
+  readonly project: string;
+  readonly domain: boolean;
+}
+
+/**
+ * Ved flere typer med samme navn (fx `Address` både i domænet og i en klientapp) beholdes dem i
+ * domænet, ellers dem i et projekt med en DbContext.
+ */
+export function preferred(candidates: readonly Candidate[]): CodeType[] {
+  const contexts = new Set(candidates.filter((c) => hasDbContext([c.type])).map((c) => c.project));
+  const rank = (c: Candidate) => (c.domain ? 2 : contexts.has(c.project) ? 1 : 0);
+  const best = new Map<string, number>();
+  for (const c of candidates) best.set(c.type.name, Math.max(best.get(c.type.name) ?? 0, rank(c)));
+  return candidates.filter((c) => rank(c) === best.get(c.type.name)).map((c) => c.type);
+}
+
 /** Typerne i EF Core-modellen (entiteter, owned og komplekse typer, koblingsklasser og deres enums). */
 export function efTypes(types: readonly CodeType[]): Set<CodeType> | null {
   const csharp = types.filter((t) => t.language === 'csharp');
