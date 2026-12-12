@@ -1,0 +1,239 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 4,
+  "id": "example-er-code-shop",
+  "diagramType": "er",
+  "metadata": {
+    "title": "Web shop from C# code",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "er.entity",
+      "text": "Customers",
+      "data": {
+        "x": -256,
+        "y": 0,
+        "attributes": [
+          {
+            "name": "Id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "Name",
+            "type": "nvarchar(100)",
+            "nullable": false
+          },
+          {
+            "name": "Email",
+            "type": "nvarchar(256)",
+            "unique": true,
+            "nullable": false
+          },
+          {
+            "name": "Phone",
+            "type": "nvarchar(max)"
+          }
+        ],
+        "code": {
+          "key": "customers",
+          "members": [
+            "id",
+            "name",
+            "email",
+            "phone"
+          ],
+          "indexes": [],
+          "source": "snapshot"
+        },
+        "example": "er:code-shop"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "er.entity",
+      "text": "Orders",
+      "data": {
+        "x": -184,
+        "y": 224,
+        "attributes": [
+          {
+            "name": "Id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "CustomerId",
+            "type": "int",
+            "fk": true,
+            "nullable": false,
+            "relation": "e1",
+            "references": "Id"
+          },
+          {
+            "name": "OrderedAt",
+            "type": "datetime2",
+            "nullable": false
+          },
+          {
+            "name": "Status",
+            "type": "int",
+            "nullable": false
+          }
+        ],
+        "code": {
+          "key": "orders",
+          "members": [
+            "id",
+            "customerid",
+            "orderedat",
+            "status"
+          ],
+          "indexes": [],
+          "source": "snapshot"
+        },
+        "example": "er:code-shop"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "er.entity",
+      "text": "OrderLines",
+      "data": {
+        "x": -80,
+        "y": 456,
+        "attributes": [
+          {
+            "name": "Id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "OrderId",
+            "type": "int",
+            "fk": true,
+            "nullable": false,
+            "relation": "e2",
+            "references": "Id"
+          },
+          {
+            "name": "ProductId",
+            "type": "int",
+            "fk": true,
+            "nullable": false,
+            "relation": "e3",
+            "references": "Id"
+          },
+          {
+            "name": "Quantity",
+            "type": "int",
+            "nullable": false
+          }
+        ],
+        "code": {
+          "key": "orderlines",
+          "members": [
+            "id",
+            "orderid",
+            "productid",
+            "quantity"
+          ],
+          "indexes": [],
+          "source": "snapshot"
+        },
+        "example": "er:code-shop"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "er.entity",
+      "text": "Products",
+      "data": {
+        "x": 64,
+        "y": 0,
+        "attributes": [
+          {
+            "name": "Id",
+            "type": "int",
+            "pk": true
+          },
+          {
+            "name": "Name",
+            "type": "nvarchar(200)",
+            "nullable": false
+          },
+          {
+            "name": "Price",
+            "type": "int",
+            "nullable": false
+          },
+          {
+            "name": "Stock",
+            "type": "int",
+            "nullable": false
+          }
+        ],
+        "code": {
+          "key": "products",
+          "members": [
+            "id",
+            "name",
+            "price",
+            "stock"
+          ],
+          "indexes": [],
+          "source": "snapshot"
+        },
+        "example": "er:code-shop"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "er.non-identifying",
+      "source": "n2",
+      "target": "n1",
+      "data": {
+        "sourceCardinality": "zero-or-more",
+        "targetCardinality": "one",
+        "onDelete": "Cascade",
+        "code": {
+          "label": ""
+        }
+      }
+    },
+    {
+      "id": "e2",
+      "type": "er.non-identifying",
+      "source": "n3",
+      "target": "n2",
+      "data": {
+        "sourceCardinality": "zero-or-more",
+        "targetCardinality": "one",
+        "onDelete": "Cascade",
+        "code": {
+          "label": ""
+        }
+      }
+    },
+    {
+      "id": "e3",
+      "type": "er.non-identifying",
+      "source": "n3",
+      "target": "n4",
+      "data": {
+        "sourceCardinality": "zero-or-more",
+        "targetCardinality": "one",
+        "onDelete": "Cascade",
+        "code": {
+          "label": ""
+        }
+      }
+    }
+  ],
+  "styles": {}
+}

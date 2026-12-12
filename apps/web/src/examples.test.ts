@@ -17,6 +17,7 @@ import { classExamples, createUmlClassType } from '@schemawerk/diagram-uml-class
 import { createUmlSequenceType, sequenceExamples } from '@schemawerk/diagram-uml-sequence';
 import { createUmlStateType, stateExamples } from '@schemawerk/diagram-uml-state';
 import { createUmlUseCaseType, useCaseExamples } from '@schemawerk/diagram-uml-usecase';
+import { codeExamples } from './code-shop';
 
 /**
  * Alle indbyggede eksempler på begge sprog: de indlæses, validerer, lægges
@@ -41,6 +42,7 @@ const examples = createExampleRegistry([
   ...stateExamples,
   ...activityExamples,
   ...sequenceExamples,
+  ...codeExamples,
   ...erExamples,
 ]);
 

@@ -27,6 +27,7 @@ import {
 } from '@schemawerk/editor';
 import { createAutosaver, indexedDbBackend, loadAutosave, type Restored } from './autosave';
 import { t } from './messages';
+import { codeExamples } from './code-shop';
 import { createWebPlatform } from './web-platform';
 import { createWebPrinting } from './web-printing';
 
@@ -67,6 +68,7 @@ const examples = createExampleRegistry([
   ...stateExamples,
   ...activityExamples,
   ...sequenceExamples,
+  ...codeExamples,
   ...erExamples,
 ]);
 

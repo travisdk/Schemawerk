@@ -10,5 +10,6 @@ apps/desktop/src-tauri/gen
 apps/desktop/src-tauri/icons
 # Genererede eksempler (.swerk-indhold); opdateres med vitest -u, se src/examples/examples.test.ts.
 packages/*/src/examples/*.json
+apps/web/src/code-shop/shop.json
 # Kildekode som testdata til kodeimporten.
 packages/code/fixtures
