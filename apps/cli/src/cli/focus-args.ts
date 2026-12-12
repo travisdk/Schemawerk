@@ -15,7 +15,7 @@ export const FOCUS_FLAGS = {
 
 export const FOCUS_USAGE =
   '  class diagrams: --focus domain (default)|ef|projects|all; --project <name> (projects);\n' +
-  '  --role <group> brings a left-out group back (test, handler, message, dto, controller ...);\n' +
+  '  --role <group> brings a left-out group back (repository, domain-service, handler, dto ...);\n' +
   '  --include/--exclude <Project/Namespace>; --around <Type> [--depth <steps>];\n' +
   '  --fold-inherited shows inherited members in the derived classes instead of base classes\n';
 

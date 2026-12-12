@@ -482,7 +482,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
         await focus(0);
         await press('input[aria-label="Shop.Domain/Entities"]');
       },
-      (names) => names.join() === 'CustomerId,Entity<TId>,IOrderRepository,Money,PriceCalculator',
+      (names) => names.join() === 'CustomerId,Entity<TId>,Money',
     );
   });
 

@@ -43,6 +43,8 @@ export type CodeRole =
   | 'dto'
   | 'mapping'
   | 'infrastructure'
+  | 'repository'
+  | 'domain-service'
   | 'config'
   | 'generated'
   | 'other';

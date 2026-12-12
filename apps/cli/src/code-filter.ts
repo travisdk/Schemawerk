@@ -19,6 +19,8 @@ export const ROLES: readonly CodeRole[] = [
   'dto',
   'mapping',
   'infrastructure',
+  'repository',
+  'domain-service',
   'config',
   'generated',
   'other',

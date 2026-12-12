@@ -39,7 +39,12 @@ const BASE_RULES: readonly (readonly [CodeRole, RegExp])[] = [
     'infrastructure',
     /^(IEntityTypeConfiguration|BackgroundService|IHostedService|IDesignTimeDbContextFactory)$/,
   ],
+  // Sidst: en DbContext der implementerer IUnitOfWork, er stadig en DbContext.
+  ['repository', /^(I\w*Repository|IUnitOfWork)$/],
 ];
+
+/** Et interface der selv er et repository (basetyper og implementeringer fanges af reglerne ovenfor). */
+const REPOSITORY_INTERFACE = /^(I\w*Repository|IUnitOfWork)$/;
 
 /** Navneregler der er sikre overalt, også i domænet. */
 const NAME_RULES: readonly (readonly [CodeRole, RegExp])[] = [
@@ -89,15 +94,24 @@ const isExtensionClass = (type: CodeType) => {
   return methods.length > 0 && methods.every((m) => m.isStatic && m.params[0]?.isThis);
 };
 
-const implementsRepository = (type: CodeType, bases: readonly string[]) =>
-  type.kind === 'class' && bases.some((b) => /^I\w*Repository$/.test(b));
+/**
+ * Domænetjenester: klasser der hedder `…Service`, interfaces der hedder `I…Service`, og klasser og
+ * interfaces i en `Services`-mappe. Kaldes kun for typer i domænet uden anden rolle og uden for
+ * EF Core-modellen (en entitet må gerne hedde `CleaningService`).
+ */
+export function isDomainService(type: CodeType, path: readonly string[]): boolean {
+  if (type.language !== 'csharp' || (type.kind !== 'class' && type.kind !== 'interface'))
+    return false;
+  const named = type.kind === 'class' ? /\wService$/ : /^I\w+Service$/;
+  return named.test(type.name) || path.slice(1).some((s) => /^(Domain)?Services$/i.test(s));
+}
 
 function csharpRole(type: CodeType, context: RoleContext): CodeRole | null {
   if (context.testProject) return 'test';
   const bases = allBases(type, context.index);
   const byBase = BASE_RULES.find(([, pattern]) => bases.some((b) => pattern.test(b)));
   if (byBase) return byBase[0];
-  if (implementsRepository(type, bases)) return 'infrastructure';
+  if (type.kind === 'interface' && REPOSITORY_INTERFACE.test(type.name)) return 'repository';
   if (/(^|\/)Migrations\//i.test(type.file)) return 'migration';
   if (/\.(g|generated|designer)\.cs$/i.test(type.file)) return 'generated';
   if (context.generated) return 'generated';

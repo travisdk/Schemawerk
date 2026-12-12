@@ -50,6 +50,23 @@ function referencedNames(type: CodeType): string[] {
     .flatMap((m) => m.type.match(/[A-Za-z_]\w*/g) ?? []);
 }
 
+/** Enums som typerne bruger, også i metoders returtyper og parametre. */
+export function usedEnums(
+  types: ReadonlySet<CodeType>,
+  index: TypeIndex,
+  allowed: (type: CodeType) => boolean,
+): CodeType[] {
+  return [...types].flatMap((type) =>
+    type.members
+      .flatMap((m) => [m.type, ...m.params.map((p) => p.type)])
+      .flatMap((text) => text.match(/[A-Za-z_]\w*/g) ?? [])
+      .flatMap((name) => {
+        const target = index.find(name, type);
+        return target?.kind === 'enum' && allowed(target) ? [target] : [];
+      }),
+  );
+}
+
 /** Kernen og alt den henviser til gennem egenskaber og basetyper, så længe `allowed` siger ja. */
 export function withReferences(
   core: ReadonlySet<CodeType>,

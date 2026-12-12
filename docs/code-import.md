@@ -6,20 +6,22 @@ ligger i `packages/code/src/focus/`. ER-diagrammer af EF Core er beskrevet i [ef
 
 ## Fokus
 
-| Fokus                                 | Tager med                                                                                                                                                  |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Domænemodel (`domain`, standard)      | Med DbContext: EF Core-typerne og alt de henviser til gennem egenskaber og basetyper, samt domænets enums, interfaces og domænetjenester. Ellers: domænet. |
-| Kun EF Core-entiteter (`ef`)          | Typerne i DbContext-modellen: entiteter, owned og komplekse typer, koblingsklasser, deres enums og egne baseklasser. Kræver en DbContext.                  |
-| Ét eller flere projekter (`projects`) | Typerne i de valgte projekter, uden de udeladte grupper.                                                                                                   |
-| Alt (`all`)                           | Alle typer.                                                                                                                                                |
+| Fokus                                 | Tager med                                                                                                                                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domænemodel (`domain`, standard)      | Med DbContext: EF Core-typerne, det de henviser til gennem egenskaber og basetyper (også de interfaces de implementerer), og de enums de bruger. Ellers: domæneområdet. Uden de udeladte grupper. |
+| Kun EF Core-entiteter (`ef`)          | Typerne i DbContext-modellen: entiteter, owned og komplekse typer, koblingsklasser, deres enums og egne baseklasser. Kræver en DbContext.                                                         |
+| Ét eller flere projekter (`projects`) | Typerne i de valgte projekter, uden de udeladte grupper.                                                                                                                                          |
+| Alt (`all`)                           | Alle typer.                                                                                                                                                                                       |
 
 **Domænet** er projekter med `Domain` eller `Core` som led i navnet (`Shop.Domain`). Findes ingen, er det typer i
 mapper eller navnerum der hedder `Domain`, `Core` eller `Entities`. Findes heller ikke det (og ingen DbContext),
 tages alt med, som ikke er en udeladt gruppe, og importen siger det i en advarsel.
 
-**Domænetjenester** hører til domænemodellen: klasser i domænet der hedder `…Service` eller ligger i en mappe
-eller et navnerum `Services` eller `DomainServices`. De indeholder forretningsregler der går på tværs af
-aggregater. Resten af domæneprojektet (fx `Result` og `Error`) er stadig udeladt og kan tilvælges.
+**Modellen, når der er en DbContext:** udgangspunktet er typerne i EF Core-modellen. Derfra følges typerne i felter,
+egenskaber, basetyper og implementerede interfaces, så længe de ikke tilhører en udeladt gruppe. Desuden kommer de
+enums i domæneområdet med, som en valgt types metoder returnerer eller tager som parameter. Et interface eller en enum
+tages altså **kun** med, når modellen bruger den; at ligge i domæneprojektet er ikke nok. Resten af domæneområdet (fx
+`Result`, `Error` og ubrugte interfaces) er udeladt under `other` og kan tilvælges.
 
 **Projekter** findes ud fra `.csproj`, løsningsfiler (`.sln`, `.slnx`) og `package.json`. Uden projektfil er den
 øverste mappe projektet. Vælg løsningens mappe, så alle projekter kan ses.
@@ -56,26 +58,29 @@ Ved `domain` og `projects` udelades disse. Hver gruppe kan tilvælges igen, og d
 står samlet i `focus/roles.ts`; en ny regel er en linje i en af tabellerne. **Arv og interfaces prøves før navne**,
 og arven følges gennem egne typer (`ICommand : IRequest` gør også dem der implementerer `ICommand`, til commands).
 
-| Gruppe (`--role`) | Arver eller implementerer                                                                                                                                   | Ellers efter navn eller placering                                                               |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `test`            |                                                                                                                                                             | Testprojekt: navnet ender på `Test(s)`, eller `.csproj` henviser til xunit, NUnit, MSTest m.fl. |
-| `dbcontext`       | `…DbContext`                                                                                                                                                | `…DbContext`                                                                                    |
-| `migration`       | `Migration`, `ModelSnapshot`                                                                                                                                | Mappen `Migrations`                                                                             |
-| `validator`       | `AbstractValidator`, `IValidator`                                                                                                                           | `…Validator`                                                                                    |
-| `handler`         | `IRequestHandler`, `INotificationHandler`, `IStreamRequestHandler`, `IPipelineBehavior`, `ICommandHandler`, `IQueryHandler`, `IConsumer`, `IHandleMessages` | `…Handler`, `…Behavior` \*                                                                      |
-| `message`         | `IRequest`, `IStreamRequest`, `IBaseRequest`, `ICommand`, `IQuery`                                                                                          | `…Command`, `…Query` \*                                                                         |
-| `controller`      | `Controller`, `ControllerBase`, `ApiController`, `IEndpoint`, `ICarterModule`, `CarterModule`, `Endpoint`, `Hub`                                            | `…Controller`; `…Endpoint(s)` \*                                                                |
-| `dto`             |                                                                                                                                                             | `…Dto`, `…ViewModel`, `…Vm`, `…Request`, `…Response`, mapperne `DTOs` og `ViewModels` \*        |
-| `mapping`         | `Profile`, `IRegister`, `IMapFrom`                                                                                                                          | `…MappingProfile`, `…MapperConfig`                                                              |
-| `infrastructure`  | `IEntityTypeConfiguration`, `BackgroundService`, `IHostedService`, `IDesignTimeDbContextFactory`; en klasse der implementerer `I…Repository`                | Projekter som `Infrastructure`, `Persistence`, `Presentation`, `WebAPI`, `Api`, `Web`, `UI` \*  |
-| `entry`           |                                                                                                                                                             | `Program`, `Startup`, `DependencyInjection`, `AssemblyReference`                                |
-| `extension`       |                                                                                                                                                             | `…Extensions`, eller en klasse med kun udvidelsesmetoder                                        |
-| `generated`       |                                                                                                                                                             | `.g.cs`, `.Designer.cs`, `.generated.cs`, eller `<auto-generated>`/`@generated` i filens hoved  |
-| `other`           |                                                                                                                                                             | Ved `domain`: typer uden særlig rolle, der ikke hører til domænet (fx domænetjenester)          |
+| Gruppe (`--role`) | Arver eller implementerer                                                                                                                                   | Ellers efter navn eller placering                                                                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `test`            |                                                                                                                                                             | Testprojekt: navnet ender på `Test(s)`, eller `.csproj` henviser til xunit, NUnit, MSTest m.fl.                                                                                       |
+| `dbcontext`       | `…DbContext`                                                                                                                                                | `…DbContext`                                                                                                                                                                          |
+| `migration`       | `Migration`, `ModelSnapshot`                                                                                                                                | Mappen `Migrations`                                                                                                                                                                   |
+| `validator`       | `AbstractValidator`, `IValidator`                                                                                                                           | `…Validator`                                                                                                                                                                          |
+| `handler`         | `IRequestHandler`, `INotificationHandler`, `IStreamRequestHandler`, `IPipelineBehavior`, `ICommandHandler`, `IQueryHandler`, `IConsumer`, `IHandleMessages` | `…Handler`, `…Behavior` \*                                                                                                                                                            |
+| `message`         | `IRequest`, `IStreamRequest`, `IBaseRequest`, `ICommand`, `IQuery`                                                                                          | `…Command`, `…Query` \*                                                                                                                                                               |
+| `controller`      | `Controller`, `ControllerBase`, `ApiController`, `IEndpoint`, `ICarterModule`, `CarterModule`, `Endpoint`, `Hub`                                            | `…Controller`; `…Endpoint(s)` \*                                                                                                                                                      |
+| `dto`             |                                                                                                                                                             | `…Dto`, `…ViewModel`, `…Vm`, `…Request`, `…Response`, mapperne `DTOs` og `ViewModels` \*                                                                                              |
+| `mapping`         | `Profile`, `IRegister`, `IMapFrom`                                                                                                                          | `…MappingProfile`, `…MapperConfig`                                                                                                                                                    |
+| `infrastructure`  | `IEntityTypeConfiguration`, `BackgroundService`, `IHostedService`, `IDesignTimeDbContextFactory`                                                            | Projekter som `Infrastructure`, `Persistence`, `Presentation`, `WebAPI`, `Api`, `Web`, `UI` \*                                                                                        |
+| `repository`      | `IUnitOfWork`, `I…Repository` (også generiske som `IRepository<T>` og `IReadRepository<T>`): klasser der implementerer dem, og interfaces der arver fra dem | Et interface der selv hedder `IUnitOfWork` eller `I…Repository`                                                                                                                       |
+| `domain-service`  |                                                                                                                                                             | Kun i domæneområdet og uden for EF Core-modellen: klasser `…Service`, interfaces `I…Service`, og klasser og interfaces i en mappe eller et navnerum `Services` eller `DomainServices` |
+| `entry`           |                                                                                                                                                             | `Program`, `Startup`, `DependencyInjection`, `AssemblyReference`                                                                                                                      |
+| `extension`       |                                                                                                                                                             | `…Extensions`, eller en klasse med kun udvidelsesmetoder                                                                                                                              |
+| `generated`       |                                                                                                                                                             | `.g.cs`, `.Designer.cs`, `.generated.cs`, eller `<auto-generated>`/`@generated` i filens hoved                                                                                        |
+| `other`           |                                                                                                                                                             | Ved `domain`: typer uden særlig rolle, som ikke hører til modellen (fx `Result`, `Error` og ubrugte interfaces)                                                                       |
 
 \* Kun **uden for domænet**: en entitet eller et domænebegreb som `LoanRequest` i domænemappen bliver stående.
 Infrastrukturprojekter genkendes kun på navnet, når løsningen har mere end ét projekt. EF Cores egne typer er
-altid med i domænemodellen, uanset navn. Ved flere typer med samme navn vinder domænets, derefter den i
+altid med i domænemodellen, uanset navn (en entitet må gerne hedde `CleaningService`). En DbContext der
+implementerer `IUnitOfWork`, hører til `dbcontext`. Ved flere typer med samme navn vinder domænets, derefter den i
 DbContext’ens projekt.
 
 ## Træet og relationsled
@@ -107,7 +112,9 @@ diagrammet ejer, står i [sync-plan.md](sync-plan.md).
   diagrammet, og dialogen lader dig vælge mapper.
 - **Klassediagrammer:** diagrammet husker sprog, private medlemmer, indfoldning, fokus og filtre fra importen og
   bruger dem igen, uanset hvad der senere er valgt for mappen. Uden mærker (ældre diagrammer) bruges
-  domænemodellen.
+  domænemodellen. Et diagram, der er importeret før grupperne `repository` og `domain-service` fandtes, får
+  derfor foreslået repositories og domænetjenester fjernet ved næste opdatering; ændringslisten viser dem, før noget
+  anvendes, og grupperne kan vælges til ved en ny import.
 
 ## Kommandolinje og MCP
 

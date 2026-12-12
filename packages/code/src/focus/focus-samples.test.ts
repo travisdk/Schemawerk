@@ -45,8 +45,9 @@ describe.skipIf(!hasSample(GIG_ROOT))('GigBooking: domænemodel', () => {
     );
   });
 
-  it('har ingen commands, handlers, DTO’er, controllere eller tests med', () => {
+  it('har ingen commands, handlers, DTO’er, controllere, repositories, tjenester eller tests med', () => {
     expect(names(outline).filter((n) => APPLICATION.test(n))).toEqual([]);
+    expect(names(outline).filter((n) => /Repository|UnitOfWork|Service/.test(n))).toEqual([]);
     expect(new Set(selected(outline).map((t) => t.path[0]))).toEqual(
       new Set(['GigBooking.Domain']),
     );
@@ -107,8 +108,10 @@ describe.skipIf(!hasSample(ESHOP_ROOT))('eShop: domænemodel', () => {
     );
   });
 
-  it('domænemodellen har samme typer som før de stærkt typede id’er og domænetjenesterne', () => {
-    expect(selected(outline)).toHaveLength(23);
+  it('domænemodellen har ingen repositories eller unit of work med', () => {
+    expect(names(outline).filter((n) => /Repository$|UnitOfWork$/.test(n))).toEqual([]);
+    // Før repository-gruppen var der 23: IRepository, IUnitOfWork og to I…Repository var med.
+    expect(selected(outline)).toHaveLength(19);
   });
 
   it('har ingen commands, handlers, DTO’er eller controllere med', () => {

@@ -60,6 +60,18 @@ describe('kommandolinjen: fokus og filtre', () => {
     expect((await importCqrs('--focus', 'all')).names).toContain('OrderTests');
   });
 
+  it('repositories og domænetjenester udelades, tælles og kan tilvælges', async () => {
+    const plain = await importCqrs();
+    expect(plain.names).not.toContain('IOrderRepository');
+    expect(plain.names).not.toContain('PriceCalculator');
+    expect(plain.err).toMatch(/2 repository/);
+    expect(plain.err).toMatch(/1 domain-service/);
+    const added = await importCqrs('--role', 'repository', '--role', 'domain-service');
+    expect(added.names).toEqual(
+      expect.arrayContaining(['IOrderRepository', 'OrderStore', 'PriceCalculator']),
+    );
+  });
+
   it('ukendte værdier giver en forklaring', async () => {
     expect((await importCqrs('--focus', 'nope')).err).toContain('domain, ef, projects, all');
     expect((await importCqrs('--role', 'nope')).err).toContain('Unknown role');
@@ -81,5 +93,12 @@ describe('MCP: import_code', () => {
     expect((await callToolAsync(tool, { source: cqrs, path })).text).toContain('already exists');
     await callToolAsync(tool, { source: cqrs, path, overwrite: true, roles: ['dto'] });
     expect(namesIn(path)).toContain('OrderDto');
+  });
+
+  it('kan tilvælge repositories', async () => {
+    const path = join(tempDir(), 'c.swerk');
+    const result = await callToolAsync(tool, { source: cqrs, path, roles: ['repository'] });
+    expect(result.isError, result.text).toBe(false);
+    expect(namesIn(path)).toContain('IOrderRepository');
   });
 });
