@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Pakker (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Tauris systempakker
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev \
+            libssl-dev libayatana-appindicator3-dev librsvg2-dev rpm
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm release
+      # Kontrolsummerne laves samlet i næste job.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: part-${{ runner.os }}
+          path: |
+            dist/release/*
+            !dist/release/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 1
+
+  collect:
+    name: Saml pakkerne
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: part-*
+          path: dist/release
+          merge-multiple: true
+      - name: SHA256SUMS
+        run: |
+          node -e "import('./scripts/checksums.mjs').then((m) => m.writeSums('dist/release'))"
+          cat dist/release/SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: schemawerk-packages
+          path: dist/release/*
+          if-no-files-found: error
+          retention-days: 30

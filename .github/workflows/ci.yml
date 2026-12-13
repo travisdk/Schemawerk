@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      # pnpm-versionen står i package.json (packageManager).
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        if: runner.os == 'Linux'
+        run: pnpm typecheck
+      - name: Lint
+        if: runner.os == 'Linux'
+        run: pnpm lint
+      - name: Formatering, filstørrelser, copyright og licenser
+        if: runner.os == 'Linux'
+        run: |
+          pnpm format:check
+          pnpm size:check
+          pnpm headers:check
+          pnpm licenses:check
+
+      - name: Eksempelprojekter til integrationstests
+        run: pnpm fetch:samples
+      - name: Unit-tests
+        run: pnpm test:unit
+      - name: Ydelsestests
+        run: pnpm test:perf
+
+      - name: Værktøj til de visuelle PDF-tests
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Browsere
+        run: pnpm --filter @schemawerk/web exec playwright install --with-deps chromium webkit
+      - name: E2e-tests
+        if: runner.os == 'Linux'
+        run: pnpm test:e2e
+      # Referencebillederne findes kun for Linux; på Windows køres testene uden billedsammenligning.
+      - name: E2e-tests uden billedsammenligning
+        if: runner.os == 'Windows'
+        run: pnpm test:e2e --ignore-snapshots

@@ -2,10 +2,11 @@
 // Bundler kommandolinjen til én fil (dist/schemawerk.mjs), så den kan køres med almindelig Node.
 import { chmodSync, copyFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
-const outfile = new URL('./dist/schemawerk.mjs', import.meta.url).pathname;
+const outfile = fileURLToPath(new URL('./dist/schemawerk.mjs', import.meta.url));
 /**
  * unicode-properties (PDF-skrifterne) læser i Node en datafil fra disken, som ikke følger med
  * bundtet; pakkens browserudgave har de samme data bygget ind.
@@ -22,7 +23,7 @@ function inlineUnicodeData() {
 }
 
 await build({
-  entryPoints: [new URL('./src/main.ts', import.meta.url).pathname],
+  entryPoints: [fileURLToPath(new URL('./src/main.ts', import.meta.url))],
   outfile,
   bundle: true,
   platform: 'node',
@@ -48,7 +49,7 @@ const sources = [
     'tree-sitter-typescript.wasm',
   ),
 ];
-for (const source of sources) copyFileSync(source, join(wasmDir, source.split('/').pop() ?? ''));
+for (const source of sources) copyFileSync(source, join(wasmDir, basename(source)));
 
 // Skrifterne og webp-afkoderen til PDF-eksport (samme liste som i @schemawerk/pdf).
 const { ASSETS } = await import('../../packages/pdf/src/assets.ts');
