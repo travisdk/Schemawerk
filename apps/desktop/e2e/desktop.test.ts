@@ -450,15 +450,16 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       );
     }
 
-    // Domænemodel (forvalgt).
+    // Radioknapperne: datamodellen, og under «Flere valg» domænemodel, projekter og alt.
+    // Datamodel (EF Core), forvalgt.
     await importing(
       async () => undefined,
-      (names) => names.includes('Order') && !names.includes('PlaceOrderHandler'),
+      (names) => names.join() === 'Customer,Entity<TId>,Money,Order,OrderLine,OrderStatus',
     );
-    // Datamodel (EF Core).
+    // Domænemodel.
     await importing(
       () => focus(1),
-      (names) => names.join() === 'Customer,Entity<TId>,Money,Order,OrderLine,OrderStatus',
+      (names) => names.includes('CustomerId') && !names.includes('PlaceOrderHandler'),
     );
     // Projekter: kun Shop.Application tilbage.
     await importing(
@@ -479,7 +480,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     // Et navnerum fravalgt i træet.
     await importing(
       async () => {
-        await focus(0);
+        await focus(1);
         await press('input[aria-label="Shop.Domain/Entities"]');
       },
       (names) => names.join() === 'CustomerId,Entity<TId>,Money',
