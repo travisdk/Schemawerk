@@ -125,6 +125,7 @@ export const en = {
   // Om-dialogen
   'about.title': 'About Schemawerk',
   'about.version': 'Version {version}',
+  'about.wip': 'Schemawerk is work in progress. More features are being added over time.',
   'about.proprietary':
     'Schemawerk is proprietary software. Third-party components are covered by their own licenses.',
   'about.licenses': 'Third-party licenses',

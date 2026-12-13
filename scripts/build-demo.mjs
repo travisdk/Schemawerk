@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 //
-// pnpm build:demo: webdemoen til https://schemawerk.henrikjuhl.dk/app, skrevet til dist/demo.
-// Indholdet af mappen kopieres til websitets /app.
+// pnpm build:demo: webdemoen, der kan ligge under /app/ på et website, skrevet til dist/demo.
 
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';

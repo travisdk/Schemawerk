@@ -95,7 +95,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     const text = () =>
       session.execute<string>("return document.querySelector('[role=dialog]')?.textContent ?? ''");
     assert.match(await text(), /Copyright \(c\) 2026 Henrik Juhl\. All rights reserved\./);
-    assert.match(await text(), /Version \d+\.\d+\.\d+/);
+    assert.match(await text(), /Version \d+\.\d+/);
     await session.click(await session.find('[role=dialog] button', 'Third-party licenses'));
     const licenses = await waitFor('tredjepartslicenser', async () => {
       const t = await session.execute<string>(

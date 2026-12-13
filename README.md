@@ -8,8 +8,7 @@
 Schemawerk is a diagram editor for mind maps, UML and database diagrams that runs in the browser and as a desktop app,
 and can turn C# and TypeScript code into diagrams and back again.
 
-- Project page: <https://schemawerk.henrikjuhl.dk>
-- Web demo: <https://schemawerk.henrikjuhl.dk/app>
+> **Schemawerk 1.0 is work in progress.** More features are being added over time.
 
 ![C# code with an EF Core model imported as an ER diagram, a column added, and EF Core code exported again](docs/images/readme-efcore.gif)
 
@@ -21,8 +20,7 @@ that it can be read. No license is granted to use, copy, modify or distribute it
 GitHub's Terms of Service let other GitHub users view a public repository and fork it on GitHub. Those rights apply to
 GitHub's own functions and grant nothing more.
 
-To ask for permission, contact me through the [project page](https://schemawerk.henrikjuhl.dk) or my
-[GitHub profile](https://github.com/travisdk).
+To ask for permission, contact me through my [GitHub profile](https://github.com/travisdk).
 
 ## Diagrams
 
@@ -125,7 +123,7 @@ graph TD
 | Desktop end-to-end (tauri-driver, Xvfb) | 31                                   |
 | Performance regression (Vitest)         | 7                                    |
 
-Numbers as of version 1.0.0. A few tests are skipped when a tool or a sample project is not installed.
+Numbers as of version 1.0. A few tests are skipped when a tool or a sample project is not installed.
 
 `pnpm verify` runs type checking, lint, a size ratchet for long files and functions, formatting, copyright headers,
 third-party license checks, unit and performance tests, web end-to-end tests, a desktop build, a check that no build
@@ -173,15 +171,13 @@ pnpm verify         # everything
 | `schemawerk-cli-1.0.0.tar.gz`   | Command line; needs Node.js 20 or newer           |
 
 The packages use the system's GTK and WebKitGTK. They have been installed and started in clean Ubuntu 24.04 and Fedora
-containers. There are no tested builds for Windows or macOS. Finished packages are offered through the
-[project page](https://schemawerk.henrikjuhl.dk).
+containers. There are no tested builds for Windows or macOS.
 
 ## The web demo
 
-`pnpm build:demo` builds the web app for the path `/app/` into `dist/demo`. The website repository
-(`henrikjuhl-sites`) copies the contents of that folder to `/app` when it is deployed. All asset paths start with
-`/app/`; the server should redirect `/app` to `/app/`. The demo shows a line saying that it is a demo and where the
-desktop app is.
+`pnpm build:demo` builds the web app for the path `/app/` into `dist/demo`. All asset paths start with `/app/`; a server
+hosting it should redirect `/app` to `/app/`. The demo shows a line saying that it is a demo, and that Schemawerk is
+work in progress.
 
 ## Third-party material
 

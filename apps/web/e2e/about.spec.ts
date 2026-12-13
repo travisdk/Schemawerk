@@ -12,7 +12,7 @@ test('Om-dialogen fra værktøjslinjen viser version, copyright og tredjepartsli
   const dialog = page.getByRole('dialog', { name: 'About Schemawerk' });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText(COPYRIGHT);
-  await expect(dialog).toContainText(/Version \d+\.\d+\.\d+/);
+  await expect(dialog).toContainText(/Version \d+\.\d+/);
 
   await dialog.getByRole('button', { name: 'Third-party licenses' }).click();
   const licenses = dialog.getByLabel('Third-party licenses');

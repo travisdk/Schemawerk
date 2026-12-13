@@ -43,14 +43,14 @@ async function open(page: Page) {
 const home = (page: Page) => page.getByRole('button', { name: 'Start page' }).click();
 const nodes = (page: Page) => page.locator('[data-testid="diagram-node"]');
 
-test('demoen siger, at den er en demo, og hvor desktop-appen hentes', async ({ page }) => {
+test('demoen siger, at den er en demo og under udvikling, uden links til sider der ikke findes', async ({
+  page,
+}) => {
   await open(page);
   const notice = page.getByRole('contentinfo');
   await expect(notice).toContainText('Demo: documents are only saved in this browser.');
-  await expect(notice.getByRole('link', { name: 'Get the desktop app' })).toHaveAttribute(
-    'href',
-    'https://schemawerk.henrikjuhl.dk',
-  );
+  await expect(notice).toContainText('Schemawerk 1.0 is work in progress');
+  await expect(notice.getByRole('link')).toHaveCount(0);
 });
 
 test('alle diagramtyper, kodeimport, PDF og licenser uden et eneste kald udad', async ({
@@ -99,7 +99,8 @@ test('alle diagramtyper, kodeimport, PDF og licenser uden et eneste kald udad', 
 
   await page.getByRole('button', { name: 'About Schemawerk' }).click();
   const about = page.getByRole('dialog', { name: 'About Schemawerk' });
-  await expect(about).toContainText('Version 1.0.0');
+  await expect(about).toContainText(/Version 1\.0(?!\.)/);
+  await expect(about).toContainText('work in progress');
   await about.getByRole('button', { name: 'Third-party licenses' }).click();
   await expect(about.getByLabel('Third-party licenses')).toContainText('react-dom');
 

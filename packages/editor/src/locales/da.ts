@@ -114,6 +114,7 @@ export const da: Translation<typeof en> = {
   'welcome.about': 'Om Schemawerk',
   'about.title': 'Om Schemawerk',
   'about.version': 'Version {version}',
+  'about.wip': 'Schemawerk er under udvikling. Der kommer løbende flere funktioner.',
   'about.proprietary':
     'Schemawerk er proprietær software. Tredjepartskomponenter er omfattet af deres egne licenser.',
   'about.licenses': 'Tredjepartslicenser',

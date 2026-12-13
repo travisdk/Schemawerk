@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ReactNode } from 'react';
-import { usePreferences } from '@schemawerk/editor';
+import { displayVersion, usePreferences } from '@schemawerk/editor';
 import { t } from './messages';
 import './demo.css';
 
-export const DOWNLOAD_URL = 'https://schemawerk.henrikjuhl.dk';
+/** Siden med desktop-appen. Den findes ikke endnu, så linket vises ikke (docs/publishing.md). */
+export const DOWNLOAD_URL: string | null = null;
 
 /** Webdemoen: editoren med en diskret linje nederst om, hvad demoen er. */
 export function DemoFrame({ children }: { readonly children: ReactNode }) {
@@ -14,10 +15,15 @@ export function DemoFrame({ children }: { readonly children: ReactNode }) {
     <div className="demo-frame">
       <div className="demo-frame-app">{children}</div>
       <footer className="demo-notice">
-        <span>{t('demo.notice')}</span>{' '}
-        <a href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">
-          {t('demo.download')}
-        </a>
+        <span>{t('demo.notice', { version: displayVersion(__APP_VERSION__) })}</span>
+        {DOWNLOAD_URL && (
+          <>
+            {' '}
+            <a href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">
+              {t('demo.download')}
+            </a>
+          </>
+        )}
       </footer>
     </div>
   );

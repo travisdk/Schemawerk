@@ -597,7 +597,7 @@
     "key": "max-lines-per-function packages/editor/src/AboutDialog.tsx AboutDialog #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/AboutDialog.tsx",
-    "size": 71
+    "size": 61
   },
   {
     "key": "max-lines-per-function packages/editor/src/BinaryImportDialog.tsx BinaryImportDialog #1",

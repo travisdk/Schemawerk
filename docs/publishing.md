@@ -7,11 +7,10 @@ hånden; intet i projektet gør det.
 
 - [x] **LICENSE** beskriver softwaren som «proprietary». Ordet «confidential» er slettet (besluttet 2026-12-13), da det
       ikke passer til kode, alle kan læse.
-- [ ] **Kontakt.** README henviser til projektsiden og GitHub-profilen. Kontrollér, at der faktisk kan kontaktes én af
-      stederne.
-- [ ] **Adresserne.** `https://schemawerk.henrikjuhl.dk` og `/app` skal svare. 2026-12-13 fandtes domænet ikke i DNS.
-- [ ] **Desktop-pakkerne** skal ligge det sted, README og demoen henviser til (`pnpm release`, filerne i
-      `dist/release` med `SHA256SUMS`).
+- [x] **Kontakt** går via GitHub-profilen <https://github.com/travisdk>.
+- [x] **Ingen døde links.** `schemawerk.henrikjuhl.dk` og webdemoen findes ikke endnu, og repoet går offentligt før
+      siden (besluttet 2026-12-13). README, demoen (`DOWNLOAD_URL` i `apps/web/src/DemoFrame.tsx`) og scripts linker
+      derfor ikke til dem.
 - [ ] **Historikken.** Den indeholder to steder med lokale mappestier: en profilfil, der blev committet ved en fejl
       (commit `d4a4352`, slettet i `c7b9ce0`), og en tidligere udgave af `docs/efcore.md`. Besluttet 2026-12-13:
       historikken bliver, som den er.
@@ -27,7 +26,7 @@ Beskrivelse:
 > Diagram editor for mind maps, UML and ER diagrams, with C#/EF Core and TypeScript code to diagram and back.
 > Source-available, all rights reserved.
 
-Website: `https://schemawerk.henrikjuhl.dk`
+Website: tomt, indtil siden svarer (se «Efter skiftet»).
 
 Emner (topics): `diagram-editor`, `uml`, `er-diagram`, `mind-map`, `ef-core`, `csharp`, `typescript`, `react`,
 `tauri`, `mcp`, `source-available`
@@ -53,6 +52,8 @@ synlige. Kun `main` er pushet.
 
 ## Efter skiftet
 
+- [ ] Når `schemawerk.henrikjuhl.dk` svarer: sæt links til siden og webdemoen ind i README igen, sæt `DOWNLOAD_URL` i
+      `DemoFrame.tsx` (og ret `demo.spec.ts`), og udfyld repoets Website-felt med `https://schemawerk.henrikjuhl.dk`.
 - [ ] Opret eventuelt en release `v1.0.0` med teksten fra `CHANGELOG.md` og filerne fra `dist/release`.
 - [ ] Fastgør projektet på profilen: gå til `https://github.com/travisdk`, vælg **Customize your pins**, sæt kryds ved
       `Schemawerk`, gem, og træk det øverst.
