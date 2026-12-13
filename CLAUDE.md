@@ -29,6 +29,12 @@ Merge-sikringen: `pnpm verify` noterer commit-hashen i `.git/schemawerk-verified
 git-hooks i `scripts/git-hooks` (slås til af `pnpm install`) afviser merge til main, hvis resultatet
 ikke er præcis det verificerede indhold. Commits og merge på andre grene berøres ikke.
 
+## Ikon og logo
+
+Kilderne ligger i `assets/brand` (se `README.md` dér). `node scripts/brand-icons.mjs` laver alle ikonfiler til web og
+desktop og `packages/editor/src/brand-paths.ts`; ret dem ikke i hånden. Under 48 pixel bruges den forenklede udgave.
+Navnet skrives med fed «Schema» og almindelig «werk»: i appen med `BrandLogo`/`BrandName` (`Brand.tsx`).
+
 ## Arkitektur
 
 | Pakke                      | Ansvar                                                                                            |

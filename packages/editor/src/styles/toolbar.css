@@ -41,27 +41,25 @@
 .dmx-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-weight: 650;
-  font-size: 15px;
-  letter-spacing: -0.01em;
   margin-right: 6px;
   padding-right: 4px;
 }
 
-.dmx-logo rect {
-  fill: var(--dmx-accent);
+.dmx-logo {
+  flex: none;
 }
 
-.dmx-logo circle {
-  fill: var(--dmx-surface);
+/* Navnet i logoet følger temaet; ikonets farver er altid de samme. */
+.dmx-wordmark {
+  fill: var(--dmx-brand-ink);
 }
 
-.dmx-logo path {
-  fill: none;
-  stroke: var(--dmx-surface);
-  stroke-width: 1.9;
-  stroke-linecap: round;
+.dmx-name {
+  font-weight: 400;
+}
+
+.dmx-name b {
+  font-weight: 700;
 }
 
 .dmx-group {

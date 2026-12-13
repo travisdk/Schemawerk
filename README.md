@@ -1,4 +1,9 @@
-# Schemawerk
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg" />
+    <img src="assets/brand/logo-light.svg" alt="Schemawerk" height="72" />
+  </picture>
+</h1>
 
 Schemawerk er et diagramværktøj, der kører både som webapp og som desktop-app ud fra den samme
 kodebase. Diagramtyperne er **mind map**, UML-diagrammerne **klasse**, **use case**,

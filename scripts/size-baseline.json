@@ -597,7 +597,7 @@
     "key": "max-lines-per-function packages/editor/src/AboutDialog.tsx AboutDialog #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/AboutDialog.tsx",
-    "size": 73
+    "size": 71
   },
   {
     "key": "max-lines-per-function packages/editor/src/BinaryImportDialog.tsx BinaryImportDialog #1",
@@ -795,7 +795,7 @@
     "key": "max-lines-per-function scripts/third-party-licenses.mjs render #1",
     "rule": "max-lines-per-function",
     "path": "scripts/third-party-licenses.mjs",
-    "size": 63
+    "size": 62
   },
   {
     "key": "max-lines scripts/third-party-licenses.mjs  #1",
