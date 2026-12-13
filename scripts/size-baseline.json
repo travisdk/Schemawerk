@@ -555,7 +555,7 @@
     "key": "max-lines-per-function packages/diagram-uml-usecase/src/arrange.ts arrangeUseCases #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-usecase/src/arrange.ts",
-    "size": 99
+    "size": 83
   },
   {
     "key": "complexity packages/diagram-uml-usecase/src/commands.ts moveElement #1",
@@ -738,30 +738,6 @@
     "size": 110
   },
   {
-    "key": "max-lines-per-function packages/uml-common/src/arrange.ts computeRanks #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/uml-common/src/arrange.ts",
-    "size": 65
-  },
-  {
-    "key": "complexity packages/uml-common/src/arrange.ts computeRanks #1",
-    "rule": "complexity",
-    "path": "packages/uml-common/src/arrange.ts",
-    "size": 32
-  },
-  {
-    "key": "max-lines-per-function packages/uml-common/src/arrange.ts arrangeLayered #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/uml-common/src/arrange.ts",
-    "size": 95
-  },
-  {
-    "key": "complexity packages/uml-common/src/arrange.ts arrangeLayered #1",
-    "rule": "complexity",
-    "path": "packages/uml-common/src/arrange.ts",
-    "size": 17
-  },
-  {
     "key": "complexity packages/uml-common/src/mermaid.ts readMermaid #1",
     "rule": "complexity",
     "path": "packages/uml-common/src/mermaid.ts",
@@ -814,18 +790,6 @@
     "rule": "max-lines",
     "path": "packages/uml-common/src/relations.ts",
     "size": 359
-  },
-  {
-    "key": "max-lines-per-function packages/uml-common/src/route-edges.ts routeEdges #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/uml-common/src/route-edges.ts",
-    "size": 65
-  },
-  {
-    "key": "complexity packages/uml-common/src/route-edges.ts routeEdges #1",
-    "rule": "complexity",
-    "path": "packages/uml-common/src/route-edges.ts",
-    "size": 16
   },
   {
     "key": "max-lines-per-function scripts/third-party-licenses.mjs render #1",

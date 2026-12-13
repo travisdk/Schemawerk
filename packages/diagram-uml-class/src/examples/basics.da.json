@@ -14,7 +14,7 @@
       "type": "uml.class",
       "text": "Kunde",
       "data": {
-        "x": 64,
+        "x": 0,
         "y": 0,
         "attributes": [
           "- navn: String",
@@ -30,7 +30,7 @@
       "type": "uml.class",
       "text": "Ordre",
       "data": {
-        "x": -200,
+        "x": 288,
         "y": 0,
         "attributes": [
           "- dato: Date"

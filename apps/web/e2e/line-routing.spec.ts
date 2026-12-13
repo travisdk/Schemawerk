@@ -21,12 +21,13 @@ test('linjer med rette vinkler for hele diagrammet og for én relation', async (
     'PlantUML (class)',
   );
   await expect(node(page, 'Vare')).toBeVisible();
-  // Læg Vare skråt under Ordre, så linjen skal knække.
+  // Læg Vare skråt for Kunde (ned og til siden, uanset arrangeringen), så linjen skal knække.
   const doc = await docState(page);
   const [toOrdre, toVare] = doc.edges.map((e) => e.id);
   if (!toOrdre || !toVare) throw new Error('mangler relationer');
   await node(page, 'Vare').click();
   for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+ArrowDown');
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Shift+ArrowRight');
   expect((await lineShape(page, toVare)).count).toBe(2);
 
   await page.getByRole('button', { name: /^Lines: Straight/ }).click();

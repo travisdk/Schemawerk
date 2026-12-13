@@ -14,7 +14,7 @@
       "type": "uml.state",
       "text": "New",
       "data": {
-        "x": 136,
+        "x": 208,
         "y": 120,
         "activities": [
           "entry / reserve stock"
@@ -26,7 +26,7 @@
       "type": "uml.state",
       "text": "Processing",
       "data": {
-        "x": 32,
+        "x": 96,
         "y": 280
       }
     },
@@ -35,7 +35,7 @@
       "type": "uml.state",
       "text": "Awaiting payment",
       "data": {
-        "x": 56,
+        "x": 120,
         "y": 472,
         "parent": "n2",
         "activities": [
@@ -48,7 +48,7 @@
       "type": "uml.state",
       "text": "Packing",
       "data": {
-        "x": 64,
+        "x": 128,
         "y": 632,
         "parent": "n2",
         "activities": [
@@ -61,7 +61,7 @@
       "type": "uml.initial",
       "text": "",
       "data": {
-        "x": 128,
+        "x": 192,
         "y": 352,
         "parent": "n2"
       }
@@ -83,7 +83,7 @@
       "type": "uml.state",
       "text": "Delivered",
       "data": {
-        "x": 56,
+        "x": 48,
         "y": 1096,
         "activities": [
           "entry / send receipt"
@@ -95,7 +95,7 @@
       "type": "uml.state",
       "text": "Cancelled",
       "data": {
-        "x": 256,
+        "x": 232,
         "y": 808,
         "activities": [
           "entry / refund payment"
@@ -107,7 +107,7 @@
       "type": "uml.choice",
       "text": "",
       "data": {
-        "x": 120,
+        "x": 56,
         "y": 968
       }
     },
@@ -116,7 +116,7 @@
       "type": "uml.initial",
       "text": "",
       "data": {
-        "x": 208,
+        "x": 272,
         "y": 0
       }
     },
@@ -125,7 +125,7 @@
       "type": "uml.final",
       "text": "",
       "data": {
-        "x": 200,
+        "x": 184,
         "y": 1256
       }
     }

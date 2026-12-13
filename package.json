@@ -39,6 +39,8 @@
     "size:check": "node scripts/size-baseline.mjs",
     "size:baseline": "node scripts/size-baseline.mjs --update",
     "bench": "node scripts/bench.mjs",
+    "layout:report": "vitest run --config bench/vitest.layout.config.ts quality",
+    "layout:images": "vitest run --config bench/vitest.layout.config.ts images",
     "fetch:samples": "node scripts/fetch-samples.mjs"
   },
   "devDependencies": {

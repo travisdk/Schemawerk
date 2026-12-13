@@ -6,13 +6,13 @@ import {
   exitPoint,
   finishPath,
   routeOrthogonal,
-  routeRelation,
   routeSelfLoop,
   type Routing,
   type Outline,
   type RelationLabels,
   type RelationStyle,
 } from './relations';
+import { straightRouter } from './route-straight';
 
 /** Hvordan en kanttype tegnes, og hvilke (evt. faste) tekster den viser. */
 export interface EdgeAppearance {
@@ -47,6 +47,33 @@ export function routingOf(doc: DiagramDocument): (edge: DiagramEdge) => Routing 
   };
 }
 
+/** Retvinklede forbindelser mellem samme to noder: navnene lægges på hver sin yderside. */
+function awayFromPartners(
+  routable: readonly DiagramEdge[],
+  orthogonal: ReadonlyMap<string, Point[]>,
+  appearanceOf: (edge: DiagramEdge) => EdgeAppearance | undefined,
+) {
+  const pairKey = (e: DiagramEdge) =>
+    e.source < e.target ? `${e.source}\u0000${e.target}` : `${e.target}\u0000${e.source}`;
+  const middles = new Map<string, { id: string; mid: Point }[]>();
+  for (const edge of routable) {
+    const path = orthogonal.get(edge.id);
+    const appearance = appearanceOf(edge);
+    if (!path || !appearance) continue;
+    const mid = finishPath(appearance.style, labelsOf(edge, appearance), path).midPoint;
+    const key = pairKey(edge);
+    middles.set(key, [...(middles.get(key) ?? []), { id: edge.id, mid }]);
+  }
+  return (edge: DiagramEdge): Point | undefined => {
+    const others = (middles.get(pairKey(edge)) ?? []).filter((m) => m.id !== edge.id);
+    if (others.length === 0) return undefined;
+    return {
+      x: others.reduce((sum, m) => sum + m.mid.x, 0) / others.length,
+      y: others.reduce((sum, m) => sum + m.mid.y, 0) / others.length,
+    };
+  };
+}
+
 /**
  * Lægger alle kanter: lige linjer klippet til nodernes omrids, side om side
  * når flere går mellem samme par, og løkker når kilde og mål er den samme.
@@ -70,26 +97,13 @@ export function routeEdges(
     // Router-kanterne er netop de DiagramEdge-objekter der sendes ind.
     passable ? (e) => passable(e as DiagramEdge) : undefined,
   );
-  // Retvinklede forbindelser mellem samme to noder: navnene lægges på hver sin yderside.
-  const pairKey = (e: DiagramEdge) =>
-    e.source < e.target ? `${e.source}\u0000${e.target}` : `${e.target}\u0000${e.source}`;
-  const middles = new Map<string, { id: string; mid: Point }[]>();
-  for (const edge of routable) {
-    const path = orthogonal.get(edge.id);
-    const appearance = appearanceOf(edge);
-    if (!path || !appearance) continue;
-    const mid = finishPath(appearance.style, labelsOf(edge, appearance), path).midPoint;
-    const key = pairKey(edge);
-    middles.set(key, [...(middles.get(key) ?? []), { id: edge.id, mid }]);
-  }
-  const awayFrom = (edge: DiagramEdge): Point | undefined => {
-    const others = (middles.get(pairKey(edge)) ?? []).filter((m) => m.id !== edge.id);
-    if (others.length === 0) return undefined;
-    return {
-      x: others.reduce((sum, m) => sum + m.mid.x, 0) / others.length,
-      y: others.reduce((sum, m) => sum + m.mid.y, 0) / others.length,
-    };
-  };
+  const awayFrom = awayFromPartners(routable, orthogonal, appearanceOf);
+  const straight = straightRouter(
+    routable.filter((e) => e.source !== e.target && routing(e) === 'straight'),
+    outlines,
+    offsets,
+    passable,
+  );
   const result = new Map<string, EdgeLayout>();
   for (const edge of routable) {
     const appearance = appearanceOf(edge);
@@ -102,13 +116,11 @@ export function routeEdges(
       ? finishPath(appearance.style, labels, onOutlines(path, source, target), awayFrom(edge))
       : edge.source === edge.target
         ? routeSelfLoop(source, appearance.style, labels, offsets.get(edge.id) ?? 0)
-        : (routing(edge) === 'orthogonal' ? routeOrthogonal : routeRelation)(
-            source,
-            target,
-            appearance.style,
-            labels,
-            { offset: offsets.get(edge.id) ?? 0 },
-          );
+        : routing(edge) === 'straight'
+          ? straight(edge, appearance.style, labels, source, target)
+          : routeOrthogonal(source, target, appearance.style, labels, {
+              offset: offsets.get(edge.id) ?? 0,
+            });
     result.set(edge.id, {
       id: edge.id,
       source: edge.source,

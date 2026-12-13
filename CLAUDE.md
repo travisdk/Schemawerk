@@ -56,6 +56,15 @@ og `sheets` (ark der vælges i dialogen). XML læses kun med `xml-safe.ts` (inge
 kun med `zip-safe.ts` (grænser for antal filer, størrelse og forhold, så zip-bomber afvises). Udeladte ting
 samles i én advarsel via `skipped.ts`. Afhængigheder: `fast-xml-parser` (XML) og `fflate` (zip), begge MIT.
 
+Arrangeringen (`uml-common/src/arrange*.ts`, se `docs/layout-2026-12.md`) er en egen lagdelt (Sugiyama)
+arrangering uden bibliotek (ELK er EPL og ikke tilladt): `arrange-ranks.ts` (lag med største bredde),
+`arrange-order.ts` (rækkefølge med få krydsninger), `arrange-coords.ts` (placering), `arrange-pack.ts`
+(usammenhængende dele). Lige linjer spredes på tilslutningspunkter og føres uden om elementer
+(`route-straight.ts`, `route-detour.ts`). `layoutQuality` (`layout-quality.ts`) måler et layout;
+regressionstestene (`packages/code/src/layout-quality.test.ts`, `apps/web/src/references/layout-quality.test.ts`)
+kræver ingen linjer gennem elementer og ingen overlap. `pnpm layout:report` og `pnpm layout:images` måler og
+tegner prøveprojekterne, eksemplerne og syntetiske diagrammer.
+
 Relationstekster (navn, multipliciteter, roller) placeres samlet i `uml-common/src/label-placement.ts`
 efter linjeføringen: layout skal slutte med `layoutWithLabels` (ikke bruge `routeEdges`-punkterne direkte),
 så tekster ikke dækker elementer, linjer, ender eller hinanden. `labelProblems` kontrollerer det i testene.

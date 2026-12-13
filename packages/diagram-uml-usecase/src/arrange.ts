@@ -29,6 +29,45 @@ function stack(
   return result;
 }
 
+const mean = (ys: readonly number[]) =>
+  ys.length > 0 ? ys.reduce((p, c) => p + c, 0) / ys.length : Infinity;
+
+/**
+ * Aktørernes rækker: ud for deres use cases; en aktør uden use cases ved de aktører, den arver
+ * fra eller til, så den linje ikke går gennem andre aktører i kolonnen.
+ */
+function actorRows(
+  doc: DiagramDocument,
+  list: readonly DiagramNode[],
+  centerY: ReadonlyMap<string, number>,
+  sizes: Sizes,
+): Map<string, number> {
+  const linked = (id: string, association: boolean) =>
+    doc.edges
+      .filter(
+        (e) => (e.type === ASSOCIATION) === association && (e.source === id || e.target === id),
+      )
+      .map((e) => (e.source === id ? e.target : e.source));
+  const own = new Map(
+    list.map((a) => [a.id, mean(linked(a.id, true).flatMap((m) => centerY.get(m) ?? []))]),
+  );
+  const want = (a: DiagramNode) => {
+    const direct = own.get(a.id) ?? Infinity;
+    if (Number.isFinite(direct)) return direct;
+    return mean(
+      linked(a.id, false)
+        .map((m) => own.get(m) ?? Infinity)
+        .filter(Number.isFinite),
+    );
+  };
+  return stack(
+    list.map((a, index) => ({ id: a.id, index, want: want(a) })),
+    sizes,
+    0,
+    GAP.actors,
+  );
+}
+
 /**
  * Klassisk use case-opstilling: aktører til venstre, hvert systems use cases
  * i en kolonne med de inkluderede/udvidende i en kolonne ved siden af (ud for
@@ -119,23 +158,7 @@ export function arrangeUseCases(doc: DiagramDocument): Map<string, Point> {
   const free = doc.nodes.filter((n) => n.type === USECASE_NODE && !inSystem(n));
   if (free.length > 0) x += placeCases(free, x) + GAP.actorToSystem;
 
-  const actorYs = (list: readonly DiagramNode[]) =>
-    stack(
-      list.map((a, index) => {
-        const ys = doc.edges
-          .filter((e) => e.type === ASSOCIATION && (e.source === a.id || e.target === a.id))
-          .map((e) => centerY.get(e.source === a.id ? e.target : e.source))
-          .filter((v): v is number => v !== undefined);
-        return {
-          id: a.id,
-          index,
-          want: ys.length > 0 ? ys.reduce((p, c) => p + c, 0) / ys.length : Infinity,
-        };
-      }),
-      sizes,
-      0,
-      GAP.actors,
-    );
+  const actorYs = (list: readonly DiagramNode[]) => actorRows(doc, list, centerY, sizes);
   placeColumn(leftActors, 0, actorYs(leftActors));
   placeColumn(rightActors, x, actorYs(rightActors));
   return positions;

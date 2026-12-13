@@ -14,7 +14,7 @@
       "type": "er.entity",
       "text": "Customers",
       "data": {
-        "x": -256,
+        "x": 0,
         "y": 0,
         "attributes": [
           {
@@ -57,7 +57,7 @@
       "type": "er.entity",
       "text": "Orders",
       "data": {
-        "x": -184,
+        "x": 88,
         "y": 224,
         "attributes": [
           {
@@ -103,7 +103,7 @@
       "type": "er.entity",
       "text": "OrderLines",
       "data": {
-        "x": -80,
+        "x": 192,
         "y": 456,
         "attributes": [
           {
@@ -152,7 +152,7 @@
       "type": "er.entity",
       "text": "Products",
       "data": {
-        "x": 64,
+        "x": 304,
         "y": 0,
         "attributes": [
           {

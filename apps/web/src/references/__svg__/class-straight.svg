@@ -1,88 +1,88 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1082" height="395" viewBox="-520 -48 1082 395" font-family="system-ui, -apple-system, BlinkMacSystemFont, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Arial, sans-serif">
-<rect x="-520" y="-48" width="1082" height="395" fill="#f7f8fa"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1036" height="630" viewBox="-48 -48 1036 630" font-family="system-ui, -apple-system, BlinkMacSystemFont, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Arial, sans-serif">
+<rect x="-48" y="-48" width="1036" height="630" fill="#f7f8fa"/>
 <g data-node="n1">
-<rect x="-472" y="0" width="171" height="129" rx="8" fill="#ffffff"/>
-<path d="M -472 52 V 8 Q -472 0 -464 0 H -309 Q -301 0 -301 8 V 52 Z" fill="#e7f3f0"/>
-<text x="-386.5" y="16" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="central" fill="#667085">«abstract»</text>
-<text x="-386.5" y="34" font-size="14" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="central" fill="#18202e">Vare</text>
-<line x1="-472" y1="52" x2="-301" y2="52" stroke="#9aa4b2" stroke-width="1"/>
-<text x="-460" y="66.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">- navn: String</text>
-<text x="-460" y="85.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">- pris: int</text>
-<line x1="-472" y1="100" x2="-301" y2="100" stroke="#dde2e8" stroke-width="1"/>
-<text x="-460" y="114.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">+ rabat(procent: int): int</text>
-<rect x="-472" y="0" width="171" height="129" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<rect x="240" y="0" width="171" height="129" rx="8" fill="#ffffff"/>
+<path d="M 240 52 V 8 Q 240 0 248 0 H 403 Q 411 0 411 8 V 52 Z" fill="#e7f3f0"/>
+<text x="325.5" y="16" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="central" fill="#667085">«abstract»</text>
+<text x="325.5" y="34" font-size="14" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="central" fill="#18202e">Vare</text>
+<line x1="240" y1="52" x2="411" y2="52" stroke="#9aa4b2" stroke-width="1"/>
+<text x="252" y="66.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">- navn: String</text>
+<text x="252" y="85.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">- pris: int</text>
+<line x1="240" y1="100" x2="411" y2="100" stroke="#dde2e8" stroke-width="1"/>
+<text x="252" y="114.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">+ rabat(procent: int): int</text>
+<rect x="240" y="0" width="171" height="129" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
 </g>
 <g data-node="n2">
-<rect x="-200" y="224" width="140" height="75" rx="8" fill="#ffffff"/>
-<path d="M -200 260 V 232 Q -200 224 -192 224 H -68 Q -60 224 -60 232 V 260 Z" fill="#e7f3f0"/>
-<text x="-130" y="242" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Bog</text>
-<line x1="-200" y1="260" x2="-60" y2="260" stroke="#9aa4b2" stroke-width="1"/>
-<text x="-188" y="274.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">- forfatter: String</text>
-<line x1="-200" y1="289" x2="-60" y2="289" stroke="#dde2e8" stroke-width="1"/>
-<rect x="-200" y="224" width="140" height="75" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<rect x="0" y="256" width="140" height="75" rx="8" fill="#ffffff"/>
+<path d="M 0 292 V 264 Q 0 256 8 256 H 132 Q 140 256 140 264 V 292 Z" fill="#e7f3f0"/>
+<text x="70" y="274" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Bog</text>
+<line x1="0" y1="292" x2="140" y2="292" stroke="#9aa4b2" stroke-width="1"/>
+<text x="12" y="306.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">- forfatter: String</text>
+<line x1="0" y1="321" x2="140" y2="321" stroke="#dde2e8" stroke-width="1"/>
+<rect x="0" y="256" width="140" height="75" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
 </g>
 <g data-node="n3">
-<rect x="-456" y="224" width="140" height="56" rx="8" fill="#ffffff"/>
-<path d="M -456 260 V 232 Q -456 224 -448 224 H -324 Q -316 224 -316 232 V 260 Z" fill="#e7f3f0"/>
-<text x="-386" y="242" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Film</text>
-<line x1="-456" y1="260" x2="-316" y2="260" stroke="#9aa4b2" stroke-width="1"/>
-<line x1="-456" y1="270" x2="-316" y2="270" stroke="#dde2e8" stroke-width="1"/>
-<rect x="-456" y="224" width="140" height="56" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<rect x="240" y="256" width="140" height="56" rx="8" fill="#ffffff"/>
+<path d="M 240 292 V 264 Q 240 256 248 256 H 372 Q 380 256 380 264 V 292 Z" fill="#e7f3f0"/>
+<text x="310" y="274" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Film</text>
+<line x1="240" y1="292" x2="380" y2="292" stroke="#9aa4b2" stroke-width="1"/>
+<line x1="240" y1="302" x2="380" y2="302" stroke="#dde2e8" stroke-width="1"/>
+<rect x="240" y="256" width="140" height="56" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
 </g>
 <g data-node="n4">
-<rect x="-184" y="0" width="140" height="91" rx="8" fill="#ffffff"/>
-<path d="M -184 52 V 8 Q -184 0 -176 0 H -52 Q -44 0 -44 8 V 52 Z" fill="#e6eefb"/>
-<text x="-114" y="16" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="central" fill="#667085">«interface»</text>
-<text x="-114" y="34" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Fragtbar</text>
-<line x1="-184" y1="52" x2="-44" y2="52" stroke="#9aa4b2" stroke-width="1"/>
-<line x1="-184" y1="62" x2="-44" y2="62" stroke="#dde2e8" stroke-width="1"/>
-<text x="-172" y="76.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">+ vægt(): int</text>
-<rect x="-184" y="0" width="140" height="91" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<rect x="8" y="0" width="140" height="91" rx="8" fill="#ffffff"/>
+<path d="M 8 52 V 8 Q 8 0 16 0 H 140 Q 148 0 148 8 V 52 Z" fill="#e6eefb"/>
+<text x="78" y="16" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="central" fill="#667085">«interface»</text>
+<text x="78" y="34" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Fragtbar</text>
+<line x1="8" y1="52" x2="148" y2="52" stroke="#9aa4b2" stroke-width="1"/>
+<line x1="8" y1="62" x2="148" y2="62" stroke="#dde2e8" stroke-width="1"/>
+<text x="20" y="76.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">+ vægt(): int</text>
+<rect x="8" y="0" width="140" height="91" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
 </g>
 <g data-node="n5">
-<rect x="336" y="0" width="140" height="94" rx="8" fill="#ffffff"/>
-<path d="M 336 36 V 8 Q 336 0 344 0 H 468 Q 476 0 476 8 V 36 Z" fill="#e7f3f0"/>
-<text x="406" y="18" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Ordre</text>
-<line x1="336" y1="36" x2="476" y2="36" stroke="#9aa4b2" stroke-width="1"/>
-<text x="348" y="50.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">- dato: Date</text>
-<line x1="336" y1="65" x2="476" y2="65" stroke="#dde2e8" stroke-width="1"/>
-<text x="348" y="79.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">+ total(): int</text>
-<rect x="336" y="0" width="140" height="94" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<rect x="600" y="0" width="140" height="94" rx="8" fill="#ffffff"/>
+<path d="M 600 36 V 8 Q 600 0 608 0 H 732 Q 740 0 740 8 V 36 Z" fill="#e7f3f0"/>
+<text x="670" y="18" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Ordre</text>
+<line x1="600" y1="36" x2="740" y2="36" stroke="#9aa4b2" stroke-width="1"/>
+<text x="612" y="50.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">- dato: Date</text>
+<line x1="600" y1="65" x2="740" y2="65" stroke="#dde2e8" stroke-width="1"/>
+<text x="612" y="79.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">+ total(): int</text>
+<rect x="600" y="0" width="140" height="94" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
 </g>
 <g data-node="n6">
-<rect x="64" y="224" width="140" height="56" rx="8" fill="#ffffff"/>
-<path d="M 64 260 V 232 Q 64 224 72 224 H 196 Q 204 224 204 232 V 260 Z" fill="#e7f3f0"/>
-<text x="134" y="242" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Ordrelinje</text>
-<line x1="64" y1="260" x2="204" y2="260" stroke="#9aa4b2" stroke-width="1"/>
-<line x1="64" y1="270" x2="204" y2="270" stroke="#dde2e8" stroke-width="1"/>
-<rect x="64" y="224" width="140" height="56" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<rect x="472" y="256" width="140" height="56" rx="8" fill="#ffffff"/>
+<path d="M 472 292 V 264 Q 472 256 480 256 H 604 Q 612 256 612 264 V 292 Z" fill="#e7f3f0"/>
+<text x="542" y="274" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Ordrelinje</text>
+<line x1="472" y1="292" x2="612" y2="292" stroke="#9aa4b2" stroke-width="1"/>
+<line x1="472" y1="302" x2="612" y2="302" stroke="#dde2e8" stroke-width="1"/>
+<rect x="472" y="256" width="140" height="56" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
 </g>
 <g data-node="n7">
-<rect x="320" y="224" width="140" height="56" rx="8" fill="#ffffff"/>
-<path d="M 320 260 V 232 Q 320 224 328 224 H 452 Q 460 224 460 232 V 260 Z" fill="#e7f3f0"/>
-<text x="390" y="242" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Kunde</text>
-<line x1="320" y1="260" x2="460" y2="260" stroke="#9aa4b2" stroke-width="1"/>
-<line x1="320" y1="270" x2="460" y2="270" stroke="#dde2e8" stroke-width="1"/>
-<rect x="320" y="224" width="140" height="56" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<rect x="560" y="424" width="140" height="56" rx="8" fill="#ffffff"/>
+<path d="M 560 460 V 432 Q 560 424 568 424 H 692 Q 700 424 700 432 V 460 Z" fill="#e7f3f0"/>
+<text x="630" y="442" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Kunde</text>
+<line x1="560" y1="460" x2="700" y2="460" stroke="#9aa4b2" stroke-width="1"/>
+<line x1="560" y1="470" x2="700" y2="470" stroke="#dde2e8" stroke-width="1"/>
+<rect x="560" y="424" width="140" height="56" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
 </g>
 <g data-node="n8">
-<rect x="72" y="0" width="140" height="110" rx="8" fill="#ffffff"/>
-<path d="M 72 52 V 8 Q 72 0 80 0 H 204 Q 212 0 212 8 V 52 Z" fill="#fbf1dd"/>
-<text x="142" y="16" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="central" fill="#667085">«enumeration»</text>
-<text x="142" y="34" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Status</text>
-<line x1="72" y1="52" x2="212" y2="52" stroke="#9aa4b2" stroke-width="1"/>
-<text x="84" y="66.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">NY</text>
-<text x="84" y="85.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">BETALT</text>
-<line x1="72" y1="100" x2="212" y2="100" stroke="#dde2e8" stroke-width="1"/>
-<rect x="72" y="0" width="140" height="110" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<rect x="800" y="424" width="140" height="110" rx="8" fill="#ffffff"/>
+<path d="M 800 476 V 432 Q 800 424 808 424 H 932 Q 940 424 940 432 V 476 Z" fill="#fbf1dd"/>
+<text x="870" y="440" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="central" fill="#667085">«enumeration»</text>
+<text x="870" y="458" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#18202e">Status</text>
+<line x1="800" y1="476" x2="940" y2="476" stroke="#9aa4b2" stroke-width="1"/>
+<text x="812" y="490.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">NY</text>
+<text x="812" y="509.5" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#18202e">BETALT</text>
+<line x1="800" y1="524" x2="940" y2="524" stroke="#dde2e8" stroke-width="1"/>
+<rect x="800" y="424" width="140" height="110" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
 </g>
-<g><path d="M -178.83 224 L -290.62 138.14" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M -302.52 129 L -295.5 144.48 L -285.75 131.79 Z" fill="#ffffff" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
-<g><path d="M -386.07 224 L -386.29 144" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M -386.33 129 L -394.29 144.02 L -378.29 143.98 Z" fill="#ffffff" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
-<g><path d="M -127.22 224 L -118.48 105.96" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M -117.37 91 L -126.46 105.37 L -110.5 106.55 Z" fill="#ffffff" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
-<g><path d="M 326.07 107.24 L 171.15 224" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 343.64 94 L 330.64 95.03 L 326.07 107.24 L 339.07 106.21 Z" fill="#4b5565" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="181.11" y="194.02" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">1..*</text></g>
-<g><path d="M 64 226.78 L -301 95.3" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M -290.97 105.82 L -301 95.3 L -286.57 93.59" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="-271.76" y="90.85" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">1</text></g>
-<g><path d="M 384.16 224 L 394.31 94" fill="none" stroke="#4b5565" stroke-width="1.4"/><text x="363.19" y="156.97" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">afgiver</text><text x="376.56" y="197.33" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">1</text><text x="375.88" y="118.64" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">0..*</text></g>
-<g><path d="M 336 49.12 L 212 52.88" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 225.19 58.98 L 212 52.88 L 224.8 45.99" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
-<g><path d="M 390.76 224 C 390.76 182 502 251.27 460 251.27" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 473 257.77 L 460 251.27 L 473 244.77" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="483.1" y="192.5" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">anbefaler</text></g>
-<g><path d="M 408.64 115.93 L 400.21 224" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 410.36 94 L 402.52 104.42 L 408.64 115.93 L 416.48 105.51 Z" fill="#ffffff" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
+<g><path d="M 111.84 256 L 242.37 139.01" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 253.54 129 L 237.03 133.05 L 247.71 144.97 Z" fill="#ffffff" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
+<g><path d="M 311.98 256 L 319.89 143.96" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 320.95 129 L 311.91 143.4 L 327.87 144.53 Z" fill="#ffffff" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
+<g><path d="M 71.21 256 L 76.05 105.99" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M 76.53 91 L 68.05 105.73 L 84.04 106.25 Z" fill="#ffffff" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
+<g><path d="M 626.56 113.77 L 557.12 256" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 636.22 94 L 625.1 100.81 L 626.56 113.77 L 637.68 106.96 Z" fill="#4b5565" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="552.19" y="224.66" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">1..*</text></g>
+<g><path d="M 514.38 256 L 389.12 129" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 393.62 142.82 L 389.12 129 L 402.88 133.69" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="416.96" y="138.06" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">1</text></g>
+<g><path d="M 622.77 424 L 656.96 94" fill="none" stroke="#4b5565" stroke-width="1.4"/><text x="614.61" y="223.03" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">afgiver</text><text x="615.66" y="397.12" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">1</text><text x="634.54" y="131.89" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">0..*</text></g>
+<g><path d="M 696.96 94 L 844.54 424" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 845.16 409.48 L 844.54 424 L 833.3 414.79" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
+<g><path d="M 630.76 424 C 630.76 382 742 451.27 700 451.27" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 713 457.77 L 700 451.27 L 713 444.77" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="723.1" y="392.5" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">anbefaler</text></g>
+<g><path d="M 674.69 115.88 L 642.77 424" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 676.96 94 L 668.86 104.22 L 674.69 115.88 L 682.79 105.66 Z" fill="#ffffff" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
 </svg>

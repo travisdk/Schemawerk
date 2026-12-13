@@ -14,8 +14,8 @@
       "type": "uml.class",
       "text": "Kunde",
       "data": {
-        "x": 456,
-        "y": 0,
+        "x": 0,
+        "y": 224,
         "attributes": [
           "- navn: String",
           "- email: String"
@@ -28,7 +28,7 @@
       "type": "uml.class",
       "text": "Ordre",
       "data": {
-        "x": -80,
+        "x": 504,
         "y": 0,
         "attributes": [
           "- afgivet: Date",
@@ -44,7 +44,7 @@
       "type": "uml.class",
       "text": "Ordrelinje",
       "data": {
-        "x": 144,
+        "x": 520,
         "y": 224,
         "attributes": [
           "- antal: Int"
@@ -59,7 +59,7 @@
       "type": "uml.class",
       "text": "Produkt",
       "data": {
-        "x": -288,
+        "x": 232,
         "y": 224,
         "stereotype": "abstract",
         "attributes": [
@@ -74,8 +74,8 @@
       "type": "uml.class",
       "text": "Bog",
       "data": {
-        "x": 64,
-        "y": 432,
+        "x": 576,
+        "y": 456,
         "attributes": [
           "- isbn: String"
         ],
@@ -87,8 +87,8 @@
       "type": "uml.class",
       "text": "Download",
       "data": {
-        "x": -200,
-        "y": 432,
+        "x": 304,
+        "y": 456,
         "attributes": [
           "- url: String"
         ],
@@ -100,7 +100,7 @@
       "type": "uml.class",
       "text": "Forsendbar",
       "data": {
-        "x": 200,
+        "x": 864,
         "y": 0,
         "stereotype": "interface",
         "attributes": [],
@@ -114,7 +114,7 @@
       "type": "uml.class",
       "text": "Kurv",
       "data": {
-        "x": -336,
+        "x": 136,
         "y": 0,
         "attributes": [],
         "operations": []
@@ -125,8 +125,8 @@
       "type": "uml.class",
       "text": "Ordrestatus",
       "data": {
-        "x": -600,
-        "y": 0,
+        "x": 760,
+        "y": 224,
         "stereotype": "enumeration",
         "attributes": [
           "NY",

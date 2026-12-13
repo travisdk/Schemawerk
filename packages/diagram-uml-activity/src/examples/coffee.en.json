@@ -14,7 +14,7 @@
       "type": "uml.act-initial",
       "text": "",
       "data": {
-        "x": -8,
+        "x": 128,
         "y": 0
       }
     },
@@ -23,7 +23,7 @@
       "type": "uml.action",
       "text": "Boil water",
       "data": {
-        "x": -56,
+        "x": 80,
         "y": 120
       }
     },
@@ -32,7 +32,7 @@
       "type": "uml.action",
       "text": "Grind beans",
       "data": {
-        "x": -56,
+        "x": 72,
         "y": 256
       }
     },
@@ -41,7 +41,7 @@
       "type": "uml.action",
       "text": "Brew coffee",
       "data": {
-        "x": -56,
+        "x": 72,
         "y": 392
       }
     },
@@ -50,7 +50,7 @@
       "type": "uml.decision",
       "text": "",
       "data": {
-        "x": -16,
+        "x": 112,
         "y": 528
       }
     },
@@ -59,7 +59,7 @@
       "type": "uml.action",
       "text": "Add milk",
       "data": {
-        "x": -136,
+        "x": 0,
         "y": 656
       }
     },
@@ -68,7 +68,7 @@
       "type": "uml.action",
       "text": "Serve",
       "data": {
-        "x": -56,
+        "x": 80,
         "y": 792
       }
     },
@@ -77,7 +77,7 @@
       "type": "uml.act-final",
       "text": "",
       "data": {
-        "x": -16,
+        "x": 128,
         "y": 928
       }
     }

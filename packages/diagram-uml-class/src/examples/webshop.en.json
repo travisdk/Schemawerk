@@ -14,8 +14,8 @@
       "type": "uml.class",
       "text": "Customer",
       "data": {
-        "x": 456,
-        "y": 0,
+        "x": 0,
+        "y": 224,
         "attributes": [
           "- name: String",
           "- email: String"
@@ -28,7 +28,7 @@
       "type": "uml.class",
       "text": "Order",
       "data": {
-        "x": -80,
+        "x": 504,
         "y": 0,
         "attributes": [
           "- placed: Date",
@@ -44,7 +44,7 @@
       "type": "uml.class",
       "text": "OrderLine",
       "data": {
-        "x": 144,
+        "x": 520,
         "y": 224,
         "attributes": [
           "- quantity: Int"
@@ -59,7 +59,7 @@
       "type": "uml.class",
       "text": "Product",
       "data": {
-        "x": -288,
+        "x": 240,
         "y": 224,
         "stereotype": "abstract",
         "attributes": [
@@ -74,8 +74,8 @@
       "type": "uml.class",
       "text": "Book",
       "data": {
-        "x": 64,
-        "y": 432,
+        "x": 576,
+        "y": 456,
         "attributes": [
           "- isbn: String"
         ],
@@ -87,8 +87,8 @@
       "type": "uml.class",
       "text": "Download",
       "data": {
-        "x": -200,
-        "y": 432,
+        "x": 304,
+        "y": 456,
         "attributes": [
           "- url: String"
         ],
@@ -100,7 +100,7 @@
       "type": "uml.class",
       "text": "Shippable",
       "data": {
-        "x": 200,
+        "x": 864,
         "y": 0,
         "stereotype": "interface",
         "attributes": [],
@@ -114,7 +114,7 @@
       "type": "uml.class",
       "text": "Cart",
       "data": {
-        "x": -336,
+        "x": 136,
         "y": 0,
         "attributes": [],
         "operations": []
@@ -125,8 +125,8 @@
       "type": "uml.class",
       "text": "OrderStatus",
       "data": {
-        "x": -600,
-        "y": 0,
+        "x": 760,
+        "y": 224,
         "stereotype": "enumeration",
         "attributes": [
           "NEW",
