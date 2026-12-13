@@ -15,8 +15,8 @@ and can turn C# and TypeScript code into diagrams and back again.
 
 ## Source-available, not open source
 
-**Copyright (c) 2026 Henrik Juhl. All rights reserved.** The source is public so that it can be read. No license is
-granted to use, copy, modify or distribute it, in whole or in part; see [LICENSE](LICENSE).
+**Copyright (c) 2026 Henrik Juhl. All rights reserved.** Schemawerk is proprietary software. The source is public so
+that it can be read. No license is granted to use, copy, modify or distribute it, in whole or in part; see [LICENSE](LICENSE).
 
 GitHub's Terms of Service let other GitHub users view a public repository and fork it on GitHub. Those rights apply to
 GitHub's own functions and grant nothing more.

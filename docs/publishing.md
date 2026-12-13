@@ -5,9 +5,8 @@ hånden; intet i projektet gør det.
 
 ## Skal være i orden først
 
-- [ ] **LICENSE siger «proprietary and confidential».** Ordet «confidential» passer ikke til kode, alle kan læse.
-      Overvej at slette «and confidential»; resten af teksten kan stå uændret. Det er en juridisk ændring og er derfor
-      ikke foretaget.
+- [x] **LICENSE** beskriver softwaren som «proprietary». Ordet «confidential» er slettet (besluttet 2026-12-13), da det
+      ikke passer til kode, alle kan læse.
 - [ ] **Kontakt.** README henviser til projektsiden og GitHub-profilen. Kontrollér, at der faktisk kan kontaktes én af
       stederne.
 - [ ] **Adresserne.** `https://schemawerk.henrikjuhl.dk` og `/app` skal svare. 2026-12-13 fandtes domænet ikke i DNS.
