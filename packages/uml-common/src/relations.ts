@@ -107,7 +107,7 @@ function besideLine(anchor: Point, side: Point, text: string, size: number): Poi
   return add(anchor, side, 6 + halfExtent(text, size, side));
 }
 
-function finish(
+export function finish(
   style: RelationStyle,
   labels: RelationLabels,
   sourcePoint: Point,

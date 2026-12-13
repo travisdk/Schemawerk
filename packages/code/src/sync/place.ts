@@ -62,13 +62,20 @@ function around(neighbor: Box, size: { width: number; height: number }) {
 function spotFor(
   boxes: readonly Box[],
   lines: readonly Line[],
-  neighbor: Box | undefined,
+  neighbors: readonly Box[],
   size: { width: number; height: number },
 ) {
+  const neighbor = neighbors[0];
   if (neighbor) {
+    // Hverken den nye node eller dens egne linjer til naboerne må dække noget.
+    const own = (box: Box) => neighbors.map((n): Line => [box, n]);
     const clear = around(neighbor, size).find((at) => {
       const box = { ...at, ...size };
-      return !boxes.some((b) => overlaps(b, box)) && !lines.some((l) => crosses(l, box));
+      return (
+        !boxes.some((b) => overlaps(b, box)) &&
+        !lines.some((l) => crosses(l, box)) &&
+        !own(box).some((l) => boxes.some((b) => !neighbors.includes(b) && crosses(l, b)))
+      );
     });
     if (clear) return clear;
   }
@@ -83,7 +90,8 @@ function spotFor(
 
 /**
  * Placerer nye noder ved en de har relation til, ellers til højre for alt, uden at dække noder
- * eller de linjer der allerede er der. Resten flyttes ikke.
+ * eller de linjer der allerede er der, og uden at dens egne linjer går gennem andre noder.
+ * Resten flyttes ikke.
  */
 export function placeNew(
   placed: readonly DiagramNode[],
@@ -96,15 +104,14 @@ export function placeNew(
   );
   return added.map((node) => {
     const size = measure(node);
-    const neighbor = edges
+    const neighbors = edges
       .filter((e) => e.source === node.id || e.target === node.id)
-      .map((e) => boxes.get(e.source === node.id ? e.target : e.source))
-      .find((b) => b !== undefined);
+      .flatMap((e) => boxes.get(e.source === node.id ? e.target : e.source) ?? []);
     const lines = edges.flatMap((e): Line[] => {
       const [from, to] = [boxes.get(e.source), boxes.get(e.target)];
       return from && to ? [[from, to]] : [];
     });
-    const at = spotFor([...boxes.values()], lines, neighbor, size);
+    const at = spotFor([...boxes.values()], lines, neighbors, size);
     boxes.set(node.id, { x: at.x, y: at.y, width: size.width, height: size.height });
     return { ...node, data: { ...node.data, x: at.x, y: at.y } };
   });

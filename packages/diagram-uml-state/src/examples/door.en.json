@@ -14,7 +14,7 @@
       "type": "uml.state",
       "text": "Closed",
       "data": {
-        "x": 120,
+        "x": 112,
         "y": 120
       }
     },
@@ -24,7 +24,7 @@
       "text": "Open",
       "data": {
         "x": 0,
-        "y": 256
+        "y": 264
       }
     },
     {
@@ -32,8 +32,8 @@
       "type": "uml.state",
       "text": "Locked",
       "data": {
-        "x": 240,
-        "y": 256
+        "x": 216,
+        "y": 264
       }
     },
     {
@@ -41,7 +41,7 @@
       "type": "uml.initial",
       "text": "",
       "data": {
-        "x": 168,
+        "x": 160,
         "y": 0
       }
     }

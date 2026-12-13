@@ -14,7 +14,7 @@
       "type": "uml.state",
       "text": "Ny",
       "data": {
-        "x": 120,
+        "x": 200,
         "y": 120,
         "activities": [
           "entry / reservér varer"
@@ -26,7 +26,7 @@
       "type": "uml.state",
       "text": "Under behandling",
       "data": {
-        "x": 8,
+        "x": 72,
         "y": 280
       }
     },
@@ -35,7 +35,7 @@
       "type": "uml.state",
       "text": "Afventer betaling",
       "data": {
-        "x": 32,
+        "x": 96,
         "y": 472,
         "parent": "n2",
         "activities": [
@@ -48,7 +48,7 @@
       "type": "uml.state",
       "text": "Pakkes",
       "data": {
-        "x": 40,
+        "x": 104,
         "y": 632,
         "parent": "n2",
         "activities": [
@@ -61,7 +61,7 @@
       "type": "uml.initial",
       "text": "",
       "data": {
-        "x": 112,
+        "x": 168,
         "y": 352,
         "parent": "n2"
       }
@@ -95,7 +95,7 @@
       "type": "uml.state",
       "text": "Annulleret",
       "data": {
-        "x": 256,
+        "x": 232,
         "y": 808,
         "activities": [
           "entry / tilbagebetal"
@@ -107,7 +107,7 @@
       "type": "uml.choice",
       "text": "",
       "data": {
-        "x": 104,
+        "x": 64,
         "y": 968
       }
     },
@@ -116,7 +116,7 @@
       "type": "uml.initial",
       "text": "",
       "data": {
-        "x": 192,
+        "x": 264,
         "y": 0
       }
     },
@@ -125,7 +125,7 @@
       "type": "uml.final",
       "text": "",
       "data": {
-        "x": 184,
+        "x": 176,
         "y": 1256
       }
     }

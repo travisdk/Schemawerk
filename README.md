@@ -158,6 +158,10 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
 - Eksport til SVG, PNG og **PlantUML**; import fra PlantUML (class, abstract class, interface,
   enum, noter og de almindelige pile, også de omvendte). Importerede diagrammer arrangeres
   automatisk.
+- «Arrangér» (klasser og tabeller): arv og fremmednøgler lodret med overklassen øverst,
+  associationer i samme lag ved siden af hinanden, få krydsninger og ingen linjer gennem
+  elementer; lige linjer føres uden om elementer, og flere forbindelser til samme side får hver sit
+  tilslutningspunkt. Resultatet er det samme hver gang. Målingen bag står i `docs/layout-2026-12.md`.
 - **Mermaid** (`classDiagram`) både som eksport og import: klasser med krop eller
   `Klasse : medlem`-linjer, etiketter (`class C1["Ordre linje"]`) for navne der ikke er gyldige
   Mermaid-id'er, annotationer (`<<interface>>`), generics, multipliciteter og

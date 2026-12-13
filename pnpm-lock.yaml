@@ -332,15 +332,30 @@ importers:
 
   bench:
     dependencies:
+      '@schemawerk/code':
+        specifier: workspace:*
+        version: link:../packages/code
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@schemawerk/diagram-er':
+        specifier: workspace:*
+        version: link:../packages/diagram-er
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
         version: link:../packages/diagram-mindmap
+      '@schemawerk/diagram-uml-activity':
+        specifier: workspace:*
+        version: link:../packages/diagram-uml-activity
       '@schemawerk/diagram-uml-class':
         specifier: workspace:*
         version: link:../packages/diagram-uml-class
+      '@schemawerk/diagram-uml-state':
+        specifier: workspace:*
+        version: link:../packages/diagram-uml-state
+      '@schemawerk/diagram-uml-usecase':
+        specifier: workspace:*
+        version: link:../packages/diagram-uml-usecase
       '@schemawerk/editor':
         specifier: workspace:*
         version: link:../packages/editor

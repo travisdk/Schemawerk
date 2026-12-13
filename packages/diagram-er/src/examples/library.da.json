@@ -14,7 +14,7 @@
       "type": "er.entity",
       "text": "book",
       "data": {
-        "x": -392,
+        "x": 280,
         "y": 0,
         "attributes": [
           {
@@ -41,7 +41,7 @@
       "type": "er.entity",
       "text": "author",
       "data": {
-        "x": 208,
+        "x": 0,
         "y": 0,
         "attributes": [
           {
@@ -62,7 +62,7 @@
       "type": "er.entity",
       "text": "book_author",
       "data": {
-        "x": 160,
+        "x": 120,
         "y": 208,
         "attributes": [
           {
@@ -89,7 +89,7 @@
       "type": "er.entity",
       "text": "copy",
       "data": {
-        "x": -320,
+        "x": 376,
         "y": 208,
         "attributes": [
           {
@@ -117,7 +117,7 @@
       "type": "er.entity",
       "text": "member",
       "data": {
-        "x": -96,
+        "x": 552,
         "y": 0,
         "attributes": [
           {
@@ -139,8 +139,8 @@
       "type": "er.entity",
       "text": "loan",
       "data": {
-        "x": -88,
-        "y": 408,
+        "x": 456,
+        "y": 416,
         "attributes": [
           {
             "name": "id",

@@ -10,14 +10,14 @@
 <text x="28" y="122" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#18202e">Kunde</text>
 </g>
 <g data-node="n2">
-<circle cx="28" cy="288" r="8" fill="#ffffff" stroke="#4b5565" stroke-width="1.6"/>
-<path d="M 28 296 V 312.24 M 12 298.72 H 44 M 15 332 L 28 312.24 L 41 332" fill="none" stroke="#4b5565" stroke-width="1.6" stroke-linecap="round"/>
-<text x="28" y="346" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#18202e">VIP</text>
-</g>
-<g data-node="n3">
 <circle cx="28" cy="176" r="8" fill="#ffffff" stroke="#4b5565" stroke-width="1.6"/>
 <path d="M 28 184 V 200.24 M 12 186.72 H 44 M 15 220 L 28 200.24 L 41 220" fill="none" stroke="#4b5565" stroke-width="1.6" stroke-linecap="round"/>
-<text x="28" y="234" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#18202e">Lager</text>
+<text x="28" y="234" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#18202e">VIP</text>
+</g>
+<g data-node="n3">
+<circle cx="28" cy="288" r="8" fill="#ffffff" stroke="#4b5565" stroke-width="1.6"/>
+<path d="M 28 296 V 312.24 M 12 298.72 H 44 M 15 332 L 28 312.24 L 41 332" fill="none" stroke="#4b5565" stroke-width="1.6" stroke-linecap="round"/>
+<text x="28" y="346" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#18202e">Lager</text>
 </g>
 <g data-node="n5">
 <ellipse cx="302" cy="90" rx="62" ry="26" fill="#eef7f5" stroke="#9aa4b2" stroke-width="1.2"/>
@@ -39,6 +39,6 @@
 <g><path d="M 28 56 L 28 32 L 672 32 L 672 90 L 696 90" fill="none" stroke="#4b5565" stroke-width="1.4"/></g>
 <g><path d="M 364 90 L 432 90" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M 419 83.5 L 432 90 L 419 96.5" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="398" y="72" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">«include»</text></g>
 <g><path d="M 432 186 L 388 186 L 388 94.33 L 363.13 94.33" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M 376.13 100.83 L 363.13 94.33 L 376.13 87.83" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="419.56" y="140.17" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">«extend»</text></g>
-<g><path d="M 4 317 L -20 317 L -20 93 L -11 93" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 4 93 L -11 85 L -11 101 Z" fill="#ffffff" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
-<g><path d="M 52 205 L 216 205 L 216 94.33 L 240.87 94.33" fill="none" stroke="#4b5565" stroke-width="1.4"/></g>
+<g><path d="M 52 205 L 76 205 L 76 105.33 L 67 105.33" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 52 105.33 L 67 113.33 L 67 97.33 Z" fill="#ffffff" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
+<g><path d="M 52 317 L 216 317 L 216 94.33 L 240.87 94.33" fill="none" stroke="#4b5565" stroke-width="1.4"/></g>
 </svg>

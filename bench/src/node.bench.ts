@@ -35,6 +35,20 @@ const cold = (doc: DiagramDocument) => {
   return doc;
 };
 
+/** Selve placeringen (Arrangér), uden linjeføringen bagefter. */
+function benchArrange(count: number) {
+  const doc = asDoc(classDiagram(count, true));
+  const sized = classType.layout(doc);
+  const arrange = classType.actions?.find((a) => a.id === 'arrange');
+  const slow = count >= 1000 ? SLOW : {};
+  const run = () => arrange?.run({ doc, layout: sized, selection: null });
+  record(
+    'Layout',
+    `Arrangér klassediagram ${count}`,
+    measure(run, () => undefined, slow),
+  );
+}
+
 describe('layout', () => {
   for (const count of [100, 400, 1000]) {
     const layout = (doc: DiagramDocument, options = {}) =>
@@ -52,6 +66,7 @@ describe('layout', () => {
       record('Layout', `Klassediagram ${count}, rette vinkler`, layout(orthogonal, slow));
       record('Layout', `Klassediagram ${count}, rette vinkler, gitter`, layout(grid));
     });
+    it(`arrangér klassediagram ${count}`, () => benchArrange(count));
     it(`klassediagram ${count}, ændring med rette vinkler`, () => {
       // Én klasse flyttes frem og tilbage; linjeføringen genbruger de upåvirkede ruter.
       const store = createEditorStore({
