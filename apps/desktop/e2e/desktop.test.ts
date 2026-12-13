@@ -450,17 +450,21 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       );
     }
 
+    /** Det fokus, det importerede diagram husker (to fokus kan tegne de samme klasser). */
+    const usedFocus = () =>
+      session.execute<string>(
+        'return window.schemawerk.store.getState().doc.nodes[0].data.code.settings.filter.focus',
+      );
+    const data = (names: string[]) =>
+      names.join() === 'Customer,Entity<TId>,Money,Order,OrderLine,OrderStatus';
+
     // Radioknapperne: datamodellen, og under «Flere valg» domænemodel, projekter og alt.
     // Datamodel (EF Core), forvalgt.
-    await importing(
-      async () => undefined,
-      (names) => names.join() === 'Customer,Entity<TId>,Money,Order,OrderLine,OrderStatus',
-    );
-    // Domænemodel.
-    await importing(
-      () => focus(1),
-      (names) => names.includes('CustomerId') && !names.includes('PlaceOrderHandler'),
-    );
+    await importing(async () => undefined, data);
+    assert.equal(await usedFocus(), 'ef');
+    // Domænemodel: her de samme klasser som datamodellen.
+    await importing(() => focus(1), data);
+    assert.equal(await usedFocus(), 'domain');
     // Projekter: kun Shop.Application tilbage.
     await importing(
       async () => {
