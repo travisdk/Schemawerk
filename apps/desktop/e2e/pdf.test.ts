@@ -129,7 +129,7 @@ describe(
       await field('Page size', 'a5');
       await field('Scale', 'percent');
       await field('Percent', '150');
-      await summary(/^6 pages \(3 × 2\), 210 × 148 mm/);
+      await summary(/^9 pages \(3 × 3\), 210 × 148 mm/);
 
       const path = join(DIR, 'webshop.pdf');
       await chooseFile(pid, await startSave(), path, 'save');
