@@ -7,6 +7,8 @@ use tauri::{AppHandle, Emitter, Runtime};
 
 mod i18n;
 mod printing;
+#[cfg(target_os = "linux")]
+mod window_icon;
 
 /// Hændelsen frontend lytter på; payload er kommando-id'et uden "dmx:"-præfiks.
 const MENU_EVENT: &str = "schemawerk://menu";
@@ -233,6 +235,8 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            window_icon::apply(app);
             // Kun macOS får den native menulinje; på Linux og Windows ville den ligge
             // som en gammeldags GTK/Win32-menu oven over appens egen værktøjslinje.
             if cfg!(target_os = "macos") {

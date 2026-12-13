@@ -11,6 +11,7 @@
   --dmx-hover: rgba(16, 24, 40, 0.055);
   --dmx-pressed: rgba(16, 24, 40, 0.09);
   --dmx-ink: #18202e;
+  --dmx-brand-ink: #17302e;
   --dmx-ink-2: #344054;
   --dmx-muted: #667085;
   --dmx-line: #e3e6eb;
@@ -37,6 +38,7 @@
     --dmx-hover: rgba(255, 255, 255, 0.06);
     --dmx-pressed: rgba(255, 255, 255, 0.1);
     --dmx-ink: #eceef2;
+    --dmx-brand-ink: #fbfaf7;
     --dmx-ink-2: #cdd2da;
     --dmx-muted: #98a2b3;
     --dmx-line: #2a2f37;
@@ -64,6 +66,7 @@
   --dmx-hover: rgba(255, 255, 255, 0.06);
   --dmx-pressed: rgba(255, 255, 255, 0.1);
   --dmx-ink: #eceef2;
+  --dmx-brand-ink: #fbfaf7;
   --dmx-ink-2: #cdd2da;
   --dmx-muted: #98a2b3;
   --dmx-line: #2a2f37;

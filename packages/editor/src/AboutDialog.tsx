@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { BrandIcon, BrandName } from './Brand';
 import { useEffect, useId, useRef, useState } from 'react';
 import { t } from './messages';
 import { Dialog } from './Dialog';
@@ -56,13 +57,11 @@ export function AboutDialog({ info, onClose }: AboutDialogProps) {
       onClose={onClose}
     >
       <div className="dmx-about-head">
-        <svg viewBox="0 0 24 24" width="44" height="44" className="dmx-logo" aria-hidden="true">
-          <rect x="1" y="1" width="22" height="22" rx="6.5" />
-          <circle cx="9" cy="12" r="2.6" />
-          <path d="M11.4 10.9 C13.6 9 14.6 7.8 17.4 7.8 M11.4 13.1 C13.6 15 14.6 16.2 17.4 16.2" />
-        </svg>
+        <BrandIcon size={48} />
         <div>
-          <h2 id={titleId}>{t('about.title')}</h2>
+          <h2 id={titleId}>
+            <BrandName text={t('about.title')} />
+          </h2>
           <p className="dmx-about-version">{t('about.version', { version: info.version })}</p>
         </div>
       </div>
