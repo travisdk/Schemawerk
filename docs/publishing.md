@@ -13,8 +13,8 @@ hånden; intet i projektet gør det.
 - [ ] **Adresserne.** `https://schemawerk.henrikjuhl.dk` og `/app` skal svare. 2026-12-13 fandtes domænet ikke i DNS.
 - [ ] **Desktop-pakkerne** skal ligge det sted, README og demoen henviser til (`pnpm release`, filerne i
       `dist/release` med `SHA256SUMS`).
-- [ ] **Historikken.** Den indeholder stier under `/home/henrik` i `profile.cpuprofile` (commit `d4a4352`, slettet i
-      `c7b9ce0`) og `~/Programmering/…/GigBooking` i en tidligere udgave af `docs/efcore.md`. Besluttet 2026-12-13:
+- [ ] **Historikken.** Den indeholder to steder med lokale mappestier: en profilfil, der blev committet ved en fejl
+      (commit `d4a4352`, slettet i `c7b9ce0`), og en tidligere udgave af `docs/efcore.md`. Besluttet 2026-12-13:
       historikken bliver, som den er.
 - [ ] **Gentag scanningen** af historikken, hvis der er kommet commits siden:
       `gitleaks git --redact --log-opts=--all .`
