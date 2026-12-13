@@ -13,7 +13,7 @@ export const importCodeTool = defineTool({
   name: 'import_code',
   title: 'Import code',
   description:
-    'Create a .swerk file from C# or TypeScript source code (a file or folder): a class diagram (the classes), or with diagram "er" the database as an ER diagram (tables, columns, keys and indexes, read from EF Core). Class diagrams show the domain model by default; repositories, domain services, domain events, handlers, DTOs, controllers, tests and other infrastructure are left out and counted in "leftOut". The source folder is only read.',
+    'Create a .swerk file from C# or TypeScript source code (a file or folder): a class diagram (the classes), or with diagram "er" the database as an ER diagram (tables, columns, keys and indexes, read from EF Core). Class diagrams show the data model (the classes EF Core stores) by default, or the domain model when the code has no EF Core model; repositories, domain services, domain events, handlers, DTOs, controllers, tests and other infrastructure are left out and counted in "leftOut". The source folder is only read.',
   schema: {
     source: z.string().describe('Source file or folder to read'),
     path: pathArg,
@@ -23,10 +23,10 @@ export const importCodeTool = defineTool({
       .enum(FOCUSES as [string, ...string[]])
       .optional()
       .describe(
-        'domain: Domain model (default; what is the system about?). ef: Data model (EF Core), only the classes EF Core stores (what gets saved?). projects: One or more projects. all: Everything.',
+        'ef: Data model (EF Core), only the classes EF Core stores (what gets saved?). domain: Domain model (what is the system about?). projects: One or more projects. all: Everything. Omitted: ef when the code has an EF Core model, otherwise domain.',
       ),
     projects: names('Project names for the focus "projects"'),
-    roles: names(`Left-out groups to include anyway: ${ROLES.join(', ')}`),
+    roles: names(`Left-out groups to include as well: ${ROLES.join(', ')}`),
     include: names('Branches to include, as Project/Namespace'),
     exclude: names('Branches to leave out, as Project/Namespace'),
     around: names('Only types close to these types'),

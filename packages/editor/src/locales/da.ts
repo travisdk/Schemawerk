@@ -208,8 +208,6 @@ export const da: Translation<typeof en> = {
   'code.role.other': 'Andet uden for modellen',
   'code.focus.domain.hint': 'Hvad handler systemet om? Dets begreber, fx Order, Customer og Money.',
   'code.focus.ef.hint': 'Hvad bliver gemt? Kun de klasser, databasebiblioteket EF Core gemmer.',
-  'code.focus.efUnavailable':
-    'Kræver en DbContext (EF Cores beskrivelse af databasen). Der blev ikke fundet nogen.',
   'code.focus.projects.hint': 'Hvad ligger i bestemte projekter? Fx kun Shop.Domain.',
   'code.focus.all.hint': 'Hvad står der i koden? Alle typer, også tests og webkode.',
   'code.classDiagram.hint': 'Klasserne og hvordan de hænger sammen. Du vælger nedenfor hvilke.',
@@ -219,9 +217,9 @@ export const da: Translation<typeof en> = {
     'Kræver C#-kode med en DbContext (EF Cores beskrivelse af databasen).',
   'code.help': 'Hvilken skal jeg vælge?',
   'code.help.domain':
-    'Hvad handler systemet om? Entiteterne (ting med deres egen identitet, fx en kunde) og det, de bruger: værdiobjekter (værdier uden identitet, fx en adresse), enums (faste lister af valg) og egne basisklasser, også dem der ikke gemmes. Uden EF Core i koden er det typerne i projekter og mapper med navnet Domain, Core eller Entities.',
+    'Hvad handler systemet om? Entiteterne (ting med deres egen identitet, fx en kunde) og det, de bruger: værdiobjekter (værdier uden identitet, fx en adresse), enums (faste lister af valg) og egne basisklasser, også dem der ikke gemmes. Den bruges, når der ikke er en EF Core-model, og kan ellers vælges under «Flere valg».',
   'code.help.data':
-    'Hvad bliver gemt? Kun de klasser, EF Core gemmer, inklusive koblingsklasser (en klasse der forbinder to andre) og owned types (en del, der gemmes sammen med sin ejer). I mindre projekter er den ofte næsten den samme som domænemodellen.',
+    'Hvad bliver gemt? Kun de klasser, EF Core gemmer, inklusive koblingsklasser (en klasse der forbinder to andre) og owned types (en del, der gemmes sammen med sin ejer). Den er standard, når koden har en EF Core-model. I mindre projekter er den ofte næsten den samme som domænemodellen.',
   'code.help.database':
     'Hvordan ligger det i databasen? ER-diagrammet viser selve databasen: tabeller, kolonner, nøgler og indeks.',
   'code.help.differences': 'Den samme kode ser forskellig ud i de to slags diagrammer:',
@@ -232,13 +230,16 @@ export const da: Translation<typeof en> = {
   'code.help.manyToMany':
     'Mange-til-mange: én linje mellem de to klasser. I databasen en ekstra tabel, der forbinder dem.',
   'code.help.extras':
-    'Repositories (kode der henter og gemmer), domænetjenester (regler der ikke hører til ét bestemt objekt) og domænehændelser (beskeder om, at noget er sket) er udeladt af domænemodellen. Sæt kryds under «Udeladt» for at vise arkitekturen.',
+    'Repositories (kode der henter og gemmer), domænetjenester (regler der ikke hører til ét bestemt objekt) og domænehændelser (beskeder om, at noget er sket) er udeladt. Sæt kryds ved dem under «Flere valg» for at vise arkitekturen.',
   'code.resetChoices': 'Nulstil til valgene fra importen',
   'code.backToChoices': 'Tilbage til valgene',
   'code.changesCode': 'Ændringer i koden',
   'code.changesChoices': 'På grund af dine nye valg',
   'code.changesIntroChoices': '{count} ændringer i diagrammet:',
   'code.choicesOnly': 'Intet i diagrammet ændres, men det husker dine nye valg.',
+  'code.moreOptions': 'Flere valg',
+  'code.otherFocus': 'Vis i stedet',
+  'code.noEfModel': 'Der er ikke fundet en EF Core-model, så domænemodellen bruges.',
   'code.close': 'Luk',
   'import.title': 'Importér {format}',
   'import.markdownIntro':

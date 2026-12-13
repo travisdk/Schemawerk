@@ -71,8 +71,11 @@ const titleOf = (files: readonly SourceFile[]) => {
   return first && !first.includes('.') ? first : 'Imported code';
 };
 
-function outlineOf({ infos, selected, layout, warnings }: Selection): CodeOutline {
+function outlineOf(selection: Selection): CodeOutline {
+  const { infos, selected, layout, warnings, focus, hasEfModel } = selection;
   return {
+    focus,
+    hasEfModel,
     types: infos.map((i) => ({
       name: i.type.name,
       path: i.path,

@@ -450,16 +450,21 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       );
     }
 
-    // Domænemodel (forvalgt).
-    await importing(
-      async () => undefined,
-      (names) => names.includes('Order') && !names.includes('PlaceOrderHandler'),
-    );
-    // Datamodel (EF Core).
-    await importing(
-      () => focus(1),
-      (names) => names.join() === 'Customer,Entity<TId>,Money,Order,OrderLine,OrderStatus',
-    );
+    /** Det fokus, det importerede diagram husker (to fokus kan tegne de samme klasser). */
+    const usedFocus = () =>
+      session.execute<string>(
+        'return window.schemawerk.store.getState().doc.nodes[0].data.code.settings.filter.focus',
+      );
+    const data = (names: string[]) =>
+      names.join() === 'Customer,Entity<TId>,Money,Order,OrderLine,OrderStatus';
+
+    // Radioknapperne: datamodellen, og under «Flere valg» domænemodel, projekter og alt.
+    // Datamodel (EF Core), forvalgt.
+    await importing(async () => undefined, data);
+    assert.equal(await usedFocus(), 'ef');
+    // Domænemodel: her de samme klasser som datamodellen.
+    await importing(() => focus(1), data);
+    assert.equal(await usedFocus(), 'domain');
     // Projekter: kun Shop.Application tilbage.
     await importing(
       async () => {
@@ -479,7 +484,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     // Et navnerum fravalgt i træet.
     await importing(
       async () => {
-        await focus(0);
+        await focus(1);
         await press('input[aria-label="Shop.Domain/Entities"]');
       },
       (names) => names.join() === 'CustomerId,Entity<TId>,Money',

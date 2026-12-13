@@ -85,7 +85,8 @@ function choicesFrom(value: unknown): CodeClassChoices | null {
     languages: languages.length > 0 ? languages : ['csharp'],
     includePrivate: found.includePrivate === true,
     foldInherited: found.foldInherited === true,
-    filter: (object(found.filter) ?? {}) as CodeFilter,
+    // Diagrammer uden et husket fokus er lavet, da domænemodellen var standard.
+    filter: { focus: 'domain', ...(object(found.filter) as CodeFilter | null) },
   };
 }
 

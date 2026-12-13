@@ -41,7 +41,7 @@ export function loadFocus(key: string): RememberedFocus | null {
     foldInherited: found.foldInherited === true,
     target: found.target === 'er' ? 'er' : 'class',
     filter: {
-      focus: (focus ?? 'domain') as NonNullable<CodeFilter['focus']>,
+      ...(focus ? { focus: focus as NonNullable<CodeFilter['focus']> } : {}),
       ...(Array.isArray(filter.projects) ? { projects: listOf(filter.projects) } : {}),
       roles: listOf(filter.roles) as NonNullable<CodeFilter['roles']>,
       include: listOf(filter.include),

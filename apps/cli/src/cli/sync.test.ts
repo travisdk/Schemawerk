@@ -115,4 +115,29 @@ public record CustomerRegisteredEvent(int Id);`,
     expect(result.code).toBe(1);
     expect(result.err).toContain('only applies to class diagrams');
   });
+
+  it('uses the data model by default with EF Core, and keeps a diagram focus when not given', async () => {
+    const dir = tempDir();
+    const code = join(dir, 'App');
+    mkdirSync(code);
+    writeFileSync(
+      join(code, 'Db.cs'),
+      `namespace Shop.Domain;
+public interface IBuyer {}
+public class Customer : IBuyer { public int Id {get;set;} }
+public record CustomerRegisteredEvent(int Id);
+public class Db : DbContext { public DbSet<Customer> Customers {get;set;} }`,
+    );
+    const data = join(dir, 'data.swerk');
+    await cli(['import', 'csharp', code, '--out', data]);
+    expect(readFileSync(data, 'utf8')).not.toContain('IBuyer');
+
+    const domain = join(dir, 'domain.swerk');
+    await cli(['import', 'csharp', code, '--out', domain, '--focus', 'domain']);
+    expect(readFileSync(domain, 'utf8')).toContain('IBuyer');
+    const result = await cli(['sync', domain, code, '--role', 'domain-event']);
+    expect(result.code, result.err).toBe(0);
+    expect(result.out).not.toContain('removed');
+    expect(readFileSync(domain, 'utf8')).toContain('IBuyer');
+  });
 });

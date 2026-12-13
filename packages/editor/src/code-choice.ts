@@ -19,7 +19,8 @@ export const NO_CHOICE: CodeChoice = {
   foldInherited: false,
   target: 'class',
   efSource: 'context',
-  filter: { focus: 'domain' },
+  // Uden et fokus vælger importen: datamodellen når der er en, ellers domænemodellen.
+  filter: {},
 };
 
 export function initialChoice(
@@ -29,9 +30,14 @@ export function initialChoice(
   key: string,
 ): CodeChoice {
   const sources = files.filter((f) => !isProjectFile(f.path, service.projectExtensions));
+  const remembered = loadFocus(key);
+  // En husket datamodel, der ikke længere findes, ville kun give en fejl.
+  const { focus, ...rest } = remembered?.filter ?? {};
+  const lost = focus === 'ef' && !found.hasDbContext;
   return {
     ...NO_CHOICE,
-    ...loadFocus(key),
+    ...remembered,
+    filter: lost || !focus ? rest : { ...rest, focus },
     efSource: found.hasModelSnapshot ? 'snapshot' : 'context',
     groups: new Set(sources.map((f) => groupOf(f.path))),
     languages: new Set(service.languages.filter((l) => found.files[l.id] > 0).map((l) => l.id)),

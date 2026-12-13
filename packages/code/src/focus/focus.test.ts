@@ -18,7 +18,8 @@ const options = (filter?: CodeFilter) => ({
   languages: ['csharp', 'typescript'] as const,
   includePrivate: false,
   target: 'class' as const,
-  ...(filter ? { filter } : {}),
+  // Testene her handler om domænemodellen, medmindre de siger andet; standarden testes for sig.
+  filter: { focus: 'domain' as const, ...filter },
 });
 
 async function chosen(files: readonly SourceFile[], filter?: CodeFilter) {
@@ -32,7 +33,7 @@ async function chosen(files: readonly SourceFile[], filter?: CodeFilter) {
 const DOMAIN = ['Customer', 'CustomerId', 'Entity', 'Money', 'Order', 'OrderLine', 'OrderStatus'];
 
 describe('fokus', () => {
-  it('domænemodellen er standard: entiteter, værdiobjekter, enums og baseklasser', async () => {
+  it('domænemodellen: entiteter, værdiobjekter, enums og baseklasser', async () => {
     expect(await chosen(cqrs)).toEqual(DOMAIN);
     expect(await chosen(cqrs, { focus: 'domain' })).toEqual(DOMAIN);
   });
@@ -273,5 +274,59 @@ describe('TypeScript', () => {
     ]);
     expect(await chosen(ts, { roles: ['generated'] })).toContain('ApiClient');
     expect(await chosen(ts, { exclude: ['@acme/shop/src/model'] })).toEqual(['AdminPanel']);
+  });
+});
+
+describe('uden et angivet fokus', () => {
+  const unset = { languages: ['csharp'] as const, includePrivate: false, target: 'class' as const };
+  const club = fixtureFiles('focus-clean');
+  const picked = async (files: readonly SourceFile[], filter?: CodeFilter) => {
+    const outline = await service.outline(files, { ...unset, ...(filter ? { filter } : {}) });
+    const names = outline.types.filter((t) => t.selected).map((t) => t.name);
+    return { focus: outline.focus, hasEfModel: outline.hasEfModel, names: names.sort() };
+  };
+
+  it('med en DbContext er det datamodellen', async () => {
+    const found = await picked(cqrs);
+    expect(found).toMatchObject({ focus: 'ef', hasEfModel: true });
+    expect(found.names).toEqual((await picked(cqrs, { focus: 'ef' })).names);
+    expect(found.names).not.toContain('CustomerId');
+  });
+
+  it('uden en DbContext, eller uden en model i den, er det domænemodellen', async () => {
+    expect(await picked(plain)).toMatchObject({ focus: 'domain', hasEfModel: false });
+    const empty = [
+      { path: 'App/Db.cs', text: 'public class Db : DbContext {}' },
+      { path: 'App/Book.cs', text: 'namespace App.Domain; public class Book { }' },
+    ];
+    expect(await picked(empty)).toMatchObject({
+      focus: 'domain',
+      hasEfModel: false,
+      names: ['Book'],
+    });
+  });
+
+  it('grupper kan lægges oven på datamodellen, med de enums de bruger', async () => {
+    const base = await picked(club);
+    const events = await picked(club, { roles: ['domain-event'] });
+    expect(events.focus).toBe('ef');
+    expect(events.names.filter((n) => !base.names.includes(n))).toEqual([
+      'BookingPlacedEvent',
+      'DomainEvent',
+      'IDomainEvent',
+      'MemberSuspended',
+      'SuspensionKind',
+      'WelcomeSent',
+    ]);
+  });
+
+  it('diagrammet husker det brugte fokus', async () => {
+    for (const [files, focus] of [
+      [cqrs, 'ef'],
+      [plain, 'domain'],
+    ] as const) {
+      const { document } = await service.import(files, unset);
+      expect(service.classChoicesOf(document)?.current.filter.focus).toBe(focus);
+    }
   });
 });

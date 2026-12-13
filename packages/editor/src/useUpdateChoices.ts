@@ -26,6 +26,8 @@ export function useUpdateChoices(
     target,
     ...(efSource ? { efSource } : {}),
     ...(saved ? preset(saved.current) : {}),
+    // Et klassediagram uden mærker er lavet, da domænemodellen var standard, og beholder den.
+    ...(!saved && target === 'class' ? { filter: { focus: 'domain' as const } } : {}),
   });
   const { outline, error } = useCodeOutline(service, code.chosen, code.choice);
   const [resetKey, setResetKey] = useState(0);

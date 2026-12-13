@@ -24,6 +24,9 @@ export interface Selection {
   readonly selected: ReadonlySet<CodeType>;
   readonly layout: ProjectLayout;
   readonly warnings: readonly string[];
+  /** Det brugte fokus: det valgte, ellers datamodellen når der er en, ellers domænemodellen. */
+  readonly focus: CodeFocus;
+  readonly hasEfModel: boolean;
 }
 
 const GENERATED_HEADER =
@@ -91,7 +94,8 @@ function domainSet(infos: readonly TypeInfo[], index: TypeIndex, warnings: strin
   // TypeScript har ingen regler for domænet: alt uden en udeladt rolle er med.
   const out = new Set(plain.filter((i) => i.type.language === 'typescript').map((i) => i.type));
   const ef = efTypes(candidatesOf(infos));
-  if (ef) {
+  // En DbContext uden en model (ingen entiteter) giver intet at gå ud fra; så tæller domæneområdet.
+  if (ef && ef.size > 0) {
     const allowed = new Set(plain.map((i) => i.type));
     for (const t of withReferences(ef, index, (t) => allowed.has(t))) out.add(t);
     return out;
@@ -103,9 +107,14 @@ function domainSet(infos: readonly TypeInfo[], index: TypeIndex, warnings: strin
 }
 
 /** Enums i domæneområdet, som de valgte typer bruger i egenskaber, returtyper eller parametre. */
-function addUsedEnums(selected: Set<CodeType>, infos: readonly TypeInfo[], index: TypeIndex): void {
+function addUsedEnums(
+  selected: Set<CodeType>,
+  users: ReadonlySet<CodeType>,
+  infos: readonly TypeInfo[],
+  index: TypeIndex,
+): void {
   const area = new Set(infos.filter((i) => i.domain && i.role === null).map((i) => i.type));
-  for (const t of usedEnums(selected, index, (e) => area.has(e))) selected.add(t);
+  for (const t of usedEnums(users, index, (e) => area.has(e))) selected.add(t);
 }
 
 /** Egne baseklasser hører med, så arven kan vises (eller foldes ind). */
@@ -113,6 +122,13 @@ function addBases(selected: Set<CodeType>, infos: readonly TypeInfo[], index: Ty
   const byName = new Map(infos.map((i) => [i.type.name, i.type]));
   for (const type of [...selected])
     for (const base of baseClasses(type, byName)) selected.add(index.find(base.name, type) ?? base);
+}
+
+/** Datamodellen: det EF Core gemmer. */
+function dataSet(infos: readonly TypeInfo[]): Set<CodeType> {
+  const ef = efTypes(candidatesOf(infos));
+  if (!ef) throw new Error(NO_EF);
+  return ef;
 }
 
 function focusSet(
@@ -123,41 +139,36 @@ function focusSet(
   warnings: string[],
 ): Set<CodeType> {
   if (focus === 'all') return new Set(infos.map((i) => i.type));
-  if (focus === 'ef') {
-    const ef = efTypes(candidatesOf(infos));
-    if (!ef) throw new Error(NO_EF);
-    return ef;
-  }
-  return filteredSet(focus, filter, infos, index, warnings);
-}
-
-/** Domænemodellen eller de valgte projekter, med de tilvalgte grupper. */
-function filteredSet(
-  focus: 'domain' | 'projects',
-  filter: CodeFilter,
-  infos: readonly TypeInfo[],
-  index: TypeIndex,
-  warnings: string[],
-): Set<CodeType> {
-  const added = new Set(filter.roles ?? []);
-  const projects = filter.projects ? new Set(filter.projects) : null;
+  const projects = focus === 'projects' && filter.projects ? new Set(filter.projects) : null;
+  const inScope = (i: TypeInfo) => !projects || projects.has(i.project.name);
   const base =
-    focus === 'domain'
-      ? domainSet(infos, index, warnings)
-      : new Set(
-          infos
-            .filter((i) => i.role === null && (!projects || projects.has(i.project.name)))
-            .map((i) => i.type),
-        );
-  for (const i of infos) {
-    const inScope = focus === 'domain' || !projects || projects.has(i.project.name);
-    const role = i.role ?? (base.has(i.type) ? null : 'other');
-    if (inScope && role && added.has(role)) base.add(i.type);
-  }
+    focus === 'ef'
+      ? dataSet(infos)
+      : focus === 'domain'
+        ? domainSet(infos, index, warnings)
+        : new Set(infos.filter((i) => i.role === null && inScope(i)).map((i) => i.type));
+  addRoles(base, infos.filter(inScope), new Set(filter.roles ?? []));
   // Enums som de tilvalgte typer (fx hændelser) bruger, hører også med.
-  if (focus === 'domain') addUsedEnums(base, infos, index);
+  if (focus === 'domain') addUsedEnums(base, base, infos, index);
+  else if (focus === 'ef') addUsedEnums(base, rolesAdded(base, infos), infos, index);
   return base;
 }
+
+/** Grupperne der er valgt til oven på fokus. */
+function addRoles(
+  selected: Set<CodeType>,
+  infos: readonly TypeInfo[],
+  added: ReadonlySet<CodeRole>,
+): void {
+  for (const i of infos) {
+    const role = i.role ?? (selected.has(i.type) ? null : 'other');
+    if (role && added.has(role)) selected.add(i.type);
+  }
+}
+
+/** De valgte typer, der har en rolle (kun dem kan være kommet med som gruppe). */
+const rolesAdded = (selected: ReadonlySet<CodeType>, infos: readonly TypeInfo[]) =>
+  new Set(infos.filter((i) => i.role !== null && selected.has(i.type)).map((i) => i.type));
 
 /** Træets til- og fravalg: den længste sti der passer, vinder. */
 function overridden(path: readonly string[], filter: CodeFilter): boolean | null {
@@ -181,7 +192,8 @@ export function selectTypes(
   const { layout } = described;
   const infos = withDomainGroups(described.infos, index);
   const warnings: string[] = [];
-  const focus = filter.focus ?? 'domain';
+  const hasEfModel = (efTypes(candidatesOf(infos))?.size ?? 0) > 0;
+  const focus = filter.focus ?? (hasEfModel ? 'ef' : 'domain');
   let selected = focusSet(focus, filter, infos, index, warnings);
   if (focus === 'domain' || focus === 'ef') addBases(selected, infos, index);
   for (const info of infos) {
@@ -196,5 +208,5 @@ export function selectTypes(
         `None of the types ${filter.around.types.join(', ')} are among the chosen ones.`,
       );
   }
-  return { infos, selected, layout, warnings };
+  return { infos, selected, layout, warnings, focus, hasEfModel };
 }

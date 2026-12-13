@@ -61,7 +61,7 @@ export function importClasses(
   options: CodeImportOptions,
   title: string,
 ): ImportResult {
-  const { selected, warnings } = selectTypes(model.types, files, options.filter ?? {});
+  const { selected, warnings, focus } = selectTypes(model.types, files, options.filter ?? {});
   if (selected.size === 0) throw new Error([NOTHING_SELECTED, ...warnings].join(' '));
   const diagram = buildClassDiagram(
     model.types.filter((t) => selected.has(t)),
@@ -76,7 +76,8 @@ export function importClasses(
     languages: options.languages,
     includePrivate: options.includePrivate,
     foldInherited: options.foldInherited === true,
-    filter: options.filter ?? { focus: 'domain' },
+    // Det brugte fokus huskes, så en senere ændring af standarden ikke flytter diagrammet.
+    filter: { ...options.filter, focus },
   });
   return {
     document,
