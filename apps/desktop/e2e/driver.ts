@@ -119,9 +119,14 @@ export class Session {
 }
 
 /** Starter tauri-driver og venter til den svarer. */
-export async function startDriver(port: number): Promise<ChildProcess> {
+export async function startDriver(
+  port: number,
+  env: Readonly<Record<string, string>> = {},
+): Promise<ChildProcess> {
+  // Appen arver driverens miljø.
   const driver = spawn(join(homedir(), '.cargo/bin/tauri-driver'), ['--port', String(port)], {
     stdio: 'ignore',
+    env: { ...process.env, ...env },
   });
   await waitFor('tauri-driver', async () => {
     const response = await fetch(`http://127.0.0.1:${port}/status`).catch(() => null);

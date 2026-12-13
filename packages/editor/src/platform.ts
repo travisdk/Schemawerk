@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ImportResources, PrintFont } from '@schemawerk/core';
+import type { SourceMemory } from './source-memory';
 
 export interface FileFilter {
   readonly name: string;
@@ -31,6 +32,11 @@ export interface SaveRequest {
   readonly ref: FileRef | null;
   /** En eksisterende fil, hvis mappe gem-dialogen bør starte i (fx en fil fra før omdøbningen). */
   readonly near?: FileRef;
+  /**
+   * Teksten til netop den valgte fil (fx med kildestien set fra den). Platforme med stier bruger
+   * den i stedet for `text`, når den er sat.
+   */
+  readonly textFor?: (ref: FileRef) => Promise<string>;
 }
 
 export interface SavedFile {
@@ -73,6 +79,8 @@ export interface PlatformServices {
    * null hvis brugeren fortryder. Platforme uden filadgang udelader den.
    */
   openSourceFiles?(request: SourceFilesRequest): Promise<SourceFileSet | null>;
+  /** Husker, hvor hvert diagrams kode blev hentet fra. */
+  readonly sources?: SourceMemory;
   /**
    * Henter de filer en import refererer til (billeder i en FreeMind-fil). `paths` er relative stier; `base`
    * er filen teksten kom fra (desktop: søges i dens mappe). Web lader brugeren vælge mappen eller filerne.
@@ -146,5 +154,7 @@ export interface SourceFilesRequest {
 export interface SourceFileSet {
   /** Den valgte mappes fulde sti, når platformen kender den; bruges til at huske valgene. */
   readonly root?: string;
+  /** Uigennemsigtig værdi, der gør det muligt at læse det samme igen (se SourceMemory). */
+  readonly location?: unknown;
   readonly files: readonly { readonly path: string; readonly text: string }[];
 }

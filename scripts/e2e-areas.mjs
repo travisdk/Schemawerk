@@ -8,6 +8,7 @@ export const SPEC_AREAS = {
   'about.spec.ts': ['mindmap'],
   'code-focus.spec.ts': ['code', 'class', 'mindmap'],
   'code-hide-bases.spec.ts': ['code', 'class', 'mindmap'],
+  'code-source.spec.ts': ['code', 'class', 'mindmap'],
   'code-export.spec.ts': ['code', 'class'],
   'code-import.spec.ts': ['code', 'class', 'er', 'mindmap'],
   'code-update.spec.ts': ['code', 'class', 'er', 'mindmap'],

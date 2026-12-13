@@ -17,7 +17,7 @@ import {
   type Point,
 } from '@schemawerk/core';
 import { deleteElement, isFiniteNumber, moveNodeTo, nodePosition } from './freeform';
-import { DOCUMENT_STYLE, documentRouting, routingOf } from './route-edges';
+import { DOCUMENT_STYLE, chosenRouting, documentRouting, routingOf } from './route-edges';
 import { GRID, snap } from './geometry';
 import { t } from './messages';
 
@@ -224,6 +224,9 @@ export const freeformLineStyles = {
     { id: 'straight', label: t('lineStyle.straight') },
     { id: 'orthogonal', label: t('lineStyle.orthogonal') },
   ],
+  usesLineFallback(doc: DiagramDocument): boolean {
+    return !chosenRouting(doc) && documentRouting(doc) === 'straight';
+  },
   currentLineStyle(ctx: EditorContext): string | null {
     const edge = ctx.selection ? ctx.doc.edges.find((e) => e.id === ctx.selection) : undefined;
     return edge ? routingOf(ctx.doc)(edge) : documentRouting(ctx.doc);
@@ -234,9 +237,9 @@ export const freeformLineStyles = {
     const key = edge ? edge.id : DOCUMENT_STYLE;
     const current = ctx.doc.styles[key] ?? {};
     const { routing: previous, ...rest } = current;
-    // En forbindelse der følger diagrammets linjeføring, gemmer ingen egen værdi. Diagrammet gemmer
-    // altid et valg; uden valg er det automatisk (rette vinkler, når det er lille).
-    const store = edge ? styleId !== documentRouting(ctx.doc) : true;
+    // Et bevidst valg må aldrig skifte af sig selv. Diagrammet gemmer derfor altid sit valg, og
+    // en forbindelse gemmer sit, medmindre den følger et valg, diagrammet selv har gemt.
+    const store = !edge || styleId !== chosenRouting(ctx.doc);
     if ((previous ?? null) === (store ? styleId : null)) return null;
     const next: ElementStyle = store ? { ...rest, routing: styleId } : rest;
     return { command: setStyle(key, next, t('command.lineStyle')) };

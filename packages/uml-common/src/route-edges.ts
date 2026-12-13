@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { AUTO_ORTHOGONAL_LIMIT } from '@schemawerk/core';
 import type { DiagramDocument, DiagramEdge, EdgeLayout, Point } from '@schemawerk/core';
 import { routeOrthogonalEdges } from './ortho-router';
 import {
@@ -37,16 +38,16 @@ export function labelsOf(edge: DiagramEdge, appearance: EdgeAppearance): Relatio
 /** Stilnøglen for dokumentets standarder (fx linjeføring), ved siden af elementernes stilarter. */
 export const DOCUMENT_STYLE = '@document';
 
-/**
- * Op til så mange elementer får et diagram uden eget valg rette vinkler; større diagrammer får
- * lige linjer, fordi rette vinkler bliver dyre at beregne (docs/layout-2026-12.md).
- */
-export const AUTO_ORTHOGONAL_LIMIT = 150;
+/** Brugerens eget valg for diagrammet; undefined når det er automatisk. */
+export function chosenRouting(doc: DiagramDocument): Routing | undefined {
+  const own = doc.styles[DOCUMENT_STYLE]?.routing;
+  return own === 'orthogonal' || own === 'straight' ? own : undefined;
+}
 
 /** Diagrammets linjeføring: dets eget valg, ellers automatisk ud fra størrelsen. */
 export function documentRouting(doc: DiagramDocument): Routing {
-  const own = doc.styles[DOCUMENT_STYLE]?.routing;
-  if (own === 'orthogonal' || own === 'straight') return own;
+  const own = chosenRouting(doc);
+  if (own) return own;
   return doc.nodes.length <= AUTO_ORTHOGONAL_LIMIT ? 'orthogonal' : 'straight';
 }
 

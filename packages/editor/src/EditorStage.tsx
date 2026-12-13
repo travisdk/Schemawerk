@@ -2,6 +2,7 @@
 import type { RefObject } from 'react';
 import { Canvas, type CanvasHandle, type ContextTarget } from './Canvas';
 import { KeyHints } from './KeyHints';
+import { LineLimitNotice } from './LineLimitNotice';
 import { Notices } from './Notices';
 import { ViewControls } from './ViewControls';
 
@@ -21,6 +22,7 @@ export function EditorStage({
       <ViewControls canvas={canvas} refocus={refocus} />
       <KeyHints />
       <Notices />
+      <LineLimitNotice />
     </main>
   );
 }

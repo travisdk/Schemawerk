@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import type { DiagramDocument, DiagramEdge } from '@schemawerk/core';
-import { AUTO_ORTHOGONAL_LIMIT, DOCUMENT_STYLE, documentRouting } from './route-edges';
+import { AUTO_ORTHOGONAL_LIMIT } from '@schemawerk/core';
+import { DOCUMENT_STYLE, documentRouting } from './route-edges';
 import { spread, spreadEnds, straightContext, straightPoints } from './route-straight';
 
 const edge = (id: string, source: string, target: string): DiagramEdge => ({

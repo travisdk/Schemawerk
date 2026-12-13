@@ -51,6 +51,7 @@ export function useCodeFiles(
   const [analysis, setAnalysis] = useState<CodeImportAnalysis | null>(null);
   const [choice, setChoice] = useState<CodeChoice>(NO_CHOICE);
   const [error, setError] = useState<string | null>(null);
+  const [location, setLocation] = useState<unknown>(undefined);
 
   const { groupCounts, chosen } = useChosenFiles(service, files, choice);
 
@@ -59,14 +60,14 @@ export function useCodeFiles(
     try {
       const set = await pickSourceFiles(service, platform, mode);
       if (!set) return;
-      await load(set.files, focusKey(set.files, set.root));
+      await load(set.files, focusKey(set.files, set.root), set.location);
     } catch (e) {
       setError(errorText(e));
     }
   };
 
   /** Læs de valgte (eller medfølgende) filer og sæt valgene efter dem. */
-  const load = async (next: readonly SourceFile[], nextKey: string) => {
+  const load = async (next: readonly SourceFile[], nextKey: string, from?: unknown) => {
     setError(null);
     if (next.length === 0) {
       setError(t('code.noFiles'));
@@ -76,6 +77,7 @@ export function useCodeFiles(
     setFiles(next);
     setAnalysis(found);
     setKey(nextKey);
+    setLocation(from);
     setChoice({ ...initialChoice(service, next, found, nextKey), ...preset });
   };
 
@@ -88,6 +90,9 @@ export function useCodeFiles(
     analysis,
     /** Nøglen for den valgte mappe. */
     folder: key,
+    /** Hvor filerne kom fra (se SourceMemory); undefined når det ikke kan huskes. */
+    location,
+    setLocation,
     choice,
     setChoice,
     chosen,

@@ -27,12 +27,14 @@ export function parse<const O extends Record<string, { type: 'string' | 'boolean
   args: readonly string[],
   options: O,
   positionals: number,
+  optional = 0,
 ) {
   try {
     const result = parseArgs({ args: [...args], options, allowPositionals: true });
     if (result.positionals.length < positionals) throw new UsageError('Missing argument(s).');
-    if (result.positionals.length > positionals)
-      throw new UsageError(`Unexpected argument: ${result.positionals[positionals]}`);
+    const max = positionals + optional;
+    if (result.positionals.length > max)
+      throw new UsageError(`Unexpected argument: ${result.positionals[max]}`);
     return result;
   } catch (error) {
     if (error instanceof UsageError) throw error;

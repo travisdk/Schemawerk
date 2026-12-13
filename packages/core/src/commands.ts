@@ -280,7 +280,7 @@ export function setMetadata(
     apply(doc) {
       const previous: { -readonly [K in keyof DocumentMetadata]?: DocumentMetadata[K] } = {};
       for (const key of Object.keys(patch) as (keyof DocumentMetadata)[]) {
-        previous[key] = doc.metadata[key];
+        Object.assign(previous, { [key]: doc.metadata[key] });
       }
       return {
         doc: { ...doc, metadata: { ...doc.metadata, ...patch } },

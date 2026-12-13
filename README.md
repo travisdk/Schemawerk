@@ -163,7 +163,8 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   elementer; lige linjer føres uden om elementer, og flere forbindelser til samme side får hver sit
   tilslutningspunkt. Resultatet er det samme hver gang. Målingen bag står i `docs/layout-2026-12.md`.
 - **Linjeføring** (alle UML-diagrammer og ER): et diagram uden eget valg får rette vinkler op til 150
-  elementer og lige linjer i større diagrammer. «Lines» i værktøjslinjen gemmer et fast valg for
+  elementer og lige linjer i større diagrammer; så siger en lille besked til og tilbyder rette vinkler
+  (én gang pr. diagram). Grænsen rører kun standarden: «Lines» i værktøjslinjen gemmer et fast valg for
   diagrammet, og en enkelt relation kan vælge selv i sin menu. Under Indstillinger vælges
   linjeføringen for nye og importerede diagrammer: automatisk (standard), rette vinkler eller lige.
 - **Mermaid** (`classDiagram`) både som eksport og import: klasser med krop eller
@@ -494,7 +495,7 @@ A diagram imported from code can be updated when the code changes, without losin
 This works for **ER diagrams** (C# with EF Core, read from the `DbContext` or from the `ModelSnapshot`) and
 **UML class diagrams** (C# and TypeScript).
 
-In the web and desktop app, choose **Import → Update from code…**, pick the code again, and read the list of
+In the web and desktop app, choose **Import → Update from code…** and read the list of
 added, changed, renamed and removed tables, classes, columns, members and relations before applying it. The
 update is a single undo step. Positions, column comments, your own relation labels, and notes, elements and
 relations you drew yourself are kept. New elements are placed next to something they are related to, and
@@ -505,6 +506,13 @@ default for a new import with a `DbContext`), **Domain model**, **One or more pr
 preview lists what the new choices add and remove separately from changes in the code, and one button resets to
 the choices from the import.
 
+Schemawerk remembers where the code was read from, so the next update does not ask. The full path is kept in
+the app's local settings, never in the `.swerk` file; only a relative path is written there, and only when the
+code is in the same folder tree as the file. If the folder is gone you are asked again and shown the old path.
+In the dialog you can choose another place or forget it; on the command line, pass a folder or `--forget`. In
+Chromium you may be asked to allow access again with one click; Firefox and Safari only remember the folder's
+name. Details are in [docs/code-import.md](docs/code-import.md).
+
 To try it without code of your own, open **Web shop from C# code** on the start page of the web app, choose
 **Import → Update from code…** and then **Use version 2 of the example**.
 
@@ -514,6 +522,7 @@ From the command line (built from this repository with `pnpm build:cli`):
 node apps/cli/dist/schemawerk.mjs sync docs/model.swerk src           # update the diagram
 node apps/cli/dist/schemawerk.mjs sync docs/model.swerk src --check   # only report
 node apps/cli/dist/schemawerk.mjs sync docs/model.swerk src --focus ef  # new choices for a class diagram
+node apps/cli/dist/schemawerk.mjs sync docs/model.swerk               # from where it was read last
 ```
 
 With `--check` nothing is written. The exit code is 0 when the diagram matches the code, 1 when it is behind

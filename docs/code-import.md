@@ -166,6 +166,39 @@ diagrammet ejer, står i [sync-plan.md](sync-plan.md).
   `repository`, `domain-service` og `domain-event` fandtes, får foreslået dem fjernet ved næste opdatering;
   ændringslisten viser det, før noget anvendes, og grupperne kan sættes på igen i samme dialog.
 
+## Hvor koden blev hentet
+
+Schemawerk husker, hvilken mappe eller hvilke filer et diagram blev importeret fra, og **Opdatér fra kode** og
+`schemawerk sync` bruger samme placering uden at spørge. Dialogen viser den, lader dig vælge en anden med de
+sædvanlige knapper, og **Glem placeringen** fjerner den. En ny placering huskes, når den er brugt til en opdatering
+(eller koden allerede passer til diagrammet).
+
+**Den fulde sti står aldrig i `.swerk`-filen**, som kan deles. Den gemmes i appens lokale indstillinger, knyttet til
+dokumentets id:
+
+| Vært           | Hvor                                                                                                            | Hvad                                 |
+| -------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Desktop        | Appens lokale lager (`schemawerk.codeSources`, de 200 senest brugte)                                            | Fulde stier                          |
+| Web (Chromium) | IndexedDB (`schemawerk-sources`)                                                                                | Browserens mappe- eller filhåndtag   |
+| Web (andre)    | IndexedDB                                                                                                       | Kun navnet, som vises ved næste valg |
+| Kommandolinje  | `sources.json` i `$SCHEMAWERK_CONFIG_DIR`, ellers `$XDG_CONFIG_HOME`/`%APPDATA%`/`~/.config` under `schemawerk` | Fulde stier                          |
+
+**Relativ sti i filen.** Ligger koden i samme mappetræ som `.swerk`-filen, gemmes desuden en relativ sti i
+`metadata.codeSource` (desktop når filen gemmes, kommandolinjen og MCP når de skriver den), så det virker, når
+mappen flyttes eller deles. «Samme mappetræ» betyder, at den ene ligger inde i den anden, eller at begge ligger i
+samme git-repository. Hjemmemappen, mapperne over den og roden tæller ikke som træ. Samme regel gælder ved læsning,
+så en fremmed fil ikke kan pege opdateringen på mapper uden for sit eget træ. Webudgaven kender ingen stier og lader
+feltet stå. Den lokalt huskede placering går forud, medmindre filen er flyttet eller kopieret; så prøves filens egen
+sti først.
+
+**Når placeringen mangler:**
+
+- Desktop og kommandolinje: er mappen væk eller ikke til at læse, siger dialogen (eller `sync`, med fejlkode) det og
+  viser den gamle sti, og du vælger den igen. Desktop-appen må kun læse under hjemmemappen efter en genstart, så en
+  kilde uden for den skal vælges igen.
+- Chromium: browseren kan kræve, at adgangen gives igen. Det er ét klik på **Giv adgang til «mappen»**.
+- Firefox og Safari: browseren kan ikke huske adgang; dialogen viser navnet på den sidst brugte mappe.
+
 ## Kommandolinje og MCP
 
 ```sh
@@ -178,6 +211,8 @@ schemawerk import csharp <mappe> --out m.swerk --fold-inherited
 schemawerk import csharp <mappe> --out m.swerk --hide-bases
 schemawerk import csharp <mappe> --out m.swerk --diagram er              # databasen
 schemawerk sync m.swerk <mappe>                                          # diagrammets egne valg
+schemawerk sync m.swerk                                                  # fra den huskede placering
+schemawerk sync m.swerk --forget                                         # glem placeringen
 schemawerk sync m.swerk <mappe> --focus ef --role domain-event           # nye valg, som gemmes
 ```
 

@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { pickSourceFiles } from './source-files';
+import { webSources } from './source-memory';
 import { readImportFilesInWeb } from './import-files';
 import type {
   BinaryFile,
@@ -112,7 +112,7 @@ export function createWebPlatform(win: Window & FileSystemAccessWindow = window)
   return {
     kind: 'web',
 
-    openSourceFiles: pickSourceFiles,
+    ...webSources,
 
     readImportFiles: (request) =>
       readImportFilesInWeb(request, async (message) => win.confirm(message)),

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,13 +28,21 @@ const prints = join(home, 'documents');
 for (const name of ['config', 'data', 'documents']) mkdirSync(join(home, name));
 writeFileSync(join(home, 'config', 'user-dirs.dirs'), `XDG_DOCUMENTS_DIR="${prints}"\n`);
 
-const files = ['desktop.test.ts', 'pdf.test.ts'].map((name) => join(here, name));
+// Xvfb har ingen grafikkort. NVIDIA's EGL får WebKit til at gå ned, når appen lukkes, og de store
+// core dumps gør de næste tests langsomme; Mesas softwaregrafik bruges i stedet, hvor den findes.
+const MESA = '/usr/share/glvnd/egl_vendor.d/50_mesa.json';
+const graphics: Record<string, string> = existsSync(MESA)
+  ? { __EGL_VENDOR_LIBRARY_FILENAMES: MESA, LIBGL_ALWAYS_SOFTWARE: '1' }
+  : {};
+
+const files = ['desktop.test.ts', 'pdf.test.ts', 'source.test.ts'].map((name) => join(here, name));
 // Én fil ad gangen: de deler driverens port og skærmen.
 const result = spawnSync(process.execPath, ['--test', '--test-concurrency=1', ...files], {
   stdio: 'inherit',
   // Fast engelsk sprog: appen følger systemsproget, og testene leder efter engelske tekster.
   env: {
     ...process.env,
+    ...graphics,
     DISPLAY: display,
     WAYLAND_DISPLAY: '',
     SCHEMAWERK_HEADLESS: '1',

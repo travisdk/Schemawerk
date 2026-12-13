@@ -99,3 +99,23 @@
 .dmx-spacer {
   flex: 1;
 }
+
+/* Beskeden om lige linjer i store diagrammer: øverst, hvor den ikke dækker zoom og beskeder. */
+.dmx-line-notice {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 8px 6px 12px;
+  font-size: 12px;
+  color: var(--dmx-ink);
+  background: var(--dmx-bg);
+  border: 1px solid var(--dmx-muted);
+  border-radius: 8px;
+  z-index: 20;
+}

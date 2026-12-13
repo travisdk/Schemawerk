@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { cleanDecor } from './decor-migrate';
+import { relativeSourceList } from './source-location';
+import { withCodeSource } from './source-location-command';
+import { FILE_FORMAT, migrations, type RawDocument } from './migrations';
 import type { DiagramTypeRegistry } from './registry';
 import {
   CURRENT_SCHEMA_VERSION,
   type DiagramDocument,
+  type DocumentMetadata,
   type DiagramEdge,
   type DiagramNode,
   type ElementStyle,
@@ -20,7 +23,7 @@ import { t } from './messages';
 import { pruneAssets } from './images';
 import { hiddenOf, parseSections } from './sections';
 
-export const FILE_FORMAT = 'schemawerk';
+export { FILE_FORMAT, migrations };
 export const FILE_EXTENSION = 'swerk';
 
 /**
@@ -45,39 +48,6 @@ export type ParseResult =
   | { readonly ok: true; readonly document: DiagramDocument; readonly migratedFrom?: number }
   | { readonly ok: false; readonly errors: readonly ValidationIssue[] };
 
-type RawDocument = Record<string, unknown>;
-
-/**
- * Migreringer fra version n til n + 1. Version 0 er det tidlige prototypeformat
- * uden "styles" og uden "data" på noder og kanter.
- */
-export const migrations: Readonly<Record<number, (raw: RawDocument) => RawDocument>> = {
-  0: (raw) => ({
-    ...raw,
-    schemaVersion: 1,
-    styles: isPlainObject(raw.styles) ? raw.styles : {},
-    nodes: Array.isArray(raw.nodes)
-      ? raw.nodes.map((n: unknown) => (isPlainObject(n) ? { data: {}, ...n } : n))
-      : raw.nodes,
-    edges: Array.isArray(raw.edges)
-      ? raw.edges.map((e: unknown) => (isPlainObject(e) ? { data: {}, ...e } : e))
-      : raw.edges,
-  }),
-  // Omdøbningen: format-feltet skifter fra det gamle produktnavn til schemawerk.
-  1: (raw) => ({ ...raw, schemaVersion: 2, format: FILE_FORMAT }),
-  // Version 3 tilføjer billeder (assets); eksisterende filer har ingen, og får et tomt sæt.
-  2: (raw) => ({ ...raw, schemaVersion: 3 }),
-  // Version 4 tilføjer ikoner og markører på elementer (data.icons, data.markers). Felterne renses
-  // her, så ukendte eller ugyldige værdier fra nyere versioner ikke flyder med ind i editoren.
-  3: (raw) => ({
-    ...raw,
-    schemaVersion: 4,
-    nodes: Array.isArray(raw.nodes) ? raw.nodes.map(cleanDecor) : raw.nodes,
-  }),
-  // Version 5 tilføjer sektionen `hidden` (skjulte elementer). Eksisterende filer har ingen.
-  4: (raw) => ({ ...raw, schemaVersion: 5 }),
-};
-
 export function serializeDocument(doc: DiagramDocument): string {
   // Ubrugte billeder fjernes ved gem; ellers skrives sektionen kun når der er billeder.
   const pruned = pruneAssets(doc);
@@ -87,7 +57,8 @@ export function serializeDocument(doc: DiagramDocument): string {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     id: doc.id,
     diagramType: doc.diagramType,
-    metadata: doc.metadata,
+    // Kun relative kildestier skrives, uanset hvad dokumentet måtte indeholde.
+    metadata: withCodeSource(doc, relativeSourceList(doc.metadata.codeSource)).metadata,
     nodes: doc.nodes,
     edges: doc.edges,
     styles: doc.styles,
@@ -124,6 +95,20 @@ function jsonObject(
     return {};
   }
   return value as JsonObject;
+}
+
+function parseMetadata(raw: unknown, issues: ValidationIssue[]): DocumentMetadata {
+  const meta = isPlainObject(raw) ? raw : null;
+  if (!meta) issues.push({ path: 'metadata', message: t('validation.mustBeObject') });
+  const field = (key: string) => (meta ? str(meta, key, 'metadata.', issues) : '');
+  // En absolut eller ugyldig kildesti udelades; den er ikke en fejl i filen.
+  const codeSource = relativeSourceList(meta?.codeSource);
+  return {
+    title: field('title'),
+    createdAt: field('createdAt'),
+    modifiedAt: field('modifiedAt'),
+    ...(codeSource ? { codeSource } : {}),
+  };
 }
 
 function parseNode(raw: unknown, i: number, issues: ValidationIssue[]): DiagramNode | null {
@@ -213,13 +198,7 @@ export function parseDocument(
   const issues: ValidationIssue[] = [];
   const id = str(migrated, 'id', '', issues);
   const diagramType = str(migrated, 'diagramType', '', issues);
-  const meta = isPlainObject(migrated.metadata) ? migrated.metadata : null;
-  if (!meta) issues.push({ path: 'metadata', message: t('validation.mustBeObject') });
-  const metadata = {
-    title: meta ? str(meta, 'title', 'metadata.', issues) : '',
-    createdAt: meta ? str(meta, 'createdAt', 'metadata.', issues) : '',
-    modifiedAt: meta ? str(meta, 'modifiedAt', 'metadata.', issues) : '',
-  };
+  const metadata = parseMetadata(migrated.metadata, issues);
   if (!Array.isArray(migrated.nodes))
     issues.push({ path: 'nodes', message: t('validation.mustBeList') });
   if (!Array.isArray(migrated.edges))

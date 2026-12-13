@@ -134,7 +134,10 @@ export function mergeEr(
   const fresher = linked.filter((n) => newIds.has(n.id));
   const nodes = [...placed, ...placeNew(placed, fresher, relations.edges, measureEntity)];
   const ids = new Set([...nodes.map((n) => n.id), ...edgeIds]);
-  const styles = Object.fromEntries(Object.entries(current.styles).filter(([id]) => ids.has(id)));
+  // Diagrammets egne valg (fx linjeføringen under '@document') hører ikke til et element og bliver.
+  const styles = Object.fromEntries(
+    Object.entries(current.styles).filter(([id]) => id.startsWith('@') || ids.has(id)),
+  );
   return {
     document: { ...current, nodes, edges: relations.edges, styles },
     changes: [...ctx.changes, ...relations.changes],
