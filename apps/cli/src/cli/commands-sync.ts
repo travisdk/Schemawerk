@@ -48,7 +48,8 @@ const syncCommand: Command = {
     '  --check writes nothing and exits 1 if the diagram is behind the code. The diagram remembers how it\n' +
     '  was imported: the EF Core source (ER, override with --ef-source), and focus, filters, folding and\n' +
     '  private members (class diagrams). Giving any of --private or the options below replaces all of\n' +
-    "  a class diagram's choices (what is not given gets its default, as for import), and saves them.\n" +
+    "  a class diagram's choices and saves them: what is not given gets its default, as for import,\n" +
+    '  except the focus, which stays as the diagram has it.\n' +
     FOCUS_USAGE,
   async run(args, io) {
     const { positionals, values } = parse(

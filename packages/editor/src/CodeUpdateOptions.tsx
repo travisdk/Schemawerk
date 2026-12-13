@@ -40,7 +40,6 @@ function ClassOptions({ service, code, outline, resetKey, onReset }: Props) {
           <CodeFocusPanel
             outline={outline}
             filter={choice.filter}
-            hasDbContext={analysis.hasDbContext}
             onChange={(filter) => setChoice({ ...choice, filter })}
           />
         )}

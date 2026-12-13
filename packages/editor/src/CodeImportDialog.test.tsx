@@ -28,6 +28,8 @@ function setup(
     projects: [],
     solution: null,
     warnings: [],
+    focus: 'domain',
+    hasEfModel: false,
   }),
 ) {
   const imported = vi.fn(async (_files: readonly SourceFile[], _options: CodeImportOptions) => ({
@@ -132,14 +134,42 @@ describe('CodeImportDialog: fokus', () => {
     projects: ['App'],
     solution: null,
     warnings: [],
+    focus: options.filter?.focus ?? ('ef' as const),
+    hasEfModel: true,
   }));
+  const more = () => screen.getByTestId('code-more') as HTMLDetailsElement;
+  const radio = (focus: 'ef' | 'domain') =>
+    screen.getByLabelText(t(`code.focus.${focus}`)) as HTMLInputElement;
 
-  it('domænemodellen er forvalgt, grupper kan tilvælges, og valgene huskes pr. mappe', async () => {
+  it('datamodellen er forvalgt, og resten er foldet sammen', async () => {
     localStorage.clear();
     const { imported } = setup({}, outline);
     await chooseFolder();
-    const domain = (await screen.findByLabelText(t('code.focus.domain'))) as HTMLInputElement;
-    expect(domain.checked).toBe(true);
+    await screen.findByTestId('code-more');
+    expect(radio('ef').checked).toBe(true);
+    expect(more().open).toBe(false);
+    expect(screen.queryByText(t('code.noEfModel'))).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: t('import.import') }));
+    await waitFor(() => expect(imported).toHaveBeenCalled());
+    expect(imported.mock.calls[0]?.[1].filter?.focus).toBeUndefined();
+  });
+
+  it('uden en EF Core-model siger dialogen, at domænemodellen bruges', async () => {
+    localStorage.clear();
+    setup({ hasDbContext: false });
+    await chooseFolder();
+    expect(await screen.findByText(t('code.noEfModel'))).toBeTruthy();
+    expect(screen.queryByLabelText(t('code.focus.ef'))).toBeNull();
+    expect(radio('domain').checked).toBe(true);
+    expect(more().open).toBe(false);
+  });
+
+  it('valgene under «Flere valg» huskes pr. mappe, og så er sektionen åben', async () => {
+    localStorage.clear();
+    const { imported } = setup({}, outline);
+    await chooseFolder();
+    await screen.findByTestId('code-more');
+    fireEvent.click(radio('domain'));
     fireEvent.click(await screen.findByLabelText(`${t('code.role.message')} (1)`));
     fireEvent.click(screen.getByLabelText('App/Domain'));
     fireEvent.click(screen.getByRole('button', { name: t('import.import') }));
@@ -150,6 +180,9 @@ describe('CodeImportDialog: fokus', () => {
     cleanup();
     const again = setup({}, outline);
     await chooseFolder();
+    await screen.findByTestId('code-more');
+    expect(radio('domain').checked).toBe(true);
+    expect(more().open).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: t('import.import') }));
     await waitFor(() => expect(again.imported).toHaveBeenCalled());
     expect(again.imported.mock.calls[0]?.[1].filter).toMatchObject(filter);

@@ -4,16 +4,31 @@ import { toggled } from './CodeFolderList';
 import { CodeHintedRadio } from './CodeHintedRadio';
 import { t } from './messages';
 
-const FOCUS: readonly CodeFocus[] = ['domain', 'ef', 'projects', 'all'];
-
 interface Props {
   readonly filter: CodeFilter;
-  readonly projects: readonly string[];
-  readonly hasDbContext: boolean;
+  readonly focus: CodeFocus;
   onChange(filter: CodeFilter): void;
 }
 
-function ProjectList({ filter, projects, onChange }: Omit<Props, 'hasDbContext'>) {
+/** Ét fokusvalg. Et nyt fokus begynder forfra med træet; de tilvalgte grupper beholdes. */
+export function CodeFocusRadio({ value, filter, focus, onChange }: Props & { value: CodeFocus }) {
+  return (
+    <CodeHintedRadio
+      name="code-focus"
+      label={t(`code.focus.${value}`)}
+      hint={t(`code.focus.${value}.hint`)}
+      checked={focus === value}
+      onChange={() => onChange({ ...filter, focus: value, include: [], exclude: [] })}
+    />
+  );
+}
+
+/** Projekterne, når der vælges efter projekt. */
+export function CodeProjectList({
+  filter,
+  projects,
+  onChange,
+}: Omit<Props, 'focus'> & { readonly projects: readonly string[] }) {
   const chosen = new Set(filter.projects ?? projects);
   return (
     <fieldset className="dmx-code-fieldset">
@@ -31,35 +46,5 @@ function ProjectList({ filter, projects, onChange }: Omit<Props, 'hasDbContext'>
         </label>
       ))}
     </fieldset>
-  );
-}
-
-/** Valget af fokus, og projekterne når der vælges efter projekt. */
-export function CodeFocusChoice(props: Props) {
-  const { filter, hasDbContext, onChange } = props;
-  const focus = filter.focus ?? 'domain';
-  return (
-    <>
-      <fieldset className="dmx-code-fieldset">
-        <legend>{t('code.focus')}</legend>
-        {FOCUS.map((value) => (
-          <CodeHintedRadio
-            key={value}
-            name="code-focus"
-            label={t(`code.focus.${value}`)}
-            hint={t(
-              value === 'ef' && !hasDbContext
-                ? 'code.focus.efUnavailable'
-                : `code.focus.${value}.hint`,
-            )}
-            checked={focus === value}
-            disabled={value === 'ef' && !hasDbContext}
-            // Nyt fokus begynder forfra med træet; de tilvalgte grupper beholdes.
-            onChange={() => onChange({ ...filter, focus: value, include: [], exclude: [] })}
-          />
-        ))}
-      </fieldset>
-      {focus === 'projects' && <ProjectList {...props} />}
-    </>
   );
 }

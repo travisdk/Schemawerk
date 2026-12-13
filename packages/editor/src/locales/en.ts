@@ -223,8 +223,6 @@ export const en = {
     'What is the system about? Its concepts, e.g. Order, Customer and Money.',
   'code.focus.ef.hint':
     'What gets saved? Only the classes stored by EF Core, the database library.',
-  'code.focus.efUnavailable':
-    'Needs a DbContext (EF Core’s description of the database). None was found.',
   'code.focus.projects.hint': 'What is in certain projects? E.g. only Shop.Domain.',
   'code.focus.all.hint': 'What is in the code? Every type, also tests and web code.',
   'code.classDiagram.hint': 'The classes and how they are connected. You choose which ones below.',
@@ -233,9 +231,9 @@ export const en = {
     'Needs C# code with a DbContext (EF Core’s description of the database).',
   'code.help': 'Which one should I choose?',
   'code.help.domain':
-    'What is the system about? The entities (things with their own identity, such as a customer) and what they use: value objects (values without an identity, such as an address), enums (fixed lists of choices) and their own base classes, also those that are not saved. Without EF Core in the code, it is the types in the Domain, Core or Entities projects and folders.',
+    'What is the system about? The entities (things with their own identity, such as a customer) and what they use: value objects (values without an identity, such as an address), enums (fixed lists of choices) and their own base classes, also those that are not saved. It is used when there is no EF Core model, and can otherwise be chosen under “More options”.',
   'code.help.data':
-    'What gets saved? Only the classes EF Core stores, including join classes (a class that links two others) and owned types (a part saved together with its owner). In smaller projects it is often nearly the same as the domain model.',
+    'What gets saved? Only the classes EF Core stores, including join classes (a class that links two others) and owned types (a part saved together with its owner). It is the default when the code has an EF Core model. In smaller projects it is often nearly the same as the domain model.',
   'code.help.database':
     'How is it stored? The ER diagram shows the database itself: tables, columns, keys and indexes.',
   'code.help.differences': 'The same code looks different in the two kinds of diagram:',
@@ -246,13 +244,16 @@ export const en = {
   'code.help.manyToMany':
     'Many-to-many: one line between the two classes. In the database an extra table that links them.',
   'code.help.extras':
-    'Repositories (code that fetches and saves), domain services (rules that belong to no single object) and domain events (messages that something has happened) are left out of the domain model. Tick them under “Left out” to show the architecture.',
+    'Repositories (code that fetches and saves), domain services (rules that belong to no single object) and domain events (messages that something has happened) are left out. Tick them under “More options” to show the architecture.',
   'code.resetChoices': 'Reset to the choices from the import',
   'code.backToChoices': 'Back to the choices',
   'code.changesCode': 'Changes in the code',
   'code.changesChoices': 'Because of your new choices',
   'code.changesIntroChoices': '{count} changes to the diagram:',
   'code.choicesOnly': 'Nothing in the diagram changes, but it will remember your new choices.',
+  'code.moreOptions': 'More options',
+  'code.otherFocus': 'Show instead',
+  'code.noEfModel': 'No EF Core model was found, so the domain model is used.',
   'code.close': 'Close',
   'import.title': 'Import {format}',
   'import.markdownIntro':

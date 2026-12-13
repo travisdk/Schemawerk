@@ -17,6 +17,7 @@ async function domainOf(root: string): Promise<CodeOutline> {
     languages: ['csharp'],
     includePrivate: false,
     target: 'class',
+    filter: { focus: 'domain' },
   });
 }
 

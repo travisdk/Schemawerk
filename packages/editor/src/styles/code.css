@@ -85,3 +85,7 @@
   background: var(--dmx-surface);
   border-top: 1px solid var(--dmx-line);
 }
+.dmx-code-more summary {
+  cursor: pointer;
+  font-weight: 500;
+}

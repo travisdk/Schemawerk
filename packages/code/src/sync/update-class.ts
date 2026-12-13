@@ -36,8 +36,15 @@ export function updateClasses(
     filter: options.filter ?? { focus: 'domain' },
   };
   // Valg der betyder det samme som de huskede, ændrer ingenting, heller ikke mærkerne.
-  const changed = chosen !== undefined && !sameChoices(chosen, before);
-  const settings = changed ? chosen : before;
+  const changed =
+    chosen !== undefined &&
+    !sameChoices(
+      { ...chosen, filter: { focus: before.filter.focus ?? 'domain', ...chosen.filter } },
+      before,
+    );
+  // Uden et angivet fokus beholdes diagrammets.
+  const focus = chosen?.filter.focus ?? before.filter.focus ?? 'domain';
+  const settings = changed ? { ...chosen, filter: { ...chosen.filter, focus } } : before;
   const inCode = new Set(model.types.map((t) => `${t.namespace}.${displayName(t)}`));
   const merge = (choices: CodeClassChoices) => {
     const languages = new Set(choices.languages);

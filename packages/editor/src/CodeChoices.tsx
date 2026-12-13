@@ -35,9 +35,9 @@ export function CodeChoices({
       )}
       {outline && (
         <CodeFocusPanel
+          key={code.folder}
           outline={outline}
           filter={choice.filter}
-          hasDbContext={analysis.hasDbContext}
           onChange={(filter) => setChoice({ ...choice, filter })}
         />
       )}

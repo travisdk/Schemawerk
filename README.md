@@ -472,11 +472,12 @@ Wasm-grammatikkerne (`tree-sitter-c-sharp`, `tree-sitter-typescript`, MIT) hente
 Koden kan vises på tre måder: **Domænemodel** (hvad handler systemet om?), **Datamodel (EF Core)** (hvad bliver
 gemt?) og **Database (ER-diagram)** (hvordan ligger det i databasen?). Dialogen forklarer forskellen.
 
-Et **klassediagram** viser som standard domænemodellen: tests, handlere, DTO’er, controllere,
-repositories, domænetjenester, domænehændelser og anden infrastruktur udelades og kan tilvælges. Interfaces og enums er kun med, når
-modellen bruger dem. Du kan også vælge datamodellen (kun det EF Core gemmer), et eller flere projekter eller alt,
-fravælge navnerum i et træ og nøjes med typerne tæt på en klasse. Stærkt typede id’er (`ArtistId`) vises som
-relationer til entiteten, også uden navigation, og medlemmer fra egne baseklasser kan foldes ind. Reglerne står i
+Et **klassediagram** viser som standard datamodellen (de klasser, EF Core gemmer), når projektet har en
+`DbContext`, og ellers domænemodellen. Under **Flere valg** kan du vælge domænemodellen, projekter eller alt. Tests,
+handlere, DTO’er, controllere, repositories, domænetjenester, domænehændelser og anden infrastruktur er udeladt og
+kan tilvælges. Du kan også fravælge navnerum i et træ og nøjes med typerne tæt på en klasse. Stærkt typede id’er
+(`ArtistId`) vises som relationer til entiteten, også uden navigation, og medlemmer fra egne baseklasser kan foldes
+ind. Reglerne står i
 [docs/code-import.md](docs/code-import.md).
 
 ### Living diagrams from code
@@ -491,8 +492,8 @@ update is a single undo step. Positions, column comments, your own relation labe
 relations you drew yourself are kept. New elements are placed next to something they are related to, and
 nothing else moves. Where the code and the diagram disagree about something that came from the code, the code
 wins. The diagram remembers how it was imported (EF Core source, or focus, filters, folding and private
-members). For a class diagram those choices are shown again and can be changed: **Domain model**, **Data model
-(EF Core)**, **One or more projects** or **Everything**, plus the left-out groups such as domain events. The
+members). For a class diagram those choices are shown again and can be changed: **Data model (EF Core)** (the
+default for a new import with a `DbContext`), **Domain model**, **One or more projects** or **Everything**, plus the left-out groups such as domain events. The
 preview lists what the new choices add and remove separately from changes in the code, and one button resets to
 the choices from the import.
 

@@ -3,8 +3,8 @@ import { t } from './messages';
 
 /** Niveauerne under de samme navne, som de kan vælges med. */
 const LEVELS = [
-  ['code.focus.domain', 'code.help.domain'],
   ['code.focus.ef', 'code.help.data'],
+  ['code.focus.domain', 'code.help.domain'],
   ['code.erDiagram', 'code.help.database'],
 ] as const;
 

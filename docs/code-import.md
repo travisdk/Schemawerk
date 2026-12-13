@@ -20,12 +20,19 @@ sig, men som regel kolonner i ejerens tabel; mange-til-mange er én linje, men i
 
 ## Fokus (klassediagrammer)
 
+**Standard**, når intet fokus er angivet (dialog, kommandolinje og MCP): **datamodellen**, når koden har en EF
+Core-model (en `DbContext` med entiteter), ellers **domænemodellen**.
+
 | Fokus                                 | Tager med                                                                                                                                                                                         |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Domænemodel (`domain`, standard)      | Med DbContext: EF Core-typerne, det de henviser til gennem egenskaber og basetyper (også de interfaces de implementerer), og de enums de bruger. Ellers: domæneområdet. Uden de udeladte grupper. |
 | Datamodel (EF Core) (`ef`)            | Typerne i DbContext-modellen: entiteter, owned og komplekse typer, koblingsklasser, deres enums og egne baseklasser. Kræver en DbContext.                                                         |
+| Domænemodel (`domain`)                | Med DbContext: EF Core-typerne, det de henviser til gennem egenskaber og basetyper (også de interfaces de implementerer), og de enums de bruger. Ellers: domæneområdet. Uden de udeladte grupper. |
 | Et eller flere projekter (`projects`) | Typerne i de valgte projekter, uden de udeladte grupper.                                                                                                                                          |
 | Alt (`all`)                           | Alle typer.                                                                                                                                                                                       |
+
+I dialogen er datamodellen det ene synlige valg. Domænemodel, Et eller flere projekter, Alt, træet, de udeladte
+grupper og «Kun typer tæt på» ligger under **Flere valg**, som er foldet sammen, medmindre noget af det er i brug
+(et husket eller gemt valg). Uden en EF Core-model vælges domænemodellen, og dialogen siger det på én linje.
 
 **Domænet** er projekter med `Domain` eller `Core` som led i navnet (`Shop.Domain`). Findes ingen, er det typer i
 mapper eller navnerum der hedder `Domain`, `Core` eller `Entities`. Findes heller ikke det (og ingen DbContext),
@@ -68,7 +75,8 @@ anden klasse baseklassen som type, bliver den også stående. ER-diagrammet har 
 
 ## Udeladte grupper
 
-Ved `domain` og `projects` udelades disse. Hver gruppe kan tilvælges igen, og dialogen viser antallet. Reglerne
+Ved `domain` og `projects` udelades disse, og datamodellen (`ef`) har kun EF Cores typer. Hver gruppe kan lægges
+til ved alle tre (`--role`), og dialogen viser antallet. Reglerne
 står samlet i `focus/roles.ts`; en ny regel er en linje i en af tabellerne. **Arv og interfaces prøves før navne**,
 og arven følges gennem egne typer (`ICommand : IRequest` gør også dem der implementerer `ICommand`, til commands).
 
@@ -119,6 +127,8 @@ domæne eller applikationslogik efter navn.
 
 ## Huskede valg
 
+Gemmes intet fokus for en mappe, gælder standarden. Huskede valg fra tidligere importer bruges uændret.
+
 Dialogen husker fokus, tilvalgte grupper, træets valg, relationsled, «private medlemmer» og indfoldningen pr. mappe (desktop:
 mappens fulde sti; web kender den ikke og bruger løsningsfilens eller mappens navn), for de 30 senest brugte.
 Kommandolinjen og MCP husker intet ved import; dér angives valgene hver gang. `schemawerk sync` bruger
@@ -139,15 +149,16 @@ diagrammet ejer, står i [sync-plan.md](sync-plan.md).
   det, koden ville have ændret med de gamle valg. Når opdateringen anvendes, husker diagrammet de nye valg, også
   hvis intet andet ændres. Elementer, der falder ud, fjernes kun, hvis de er mærket fra koden; det du har tegnet,
   bliver. Fravælges en klasse og vælges til igen, placeres den som et nyt element.
-- **Ældre diagrammer:** uden mærker bruges domænemodellen. Et diagram, der er importeret før grupperne
+- **Ældre diagrammer:** uden mærker, eller uden et husket fokus, bruges domænemodellen. Et diagram beholder sit
+  fokus ved opdatering, selv om standarden er en anden. Et diagram, der er importeret før grupperne
   `repository`, `domain-service` og `domain-event` fandtes, får foreslået dem fjernet ved næste opdatering;
   ændringslisten viser det, før noget anvendes, og grupperne kan sættes på igen i samme dialog.
 
 ## Kommandolinje og MCP
 
 ```sh
-schemawerk import csharp <mappe> --out model.swerk                       # domænemodellen
-schemawerk import csharp <mappe> --out m.swerk --focus ef
+schemawerk import csharp <mappe> --out model.swerk                       # datamodellen (uden EF Core: domænemodellen)
+schemawerk import csharp <mappe> --out m.swerk --focus domain
 schemawerk import csharp <mappe> --out m.swerk --project Shop.Domain --project Shop.Application
 schemawerk import csharp <mappe> --out m.swerk --role dto --exclude Shop.Domain/Primitives
 schemawerk import csharp <mappe> --out m.swerk --around Order --depth 2
@@ -158,7 +169,7 @@ schemawerk sync m.swerk <mappe> --focus ef --role domain-event           # nye v
 ```
 
 Gives `--private` eller en af fokus-mulighederne til `sync`, erstatter de **alle** diagrammets valg (det, der ikke
-angives, får standardværdien, som ved import), undtagen sprogene. Ændringer på grund af valgene listes for sig.
+angives, får standardværdien, som ved import), undtagen sprogene og fokus, som beholdes. Ændringer på grund af valgene listes for sig.
 `--check` skriver intet. ER-diagrammer afviser mulighederne.
 
 MCP-værktøjet `import_code` har de samme valg (`focus`, `projects`, `roles`, `include`, `exclude`, `around`,

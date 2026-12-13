@@ -310,7 +310,12 @@ const choiceLines = (page: Page) =>
 async function openChoices(page: Page, folder: string) {
   await openUpdate(page);
   await chooseCode(page, folder);
-  await expect(dialogOf(page).getByTestId('code-tree')).toBeVisible();
+  await expect(dialogOf(page).getByTestId('code-more')).toBeVisible();
+}
+
+async function moreOptions(page: Page) {
+  const more = dialogOf(page).getByTestId('code-more');
+  if ((await more.getAttribute('open')) === null) await more.locator('summary').click();
 }
 
 test('klasser: valgene kan ændres ved opdatering, huskes og nulstilles', async ({
@@ -331,7 +336,8 @@ test('klasser: valgene kan ændres ved opdatering, huskes og nulstilles', async 
 
   write(SHOP.replace('public string Name {get;set;}', '$& public int Age {get;set;}'));
   await openChoices(page, folder);
-  await expect(dialogOf(page).getByLabel('Domain model')).toBeChecked();
+  await expect(dialogOf(page).getByLabel('Data model (EF Core)')).toBeChecked();
+  await moreOptions(page);
   await expect(dialogOf(page).getByLabel('Domain events (2)')).not.toBeChecked();
   await dialogOf(page).getByLabel('Domain events (2)').check();
   await showChanges(page);
@@ -375,4 +381,27 @@ test('klasser: valgene kan ændres ved opdatering, huskes og nulstilles', async 
     .toEqual(before.nodes.map((n) => n.text).sort());
   expect(await position(page, 'Customer')).toEqual(customer);
   expect(await position(page, 'Husk samtykke')).toEqual(note);
+});
+
+test('klasser: et diagram i domænemodellen beholder den ved opdatering', async ({
+  page,
+}, testInfo) => {
+  const folder = testInfo.outputPath('Shop');
+  writer(folder)(SHOP);
+  await openApp(page);
+  await page.getByRole('button', { name: 'Import' }).click();
+  await page.getByRole('menuitem', { name: /^Code \(C#, TypeScript\)/ }).click();
+  await chooseCode(page, folder);
+  await moreOptions(page);
+  await dialogOf(page).getByLabel('Domain model').check();
+  await dialogOf(page).getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(dialogOf(page)).toHaveCount(0);
+
+  // Det diagrammet husker, gælder, uanset hvad der siden er husket for mappen.
+  await page.evaluate(() => localStorage.removeItem('schemawerk.codeFocus'));
+  await openChoices(page, folder);
+  await expect(dialogOf(page).getByTestId('code-more')).toHaveAttribute('open');
+  await expect(dialogOf(page).getByLabel('Domain model')).toBeChecked();
+  await showChanges(page);
+  await expect(dialogOf(page)).toContainText('The diagram matches the code.');
 });

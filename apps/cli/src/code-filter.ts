@@ -43,14 +43,20 @@ const list = (values: readonly string[] | undefined) =>
     .map((v) => v.trim())
     .filter(Boolean);
 
-/** Kontrollerer værdierne og laver filteret; fokus er domænemodellen, når intet andet siges. */
-export function codeFilter(input: FilterInput): CodeFilter {
-  const projects = list(input.projects);
-  const focus = input.focus ?? (projects.length > 0 ? 'projects' : 'domain');
-  if (!FOCUSES.includes(focus as CodeFocus))
+/** Det angivne fokus, eller undefined når importen selv skal vælge. */
+function focusOf(input: FilterInput, projects: readonly string[]): CodeFocus | undefined {
+  const focus = input.focus ?? (projects.length > 0 ? 'projects' : undefined);
+  if (focus !== undefined && !FOCUSES.includes(focus as CodeFocus))
     throw new UserError(`The focus must be one of ${FOCUSES.join(', ')}.`);
   if (projects.length > 0 && focus !== 'projects')
     throw new UserError('Projects can only be chosen with the focus "projects".');
+  return focus as CodeFocus | undefined;
+}
+
+/** Kontrollerer værdierne og laver filteret; uden et fokus vælger importen (og sync beholder diagrammets). */
+export function codeFilter(input: FilterInput): CodeFilter {
+  const projects = list(input.projects);
+  const focus = focusOf(input, projects);
   const roles = list(input.roles);
   const unknown = roles.find((r) => !ROLES.includes(r as CodeRole));
   if (unknown) throw new UserError(`Unknown role "${unknown}". Roles: ${ROLES.join(', ')}.`);
@@ -61,7 +67,7 @@ export function codeFilter(input: FilterInput): CodeFilter {
   if (input.depth !== undefined && around.length === 0)
     throw new UserError('A depth needs the types to start from (around).');
   return {
-    focus: focus as CodeFocus,
+    ...(focus === undefined ? {} : { focus }),
     ...(projects.length > 0 ? { projects } : {}),
     roles: roles as CodeRole[],
     include: list(input.include),

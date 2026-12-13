@@ -80,6 +80,10 @@ export interface CodeOutline {
   /** Navnet på løsningsfilen (`.sln`/`.slnx`), hvis der er en. */
   readonly solution: string | null;
   readonly warnings: readonly string[];
+  /** Det brugte fokus: det valgte, ellers datamodellen (EF Core) når der er en, ellers domænemodellen. */
+  readonly focus: CodeFocus;
+  /** Koden har en DbContext med en EF Core-model. */
+  readonly hasEfModel: boolean;
 }
 
 /** Valgene bag et klassediagram: det diagrammet husker, og det en opdatering kan ændre. */

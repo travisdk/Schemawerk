@@ -86,6 +86,8 @@ export function useCodeFiles(
 
   return {
     analysis,
+    /** Nøglen for den valgte mappe. */
+    folder: key,
     choice,
     setChoice,
     chosen,
