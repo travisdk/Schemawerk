@@ -171,7 +171,7 @@
     "key": "complexity packages/core/src/serialization.ts parseDocument #1",
     "rule": "complexity",
     "path": "packages/core/src/serialization.ts",
-    "size": 38
+    "size": 37
   },
   {
     "key": "complexity packages/core/src/sha256.ts sha256Hex #1",

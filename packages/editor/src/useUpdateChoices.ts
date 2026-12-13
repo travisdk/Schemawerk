@@ -36,6 +36,7 @@ export function useUpdateChoices(
       languages: [...code.choice.languages],
       includePrivate: false,
       foldInherited: false,
+      hideBases: false,
       filter: { focus: 'domain' as const },
     };
     code.setChoice({ ...code.choice, ...preset(imported) });

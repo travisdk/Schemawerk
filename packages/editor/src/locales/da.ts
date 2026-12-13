@@ -143,6 +143,7 @@ export const da: Translation<typeof en> = {
   'code.folders': 'Mapper og filer',
   'code.includePrivate': 'Tag private medlemmer med',
   'code.foldInherited': 'Fold nedarvede medlemmer ind i klasserne',
+  'code.hideBases': 'Skjul fælles basisklasser (med arvepilene)',
   'code.diagram': 'Diagram',
   'code.classDiagram': 'Klassediagram',
   'code.erDiagram': 'Database (ER-diagram)',

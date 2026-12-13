@@ -73,6 +73,18 @@ står direkte på `Artist`. Kun tekniske baseklasser foldes: abstrakte, eller na
 `Equals`, `GetHashCode`, `ToString`, operatorer, konstruktører og private medlemmer gentages ikke. Bruger en
 anden klasse baseklassen som type, bliver den også stående. ER-diagrammet har altid de nedarvede kolonner.
 
+## Skjul fælles basisklasser
+
+**Skjul fælles basisklasser** (`--hide-bases`, MCP `hideBases`, og i dialogen og værktøjslinjen) skjuler en basisklasse,
+som mindst tre andre klasser i diagrammet arver fra, fx `Entity<TId>`. Den og pilene til den (også dem fra de klasser,
+der arver fra den) fjernes fra visningen, og de afledte klasser viser basisklassens navn uden typeargumenter som
+stereotype, fx «Entity». Klasser med to afledte klasser bliver stående. Valget er slået fra som standard.
+
+Intet går tabt: de skjulte elementer ligger i dokumentet (sektionen `hidden`, version 5), og valget kan slås fra igen i
+værktøjslinjen. Diagrammet arrangeres igen, når valget skiftes. Ved opdatering fra kode følger skjul-tilstanden
+diagrammet. SVG, PNG og PDF viser det skjulte som det ser ud på skærmen; Mermaid og PlantUML tager altid basisklassen og
+arven med.
+
 ## Udeladte grupper
 
 Ved `domain` og `projects` udelades disse, og datamodellen (`ef`) har kun EF Cores typer. Hver gruppe kan lægges
@@ -163,6 +175,7 @@ schemawerk import csharp <mappe> --out m.swerk --project Shop.Domain --project S
 schemawerk import csharp <mappe> --out m.swerk --role dto --exclude Shop.Domain/Primitives
 schemawerk import csharp <mappe> --out m.swerk --around Order --depth 2
 schemawerk import csharp <mappe> --out m.swerk --fold-inherited
+schemawerk import csharp <mappe> --out m.swerk --hide-bases
 schemawerk import csharp <mappe> --out m.swerk --diagram er              # databasen
 schemawerk sync m.swerk <mappe>                                          # diagrammets egne valg
 schemawerk sync m.swerk <mappe> --focus ef --role domain-event           # nye valg, som gemmes
@@ -173,4 +186,4 @@ angives, får standardværdien, som ved import), undtagen sprogene og fokus, som
 `--check` skriver intet. ER-diagrammer afviser mulighederne.
 
 MCP-værktøjet `import_code` har de samme valg (`focus`, `projects`, `roles`, `include`, `exclude`, `around`,
-`depth`, `foldInherited`) og svarer med, hvad der blev udeladt.
+`depth`, `foldInherited`, `hideBases`) og svarer med, hvad der blev udeladt.

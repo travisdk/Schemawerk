@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CodeImportOptions, ImportResult, SourceFile } from '@schemawerk/core';
 import { modelToDocument } from '@schemawerk/diagram-er';
+import { applyBases } from '@schemawerk/diagram-uml-class';
 import { buildClassDiagram } from './class-diagram';
 import { buildEfModel, createEnv, hasDbContext } from './efcore';
 import { nullableResolver } from './efcore-nullable';
@@ -72,13 +73,15 @@ export function importClasses(
       title,
     },
   );
-  const document = markClassDocument(diagram.document, {
+  const marked = markClassDocument(diagram.document, {
     languages: options.languages,
     includePrivate: options.includePrivate,
     foldInherited: options.foldInherited === true,
+    hideBases: options.hideBases === true,
     // Det brugte fokus huskes, så en senere ændring af standarden ikke flytter diagrammet.
     filter: { ...options.filter, focus },
   });
+  const document = options.hideBases === true ? applyBases(marked, true) : marked;
   return {
     document,
     warnings: [...model.warnings, ...warnings, ...diagram.warnings],

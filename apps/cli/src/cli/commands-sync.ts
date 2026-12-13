@@ -13,6 +13,7 @@ const describe = (c: CodeChange) =>
 interface SyncValues extends FocusValues {
   readonly private?: boolean | undefined;
   readonly 'fold-inherited'?: boolean | undefined;
+  readonly 'hide-bases'?: boolean | undefined;
 }
 
 /** Nye valg til et klassediagram, hvis der er givet nogen; de gælder samlet, som ved importen. */
@@ -27,6 +28,7 @@ function chosenChoices(current: DiagramDocument, values: SyncValues): CodeClassC
     languages: classChoicesOf(current)?.current.languages ?? ['csharp', 'typescript'],
     includePrivate: values.private === true,
     foldInherited: values['fold-inherited'] === true,
+    hideBases: values['hide-bases'] === true,
     filter: focusFilter(values),
   };
 }

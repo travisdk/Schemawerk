@@ -259,7 +259,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
       schemaVersion: number;
     };
     assert.equal(saved.format, 'schemawerk');
-    assert.equal(saved.schemaVersion, 4);
+    assert.equal(saved.schemaVersion, 5);
     assert.equal(readFileSync(legacyPath, 'utf8'), legacyText);
     await waitFor('filnavn .swerk', async () => (await state()).fileName === 'gammel.swerk');
   });
@@ -758,7 +758,7 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
         readFileSync(swerk, 'utf8').includes('lucide:rocket') &&
         readFileSync(swerk, 'utf8').includes('priority:4'),
     );
-    assert.equal(JSON.parse(readFileSync(swerk, 'utf8')).schemaVersion, 4);
+    assert.equal(JSON.parse(readFileSync(swerk, 'utf8')).schemaVersion, 5);
 
     const svgOut = join(DIR, 'ikoner.svg');
     known = x11.windows(pid);

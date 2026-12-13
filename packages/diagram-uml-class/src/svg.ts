@@ -38,9 +38,9 @@ export function renderClassDiagramSvg(
         `<path d="M ${round2(x)} ${round2(y + d.headerHeight)} V ${round2(y + r)} Q ${round2(x)} ${round2(y)} ${round2(x + r)} ${round2(y)} H ${round2(x + width - r)} Q ${round2(x + width)} ${round2(y)} ${round2(x + width)} ${round2(y + r)} V ${round2(y + d.headerHeight)} Z" fill="${header}"/>`,
       );
       let ty = y + CLASS_STYLE.headerPaddingY;
-      if (d.stereotype) {
+      if (d.stereotypeLabel) {
         out.push(
-          text(`«${d.stereotype}»`, x + width / 2, ty + CLASS_STYLE.stereotypeLine / 2, {
+          text(`«${d.stereotypeLabel}»`, x + width / 2, ty + CLASS_STYLE.stereotypeLine / 2, {
             size: CLASS_STYLE.stereotype.size,
             anchor: 'middle',
             fill: c.muted,

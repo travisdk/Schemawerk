@@ -5,6 +5,8 @@ import { t } from './messages';
 
 export const UML_CLASS_TYPE_ID = 'uml-class';
 export const CLASS_NODE = 'uml.class';
+/** Arvepilen: en klasse arver fra en anden. */
+export const GENERALIZATION = 'uml.generalization';
 export const NOTE_NODE = 'uml.note';
 export const NOTE_LINK = 'uml.note-link';
 

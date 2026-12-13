@@ -53,7 +53,7 @@ export function ClassNode(props: DiagramNodeProps) {
           padding: `${CLASS_STYLE.headerPaddingY}px ${CLASS_STYLE.paddingX}px`,
         }}
       >
-        {d.stereotype && (
+        {d.stereotypeLabel && (
           <div
             className="uml-stereotype"
             data-focus="field:stereotype"
@@ -62,7 +62,7 @@ export function ClassNode(props: DiagramNodeProps) {
               lineHeight: `${CLASS_STYLE.stereotypeLine}px`,
             }}
           >
-            «{d.stereotype}»
+            «{d.stereotypeLabel}»
           </div>
         )}
         <div

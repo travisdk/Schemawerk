@@ -36,12 +36,19 @@ export const importCodeTool = defineTool({
       .boolean()
       .optional()
       .describe('Class diagrams: show inherited members in the derived classes, not base classes'),
+    hideBases: z
+      .boolean()
+      .optional()
+      .describe(
+        'Class diagrams: hide base classes that at least three others inherit from; the arrows go with them and the derived classes show the base name as stereotype',
+      ),
     overwrite: z.boolean().optional(),
   },
   readOnly: false,
   async run(input) {
     const { source, path, language = 'code', diagram, includePrivate, overwrite } = input;
-    const { foldInherited, focus, projects, roles, include, exclude, around, depth } = input;
+    const { foldInherited, hideBases, focus, projects, roles, include, exclude, around, depth } =
+      input;
     const filter = { focus, projects, roles, include, exclude, around, depth };
     if (existsSync(path) && !overwrite)
       throw new UserError(`${path} already exists. Pass overwrite: true to replace it.`);
@@ -49,6 +56,7 @@ export const importCodeTool = defineTool({
       languages: language === 'code' ? ['csharp', 'typescript'] : [language],
       includePrivate: includePrivate === true,
       foldInherited: foldInherited === true,
+      hideBases: hideBases === true,
       target: diagram ?? 'class',
       filter: codeFilter(filter),
     });

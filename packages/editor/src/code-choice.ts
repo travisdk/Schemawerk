@@ -17,6 +17,7 @@ export const NO_CHOICE: CodeChoice = {
   languages: new Set(),
   includePrivate: false,
   foldInherited: false,
+  hideBases: false,
   target: 'class',
   efSource: 'context',
   // Uden et fokus vælger importen: datamodellen når der er en, ellers domænemodellen.

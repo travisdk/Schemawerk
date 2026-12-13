@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
+  allElements,
   createId,
   type DiagramDocument,
   type DiagramEdge,
@@ -22,14 +23,15 @@ const quote = (text: string) => `"${text.replace(/"/g, "'")}"`;
  * knyttet til den første klasse noten er forbundet med.
  */
 export function toMermaidClass(doc: DiagramDocument): string {
+  const { nodes, edges } = allElements(doc);
   const out = mermaidHeader('classDiagram', doc.metadata.title);
   const ref = new Map<string, string>();
   const nameCount = new Map<string, number>();
-  for (const node of doc.nodes) {
+  for (const node of nodes) {
     if (node.type === CLASS_NODE) nameCount.set(node.text, (nameCount.get(node.text) ?? 0) + 1);
   }
   let alias = 0;
-  for (const node of doc.nodes) {
+  for (const node of nodes) {
     if (node.type !== CLASS_NODE) continue;
     const spec = classSpecOf(node);
     const plain = PLAIN_ID.test(spec.name) && nameCount.get(spec.name) === 1;
@@ -52,7 +54,7 @@ export function toMermaidClass(doc: DiagramDocument): string {
       for (const m of members) out.push(`  ${id} : ${m}`);
     }
   }
-  for (const edge of doc.edges) {
+  for (const edge of edges) {
     const relation = relationOf(edge.type);
     const s = ref.get(edge.source);
     const t = ref.get(edge.target);
@@ -66,9 +68,9 @@ export function toMermaidClass(doc: DiagramDocument): string {
     const label = relation.labels !== 'none' && text('label') ? ` : ${text('label')}` : '';
     out.push(`  ${s}${sl} ${relation.plantuml} ${tl}${t}${label}`);
   }
-  for (const node of doc.nodes) {
+  for (const node of nodes) {
     if (node.type !== NOTE_NODE) continue;
-    const linked = doc.edges
+    const linked = edges
       .filter((e) => e.type === NOTE_LINK && (e.source === node.id || e.target === node.id))
       .map((e) => ref.get(e.source === node.id ? e.target : e.source))
       .find(Boolean);

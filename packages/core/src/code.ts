@@ -91,6 +91,8 @@ export interface CodeClassChoices {
   readonly languages: readonly CodeLanguage[];
   readonly includePrivate: boolean;
   readonly foldInherited: boolean;
+  /** Fælles basisklasser er skjult (se `DiagramDocument.hidden`). Udeladt: ikke skjult. */
+  readonly hideBases?: boolean;
   readonly filter: CodeFilter;
 }
 
@@ -102,6 +104,8 @@ export interface CodeImportOptions {
   readonly includePrivate: boolean;
   /** Klassediagram: vis nedarvede medlemmer i de afledte klasser i stedet for i tekniske baseklasser. */
   readonly foldInherited?: boolean;
+  /** Klassediagram: skjul fælles basisklasser, der arves af mindst tre andre klasser (arvepilene følger med). */
+  readonly hideBases?: boolean;
   /** Klassediagram, eller ER-diagram af EF Core-modellen (kun C# med en DbContext). */
   readonly target: CodeImportTarget;
   /**

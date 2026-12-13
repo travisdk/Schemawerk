@@ -37,6 +37,7 @@ import {
   relationOf,
   UML_CLASS_TYPE_ID,
 } from './constants';
+import { basesCommand, basesToHide, hasHiddenBases } from './bases';
 import { layoutClassDiagram, measureClass } from './layout';
 import { fromMermaidClass, toMermaidClass } from './mermaid';
 import { fromPlantUml, toPlantUml } from './plantuml';
@@ -112,6 +113,14 @@ const actions: readonly DiagramAction[] = [
     icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,
     run: arrangeEffect,
+  },
+  {
+    id: 'hide-bases',
+    label: t('action.hideBases'),
+    icon: 'fold',
+    checked: (ctx) => hasHiddenBases(ctx.doc),
+    isEnabled: (ctx) => hasHiddenBases(ctx.doc) || basesToHide(ctx.doc).length > 0,
+    run: (ctx) => ({ command: basesCommand(!hasHiddenBases(ctx.doc)) }),
   },
 ];
 

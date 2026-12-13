@@ -110,7 +110,9 @@ Afhængighedsretning:
 
 ## Filformat og billeder
 
-`.swerk` er JSON med `format: "schemawerk"` og `schemaVersion` (nu 4). Version 4 tilføjer ikoner og markører
+`.swerk` er JSON med `format: "schemawerk"` og `schemaVersion` (nu 5). Version 5 tilføjer sektionen `hidden`: skjulte
+noder og forbindelser (fx fælles basisklasser, se `docs/code-import.md`), med samme form som `nodes` og `edges`. Migreringen
+fra 4 ændrer intet, og filer uden skjulte elementer skrives uden sektionen. Version 4 tilføjer ikoner og markører
 på noder (`data.icons`, `data.markers`); migrering fra 3 renser dem (`cleanDecor`). Version 3 tilføjer sektionen
 `assets`: billeder nøglet på id (`img-` + 24 hex af SHA-256), med `mime`, `width`, `height`, `hash` og
 `data` (base64). Noder peger med `data.image` og `data.imageWidth`. Ved gem fjernes ubrugte billeder

@@ -8,7 +8,7 @@ import type {
   DiagramNode,
   JsonValue,
 } from '@schemawerk/core';
-import { CLASS_NODE } from '@schemawerk/diagram-uml-class';
+import { CLASS_NODE, hasHiddenBases } from '@schemawerk/diagram-uml-class';
 import { parseMember } from '../member-lines';
 import { labelOf } from './mark';
 
@@ -85,6 +85,7 @@ function choicesFrom(value: unknown): CodeClassChoices | null {
     languages: languages.length > 0 ? languages : ['csharp'],
     includePrivate: found.includePrivate === true,
     foldInherited: found.foldInherited === true,
+    hideBases: found.hideBases === true,
     // Diagrammer uden et husket fokus er lavet, da domænemodellen var standard.
     filter: { focus: 'domain', ...(object(found.filter) as CodeFilter | null) },
   };
@@ -97,7 +98,11 @@ export function classChoicesOf(
   for (const node of doc.nodes) {
     const mark = object(node.data.code);
     const current = choicesFrom(mark?.settings);
-    if (current) return { current, imported: choicesFrom(mark?.imported) ?? current };
+    // Skjul-tilstanden er diagrammets egen, også hvis den er ændret i værktøjslinjen siden importen.
+    if (current) {
+      const imported = choicesFrom(mark?.imported) ?? current;
+      return { current: { ...current, hideBases: hasHiddenBases(doc) }, imported };
+    }
   }
   return null;
 }
