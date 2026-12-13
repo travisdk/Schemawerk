@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { VERSION } from '../version';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { documentTools } from './tools-document';
 import { editTools } from './tools-edit';
@@ -34,7 +35,7 @@ export async function callToolAsync(tool: Tool, args: unknown) {
   }
 }
 
-export function createMcpServer(version = '0.1.0'): McpServer {
+export function createMcpServer(version = VERSION): McpServer {
   const server = new McpServer({ name: 'schemawerk', version });
   for (const tool of allTools) {
     server.registerTool(

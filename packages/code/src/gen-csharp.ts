@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { g } from './gen-messages';
 import type { CodeGenerated, GeneratedFile } from '@schemawerk/core';
 import { typeName } from './gen-names';
 import { operationLines, propertyLines, type OverrideKind } from './gen-csharp-members';
@@ -66,7 +67,7 @@ function missingImplementations(
     for (const m of base.members) {
       const required = m.isOperation && (m.isAbstract || base.kind === 'interface') && !m.isStatic;
       if (required && !own.has(m.name.split('<')[0] ?? ''))
-        warnings.push(`${c.name} implementerer ikke ${base.name}.${m.name}.`);
+        warnings.push(g('csharp.missing', { name: c.name, base: base.name, member: m.name }));
     }
     queue.push(...base.extends);
   }
@@ -133,10 +134,10 @@ export function generateCsharpClasses(view: ClassView, options: CsharpOptions): 
   );
   for (const c of view.classes) {
     if (csName(c) !== c.name.split('<')[0])
-      warnings.push(`${c.name} hedder ${csName(c)} i C# (navnekonvention).`);
+      warnings.push(g('csharp.renamed', { name: c.name, csharp: csName(c) }));
     for (const m of c.members) {
       if (!m.isOperation && m.visibility === 'internal' && c.kind === 'interface')
-        warnings.push(`${c.name}.${m.name}: interface-medlemmer er altid offentlige.`);
+        warnings.push(g('csharp.public', { name: `${c.name}.${m.name}` }));
     }
   }
   const byName = new Map(view.classes.map((c) => [c.name.split('<')[0] ?? c.name, c] as const));

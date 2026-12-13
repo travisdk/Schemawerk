@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { g } from './gen-messages';
 import type { CodeGenerated, DiagramDocument, GeneratedFile } from '@schemawerk/core';
 import {
   documentToModel,
@@ -112,13 +113,10 @@ function entityFile(
   const single = entity.attributes.filter((a) => a.pk).length === 1;
   const mine = plans.filter((p) => p.dep === cls || p.principal === cls);
   for (const a of entity.attributes) {
-    if (a.type.trim() === '')
-      warnings.push(`${entity.name}.${a.name}: ingen datatype; den bliver til string.`);
-    if (a.comment !== null) warnings.push(`${entity.name}.${a.name}: kommentaren bevares ikke.`);
+    if (a.type.trim() === '') warnings.push(g('ef.noType', { name: `${entity.name}.${a.name}` }));
+    if (a.comment !== null) warnings.push(g('ef.comment', { name: `${entity.name}.${a.name}` }));
     if (a.default !== null && numericDefault(a) === null)
-      warnings.push(
-        `${entity.name}.${a.name}: standardværdien «${a.default}» kan ikke udtrykkes og bevares ikke.`,
-      );
+      warnings.push(g('ef.default', { name: `${entity.name}.${a.name}`, value: a.default }));
     const plan = mine.find(
       (p) => p.dep === cls && !p.fluent && p.fk.length === 1 && p.fk[0] === propName(a.name),
     );
@@ -150,12 +148,9 @@ export function generateEfCore(doc: DiagramDocument, options: EfCoreOptions): Co
   const classOf: ClassOf = classNames(model);
   const warnings: string[] = [];
   for (const r of model.relations) {
-    if (!r.foreignKey)
-      warnings.push(
-        `${r.source} → ${r.target}: relationen har ingen fremmednøgle og bliver ikke til kode.`,
-      );
+    if (!r.foreignKey) warnings.push(g('ef.noForeignKey', { source: r.source, target: r.target }));
     if (r.label)
-      warnings.push(`${r.source} → ${r.target}: relationens navn «${r.label}» bevares ikke.`);
+      warnings.push(g('ef.label', { source: r.source, target: r.target, label: r.label }));
   }
   const plans = planRelations(model, classOf);
   const files = model.entities.map((e) =>

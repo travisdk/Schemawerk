@@ -7,7 +7,7 @@ diagrammer direkte.
 
 ## Installér og byg
 
-Krav: Node 20+ og pnpm 10.
+Krav for at bygge: Node 24 (den udgave projektet udvikles med) og pnpm 10.
 
 ```bash
 pnpm install
@@ -22,8 +22,8 @@ cd apps/cli && pnpm link --global    # eller: npm link
 schemawerk --help
 ```
 
-Filen `dist/schemawerk.mjs` indeholder alt (også MCP-SDK'et) og kan kopieres, hvorhen man vil;
-den kræver kun Node 20+. Sproget i beskeder er engelsk; `SCHEMAWERK_LANG=da` giver dansk.
+Filen `dist/schemawerk.mjs` indeholder al kode (også MCP-SDK'et). Kodeimport og PDF læser desuden mapperne
+`wasm` og `fonts` ved siden af den, så kopiér alle tre samlet; der kræves kun Node 20+ (`pnpm release` pakker dem). Sproget i beskeder er engelsk; `SCHEMAWERK_LANG=da` giver dansk.
 
 ## Kommandoer
 

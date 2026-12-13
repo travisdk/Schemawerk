@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { g } from './gen-messages';
 import type {
   CodeExportService,
   CodeGenerator,
@@ -20,13 +21,17 @@ const text = (s: Readonly<Record<string, string | boolean>>, id: string, fallbac
 const NAMESPACE_OPTION = {
   kind: 'text' as const,
   id: 'namespace',
-  label: 'Navnerum (for typer uden et)',
+  get label() {
+    return g('option.namespace');
+  },
   default: '',
 };
 
 const csharpClasses: CodeGenerator = {
   id: 'csharp-classes',
-  label: 'C# (klasser)',
+  get label() {
+    return g('csharp.classes');
+  },
   diagramType: 'uml-class',
   options: [NAMESPACE_OPTION],
   generate(doc: DiagramDocument, settings): CodeGenerated {
@@ -44,24 +49,50 @@ const typescriptClasses: CodeGenerator = {
     {
       kind: 'choice',
       id: 'layout',
-      label: 'Filer',
+      get label() {
+        return g('ts.files');
+      },
       default: 'per-type',
       choices: [
-        { id: 'per-type', label: 'Én fil pr. type' },
-        { id: 'single', label: 'Alt i én fil' },
+        {
+          id: 'per-type',
+          get label() {
+            return g('ts.perType');
+          },
+        },
+        {
+          id: 'single',
+          get label() {
+            return g('ts.single');
+          },
+        },
       ],
     },
     {
       kind: 'choice',
       id: 'enums',
-      label: 'Enum-typer som',
+      get label() {
+        return g('ts.enums');
+      },
       default: 'enum',
       choices: [
         { id: 'enum', label: 'enum' },
-        { id: 'union', label: 'Union-type af strenge' },
+        {
+          id: 'union',
+          get label() {
+            return g('ts.union');
+          },
+        },
       ],
     },
-    { kind: 'text', id: 'module', label: 'Filnavn når alt er i én fil', default: 'model' },
+    {
+      kind: 'text',
+      id: 'module',
+      get label() {
+        return g('ts.module');
+      },
+      default: 'model',
+    },
   ],
   generate(doc, settings): CodeGenerated {
     return generateTypescriptClasses(readClassView(doc), {
@@ -74,7 +105,9 @@ const typescriptClasses: CodeGenerator = {
 
 const csharpEfCore: CodeGenerator = {
   id: 'csharp-efcore',
-  label: 'C# med EF Core',
+  get label() {
+    return g('csharp.efcore');
+  },
   diagramType: 'er',
   options: [NAMESPACE_OPTION],
   generate(doc, settings): CodeGenerated {

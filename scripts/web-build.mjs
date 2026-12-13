@@ -21,6 +21,7 @@ const INPUTS = [
   'LICENSE',
   'THIRD_PARTY_LICENSES.txt',
   'scripts/legal-files.mjs',
+  'scripts/build-demo.mjs',
 ];
 
 function inputHash() {
@@ -35,9 +36,11 @@ function inputHash() {
 }
 
 const wanted = inputHash();
-if (existsSync(STAMP) && readFileSync(STAMP, 'utf8') === wanted) {
+const built = existsSync(STAMP) && existsSync(join(ROOT, 'dist/demo/index.html'));
+if (built && readFileSync(STAMP, 'utf8') === wanted) {
   console.log('Webbuild genbruges (intet af det den bygges af er ændret).');
 } else {
   execFileSync('pnpm', ['build:web'], { cwd: ROOT, stdio: 'inherit' });
+  execFileSync('pnpm', ['build:demo'], { cwd: ROOT, stdio: 'inherit' });
   writeFileSync(STAMP, wanted);
 }

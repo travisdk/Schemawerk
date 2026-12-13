@@ -1,10 +1,14 @@
 import type { CodeGenerator } from '@schemawerk/core';
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { describe, expect, it } from 'vitest';
+import { setLocale } from '@schemawerk/core';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { createCodeExportService } from './gen-service';
 import { classSignature, erSignature, reimport } from './test-signatures';
 import { fromSql } from '@schemawerk/diagram-er';
 import { sampleClasses } from './test-sample';
+
+// Advarslerne oversættes; her læses de på dansk.
+beforeAll(() => setLocale('da'));
 
 function fileText(files: readonly { path: string; text: string }[], path: string): string {
   const f = files.find((x) => x.path === path);

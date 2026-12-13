@@ -35,6 +35,15 @@ Kilderne ligger i `assets/brand` (se `README.md` dér). `node scripts/brand-icon
 desktop og `packages/editor/src/brand-paths.ts`; ret dem ikke i hånden. Under 48 pixel bruges den forenklede udgave.
 Navnet skrives med fed «Schema» og almindelig «werk»: i appen med `BrandLogo`/`BrandName` (`Brand.tsx`).
 
+## Udgivelse
+
+Repoet er source-available («All rights reserved»); README er på engelsk og må kun påstå det, der er kontrolleret.
+Skriv aldrig private stier eller personlige oplysninger i kode, test eller dokumentation. `pnpm build:demo` bygger
+webdemoen til `/app/` i `dist/demo`, `pnpm release` bygger pakkerne i `dist/release`, og `scripts/readme-media.mjs`
+laver README's billeder. Ingen builds må indeholde source maps (`scripts/sourcemaps.mjs`). Versionen står i alle
+`package.json`, `tauri.conf.json` og `Cargo.toml`/`.lock`; `apps/cli/src/version.test.ts` holder dem ens og kræver et
+afsnit i `CHANGELOG.md`. Tjeklisten før offentliggørelse er `docs/publishing.md`.
+
 ## Arkitektur
 
 | Pakke                      | Ansvar                                                                                            |

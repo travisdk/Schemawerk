@@ -1,0 +1,31 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+.demo-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.demo-frame-app {
+  flex: 1;
+  min-height: 0;
+}
+
+.demo-notice {
+  flex: none;
+  padding: 3px 12px;
+  text-align: center;
+  font: 12px var(--dmx-font);
+  color: var(--dmx-muted);
+  background: var(--dmx-bg);
+  border-top: 1px solid var(--dmx-line);
+}
+
+.demo-notice a {
+  color: var(--dmx-accent);
+}
+
+@media print {
+  .demo-notice {
+    display: none;
+  }
+}

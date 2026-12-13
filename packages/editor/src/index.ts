@@ -17,7 +17,7 @@ export type * from './source-memory';
 export { mountPrint, printInBrowser } from './print-dom';
 export type { PrintIntent } from './PrintDialog';
 export type * from './types';
-export { activeLanguage, applyTheme, getPreferences } from './preferences';
+export { activeLanguage, applyTheme, getPreferences, usePreferences } from './preferences';
 export type { Preferences, ThemePreference } from './preferences';
 export { useAssetUrl, assetUrlCount } from './assets-view';
 export { useCanvasZoom } from './canvas-zoom';

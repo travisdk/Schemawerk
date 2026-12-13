@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { g } from './gen-messages';
 import type { DiagramDocument, DiagramNode } from '@schemawerk/core';
 import { parseMember, type ParsedMember } from './member-lines';
 
@@ -80,12 +81,9 @@ export function readClassView(doc: DiagramDocument): ClassView {
   }
   for (const node of classes) {
     if (kindOf(node) === 'enum' && strings(node.data.operations).length > 0)
-      warnings.push(`${node.text}: enum kan ikke have operationer; de bevares ikke.`);
+      warnings.push(g('view.enumOperations', { name: node.text }));
     const unknown = unknownStereotype(node);
-    if (unknown)
-      warnings.push(
-        `${node.text}: stereotypen «${unknown}» kan ikke udtrykkes i kode og bevares ikke.`,
-      );
+    if (unknown) warnings.push(g('view.stereotype', { name: node.text, stereotype: unknown }));
   }
   const names = new Map(classes.map((n) => [n.id, nameAndParams(n.text).name] as const));
   return {
