@@ -352,7 +352,14 @@ describe('linjeføring med rette vinkler', () => {
       selection,
       connectionKind: null,
     });
-    expect(routingOf(doc)(edge)).toBe('straight');
+    // Uden eget valg er et lille diagram automatisk retvinklet; et valg gemmes altid.
+    expect(routingOf(doc)(edge)).toBe('orthogonal');
+    expect(freeformLineStyles.currentLineStyle(ctx(doc, null))).toBe('orthogonal');
+    const straight = freeformLineStyles
+      .setLineStyle(ctx(doc, null), 'straight')
+      ?.command?.apply(doc).doc;
+    expect(straight?.styles[DOCUMENT_STYLE]).toEqual({ routing: 'straight' });
+    if (straight) expect(routingOf(straight)(edge)).toBe('straight');
     const all = freeformLineStyles
       .setLineStyle(ctx(doc, null), 'orthogonal')
       ?.command?.apply(doc).doc;

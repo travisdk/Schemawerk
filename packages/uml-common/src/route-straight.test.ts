@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
-import type { DiagramEdge } from '@schemawerk/core';
+import type { DiagramDocument, DiagramEdge } from '@schemawerk/core';
+import { AUTO_ORTHOGONAL_LIMIT, DOCUMENT_STYLE, documentRouting } from './route-edges';
 import { spread, spreadEnds, straightContext, straightPoints } from './route-straight';
 
 const edge = (id: string, source: string, target: string): DiagramEdge => ({
@@ -44,5 +45,29 @@ describe('lige linjer', () => {
     );
     expect(points.length).toBeGreaterThan(2);
     for (const p of points.slice(1, -1)) expect(p.y < -40 || p.y > 100).toBe(true);
+  });
+});
+
+describe('automatisk linjeføring', () => {
+  const doc = (count: number, routing?: 'straight' | 'orthogonal'): DiagramDocument =>
+    ({
+      nodes: Array.from({ length: count }, (_, i) => ({
+        id: `n${i}`,
+        type: 'x',
+        text: '',
+        data: {},
+      })),
+      edges: [],
+      styles: routing ? { [DOCUMENT_STYLE]: { routing } } : {},
+    }) as unknown as DiagramDocument;
+
+  it('giver rette vinkler i små diagrammer og lige linjer i store', () => {
+    expect(documentRouting(doc(AUTO_ORTHOGONAL_LIMIT))).toBe('orthogonal');
+    expect(documentRouting(doc(AUTO_ORTHOGONAL_LIMIT + 1))).toBe('straight');
+  });
+
+  it('følger diagrammets eget valg', () => {
+    expect(documentRouting(doc(3, 'straight'))).toBe('straight');
+    expect(documentRouting(doc(500, 'orthogonal'))).toBe('orthogonal');
   });
 });

@@ -286,6 +286,12 @@ export const en = {
   'prefs.minimapAuto': 'Automatic',
   'prefs.minimapAlways': 'Always',
   'prefs.minimapNever': 'Never',
+  'prefs.lines': 'Lines in new diagrams',
+  'prefs.linesAuto': 'Automatic',
+  'prefs.linesOrthogonal': 'Right angles',
+  'prefs.linesStraight': 'Straight',
+  'prefs.linesHint':
+    'Automatic uses right angles up to 150 elements and straight lines in larger diagrams. Applies to new and imported diagrams; opened files keep their own choice.',
   'prefs.cancel': 'Cancel',
   'prefs.save': 'Save',
   'toolbar.settings': 'Settings',

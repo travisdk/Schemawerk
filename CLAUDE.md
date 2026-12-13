@@ -65,6 +65,11 @@ regressionstestene (`packages/code/src/layout-quality.test.ts`, `apps/web/src/re
 kræver ingen linjer gennem elementer og ingen overlap. `pnpm layout:report` og `pnpm layout:images` måler og
 tegner prøveprojekterne, eksemplerne og syntetiske diagrammer.
 
+Linjeføringen vælges i `documentRouting` (`route-edges.ts`): diagrammets eget valg (`styles['@document'].routing`),
+ellers automatisk, dvs. rette vinkler op til `AUTO_ORTHOGONAL_LIMIT` (150) elementer og lige linjer over. Et valg i
+«Lines» gemmes altid. Indstillingen `lines` i `preferences.ts` (`PrefsLinesRow.tsx`) sætter valget i nye og
+importerede dokumenter gennem typens `setLineStyle` (`line-preference.ts`, `line-preference-actions.ts`).
+
 Relationstekster (navn, multipliciteter, roller) placeres samlet i `uml-common/src/label-placement.ts`
 efter linjeføringen: layout skal slutte med `layoutWithLabels` (ikke bruge `routeEdges`-punkterne direkte),
 så tekster ikke dækker elementer, linjer, ender eller hinanden. `labelProblems` kontrollerer det i testene.

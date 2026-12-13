@@ -37,10 +37,22 @@ export function labelsOf(edge: DiagramEdge, appearance: EdgeAppearance): Relatio
 /** Stilnøglen for dokumentets standarder (fx linjeføring), ved siden af elementernes stilarter. */
 export const DOCUMENT_STYLE = '@document';
 
-/** Linjeføringen for en kant: kantens egen, ellers dokumentets, ellers lige. */
+/**
+ * Op til så mange elementer får et diagram uden eget valg rette vinkler; større diagrammer får
+ * lige linjer, fordi rette vinkler bliver dyre at beregne (docs/layout-2026-12.md).
+ */
+export const AUTO_ORTHOGONAL_LIMIT = 150;
+
+/** Diagrammets linjeføring: dets eget valg, ellers automatisk ud fra størrelsen. */
+export function documentRouting(doc: DiagramDocument): Routing {
+  const own = doc.styles[DOCUMENT_STYLE]?.routing;
+  if (own === 'orthogonal' || own === 'straight') return own;
+  return doc.nodes.length <= AUTO_ORTHOGONAL_LIMIT ? 'orthogonal' : 'straight';
+}
+
+/** Linjeføringen for en kant: kantens egen, ellers diagrammets. */
 export function routingOf(doc: DiagramDocument): (edge: DiagramEdge) => Routing {
-  const fallback: Routing =
-    doc.styles[DOCUMENT_STYLE]?.routing === 'orthogonal' ? 'orthogonal' : 'straight';
+  const fallback = documentRouting(doc);
   return (edge) => {
     const own = doc.styles[edge.id]?.routing;
     return own === 'orthogonal' || own === 'straight' ? own : fallback;

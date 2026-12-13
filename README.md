@@ -162,6 +162,10 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   associationer i samme lag ved siden af hinanden, få krydsninger og ingen linjer gennem
   elementer; lige linjer føres uden om elementer, og flere forbindelser til samme side får hver sit
   tilslutningspunkt. Resultatet er det samme hver gang. Målingen bag står i `docs/layout-2026-12.md`.
+- **Linjeføring** (alle UML-diagrammer og ER): et diagram uden eget valg får rette vinkler op til 150
+  elementer og lige linjer i større diagrammer. «Lines» i værktøjslinjen gemmer et fast valg for
+  diagrammet, og en enkelt relation kan vælge selv i sin menu. Under Indstillinger vælges
+  linjeføringen for nye og importerede diagrammer: automatisk (standard), rette vinkler eller lige.
 - **Mermaid** (`classDiagram`) både som eksport og import: klasser med krop eller
   `Klasse : medlem`-linjer, etiketter (`class C1["Ordre linje"]`) for navne der ikke er gyldige
   Mermaid-id'er, annotationer (`<<interface>>`), generics, multipliciteter og

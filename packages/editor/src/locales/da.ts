@@ -270,6 +270,12 @@ export const da: Translation<typeof en> = {
   'prefs.minimapAuto': 'Automatisk',
   'prefs.minimapAlways': 'Altid til',
   'prefs.minimapNever': 'Altid fra',
+  'prefs.lines': 'Linjer i nye diagrammer',
+  'prefs.linesAuto': 'Automatisk',
+  'prefs.linesOrthogonal': 'Rette vinkler',
+  'prefs.linesStraight': 'Lige',
+  'prefs.linesHint':
+    'Automatisk giver rette vinkler op til 150 elementer og lige linjer i større diagrammer. Gælder nye og importerede diagrammer; åbne filer beholder deres eget valg.',
   'prefs.cancel': 'Annullér',
   'prefs.save': 'Gem',
   'toolbar.settings': 'Indstillinger',

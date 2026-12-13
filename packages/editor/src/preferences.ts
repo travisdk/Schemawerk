@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useSyncExternalStore } from 'react';
 import { getLocale, getStoredLocale, resolveLocale, setStoredLocale } from '@schemawerk/core';
+import { LINE_PREFERENCES, type LinePreference } from './line-preference';
 import { MINIMAP_MODES, type MinimapMode } from './minimap-visibility';
 
 /** Lyst eller mørkt tema; "system" følger styresystemet. */
@@ -13,12 +14,15 @@ export interface Preferences {
   readonly showHints: boolean;
   /** Minikortet i hjørnet: automatisk, altid til eller altid fra. */
   readonly minimap: MinimapMode;
+  /** Linjeføring i nye og importerede diagrammer: automatisk, rette vinkler eller lige. */
+  readonly lines: LinePreference;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: 'system',
   showHints: true,
   minimap: 'auto',
+  lines: 'auto',
 };
 
 /** Sprog der kan vælges, med navnet på sproget selv (så man kan finde sit eget). */
@@ -42,6 +46,7 @@ function read(): Preferences {
       showHints:
         typeof parsed.showHints === 'boolean' ? parsed.showHints : DEFAULT_PREFERENCES.showHints,
       minimap: MINIMAP_MODES.find((m) => m === parsed.minimap) ?? DEFAULT_PREFERENCES.minimap,
+      lines: LINE_PREFERENCES.find((l) => l === parsed.lines) ?? DEFAULT_PREFERENCES.lines,
     };
   } catch {
     return DEFAULT_PREFERENCES;
