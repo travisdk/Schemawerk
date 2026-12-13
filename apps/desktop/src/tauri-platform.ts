@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { ask, open, save } from '@tauri-apps/plugin-dialog';
 import { readFile, readTextFile, writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
-import type { FileFilter, PlatformServices } from '@schemawerk/editor';
+import type { FileFilter, PlatformServices, SaveRequest } from '@schemawerk/editor';
 import { createFileWatcher } from './file-watch';
-import { pickSourceFiles } from './source-files';
+import { desktopSources } from './source-memory';
 import { saveFilesToDirectory } from './export-files';
 import { readImportFilesFromDisk, saveBundleToDisk } from './bundle-files';
 import { t } from './messages';
@@ -24,6 +24,17 @@ function withExtension(path: string, filters: readonly FileFilter[]): string {
 const dialogFilters = (filters: readonly FileFilter[]) =>
   filters.map((f) => ({ name: f.name, extensions: [...f.extensions] }));
 
+/** Skriver dokumentet (med kildestien set fra filen) og fortæller filovervågningen om det. */
+async function writeText(
+  watcher: ReturnType<typeof createFileWatcher>,
+  path: string,
+  request: SaveRequest,
+): Promise<void> {
+  const text = request.textFor ? await request.textFor(path) : request.text;
+  await writeTextFile(path, text);
+  watcher.remember(path, text);
+}
+
 // Over 60 linjer bevidst: én metode pr. platformsfunktion (samme objekt), som web-platformen.
 /** PlatformServices for desktop via Tauri's dialog- og fs-plugins. Referencen er filstien. */
 export function createTauriPlatform(): PlatformServices {
@@ -31,7 +42,7 @@ export function createTauriPlatform(): PlatformServices {
   return {
     kind: 'desktop',
 
-    openSourceFiles: pickSourceFiles,
+    ...desktopSources,
     saveFilesToDirectory,
     readImportFiles: readImportFilesFromDisk,
     async exportBundle(request) {
@@ -79,8 +90,7 @@ export function createTauriPlatform(): PlatformServices {
             });
       if (!chosen) return null;
       const path = withExtension(chosen, request.filters);
-      await writeTextFile(path, request.text);
-      watcher.remember(path, request.text);
+      await writeText(watcher, path, request);
       return { name: fileName(path), ref: path };
     },
 

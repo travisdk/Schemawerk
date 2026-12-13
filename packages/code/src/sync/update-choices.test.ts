@@ -189,3 +189,18 @@ describe('opdatering med nye valg', () => {
     expect(names(only.document)).toEqual(['Husk', 'Idea', 'Member']);
   });
 });
+
+describe('opdatering bevarer filens egne valg', () => {
+  it('kildesti og linjevalg står uændret efter en opdatering', async () => {
+    const before = await edited();
+    const doc: DiagramDocument = {
+      ...before,
+      metadata: { ...before.metadata, codeSource: ['../src'] },
+      styles: { ...before.styles, '@document': { routing: 'straight' } },
+    };
+    const { document } = await update(doc, chosen({ focus: 'all' }));
+    expect(document.metadata.codeSource).toEqual(['../src']);
+    expect(document.styles['@document']).toEqual({ routing: 'straight' });
+    expect(document.id).toBe(doc.id);
+  });
+});

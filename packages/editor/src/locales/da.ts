@@ -275,7 +275,19 @@ export const da: Translation<typeof en> = {
   'prefs.linesOrthogonal': 'Rette vinkler',
   'prefs.linesStraight': 'Lige',
   'prefs.linesHint':
-    'Automatisk giver rette vinkler op til 150 elementer og lige linjer i større diagrammer. Gælder nye og importerede diagrammer; åbne filer beholder deres eget valg.',
+    'Automatisk giver rette vinkler op til {limit} elementer og lige linjer i større diagrammer. Gælder nye og importerede diagrammer; åbne filer beholder deres eget valg.',
+  'lines.fallback':
+    'Diagrammet har over {limit} elementer og vises derfor med lige linjer, medmindre du vælger andet.',
+  'lines.useOrthogonal': 'Brug rette vinkler',
+  'lines.dismiss': 'Luk beskeden',
+  'code.sourceFrom': 'Koden hentes fra {source}',
+  'code.sourceLast': 'Sidst hentet fra «{source}». Vælg den igen.',
+  'code.sourcePermission': 'Sidst hentet fra «{source}». Giv adgang for at læse den igen.',
+  'code.sourceGrant': 'Giv adgang til «{source}»',
+  'code.sourceMissing':
+    'Koden kunne ikke læses fra {source}. Mappen eller filerne findes ikke, eller der er ikke adgang. Vælg placeringen igen.',
+  'code.sourceForget': 'Glem placeringen',
+  'command.forgetSource': 'Glem kodens placering',
   'prefs.cancel': 'Annullér',
   'prefs.save': 'Gem',
   'toolbar.settings': 'Indstillinger',

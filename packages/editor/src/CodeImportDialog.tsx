@@ -21,7 +21,7 @@ interface Props {
   readonly service: CodeImportService;
   readonly platform: PlatformServices;
   /** Indlæser resultatet; false hvis brugeren afviste at forlade det åbne dokument. */
-  onImport(result: ImportResult): Promise<boolean>;
+  onImport(result: ImportResult, location: unknown): Promise<boolean>;
   onClose(): void;
   /** Advarsler fra en import, der er gennemført, før dialogen blev monteret igen. */
   readonly shownWarnings?: readonly string[] | null;
@@ -59,7 +59,7 @@ export function CodeImportDialog(props: Props) {
     try {
       const result = await service.import(chosen, importOptions(choice, target));
       code.remember();
-      if (!(await onImport(result))) return;
+      if (!(await onImport(result, code.location))) return;
       if (result.warnings.length > 0) setWarnings(result.warnings);
       else onClose();
     } catch (e) {

@@ -18,6 +18,7 @@ import { isDirty, type EditorActions, type EditorState, type EditorStore } from 
 import { t } from './messages';
 import { errorText } from './errors';
 import { preferredLines } from './line-preference-actions';
+import { documentToSave } from './source-actions';
 
 /** Gem: kun det nye format. */
 export const DOCUMENT_FILTERS: readonly FileFilter[] = [
@@ -145,9 +146,11 @@ export async function saveDocument(
     ...doc,
     metadata: { ...doc.metadata, modifiedAt: new Date().toISOString() },
   };
+  const out = documentToSave(platform, stamped);
   try {
     const saved = await platform.saveTextFile({
       text: serializeDocument(stamped),
+      ...(out.textFor ? { textFor: out.textFor } : {}),
       suggestedName: `${baseFileName(fileName, doc)}.${FILE_EXTENSION}`,
       filters: DOCUMENT_FILTERS,
       ref: saveAs || legacy ? null : fileRef,
@@ -156,9 +159,9 @@ export async function saveDocument(
     if (!saved) return false;
     // Dokumentet kan være ændret mens dialogen var åben; behold i så fald ændringerne.
     const latest = store.getState().doc;
-    const next = latest === doc ? stamped : latest;
+    const next = latest === doc ? out.written : latest;
     store.getState().markSaved(next, saved.name, saved.ref);
-    if (latest !== doc) store.setState({ savedDoc: stamped });
+    if (latest !== doc) store.setState({ savedDoc: out.written });
     store
       .getState()
       .notify(

@@ -320,6 +320,11 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   deleteElements?(ctx: EditorContext, ids: readonly string[]): EditorEffect | null;
   /** Valg af linjeføring for forbindelser, fx lige eller med rette vinkler. */
   readonly lineStyles?: readonly { readonly id: string; readonly label: string }[];
+  /**
+   * Vises diagrammet med lige linjer alene på grund af grænsen (AUTO_ORTHOGONAL_LIMIT), dvs. uden
+   * at brugeren har valgt det? Editoren tilbyder så at skifte.
+   */
+  usesLineFallback?(doc: DiagramDocument): boolean;
   /** Den valgte forbindelses linjeføring; uden valgt forbindelse diagrammets standard. */
   currentLineStyle?(ctx: EditorContext): string | null;
   /**

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { docState, importOutline, node, openApp } from './helpers';
+import { docState, importOutline, node, openApp, useFallbackFileApi, welcome } from './helpers';
 
 /** Antal punkter i en relations sti, og om alle stykker er vandrette/lodrette. */
 async function lineShape(page: Page, edgeId: string) {
@@ -83,4 +84,54 @@ test('indstillingen «lige linjer» gælder nye og importerede diagrammer', asyn
   await expect(node(page, 'B')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Lines: Straight/ })).toBeVisible();
   expect((await docState(page)).styles['@document']).toEqual({ routing: 'straight' });
+});
+
+const MANY = `@startuml\n${Array.from({ length: 151 }, (_, i) => `class C${i}`).join('\n')}\nC0 --> C1\n@enduml`;
+
+test('et stort diagram siger til om lige linjer, og valget huskes efter gem og genåbning', async ({
+  page,
+}) => {
+  await useFallbackFileApi(page);
+  await openApp(page, 'UML class diagram');
+  await importOutline(page, MANY, 'PlantUML (class)');
+  const notice = page.getByRole('status').filter({ hasText: 'more than 150 elements' });
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Lines: Straight/ })).toBeVisible();
+  expect((await docState(page)).styles['@document']).toBeUndefined();
+
+  await notice.getByRole('button', { name: 'Use right angles' }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Lines: Right angles/ })).toBeVisible();
+
+  const download = page.waitForEvent('download');
+  await page.keyboard.press('Control+s');
+  const path = await (await download).path();
+  const saved = await readFile(path);
+  expect(JSON.parse(saved.toString('utf8')).styles['@document']).toEqual({ routing: 'orthogonal' });
+
+  // Et nyt, tomt diagram (som igen er automatisk), og så den gemte fil.
+  await page.getByRole('button', { name: 'Start page' }).click();
+  await welcome(page).getByRole('button', { name: 'UML class diagram', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Lines: Right angles/ })).toBeVisible();
+  const chooser = page.waitForEvent('filechooser');
+  await page.keyboard.press('Control+o');
+  await (
+    await chooser
+  ).setFiles({ name: 'stor.swerk', mimeType: 'application/json', buffer: saved });
+  await expect(page.getByTestId('document-title')).toHaveText('stor.swerk');
+  await expect(page.getByRole('button', { name: /^Lines: Right angles/ })).toBeVisible();
+  await expect(notice).toHaveCount(0);
+});
+
+test('beskeden om lige linjer kan lukkes og vises kun én gang', async ({ page }) => {
+  await openApp(page, 'UML class diagram');
+  await importOutline(page, MANY, 'PlantUML (class)');
+  const notice = page.getByRole('status').filter({ hasText: 'more than 150 elements' });
+  await notice.getByRole('button', { name: 'Close the message' }).click();
+  await expect(notice).toHaveCount(0);
+  // Et valg og fortryd bringer diagrammet tilbage til lige linjer; beskeden kommer ikke igen.
+  await chooseLines(page, 'Right angles');
+  await page.keyboard.press('Control+z');
+  await expect(page.getByRole('button', { name: /^Lines: Straight/ })).toBeVisible();
+  await expect(notice).toHaveCount(0);
 });

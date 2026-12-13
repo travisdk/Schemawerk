@@ -9,6 +9,7 @@ export async function useFallbackFileApi(page: Page) {
     delete w.showSaveFilePicker;
     Object.defineProperty(window, 'showOpenFilePicker', { value: undefined });
     Object.defineProperty(window, 'showSaveFilePicker', { value: undefined });
+    Object.defineProperty(window, 'showDirectoryPicker', { value: undefined });
   });
 }
 

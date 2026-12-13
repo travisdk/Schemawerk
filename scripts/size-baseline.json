@@ -3,7 +3,7 @@
     "key": "max-lines-per-function apps/desktop/src/tauri-platform.ts createTauriPlatform #1",
     "rule": "max-lines-per-function",
     "path": "apps/desktop/src/tauri-platform.ts",
-    "size": 75
+    "size": 74
   },
   {
     "key": "max-lines apps/web/src/references/examples.ts  #1",
@@ -165,13 +165,13 @@
     "key": "max-lines-per-function packages/core/src/serialization.ts parseDocument #1",
     "rule": "max-lines-per-function",
     "path": "packages/core/src/serialization.ts",
-    "size": 117
+    "size": 111
   },
   {
     "key": "complexity packages/core/src/serialization.ts parseDocument #1",
     "rule": "complexity",
     "path": "packages/core/src/serialization.ts",
-    "size": 37
+    "size": 32
   },
   {
     "key": "complexity packages/core/src/sha256.ts sha256Hex #1",

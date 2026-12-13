@@ -291,7 +291,19 @@ export const en = {
   'prefs.linesOrthogonal': 'Right angles',
   'prefs.linesStraight': 'Straight',
   'prefs.linesHint':
-    'Automatic uses right angles up to 150 elements and straight lines in larger diagrams. Applies to new and imported diagrams; opened files keep their own choice.',
+    'Automatic uses right angles up to {limit} elements and straight lines in larger diagrams. Applies to new and imported diagrams; opened files keep their own choice.',
+  'lines.fallback':
+    'This diagram has more than {limit} elements, so it uses straight lines unless you choose otherwise.',
+  'lines.useOrthogonal': 'Use right angles',
+  'lines.dismiss': 'Close the message',
+  'code.sourceFrom': 'The code is read from {source}',
+  'code.sourceLast': 'Last read from “{source}”. Choose it again.',
+  'code.sourcePermission': 'Last read from “{source}”. Allow access to read it again.',
+  'code.sourceGrant': 'Allow access to “{source}”',
+  'code.sourceMissing':
+    'The code could not be read from {source}. The folder or files are missing, or access is not allowed. Choose the location again.',
+  'code.sourceForget': 'Forget the location',
+  'command.forgetSource': 'Forget the code location',
   'prefs.cancel': 'Cancel',
   'prefs.save': 'Save',
   'toolbar.settings': 'Settings',

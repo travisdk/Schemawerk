@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { z } from 'zod';
 import { codeFilter, FOCUSES, ROLES } from '../code-filter';
 import { importFocused, readSourceFiles } from '../code-import';
 import { writeDocumentFile } from '../ops';
+import { withRememberedSource } from '../source-memory';
 import { UserError } from '../types';
 import { defineTool, pathArg } from './tool';
 
@@ -60,7 +62,7 @@ export const importCodeTool = defineTool({
       target: diagram ?? 'class',
       filter: codeFilter(filter),
     });
-    writeDocumentFile(path, document);
+    writeDocumentFile(path, await withRememberedSource(document, path, [resolve(source)]));
     return { path, elements: document.nodes.length, leftOut, warnings };
   },
 });

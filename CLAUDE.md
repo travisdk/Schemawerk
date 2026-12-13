@@ -66,8 +66,11 @@ kræver ingen linjer gennem elementer og ingen overlap. `pnpm layout:report` og 
 tegner prøveprojekterne, eksemplerne og syntetiske diagrammer.
 
 Linjeføringen vælges i `documentRouting` (`route-edges.ts`): diagrammets eget valg (`styles['@document'].routing`),
-ellers automatisk, dvs. rette vinkler op til `AUTO_ORTHOGONAL_LIMIT` (150) elementer og lige linjer over. Et valg i
-«Lines» gemmes altid. Indstillingen `lines` i `preferences.ts` (`PrefsLinesRow.tsx`) sætter valget i nye og
+ellers automatisk, dvs. rette vinkler op til `AUTO_ORTHOGONAL_LIMIT` (150, står kun i `core/src/lines.ts`) elementer og
+lige linjer over. Grænsen påvirker kun standarden: et valg i «Lines» gemmes altid, og en relations valg gemmes, medmindre
+det følger et valg, diagrammet selv har gemt. Koder der genopbygger `styles` (som `sync/merge-*.ts`) skal beholde
+`@`-nøglerne. Falder et diagram til lige linjer på grund af grænsen (`DiagramType.usesLineFallback`), viser editoren
+`LineLimitNotice.tsx` én gang pr. dokument (`line-notice-store.ts`). Indstillingen `lines` i `preferences.ts` (`PrefsLinesRow.tsx`) sætter valget i nye og
 importerede dokumenter gennem typens `setLineStyle` (`line-preference.ts`, `line-preference-actions.ts`).
 
 Relationstekster (navn, multipliciteter, roller) placeres samlet i `uml-common/src/label-placement.ts`
@@ -92,6 +95,12 @@ Indekser (`efcore-indexes.ts`, `IndexConfig` i `EntityConfig`, `node.data.indexe
 og nullable (`msbuild.ts` læser `Nullable` fra `.csproj`, `Directory.Build.props` m.fl.; `#nullable`-direktiver pr. type;
 gæt kun uden projektfil) står beskrevet i `docs/efcore.md`. `efcore-real.test.ts` sammenligner med rigtig EF Core ud fra en
 `dotnet ef`-genereret snapshot i `fixtures/efcore-real` (kræver ikke dotnet).
+
+Kildekodens placering huskes bag `PlatformServices.sources` (`editor/src/source-memory.ts`; `apps/web` i IndexedDB
+med filhåndtag, `apps/desktop` i localStorage med fulde stier) og i CLI'en i `apps/cli/src/source-memory.ts`. De rene
+regler står i `core/src/source-location.ts`: en absolut sti må aldrig skrives i `.swerk`-filen, kun en relativ
+(`metadata.codeSource`) inden for filens eget mappetræ, og samme regel gælder ved læsning. Se `docs/code-import.md`.
+CLI-testene bruger deres egen `SCHEMAWERK_CONFIG_DIR` (vitest-konfigurationen).
 
 `packages/pdf` følger samme mønster som `code`: kontrakten er `core/src/pdf.ts` (`PdfService`,
 `PrintJob`, `PreparedPrint`) og `page-setup.ts` (indstillinger og grænser, `normalizePageSetup`).
@@ -120,9 +129,10 @@ noder og forbindelser (fx fælles basisklasser, se `docs/code-import.md`), med s
 fra 4 ændrer intet, og filer uden skjulte elementer skrives uden sektionen. Version 4 tilføjer ikoner og markører
 på noder (`data.icons`, `data.markers`); migrering fra 3 renser dem (`cleanDecor`). Version 3 tilføjer sektionen
 `assets`: billeder nøglet på id (`img-` + 24 hex af SHA-256), med `mime`, `width`, `height`, `hash` og
-`data` (base64). Noder peger med `data.image` og `data.imageWidth`. Ved gem fjernes ubrugte billeder
+`data` (base64). Noder peger med `data.image` og `data.imageWidth`.
+`metadata.codeSource` (valgfri, kun relative stier) er en tilføjelse til version 5; ældre udgaver ignorerer den. Ved gem fjernes ubrugte billeder
 (`pruneAssets`), og `assets` skrives kun når der er billeder. Migrering fra version 2 ligger i
-`serialization.ts`.
+`migrations.ts`.
 
 - Billedkoden ligger i `packages/core` (`images*.ts`, `svg-sanitize.ts`, `sha256.ts`); billedet læses og
   valideres i `images-parse.ts`, og SVG renses både ved indlæsning og ved indsættelse.

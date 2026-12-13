@@ -46,15 +46,19 @@ export function initialChoice(
 }
 
 /** Lad brugeren vælge en mappe eller filer med kode (og projektfiler). */
-export function pickSourceFiles(
-  service: CodeImportService,
-  platform: PlatformServices,
-  mode: 'directory' | 'files',
-) {
+export function sourceRequest(service: CodeImportService) {
   const extensions = [
     ...service.languages.flatMap((l) => l.extensions),
     ...service.projectExtensions,
     ...service.solutionFiles.extensions,
   ];
-  return platform.openSourceFiles?.({ mode, extensions, names: service.solutionFiles.names });
+  return { extensions, names: service.solutionFiles.names };
+}
+
+export function pickSourceFiles(
+  service: CodeImportService,
+  platform: PlatformServices,
+  mode: 'directory' | 'files',
+) {
+  return platform.openSourceFiles?.({ mode, ...sourceRequest(service) });
 }

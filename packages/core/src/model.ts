@@ -30,6 +30,11 @@ export interface DocumentMetadata {
   readonly title: string;
   readonly createdAt: string;
   readonly modifiedAt: string;
+  /**
+   * Kildekodens placering set fra .swerk-filen (kun relative stier, se source-location.ts). Den
+   * fulde sti gemmes aldrig i filen, men i appens lokale indstillinger.
+   */
+  readonly codeSource?: readonly string[];
 }
 
 export interface DiagramDocument {

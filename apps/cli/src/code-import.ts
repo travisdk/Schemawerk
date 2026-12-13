@@ -133,6 +133,15 @@ export function readSourceFiles(path: string): SourceFile[] {
   return files;
 }
 
+/** Kildefilerne fra en husket placering (en mappe eller enkelte filer), eller null. */
+export function tryReadSources(paths: readonly string[]): SourceFile[] | null {
+  try {
+    return paths.flatMap(readSourceFiles);
+  } catch {
+    return null;
+  }
+}
+
 const service = () => createCodeImportService(loadWasm);
 
 const asUserError = (error: unknown): never => {

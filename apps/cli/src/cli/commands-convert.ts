@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { createCodeExportService } from '@schemawerk/code';
 import {
   exportSvg,
@@ -17,6 +17,7 @@ import {
 import { PDF_FLAGS, PDF_USAGE, pdfOptions } from './pdf-args';
 import { UserError } from '../types';
 import { importFocused, readSourceFiles } from '../code-import';
+import { withRememberedSource } from '../source-memory';
 import { FOCUS_FLAGS, FOCUS_USAGE, focusFilter, type FocusValues } from './focus-args';
 import { parse, type Command } from './commands-doc';
 import { line, readInput, type Io } from './io';
@@ -51,7 +52,8 @@ async function importFromCode(
     ...(source ? { efSource: source } : {}),
     filter: focusFilter(values),
   });
-  writeDocumentFile(values.out, document);
+  const paths = [resolve(input)];
+  writeDocumentFile(values.out, await withRememberedSource(document, values.out, paths));
   for (const w of warnings) io.err(line(`warning: ${w}`));
   if (leftOut) io.err(line(`left out: ${leftOut} (see --focus and --role)`));
   io.out(line(`Imported ${document.nodes.length} element(s) into ${values.out}`));

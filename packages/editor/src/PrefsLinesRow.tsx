@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useId } from 'react';
+import { AUTO_ORTHOGONAL_LIMIT } from '@schemawerk/core';
 import { t } from './messages';
 import { LINE_PREFERENCES, type LinePreference } from './line-preference';
 import type { Preferences } from './preferences';
@@ -44,7 +45,7 @@ export function PrefsLinesRow({
           ))}
         </div>
         <p id={hint} className="dmx-prefs-note">
-          {t('prefs.linesHint')}
+          {t('prefs.linesHint', { limit: AUTO_ORTHOGONAL_LIMIT })}
         </p>
       </div>
     </div>

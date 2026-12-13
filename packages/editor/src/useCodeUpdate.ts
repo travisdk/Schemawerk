@@ -28,16 +28,17 @@ export function useCodeUpdate(
       const { includePrivate, foldInherited, hideBases, filter, efSource } = choice;
       const languages = [...choice.languages];
       const er = type.id === 'er';
-      setResult(
-        await service.update(
-          doc,
-          files,
-          { languages, includePrivate: false, target: er ? 'er' : 'class', efSource },
-          er ? undefined : { languages, includePrivate, foldInherited, hideBases, filter },
-        ),
+      const next = await service.update(
+        doc,
+        files,
+        { languages, includePrivate: false, target: er ? 'er' : 'class', efSource },
+        er ? undefined : { languages, includePrivate, foldInherited, hideBases, filter },
       );
+      setResult(next);
+      return next;
     } catch (e) {
       onError(errorText(e));
+      return null;
     } finally {
       setBusy(false);
     }
