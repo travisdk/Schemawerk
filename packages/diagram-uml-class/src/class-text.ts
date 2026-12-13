@@ -5,8 +5,16 @@ import type { DiagramNode } from '@schemawerk/core';
 export interface ClassSpec {
   readonly name: string;
   readonly stereotype: string | null;
+  /** Skjulte basisklasser, der vises som stereotype (`hiddenBases`); eksporteres ikke. */
+  readonly bases?: readonly string[];
   readonly attributes: readonly string[];
   readonly operations: readonly string[];
+}
+
+/** Stereotypen som den vises: skjulte basisklasser først, derefter egen stereotype. Null uden. */
+export function stereotypeLabelOf(spec: ClassSpec): string | null {
+  const parts = [...(spec.bases ?? []), ...(spec.stereotype ? [spec.stereotype] : [])];
+  return parts.length > 0 ? parts.join(', ') : null;
 }
 
 const STEREOTYPE_LINE = /^(?:«|<<)\s*(.*?)\s*(?:»|>>)$/;
@@ -22,6 +30,7 @@ export function classSpecOf(node: DiagramNode): ClassSpec {
   return {
     name: node.text,
     stereotype,
+    ...(strings(node.data.hiddenBases).length > 0 ? { bases: strings(node.data.hiddenBases) } : {}),
     attributes: strings(node.data.attributes),
     operations: strings(node.data.operations),
   };

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 export * from './constants';
+export * from './bases';
 export * from './class-text';
 export * from './layout';
 export * from './commands';

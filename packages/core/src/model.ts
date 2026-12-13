@@ -42,13 +42,34 @@ export interface DiagramDocument {
   readonly metadata: DocumentMetadata;
   /** Billeder der bruges af elementerne (id → billede); se images.ts. */
   readonly assets?: DocumentAssets;
+  /**
+   * Elementer, der er skjult i visningen, fx fælles basisklasser (version 5). De er gemt med deres
+   * forbindelser, så de kan vises igen uden tab; de tegnes, layoutes og redigeres ikke.
+   */
+  readonly hidden?: HiddenElements;
+}
+
+export interface HiddenElements {
+  readonly nodes: readonly DiagramNode[];
+  readonly edges: readonly DiagramEdge[];
 }
 
 /** Nuværende version af filformatet. Hæves ved inkompatible ændringer, med en migrering. */
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 5;
 
 export function findNode(doc: DiagramDocument, id: string): DiagramNode | undefined {
   return doc.nodes.find((n) => n.id === id);
+}
+
+/** Synlige og skjulte elementer samlet, fx til eksport, der altid skal have alt med. */
+export function allElements(doc: DiagramDocument): {
+  readonly nodes: readonly DiagramNode[];
+  readonly edges: readonly DiagramEdge[];
+} {
+  return {
+    nodes: [...doc.nodes, ...(doc.hidden?.nodes ?? [])],
+    edges: [...doc.edges, ...(doc.hidden?.edges ?? [])],
+  };
 }
 
 export interface NewDocumentInit {

@@ -119,7 +119,7 @@ test.describe('ikoner og markører', () => {
     await page.keyboard.press('Control+s');
     const saved = await pendingSave;
     const json = JSON.parse(await readFile(await saved.path(), 'utf8'));
-    expect(json.schemaVersion).toBe(4);
+    expect(json.schemaVersion).toBe(5);
     expect(JSON.stringify(json)).toContain('lucide:rocket');
 
     await newDocument(page, 'Mind map');

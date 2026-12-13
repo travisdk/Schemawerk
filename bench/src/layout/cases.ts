@@ -83,9 +83,16 @@ async function imported(
 ): Promise<LayoutCase[]> {
   const base = { languages: ['csharp'] as const, includePrivate: false };
   const classes = await service.import(files, { ...base, target: 'class' });
+  const hidden = await service.import(files, { ...base, target: 'class', hideBases: true });
   const er = await service.import(files, { ...base, target: 'er', efSource: 'context' });
   return [
     { name: `${name} klasser`, group: 'projekt', type: TYPES['uml-class'], doc: classes.document },
+    {
+      name: `${name} klasser, skjulte baser`,
+      group: 'projekt',
+      type: TYPES['uml-class'],
+      doc: hidden.document,
+    },
     { name: `${name} ER`, group: 'projekt', type: TYPES.er, doc: er.document },
   ];
 }

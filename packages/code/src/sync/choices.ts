@@ -2,12 +2,19 @@
 import type { CodeClassChoices } from '@schemawerk/core';
 
 /** Er to sæt valg ens? Rækkefølge og udeladte standardværdier tæller ikke. */
-function normalized({ languages, includePrivate, foldInherited, filter }: CodeClassChoices) {
+function normalized({
+  languages,
+  includePrivate,
+  foldInherited,
+  hideBases,
+  filter,
+}: CodeClassChoices) {
   const sorted = (list: readonly string[] | undefined) => [...(list ?? [])].sort();
   return JSON.stringify([
     sorted(languages),
     includePrivate,
     foldInherited,
+    hideBases === true,
     filter.focus ?? 'domain',
     filter.focus === 'projects' && filter.projects ? sorted(filter.projects) : null,
     sorted(filter.roles),

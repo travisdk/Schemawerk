@@ -32,6 +32,16 @@ export function CodeMemberOptions({
           {t('code.foldInherited')}
         </label>
       )}
+      {target === 'class' && (
+        <label>
+          <input
+            type="checkbox"
+            checked={choice.hideBases}
+            onChange={(e) => onChange({ ...choice, hideBases: e.target.checked })}
+          />
+          {t('code.hideBases')}
+        </label>
+      )}
     </>
   );
 }

@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { normalizeIcons } from './icons';
-import { normalizeMarkers } from './markers';
+import { cleanDecor } from './decor-migrate';
 import type { DiagramTypeRegistry } from './registry';
 import {
   CURRENT_SCHEMA_VERSION,
@@ -19,7 +18,7 @@ import {
 } from './validation';
 import { t } from './messages';
 import { pruneAssets } from './images';
-import { parseAssets } from './images-parse';
+import { hiddenOf, parseSections } from './sections';
 
 export const FILE_FORMAT = 'schemawerk';
 export const FILE_EXTENSION = 'swerk';
@@ -75,18 +74,9 @@ export const migrations: Readonly<Record<number, (raw: RawDocument) => RawDocume
     schemaVersion: 4,
     nodes: Array.isArray(raw.nodes) ? raw.nodes.map(cleanDecor) : raw.nodes,
   }),
+  // Version 5 tilføjer sektionen `hidden` (skjulte elementer). Eksisterende filer har ingen.
+  4: (raw) => ({ ...raw, schemaVersion: 5 }),
 };
-
-/** Renser ikon- og markørfelterne på ét element; andre felter røres ikke. */
-function cleanDecor(node: unknown): unknown {
-  if (!isPlainObject(node) || !isPlainObject(node.data)) return node;
-  const { icons, markers } = node.data;
-  if (icons === undefined && markers === undefined) return node;
-  const data = { ...node.data };
-  if (icons !== undefined) data.icons = normalizeIcons(icons);
-  if (markers !== undefined) data.markers = normalizeMarkers(markers);
-  return { ...node, data };
-}
 
 export function serializeDocument(doc: DiagramDocument): string {
   // Ubrugte billeder fjernes ved gem; ellers skrives sektionen kun når der er billeder.
@@ -102,6 +92,7 @@ export function serializeDocument(doc: DiagramDocument): string {
     edges: doc.edges,
     styles: doc.styles,
     ...(Object.keys(assets).length > 0 ? { assets } : {}),
+    ...hiddenOf(doc),
   };
   return `${JSON.stringify(file, null, 2)}\n`;
 }
@@ -253,7 +244,7 @@ export function parseDocument(
       }
     }
   }
-  const assets = parseAssets(migrated.assets, issues);
+  const sections = parseSections(migrated, issues, { node: parseNode, edge: parseEdge });
   if (issues.length > 0) return { ok: false, errors: issues };
 
   const document: DiagramDocument = {
@@ -264,7 +255,7 @@ export function parseDocument(
     edges,
     styles,
     metadata,
-    ...(Object.keys(assets).length > 0 ? { assets } : {}),
+    ...sections,
   };
   const structural = validateStructure(document);
   if (structural.length > 0) return { ok: false, errors: structural };

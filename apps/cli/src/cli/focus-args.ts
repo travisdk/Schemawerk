@@ -11,6 +11,7 @@ export const FOCUS_FLAGS = {
   around: { type: 'string', multiple: true },
   depth: { type: 'string' },
   'fold-inherited': { type: 'boolean' },
+  'hide-bases': { type: 'boolean' },
 } as const;
 
 export const FOCUS_USAGE =
@@ -23,7 +24,8 @@ export const FOCUS_USAGE =
   '  --role <group> adds a left-out group (repository, domain-service, domain-event, handler,\n' +
   '  dto ...);\n' +
   '  --include/--exclude <Project/Namespace>; --around <Type> [--depth <steps>];\n' +
-  '  --fold-inherited shows inherited members in the derived classes instead of base classes\n';
+  '  --fold-inherited shows inherited members in the derived classes instead of base classes;\n' +
+  '  --hide-bases hides base classes that at least three others inherit from (arrows included)\n';
 
 export interface FocusValues {
   readonly focus?: string | undefined;

@@ -28,4 +28,5 @@
 
 ## Kvalitet
 
+- Med rette vinkler kan en linje krydse en relationstekst, fx PaymentMethods i eShop Ordering-klassediagrammet. Fundet af layoutmålingen.
 - **Build-advarsel:** `index-*.js` er over 500 kB. Kendt, ikke en fejl.

@@ -31,6 +31,7 @@ const importOptions = (choice: CodeChoice, target: 'class' | 'er'): CodeImportOp
   languages: [...choice.languages],
   includePrivate: choice.includePrivate,
   foldInherited: choice.foldInherited,
+  hideBases: choice.hideBases,
   target,
   efSource: choice.efSource,
   ...(target === 'class' ? { filter: choice.filter } : {}),

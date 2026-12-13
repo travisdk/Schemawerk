@@ -17,6 +17,8 @@ export interface CodeChoice {
   readonly includePrivate: boolean;
   /** Klassediagram: nedarvede medlemmer vises i de afledte klasser. */
   readonly foldInherited: boolean;
+  /** Klassediagram: fælles basisklasser skjules, og de afledte klasser viser basisklassens navn. */
+  readonly hideBases: boolean;
   readonly target: 'class' | 'er';
   /** ER-diagram: DbContext og entitetsklasser, eller ModelSnapshot fra migrationerne. */
   readonly efSource: 'context' | 'snapshot';

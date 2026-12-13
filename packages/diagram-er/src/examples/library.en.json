@@ -1,6 +1,6 @@
 {
   "format": "schemawerk",
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "id": "example-library",
   "diagramType": "er",
   "metadata": {

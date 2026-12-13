@@ -25,7 +25,7 @@ export function useCodeUpdate(
     onError(null);
     try {
       const { doc, type } = store.getState();
-      const { includePrivate, foldInherited, filter, efSource } = choice;
+      const { includePrivate, foldInherited, hideBases, filter, efSource } = choice;
       const languages = [...choice.languages];
       const er = type.id === 'er';
       setResult(
@@ -33,7 +33,7 @@ export function useCodeUpdate(
           doc,
           files,
           { languages, includePrivate: false, target: er ? 'er' : 'class', efSource },
-          er ? undefined : { languages, includePrivate, foldInherited, filter },
+          er ? undefined : { languages, includePrivate, foldInherited, hideBases, filter },
         ),
       );
     } catch (e) {

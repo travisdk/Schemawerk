@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
+  allElements,
   createDocument,
   createId,
   type DiagramDocument,
@@ -28,16 +29,17 @@ function quote(text: string): string {
 
 /** Eksporterer klassediagrammet som PlantUML. */
 export function toPlantUml(doc: DiagramDocument): string {
+  const { nodes, edges } = allElements(doc);
   const out = ['@startuml'];
   if (doc.metadata.title) out.push(`title ${doc.metadata.title}`);
   const ref = new Map<string, string>();
   const nameCount = new Map<string, number>();
-  for (const node of doc.nodes) {
+  for (const node of nodes) {
     if (node.type === CLASS_NODE) nameCount.set(node.text, (nameCount.get(node.text) ?? 0) + 1);
   }
   let alias = 0;
   let noteIndex = 0;
-  for (const node of doc.nodes) {
+  for (const node of nodes) {
     if (node.type === CLASS_NODE) {
       const spec = classSpecOf(node);
       const plain = IDENTIFIER.test(spec.name) && nameCount.get(spec.name) === 1;
@@ -66,7 +68,7 @@ export function toPlantUml(doc: DiagramDocument): string {
       out.push(`note as ${id}`, ...node.text.split('\n'), 'end note');
     }
   }
-  for (const edge of doc.edges) {
+  for (const edge of edges) {
     const relation = relationOf(edge.type);
     const s = ref.get(edge.source);
     const t = ref.get(edge.target);

@@ -18,7 +18,7 @@ import {
   routingOf,
   type RelationGeometry,
 } from '@schemawerk/uml-common';
-import { classSpecOf, type ClassSpec } from './class-text';
+import { classSpecOf, stereotypeLabelOf, type ClassSpec } from './class-text';
 import { CLASS_NODE, NOTE_NODE, relationOf, STEREOTYPES } from './constants';
 
 export const CLASS_STYLE = {
@@ -46,6 +46,8 @@ export const NOTE_STYLE = {
 
 export interface ClassNodeData extends ClassSpec {
   readonly kind: 'class';
+  /** Stereotypen som den vises, inkl. skjulte basisklasser; null uden. */
+  readonly stereotypeLabel: string | null;
   readonly italic: boolean;
   readonly headerHeight: number;
   readonly attributesHeight: number;
@@ -78,7 +80,8 @@ export function measureClass(
   measure: TextMeasurer = estimateTextWidth,
 ): { width: number; height: number; data: ClassNodeData } {
   const spec = classSpecOf(node);
-  const stereo = spec.stereotype ? `«${spec.stereotype}»` : '';
+  const label = stereotypeLabelOf(spec);
+  const stereo = label ? `«${label}»` : '';
   const widths = [
     measure(spec.name || ' ', CLASS_STYLE.name),
     stereo ? measure(stereo, CLASS_STYLE.stereotype) : 0,
@@ -100,6 +103,7 @@ export function measureClass(
     data: {
       kind: 'class',
       ...spec,
+      stereotypeLabel: label,
       italic: spec.stereotype === STEREOTYPES.abstract,
       headerHeight,
       attributesHeight,
