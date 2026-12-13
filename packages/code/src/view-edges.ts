@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { g } from './gen-messages';
 import type { DiagramEdge, DiagramNode } from '@schemawerk/core';
 import { parseMember, type ParsedMember } from './member-lines';
 import type { Multiplicity, ViewMember } from './view';
@@ -33,7 +34,7 @@ export function addEdge(
   // Referencen står allerede som egenskab med id-typen i klassen.
   if (edge.type === 'uml.id-reference' && declares(source, edge.data.label)) return;
   ctx.warnings.push(
-    `Forbindelsen ${edge.type} (${source.text} → ${target.text}) kan ikke udtrykkes i kode og bevares ikke.`,
+    g('view.edgeType', { type: edge.type, source: source.text, target: target.text }),
   );
 }
 
@@ -53,16 +54,12 @@ function inheritanceEdge(
   ctx: Ctx,
 ): void {
   if (!isClassNode(source) || !isClassNode(target)) {
-    ctx.warnings.push(
-      `${source.text} → ${target.text}: arv kun mellem klasser og interfaces bevares.`,
-    );
+    ctx.warnings.push(g('view.inheritance', { source: source.text, target: target.text }));
     return;
   }
   const targetKind = kindOf(target);
   if (edge.type === 'uml.realization' && targetKind !== 'interface')
-    ctx.warnings.push(
-      `${source.text} realiserer ${target.text}, som ikke er et interface; det bliver til arv.`,
-    );
+    ctx.warnings.push(g('view.realization', { source: source.text, target: target.text }));
   const implement =
     edge.type === 'uml.realization' ||
     (targetKind === 'interface' && kindOf(source) !== 'interface');
@@ -78,9 +75,7 @@ function associationEdge(
   ctx: Ctx,
 ): void {
   if (!isClassNode(source) || !isClassNode(target)) {
-    ctx.warnings.push(
-      `Forbindelsen ${source.text} → ${target.text} kan kun bevares mellem klasser.`,
-    );
+    ctx.warnings.push(g('view.association', { source: source.text, target: target.text }));
     return;
   }
   const label = (key: string) =>
@@ -107,9 +102,7 @@ function associationEdge(
     return;
   }
   if (label('sourceLabel'))
-    ctx.warnings.push(
-      `${source.text} → ${target.text}: sourceLabel (multiplicitet i kildeenden) kan ikke udtrykkes og bevares ikke.`,
-    );
+    ctx.warnings.push(g('view.sourceLabel', { source: source.text, target: target.text }));
   ctx.members.set(source.id, [
     ...owned,
     associationMember(target, label('label') ?? lowerFirst(target.text), multiplicity, tag),

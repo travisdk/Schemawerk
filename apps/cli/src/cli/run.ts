@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { VERSION } from '../version';
 import { UserError } from '../types';
 import { convertCommands } from './commands-convert';
 import { imageCommands } from './commands-image';
@@ -57,7 +58,7 @@ async function runCommand(command: Command, args: readonly string[], io: Io): Pr
 }
 
 /** Kører kommandolinjen og returnerer exitkoden. Kaster aldrig for forventede fejl. */
-export async function run(argv: readonly string[], io: Io, version = '0.1.0'): Promise<number> {
+export async function run(argv: readonly string[], io: Io, version = VERSION): Promise<number> {
   const [name, ...rest] = argv;
   if (!name || name === '--help' || name === '-h' || name === 'help') {
     help(io, version);

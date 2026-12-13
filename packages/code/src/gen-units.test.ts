@@ -1,8 +1,12 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { describe, expect, it } from 'vitest';
+import { setLocale } from '@schemawerk/core';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { DiagramDocument, DiagramEdge, DiagramNode } from '@schemawerk/core';
 import { fromSql } from '@schemawerk/diagram-er';
 import { createCodeExportService } from './gen-service';
+
+// Advarslerne oversættes; her læses de på dansk.
+beforeAll(() => setLocale('da'));
 
 const service = createCodeExportService();
 const gen = (diagramType: string, id: string) => {

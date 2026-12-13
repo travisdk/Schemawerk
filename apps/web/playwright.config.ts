@@ -3,6 +3,7 @@ import { availableParallelism } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4317;
+const DEMO_PORT = 4318;
 
 export default defineConfig({
   testDir: './e2e',
@@ -33,10 +34,19 @@ export default defineConfig({
     },
   ],
   // Testene kører mod produktionsbuildet (pnpm build køres af test:e2e-scriptet).
-  webServer: {
-    command: `pnpm exec vite preview --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  // Demoen (pnpm build:demo) serveres under /app/, som på websitet; demo.spec.ts bruger den.
+  webServer: [
+    {
+      command: `pnpm exec vite preview --port ${PORT} --strictPort`,
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: `pnpm exec vite preview --port ${DEMO_PORT} --strictPort --base=/app/ --outDir ../../dist/demo`,
+      url: `http://localhost:${DEMO_PORT}/app/`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+  ],
 });

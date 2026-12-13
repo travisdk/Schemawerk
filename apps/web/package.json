@@ -1,6 +1,6 @@
 {
   "name": "@schemawerk/web",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "license": "UNLICENSED",
   "author": "Henrik Juhl",
@@ -10,7 +10,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test:e2e": "pnpm build && playwright test",
+    "test:e2e": "pnpm build && node ../../scripts/build-demo.mjs && playwright test",
     "test": "vitest run"
   },
   "dependencies": {

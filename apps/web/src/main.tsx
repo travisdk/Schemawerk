@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { StrictMode, useCallback } from 'react';
+import { Fragment, StrictMode, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createExampleRegistry, createRegistry } from '@schemawerk/core';
 import { erExamples } from '@schemawerk/diagram-er';
@@ -28,6 +28,7 @@ import {
 import { createAutosaver, indexedDbBackend, loadAutosave, type Restored } from './autosave';
 import { t } from './messages';
 import { codeExamples } from './code-shop';
+import { DemoFrame } from './DemoFrame';
 import { createWebPlatform } from './web-platform';
 import { createWebPrinting } from './web-printing';
 
@@ -45,7 +46,12 @@ declare global {
   }
 }
 
-const ABOUT = { version: __APP_VERSION__ };
+/** Stien bygges ind, så licensfilen også findes, når demoen ligger under /app/. */
+const ABOUT = {
+  version: __APP_VERSION__,
+  licensesUrl: `${import.meta.env.BASE_URL}THIRD_PARTY_LICENSES.txt`,
+};
+const Frame = import.meta.env.MODE === 'demo' ? DemoFrame : Fragment;
 /** Diagramtyper der kan have billeder (mind map i denne version). */
 const IMAGE_TYPES = ['mindmap'];
 /** Diagramtyper med noter (detaljetekst på et emne). */
@@ -146,7 +152,9 @@ void Promise.all([
 ]).then(() =>
   root.render(
     <StrictMode>
-      <App />
+      <Frame>
+        <App />
+      </Frame>
     </StrictMode>,
   ),
 );

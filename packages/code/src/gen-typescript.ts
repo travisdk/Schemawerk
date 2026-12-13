@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { g } from './gen-messages';
 import type { CodeGenerated, GeneratedFile } from '@schemawerk/core';
 import { kebab, typeName, typescriptType } from './gen-names';
 import { methodLines, propertyLine } from './gen-typescript-members';
@@ -101,19 +102,14 @@ export function generateTypescriptClasses(
   const fileOf = (c: ViewClass) => (single ? `${options.moduleName}.ts` : `${kebab(tsName(c))}.ts`);
   const owner = new Map(view.classes.map((c) => [tsName(c), fileOf(c)] as const));
   for (const c of view.classes) {
-    if (c.namespace)
-      warnings.push(`${c.name}: navnerum «${c.namespace}» bevares ikke i TypeScript.`);
+    if (c.namespace) warnings.push(g('ts.namespace', { name: c.name, namespace: c.namespace }));
     if (c.kind === 'record' || c.kind === 'struct')
-      warnings.push(
-        `${c.name}: ${c.kind === 'record' ? 'record' : 'struct'} findes ikke i TypeScript; det bliver til en klasse.`,
-      );
+      warnings.push(g('ts.kind', { name: c.name, kind: c.kind }));
     if (c.kind === 'enum' && options.enums === 'union')
-      warnings.push(`${c.name}: union-typer læses ikke tilbage som enum ved kodeimport.`);
+      warnings.push(g('ts.unionLoss', { name: c.name }));
     for (const m of c.members) {
       if (m.visibility === 'internal')
-        warnings.push(
-          `${c.name}.${m.name}: internal findes ikke i TypeScript; det bliver offentligt.`,
-        );
+        warnings.push(g('ts.internal', { name: `${c.name}.${m.name}` }));
     }
   }
   const byName = new Map(view.classes.map((c) => [tsName(c), c] as const));

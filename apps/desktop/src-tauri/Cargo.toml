@@ -1,6 +1,6 @@
 [package]
 name = "schemawerk-desktop"
-version = "0.1.0"
+version = "1.0.0"
 description = "Schemawerk – diagramværktøj (desktop)"
 edition = "2021"
 authors = ["Henrik Juhl"]

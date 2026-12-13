@@ -13,6 +13,7 @@ export const SPEC_AREAS = {
   'code-import.spec.ts': ['code', 'class', 'er', 'mindmap'],
   'code-update.spec.ts': ['code', 'class', 'er', 'mindmap'],
   'context-menu.spec.ts': ['mindmap', 'class'],
+  'demo.spec.ts': ['*'],
   'editing.spec.ts': ['mindmap'],
   'er-diagram.spec.ts': ['er', 'mindmap'],
   'examples.spec.ts': ['*'],
