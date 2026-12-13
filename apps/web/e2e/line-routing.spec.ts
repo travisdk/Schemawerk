@@ -13,6 +13,12 @@ async function lineShape(page: Page, edgeId: string) {
   return { count: points.length, axisAligned };
 }
 
+async function chooseLines(page: Page, name: 'Straight' | 'Right angles') {
+  await page.getByRole('button', { name: /^Lines: / }).click();
+  await page.getByRole('menuitemradio', { name }).click();
+  await expect(page.getByRole('button', { name: new RegExp(`^Lines: ${name}`) })).toBeVisible();
+}
+
 test('linjer med rette vinkler for hele diagrammet og for én relation', async ({ page }) => {
   await openApp(page, 'UML class diagram');
   await importOutline(
@@ -21,24 +27,28 @@ test('linjer med rette vinkler for hele diagrammet og for én relation', async (
     'PlantUML (class)',
   );
   await expect(node(page, 'Vare')).toBeVisible();
-  // Læg Vare skråt for Kunde (ned og til siden, uanset arrangeringen), så linjen skal knække.
+  // Et lille diagram uden eget valg har rette vinkler. Læg Vare skråt for Kunde (ned og til siden,
+  // uanset arrangeringen), så linjen skal knække.
   const doc = await docState(page);
   const [toOrdre, toVare] = doc.edges.map((e) => e.id);
   if (!toOrdre || !toVare) throw new Error('mangler relationer');
   await node(page, 'Vare').click();
   for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+ArrowDown');
   for (let i = 0; i < 12; i++) await page.keyboard.press('Shift+ArrowRight');
-  expect((await lineShape(page, toVare)).count).toBe(2);
-
-  await page.getByRole('button', { name: /^Lines: Straight/ }).click();
-  await page.getByRole('menuitemradio', { name: 'Right angles' }).click();
   await expect(page.getByRole('button', { name: /^Lines: Right angles/ })).toBeVisible();
-  expect((await docState(page)).styles['@document']).toEqual({ routing: 'orthogonal' });
+  expect((await docState(page)).styles['@document']).toBeUndefined();
   const bent = await lineShape(page, toVare);
   expect(bent.count).toBeGreaterThan(2);
   expect(bent.axisAligned).toBe(true);
 
-  // Relationens egen menu (markér den og åbn menuen med tastaturet): kun den bliver lige igen.
+  // Valget for hele diagrammet gemmes: lige linjer og tilbage til rette vinkler.
+  await chooseLines(page, 'Straight');
+  expect((await docState(page)).styles['@document']).toEqual({ routing: 'straight' });
+  expect((await lineShape(page, toVare)).count).toBe(2);
+  await chooseLines(page, 'Right angles');
+  expect((await docState(page)).styles['@document']).toEqual({ routing: 'orthogonal' });
+
+  // Relationens egen menu (markér den og åbn menuen med tastaturet): kun den bliver lige.
   await page.evaluate((id) => window.schemawerk?.store.getState().select(id), toVare);
   await page.keyboard.press('Shift+F10');
   const menu = page.getByRole('menu', { name: 'Element' });
@@ -50,10 +60,27 @@ test('linjer med rette vinkler for hele diagrammet og for én relation', async (
   expect((await lineShape(page, toVare)).count).toBe(2);
   expect((await docState(page)).styles[toVare]).toEqual({ routing: 'straight' });
 
-  // Fortryd: relationen følger igen diagrammets rette vinkler.
+  // Fortryd: relationen følger igen diagrammets rette vinkler, og til sidst er valget væk.
   await page.keyboard.press('Control+z');
   expect((await lineShape(page, toVare)).count).toBeGreaterThan(2);
   await page.keyboard.press('Control+z');
   expect((await lineShape(page, toVare)).count).toBe(2);
+  await page.keyboard.press('Control+z');
   expect((await docState(page)).styles['@document']).toBeUndefined();
+});
+
+test('indstillingen «lige linjer» gælder nye og importerede diagrammer', async ({ page }) => {
+  await openApp(page, 'UML class diagram');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Settings' });
+  await dialog
+    .getByRole('radiogroup', { name: 'Lines in new diagrams' })
+    .getByText('Straight', { exact: true })
+    .click();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toBeHidden();
+  await importOutline(page, '@startuml\nclass A\nclass B\nA --> B\n@enduml', 'PlantUML (class)');
+  await expect(node(page, 'B')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Lines: Straight/ })).toBeVisible();
+  expect((await docState(page)).styles['@document']).toEqual({ routing: 'straight' });
 });

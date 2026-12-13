@@ -705,7 +705,7 @@
     "key": "max-lines-per-function packages/editor/src/PreferencesDialog.tsx PreferencesDialog #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/PreferencesDialog.tsx",
-    "size": 101
+    "size": 90
   },
   {
     "key": "max-lines-per-function packages/editor/src/ToolbarTypeMenus.tsx ToolbarTypeMenus #1",

@@ -320,7 +320,8 @@ export function build(example: Example): DiagramDocument {
   if (!type || !importer) throw new Error(`Mangler importør ${example.importer}`);
   const doc = stableIds(importResult(importer.import(example.text)).document);
   const edited = example.edit ? example.edit(doc) : doc;
-  return example.orthogonal
-    ? { ...edited, styles: { ...edited.styles, '@document': { routing: 'orthogonal' } } }
-    : edited;
+  // Referencerne vælger selv linjeføringen, så de ikke følger den automatiske standard.
+  if (example.type === 'mindmap' || example.type === 'uml-sequence') return edited;
+  const routing = example.orthogonal ? 'orthogonal' : 'straight';
+  return { ...edited, styles: { ...edited.styles, '@document': { routing } } };
 }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramExample, DiagramType } from '@schemawerk/core';
 import { createCodeImportService } from '@schemawerk/code';
+import { documentRouting } from '@schemawerk/uml-common';
 import { createErType, erExamples } from '@schemawerk/diagram-er';
 import { activityExamples, createUmlActivityType } from '@schemawerk/diagram-uml-activity';
 import { classExamples, createUmlClassType } from '@schemawerk/diagram-uml-class';
@@ -46,8 +47,8 @@ export function withRouting(doc: DiagramDocument, routing: 'straight' | 'orthogo
   return { ...doc, styles: { ...doc.styles, '@document': { routing } } };
 }
 
-export const routingOf = (doc: DiagramDocument) =>
-  doc.styles['@document']?.routing === 'orthogonal' ? 'orthogonal' : 'straight';
+/** Dokumentets egen linjeføring (også den automatiske). */
+export const routingOf = (doc: DiagramDocument) => documentRouting(doc);
 
 export function exampleCases(): LayoutCase[] {
   const all: readonly DiagramExample[] = [

@@ -100,7 +100,8 @@ export function classDiagram(count: number, orthogonal = false): SyntheticDocume
     }
   }
   const doc = document('uml-class', `Klassediagram ${count}`, nodes, edges);
-  if (orthogonal) doc.styles['@document'] = { routing: 'orthogonal' };
+  // Altid et eget valg, så målingen ikke følger den automatiske standard (rette vinkler i små diagrammer).
+  doc.styles['@document'] = { routing: orthogonal ? 'orthogonal' : 'straight' };
   return doc;
 }
 

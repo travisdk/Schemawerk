@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { resolveLocale, systemLocale } from '@schemawerk/core';
 import { t } from './messages';
 import { Dialog } from './Dialog';
+import { PrefsCanvasRow } from './PrefsCanvasRow';
+import { PrefsLinesRow } from './PrefsLinesRow';
 import { PrefsMinimapRow } from './PrefsMinimapRow';
 import {
   LANGUAGES,
@@ -103,19 +105,8 @@ export function PreferencesDialog({ onSave, onClose }: PreferencesDialogProps) {
       </div>
 
       <PrefsMinimapRow prefs={prefs} setPrefs={setPrefs} />
-      <div className="dmx-prefs-row">
-        <span>{t('prefs.canvas')}</span>
-        <div className="dmx-prefs-control">
-          <label className="dmx-check">
-            <input
-              type="checkbox"
-              checked={prefs.showHints}
-              onChange={(e) => setPrefs({ ...prefs, showHints: e.target.checked })}
-            />
-            {t('prefs.showHints')}
-          </label>
-        </div>
-      </div>
+      <PrefsLinesRow prefs={prefs} setPrefs={setPrefs} />
+      <PrefsCanvasRow prefs={prefs} setPrefs={setPrefs} />
 
       <div className="dmx-dialog-actions">
         <span className="dmx-spacer" />

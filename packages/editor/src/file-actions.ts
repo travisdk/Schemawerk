@@ -17,6 +17,7 @@ import type { TextImport } from '@schemawerk/core';
 import { isDirty, type EditorActions, type EditorState, type EditorStore } from './store';
 import { t } from './messages';
 import { errorText } from './errors';
+import { preferredLines } from './line-preference-actions';
 
 /** Gem: kun det nye format. */
 export const DOCUMENT_FILTERS: readonly FileFilter[] = [
@@ -62,7 +63,7 @@ export async function newDocument(
   if (!(await confirmDiscard(store, platform))) return false;
   const state = store.getState();
   const type = (typeId ? state.registry.get(typeId) : undefined) ?? state.registry.defaultType;
-  state.loadDocument(type.createEmptyDocument());
+  state.loadDocument(preferredLines(state, type.createEmptyDocument()));
   return true;
 }
 
@@ -249,7 +250,7 @@ function finishImport(
   warnings: readonly string[],
   detectedAs: string | null,
 ): boolean {
-  state.loadDocument(document, { name: null, ref: null, dirty: true });
+  state.loadDocument(preferredLines(state, document), { name: null, ref: null, dirty: true });
   if (detectedAs) state.notify('info', t('notice.importDetected', { format: detectedAs }));
   if (warnings.length > 0)
     state.notify(

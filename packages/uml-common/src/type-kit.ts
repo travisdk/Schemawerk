@@ -17,7 +17,7 @@ import {
   type Point,
 } from '@schemawerk/core';
 import { deleteElement, isFiniteNumber, moveNodeTo, nodePosition } from './freeform';
-import { DOCUMENT_STYLE, routingOf } from './route-edges';
+import { DOCUMENT_STYLE, documentRouting, routingOf } from './route-edges';
 import { GRID, snap } from './geometry';
 import { t } from './messages';
 
@@ -226,11 +226,7 @@ export const freeformLineStyles = {
   ],
   currentLineStyle(ctx: EditorContext): string | null {
     const edge = ctx.selection ? ctx.doc.edges.find((e) => e.id === ctx.selection) : undefined;
-    return edge
-      ? routingOf(ctx.doc)(edge)
-      : ctx.doc.styles[DOCUMENT_STYLE]?.routing === 'orthogonal'
-        ? 'orthogonal'
-        : 'straight';
+    return edge ? routingOf(ctx.doc)(edge) : documentRouting(ctx.doc);
   },
   setLineStyle(ctx: EditorContext, styleId: string): EditorEffect | null {
     if (styleId !== 'straight' && styleId !== 'orthogonal') return null;
@@ -238,10 +234,9 @@ export const freeformLineStyles = {
     const key = edge ? edge.id : DOCUMENT_STYLE;
     const current = ctx.doc.styles[key] ?? {};
     const { routing: previous, ...rest } = current;
-    // En forbindelse der følger diagrammets standard, gemmer ingen egen værdi.
-    const standard =
-      ctx.doc.styles[DOCUMENT_STYLE]?.routing === 'orthogonal' ? 'orthogonal' : 'straight';
-    const store = edge ? styleId !== standard : styleId !== 'straight';
+    // En forbindelse der følger diagrammets linjeføring, gemmer ingen egen værdi. Diagrammet gemmer
+    // altid et valg; uden valg er det automatisk (rette vinkler, når det er lille).
+    const store = edge ? styleId !== documentRouting(ctx.doc) : true;
     if ((previous ?? null) === (store ? styleId : null)) return null;
     const next: ElementStyle = store ? { ...rest, routing: styleId } : rest;
     return { command: setStyle(key, next, t('command.lineStyle')) };
