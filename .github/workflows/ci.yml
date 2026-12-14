@@ -17,7 +17,7 @@ jobs:
   check:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -49,13 +49,28 @@ jobs:
       - name: Eksempelprojekter til integrationstests
         run: pnpm fetch:samples
       - name: Unit-tests
+        timeout-minutes: 8
         run: pnpm test:unit
       - name: Ydelsestests
         run: pnpm test:perf
 
-      - name: Værktøj til de visuelle PDF-tests
+      # Referencebillederne og PDF-sammenligningen forudsætter Noto Sans som systemskrift. Uden den
+      # vælger maskinen en anden skrift, og teksterne (og dermed elementerne) får andre bredder.
+      - name: Skrift og værktøj til de visuelle tests
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils fonts-noto-core
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'XML'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <alias binding="strong"><family>system-ui</family><prefer><family>Noto Sans</family></prefer></alias>
+            <alias binding="strong"><family>sans-serif</family><prefer><family>Noto Sans</family></prefer></alias>
+          </fontconfig>
+          XML
+          fc-cache -f && fc-match system-ui
       - name: Browsere
         run: pnpm --filter @schemawerk/web exec playwright install --with-deps chromium webkit
       - name: E2e-tests
