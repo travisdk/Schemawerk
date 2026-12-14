@@ -9,7 +9,7 @@ folders (code import and PDF export read them) and run
 node schemawerk.mjs --help
 ```
 
-To have a `schemawerk` command, link to the file from a folder on your `PATH`:
+The same command works on Windows. On Linux, to have a `schemawerk` command, link to the file from a folder on your `PATH`:
 
 ```bash
 ln -s "$PWD/schemawerk.mjs" ~/.local/bin/schemawerk

@@ -62,7 +62,12 @@ async function sameTree(dir: string, target: string, probe: SourceTreeProbe): Pr
   if (within(target, dir)) return isTree(dir, probe.home);
   if (within(dir, target)) return isTree(target, probe.home);
   let common = dir;
-  while (!within(target, common)) common = parentOf(common);
+  while (!within(target, common)) {
+    const up = parentOf(common);
+    // To drev på Windows har ingen fælles mappe.
+    if (up === common) return false;
+    common = up;
+  }
   while (isTree(common, probe.home)) {
     if (await probe.isRepository(common)) return true;
     common = parentOf(common);

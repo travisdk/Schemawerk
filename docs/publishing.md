@@ -1,7 +1,7 @@
 # Gør repoet offentligt
 
 Tjekliste til at skifte `travisdk/Schemawerk` fra privat til offentligt som source-available. Synligheden skiftes i
-hånden; intet i projektet gør det.
+hånden; intet i projektet gør det. Repoet blev gjort offentligt 2026-12-13.
 
 ## Skal være i orden først
 
@@ -11,10 +11,10 @@ hånden; intet i projektet gør det.
 - [x] **Ingen døde links.** `schemawerk.henrikjuhl.dk` og webdemoen findes ikke endnu, og repoet går offentligt før
       siden (besluttet 2026-12-13). README, demoen (`DOWNLOAD_URL` i `apps/web/src/DemoFrame.tsx`) og scripts linker
       derfor ikke til dem.
-- [ ] **Historikken.** Den indeholder to steder med lokale mappestier: en profilfil, der blev committet ved en fejl
+- [x] **Historikken.** Den indeholder to steder med lokale mappestier: en profilfil, der blev committet ved en fejl
       (commit `d4a4352`, slettet i `c7b9ce0`), og en tidligere udgave af `docs/efcore.md`. Besluttet 2026-12-13:
       historikken bliver, som den er.
-- [ ] **Gentag scanningen** af historikken, hvis der er kommet commits siden:
+- [x] **Gentag scanningen** af historikken, hvis der er kommet commits siden:
       `gitleaks git --redact --log-opts=--all .`
 - [ ] **Det pushede er det rigtige:** `git push`, og se README på GitHub i lyst og mørkt tema (logo, billeder, GIF og
       Mermaid-diagrammet).
@@ -33,15 +33,15 @@ Emner (topics): `diagram-editor`, `uml`, `er-diagram`, `mind-map`, `ef-core`, `c
 
 ## Indstillinger
 
-| Indstilling                                 | Forslag | Hvorfor                                                              |
-| ------------------------------------------- | ------- | -------------------------------------------------------------------- |
-| Issues                                      | Fra     | Ingen support er lovet; kontakt går via siden eller profilen.        |
-| Discussions, Wiki, Projects                 | Fra     | Bruges ikke; dokumentationen ligger i repoet.                        |
-| Sponsorships                                | Fra     |                                                                      |
-| Secret scanning og push protection          | Til     | Fanger nøgler, før de bliver offentlige.                             |
-| Private vulnerability reporting             | Til     | Sikkerhedsfejl kan meldes uden et offentligt issue.                  |
-| Actions                                     | Fra     | Projektet har ingen workflows; forks skal ikke kunne køre noget her. |
-| Regel for `main`: ingen force-push/sletning | Til     | Beskytter historikken.                                               |
+| Indstilling                                 | Forslag | Hvorfor                                                                          |
+| ------------------------------------------- | ------- | -------------------------------------------------------------------------------- |
+| Issues                                      | Fra     | Ingen support er lovet; kontakt går via GitHub-profilen.                         |
+| Discussions, Wiki, Projects                 | Fra     | Bruges ikke; dokumentationen ligger i repoet.                                    |
+| Sponsorships                                | Fra     |                                                                                  |
+| Secret scanning og push protection          | Til     | Fanger nøgler, før de bliver offentlige.                                         |
+| Private vulnerability reporting             | Til     | Sikkerhedsfejl kan meldes uden et offentligt issue.                              |
+| Actions                                     | Til     | CI og byggeworkflow kører der. Workflows fra forks skal godkendes, før de kører. |
+| Regel for `main`: ingen force-push/sletning | Til     | Beskytter historikken.                                                           |
 
 Pull requests kan komme fra forks. Luk dem venligt: uden en aftale om rettigheder bør andres kode ikke merges.
 
@@ -49,6 +49,18 @@ Pull requests kan komme fra forks. Luk dem venligt: uden en aftale om rettighede
 
 Settings → General → Danger Zone → Change repository visibility → Public. Alle commits, grene og tags på GitHub bliver
 synlige. Kun `main` er pushet.
+
+## Byg og hent pakkerne
+
+`.github/workflows/build.yml` startes i hånden og laver pakkerne til Linux og Windows med én `SHA256SUMS`, gemt i 30
+dage som artifactet `schemawerk-packages`. På et offentligt repo kan alle, der er logget ind på GitHub, hente det.
+
+```bash
+gh workflow run build.yml --ref main
+pnpm fetch:release   # seneste grønne kørsel på main → dist/release
+```
+
+`fetch:release` kræver `gh` og erstatter kun de gamle filer i `dist/release`, når `SHA256SUMS` passer.
 
 ## Efter skiftet
 

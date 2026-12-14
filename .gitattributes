@@ -1,0 +1,4 @@
+# Samme linjeskift på alle systemer; ellers giver checkout på Windows CRLF, og tests og Prettier fejler.
+* text=auto eol=lf
+# Genereret, med licensteksternes egne linjeskift; må ikke omskrives.
+THIRD_PARTY_LICENSES.txt -text

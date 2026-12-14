@@ -228,7 +228,8 @@ describe('MCP-serverens nedlukning', () => {
     expect(server.stderr()).toBe('');
   }, 20000);
 
-  it.each(['SIGINT', 'SIGTERM', 'SIGHUP'] as const)(
+  // Windows har ikke POSIX-signaler: kill() afslutter processen straks, uden at den kan reagere.
+  it.skipIf(process.platform === 'win32').each(['SIGINT', 'SIGTERM', 'SIGHUP'] as const)(
     'afslutter med 0 og uden advarsler ved %s, mens input stadig er åbent',
     async (signal) => {
       const server = startServer();

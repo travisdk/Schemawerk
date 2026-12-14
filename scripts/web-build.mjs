@@ -3,12 +3,12 @@
  * Bygger webappen til e2e, men kun hvis noget den bygges af er ændret siden sidst. Bruges af
  * `pnpm check:commit`; `pnpm verify` bygger altid forfra.
  */
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { git, lines } from './git.mjs';
+import { pnpm } from './pnpm.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STAMP = join(ROOT, 'apps/web/dist/.build-inputs');
@@ -40,7 +40,7 @@ const built = existsSync(STAMP) && existsSync(join(ROOT, 'dist/demo/index.html')
 if (built && readFileSync(STAMP, 'utf8') === wanted) {
   console.log('Webbuild genbruges (intet af det den bygges af er ændret).');
 } else {
-  execFileSync('pnpm', ['build:web'], { cwd: ROOT, stdio: 'inherit' });
-  execFileSync('pnpm', ['build:demo'], { cwd: ROOT, stdio: 'inherit' });
+  pnpm(['build:web'], { cwd: ROOT, stdio: 'inherit' });
+  pnpm(['build:demo'], { cwd: ROOT, stdio: 'inherit' });
   writeFileSync(STAMP, wanted);
 }

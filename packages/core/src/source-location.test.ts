@@ -49,6 +49,11 @@ describe('relative kildestier', () => {
     expect(await resolveSources(file, ['../../..'], probe())).toBeUndefined();
   });
 
+  it('to drev på Windows har intet fælles træ (og søgningen stopper)', async () => {
+    const windows = { home: 'C:/Users/ida', isRepository: () => Promise.resolve(true) };
+    expect(await relativeSources('C:\\tmp\\a.swerk', ['D:\\kode'], windows)).toBeUndefined();
+  });
+
   it('afviser absolutte stier', () => {
     for (const path of ['/home/ida/src', 'C:\\src', '~/src', 'file:///src', '\\\\server\\x', ''])
       expect(isRelativeSource(path)).toBe(false);

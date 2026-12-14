@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  expectViewportSettled,
   connect,
   docState,
   idOf,
@@ -24,6 +25,8 @@ async function startUml(page: Page) {
 
 async function importPlantUml(page: Page, text: string) {
   await importOutline(page, text, 'PlantUML (class)');
+  // Lærredet tilpasser sig det importerede i næste frame; før da flytter elementerne sig stadig.
+  await expectViewportSettled(page);
 }
 
 test('nyt klassediagram, ny klasse og redigering af indhold', async ({ page }) => {

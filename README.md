@@ -5,6 +5,8 @@
   </picture>
 </h1>
 
+[![CI](https://github.com/travisdk/Schemawerk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/travisdk/Schemawerk/actions/workflows/ci.yml)
+
 Schemawerk is a diagram editor for mind maps, UML and database diagrams that runs in the browser and as a desktop app,
 and can turn C# and TypeScript code into diagrams and back again.
 
@@ -118,7 +120,7 @@ graph TD
 
 | Tests                                   | Number                               |
 | --------------------------------------- | ------------------------------------ |
-| Unit and integration (Vitest)           | 1665                                 |
+| Unit and integration (Vitest)           | 1668                                 |
 | Web end-to-end (Playwright)             | 174, run in both Chromium and WebKit |
 | Desktop end-to-end (tauri-driver, Xvfb) | 31                                   |
 | Performance regression (Vitest)         | 7                                    |
@@ -129,6 +131,11 @@ Numbers as of version 1.0. A few tests are skipped when a tool or a sample proje
 third-party license checks, unit and performance tests, web end-to-end tests, a desktop build, a check that no build
 contains source maps, and the desktop end-to-end tests. A branch can only be merged into `main` after a green run on
 its last commit.
+
+[CI](.github/workflows/ci.yml) runs type checking, lint, formatting and the other static checks on Linux, and the unit,
+performance and web end-to-end tests on Linux and Windows. CI runs the web end-to-end tests in Chromium only; WebKit
+and the desktop end-to-end tests run locally in `pnpm verify`. On Windows the end-to-end tests skip the screenshot
+comparisons, whose reference pictures are made on Linux.
 
 Written during the work (in Danish):
 
@@ -162,16 +169,20 @@ pnpm verify         # everything
 
 ## Install the desktop app
 
-`pnpm release` (on Linux) builds these into `dist/release`, with checksums in `SHA256SUMS`:
+`pnpm release` builds the packages for the system it runs on into `dist/release`, with checksums in `SHA256SUMS`. The
+build workflow ([build.yml](.github/workflows/build.yml), started by hand) makes all of them:
 
-| File                            | For                                               |
-| ------------------------------- | ------------------------------------------------- |
-| `Schemawerk_1.0.0_amd64.deb`    | Debian and Ubuntu: `sudo apt install ./<file>`    |
-| `Schemawerk-1.0.0-1.x86_64.rpm` | Fedora and relatives: `sudo dnf install ./<file>` |
-| `schemawerk-cli-1.0.0.tar.gz`   | Command line; needs Node.js 20 or newer           |
+| File                             | For                                                |
+| -------------------------------- | -------------------------------------------------- |
+| `Schemawerk_1.0.0_amd64.deb`     | Debian and Ubuntu: `sudo apt install ./<file>`     |
+| `Schemawerk-1.0.0-1.x86_64.rpm`  | Fedora and relatives: `sudo dnf install ./<file>`  |
+| `Schemawerk_1.0.0_x64-setup.exe` | Windows installer                                  |
+| `schemawerk-cli-1.0.0.tar.gz`    | Command line on Linux; needs Node.js 20 or newer   |
+| `schemawerk-cli-1.0.0.zip`       | Command line on Windows; needs Node.js 20 or newer |
 
-The packages use the system's GTK and WebKitGTK. They have been installed and started in clean Ubuntu 24.04 and Fedora
-containers. There are no tested builds for Windows or macOS.
+The Linux packages use the system's GTK and WebKitGTK. They have been installed and started in clean Ubuntu 24.04 and
+Fedora containers. The Windows packages are built by CI but have not been tried on a real Windows machine yet, and they
+are not signed. There are no tested builds for macOS.
 
 ## The web demo
 

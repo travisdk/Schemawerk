@@ -34,6 +34,7 @@
     "prepare": "node scripts/setup-hooks.mjs",
     "sourcemaps:check": "node scripts/sourcemaps.mjs",
     "release": "node scripts/release.mjs",
+    "fetch:release": "node scripts/fetch-release.mjs",
     "licenses:generate": "node scripts/third-party-licenses.mjs",
     "licenses:check": "node scripts/third-party-licenses.mjs --check",
     "headers:fix": "node scripts/copyright-headers.mjs --fix",

@@ -3,9 +3,9 @@
 //
 // pnpm build:demo: webdemoen, der kan ligge under /app/ på et website, skrevet til dist/demo.
 
-import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pnpm } from './pnpm.mjs';
 import { findSourceMaps } from './sourcemaps.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -13,7 +13,7 @@ const OUT = join(ROOT, 'dist/demo');
 const args = ['--filter', '@schemawerk/web', 'exec', 'vite', 'build'];
 const options = ['--mode', 'demo', '--base=/app/', '--outDir', OUT, '--emptyOutDir'];
 
-execFileSync('pnpm', [...args, ...options], {
+pnpm([...args, ...options], {
   cwd: ROOT,
   stdio: 'inherit',
   env: { ...process.env, NODE_ENV: 'production' },

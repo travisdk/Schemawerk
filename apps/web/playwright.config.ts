@@ -13,7 +13,8 @@ export default defineConfig({
   // ingen gevinst på 8 kerner og fik tidsfølsomme tests til at fejle.
   workers: Math.max(1, Math.floor(availableParallelism() / 2)),
   forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
+  // Ingen genforsøg, heller ikke i CI: en ustabil test har en årsag, der skal findes (CLAUDE.md).
+  retries: 0,
   reporter: [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
