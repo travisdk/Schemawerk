@@ -72,11 +72,14 @@ jobs:
           XML
           fc-cache -f && fc-match system-ui
       - name: Browsere
-        run: pnpm --filter @schemawerk/web exec playwright install --with-deps chromium webkit
+        run: pnpm --filter @schemawerk/web exec playwright install --with-deps chromium
+      # Kun Chromium: WebKit er flere gange langsommere på GitHubs maskiner end testenes tidsgrænser
+      # er sat til, og Windows-appen bruger alligevel Chromium (WebView2). WebKit køres lokalt af
+      # pnpm verify før hvert merge.
       - name: E2e-tests
         if: runner.os == 'Linux'
-        run: pnpm test:e2e
+        run: pnpm test:e2e --project=chromium
       # Referencebillederne findes kun for Linux; på Windows køres testene uden billedsammenligning.
       - name: E2e-tests uden billedsammenligning
         if: runner.os == 'Windows'
-        run: pnpm test:e2e --ignore-snapshots
+        run: pnpm test:e2e --project=chromium --ignore-snapshots

@@ -75,7 +75,10 @@ describe('sync uden mappe', () => {
     renameSync(first, join(dir, 'moved'));
     const result = await cli(['sync', join(dir, 'moved', 'a.swerk'), '--check']);
     expect(result.code, result.err).toBe(0);
-    expect(result.err).toContain(join(dir, 'moved', 'App'));
+    // Den relative sti opløses med / som skilletegn, også på Windows.
+    expect(result.err.replaceAll('\\', '/')).toContain(
+      join(dir, 'moved', 'App').replaceAll('\\', '/'),
+    );
   });
 
   it('--forget glemmer både den lokale og den relative sti', async () => {
