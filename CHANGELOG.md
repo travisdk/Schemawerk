@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-beta.3 (2026-12-14)
 
 - The start page shows the version in small text under the logo (it replaces the «Beta» mark).
 - Fixed: the toolbar of a relation could cover the line itself, so a click meant to select it could hit «Delete».
