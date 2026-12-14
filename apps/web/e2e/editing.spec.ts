@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { expect, test } from '@playwright/test';
 import {
+  expectViewportSettled,
   SAMPLE,
   expectOutline,
   expectSelected,
@@ -232,17 +233,14 @@ test('zoom, panorering og tilpas til skærm', async ({ page }) => {
   await importOutline(page, SAMPLE);
   const viewport = page.locator('.react-flow__viewport');
   // Vent til lærredet har tilpasset sig det importerede dokument (sker i næste frame).
-  let before: string | null = null;
-  await expect
-    .poll(async () => {
-      const previous = before;
-      await page.waitForTimeout(150);
-      before = await viewport.getAttribute('style');
-      return before === previous;
-    })
-    .toBe(true);
+  await expectViewportSettled(page);
+  const before = await viewport.getAttribute('style');
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect.poll(() => viewport.getAttribute('style')).not.toBe(before);
+  // Efter zoomanimationen (og React Flows forsinkede onMoveEnd) lægges udsnittet på hele pixel med et
+  // direkte setViewport, som afbryder et «Fit» klikket imellem. Vent til udsnittet ligger på hele pixel.
+  await expectViewportSettled(page);
+  await expect.poll(() => viewport.getAttribute('style')).toMatch(/translate\(-?\d+px, -?\d+px\)/);
   await page.getByRole('button', { name: 'Fit' }).click();
   await expect.poll(() => viewport.getAttribute('style')).toBe(before);
   await expect(node(page, 'Projekt')).toBeInViewport();

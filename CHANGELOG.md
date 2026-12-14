@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.2 (2026-12-14)
+
+- The Linux packages are built on Ubuntu 22.04, so the program needs glibc 2.34 or newer (beta.1 was built on a newer
+  Ubuntu and asked for glibc 2.39, which gave a warning on Ubuntu 22.04).
+
 ## 1.0.0-beta.1 (2026-12-14)
 
 First versioned release. Version 1.0 is work in progress; more features are being added over time.
