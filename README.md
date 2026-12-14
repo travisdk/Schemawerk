@@ -180,9 +180,11 @@ build workflow ([build.yml](.github/workflows/build.yml), started by hand) makes
 | `schemawerk-cli-1.0.0-beta.1.tar.gz`    | Command line on Linux; needs Node.js 20 or newer   |
 | `schemawerk-cli-1.0.0-beta.1.zip`       | Command line on Windows; needs Node.js 20 or newer |
 
-The Linux packages use the system's GTK and WebKitGTK. They have been installed and started in clean Ubuntu 24.04 and
-Fedora containers. The Windows packages are built by CI but have not been tried on a real Windows machine yet, and they
-are not signed. There are no tested builds for macOS.
+The Linux packages are built on Ubuntu 22.04. The program needs glibc 2.34 or newer and uses the system's GTK and
+WebKitGTK 4.1. The deb has been installed and started in clean Ubuntu 22.04 and 24.04 containers and the rpm in a
+Fedora 45 container; the program has also been started on Linux Mint 22.3, without installing the package. The command
+line has been run with Node.js 20 in the Ubuntu containers. The Windows packages are built by CI but have not been
+tried on a real Windows machine yet, and they are not signed. There are no tested builds for macOS.
 
 ## The web demo
 
