@@ -187,8 +187,10 @@ test('trækker en relation, skifter type og redigerer multipliciteter', async ({
   await page.mouse.click(10, 300);
   const hit = await page.locator(`[data-relation-id="${edgeId}"] .uml-hit`).boundingBox();
   if (!hit) throw new Error('mangler linje');
-  await page.mouse.click(hit.x + hit.width * 0.3, hit.y + hit.height * 0.3);
-  await expect(page.getByRole('button', { name: /^Relation: Composition/ })).toBeVisible();
+  // Under værktøjslinjen og over klassen: midt på linjen lægger relationens værktøjslinje sig oven på
+  // den, så snart musen er der, og nås den at blive tegnet før museknappen trykkes, markeres intet.
+  await page.mouse.click(hit.x + hit.width / 2, hit.y + hit.height * 0.7);
+  await expect(page.locator(`[data-relation-id="${edgeId}"]`)).toHaveClass(/uml-selected/);
   await page.keyboard.press('Delete');
   doc = await docState(page);
   expect(doc.edges).toHaveLength(0);
