@@ -12,8 +12,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
+      # Linux bygges på den ældste Ubuntu, GitHub tilbyder, så pakkerne ikke kræver en nyere glibc,
+      # end almindelige systemer har. ubuntu-22.04 udfases i april 2027 (actions/runner-images#14254).
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-22.04, windows-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

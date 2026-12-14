@@ -20,8 +20,9 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      # Samme Linux som build.yml bygger pakkerne på.
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-22.04, windows-latest]
     steps:
       - uses: actions/checkout@v7
       # pnpm-versionen står i package.json (packageManager).

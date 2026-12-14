@@ -60,6 +60,10 @@ gh workflow run build.yml --ref main
 pnpm fetch:release   # seneste grønne kørsel på main → dist/release
 ```
 
+Linux bygges på `ubuntu-22.04`, den ældste runner GitHub tilbyder, så pakkerne ikke kræver en nyere glibc end
+almindelige systemer har; `ci.yml` tester på samme system. `ubuntu-22.04` udfases 17. april 2027 med korte afbrydelser
+fra marts (actions/runner-images#14254). Skift da til `ubuntu-24.04` i begge workflows, og ret README.
+
 `fetch:release` kræver `gh` og erstatter kun de gamle filer i `dist/release`, når `SHA256SUMS` passer.
 
 ## Efter skiftet
