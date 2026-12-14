@@ -669,7 +669,7 @@
     "key": "max-lines-per-function packages/editor/src/EditorShell.tsx EditorShell #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/EditorShell.tsx",
-    "size": 145
+    "size": 139
   },
   {
     "key": "max-lines-per-function packages/editor/src/flow-elements.tsx DiagramNodeViewImpl #1",

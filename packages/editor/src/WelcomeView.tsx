@@ -15,6 +15,7 @@ export function WelcomeView({
   examples,
   api,
   dialogs,
+  version,
 }: {
   readonly types: readonly EditorDiagramType[];
   readonly importers: readonly TextImport[];
@@ -22,6 +23,7 @@ export function WelcomeView({
   readonly examples: SchemawerkEditorProps['examples'];
   readonly api: EditorApi;
   readonly dialogs: ReactNode;
+  readonly version: string;
 }) {
   return (
     <div className="dmx-app">
@@ -41,6 +43,7 @@ export function WelcomeView({
           : {})}
         onAbout={() => api.openAbout()}
         onPreferences={() => api.openPreferences()}
+        version={version}
       />
       <Notices />
       {dialogs}

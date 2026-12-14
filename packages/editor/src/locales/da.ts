@@ -105,7 +105,6 @@ export const da: Translation<typeof en> = {
   'text.topicLabel': 'Emnetekst',
   'node.dragToConnect': 'Træk for at forbinde',
   'welcome.heading': 'Velkommen til Schemawerk',
-  'welcome.beta': 'Beta',
   'welcome.intro': 'Vælg hvilken slags diagram du vil tegne, eller fortsæt med et eksisterende.',
   'welcome.new': 'Nyt diagram',
   'welcome.existing': 'Eksisterende',

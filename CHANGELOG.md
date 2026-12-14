@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The start page shows the version in small text under the logo (it replaces the «Beta» mark).
+
 ## 1.0.0-beta.2 (2026-12-14)
 
 - The Linux packages are built on Ubuntu 22.04, so the program needs glibc 2.34 or newer (beta.1 was built on a newer

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { BrandIcon, BrandName } from './Brand';
 import { useId } from 'react';
-import type { DiagramExample, TextImport } from '@schemawerk/core';
+import { displayVersion, type DiagramExample, type TextImport } from '@schemawerk/core';
 import { COPYRIGHT } from './AboutDialog';
 import { Icon } from './icons';
 import { Menu } from './Menu';
@@ -24,6 +24,8 @@ export interface WelcomeProps {
   onOpenExample?(exampleId: string): void;
   onAbout?(): void;
   onPreferences?(): void;
+  /** Appens version; vises med småt under logoet. */
+  readonly version?: string;
 }
 
 /** Et kort pr. diagramtype, der opretter et nyt dokument af typen. */
@@ -123,14 +125,16 @@ export function Welcome(props: WelcomeProps) {
     <div className="dmx-welcome" role="region" aria-labelledby={headingId}>
       <div className="dmx-welcome-inner">
         <div className="dmx-welcome-brand">
-          <BrandIcon size={48} />
+          <div className="dmx-welcome-mark">
+            <BrandIcon size={48} />
+            {props.version && (
+              <span className="dmx-welcome-version">{displayVersion(props.version)}</span>
+            )}
+          </div>
           <div>
-            <div className="dmx-welcome-title">
-              <h1 id={headingId}>
-                <BrandName text={t('welcome.heading')} />
-              </h1>
-              <span className="dmx-beta-badge">{t('welcome.beta')}</span>
-            </div>
+            <h1 id={headingId}>
+              <BrandName text={t('welcome.heading')} />
+            </h1>
             <p>{t('welcome.intro')}</p>
           </div>
         </div>
