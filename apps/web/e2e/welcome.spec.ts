@@ -23,6 +23,7 @@ test('starter på velkomstskærmen med alle diagramtyper og uden lærred', async
   await page.goto('/');
   const screen = welcome(page);
   await expect(screen).toBeVisible();
+  await expect(screen.locator('.dmx-welcome-version')).toHaveText(/^\d+\.\d+( beta \d+)?$/);
   for (const label of [
     'Mind map',
     'UML class diagram',

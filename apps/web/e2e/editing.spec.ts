@@ -237,10 +237,8 @@ test('zoom, panorering og tilpas til skærm', async ({ page }) => {
   const before = await viewport.getAttribute('style');
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect.poll(() => viewport.getAttribute('style')).not.toBe(before);
-  // Efter zoomanimationen (og React Flows forsinkede onMoveEnd) lægges udsnittet på hele pixel med et
-  // direkte setViewport, som afbryder et «Fit» klikket imellem. Vent til udsnittet ligger på hele pixel.
+  // «Fit» straks efter animationen: React Flows forsinkede onMoveEnd må ikke afbryde den.
   await expectViewportSettled(page);
-  await expect.poll(() => viewport.getAttribute('style')).toMatch(/translate\(-?\d+px, -?\d+px\)/);
   await page.getByRole('button', { name: 'Fit' }).click();
   await expect.poll(() => viewport.getAttribute('style')).toBe(before);
   await expect(node(page, 'Projekt')).toBeInViewport();

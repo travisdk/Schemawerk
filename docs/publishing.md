@@ -70,7 +70,7 @@ fra marts (actions/runner-images#14254). Skift da til `ubuntu-24.04` i begge wor
 
 - [ ] Når `schemawerk.henrikjuhl.dk` svarer: sæt links til siden og webdemoen ind i README igen, sæt `DOWNLOAD_URL` i
       `DemoFrame.tsx` (og ret `demo.spec.ts`), og udfyld repoets Website-felt med `https://schemawerk.henrikjuhl.dk`.
-- [ ] Opret eventuelt en release `v1.0.0-beta.2` med teksten fra `CHANGELOG.md` og filerne fra `dist/release`.
+- [ ] Opret eventuelt en release `v1.0.0-beta.3` med teksten fra `CHANGELOG.md` og filerne fra `dist/release`.
 - [ ] Fastgør projektet på profilen: gå til `https://github.com/travisdk`, vælg **Customize your pins**, sæt kryds ved
       `Schemawerk`, gem, og træk det øverst.
 - [ ] Sæt et forhåndsbillede (Settings → General → Social preview), fx `docs/images/readme-class.png`.

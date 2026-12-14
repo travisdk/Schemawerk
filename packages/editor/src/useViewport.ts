@@ -22,6 +22,20 @@ export const crisp = (viewport: Viewport): Viewport => ({
 });
 
 /**
+ * Står lærredet stille? Meldingen kommer op til 150 ms efter stoppet; en animation i gang (fx «Fit»)
+ * må ikke afbrydes af afrundingen.
+ */
+function isSettled(now: Viewport, viewport: Viewport, animating: boolean): boolean {
+  return !animating && now.x === viewport.x && now.y === viewport.y && now.zoom === viewport.zoom;
+}
+
+/** Er React Flow midt i en animeret flytning (den markerer det på renderer-elementet)? */
+function isAnimating(el: Element | null): boolean {
+  const pane = el?.querySelector('.react-flow__renderer');
+  return Boolean(pane && '__transition' in pane);
+}
+
+/**
  * Lærredets udsnit: zoom, tilpas til skærm, hold den valgte node synlig, og gem det synlige
  * udsnit i storen. `handle` er den API forælderen og værten bruger.
  */
@@ -134,7 +148,7 @@ export function useViewport(dragging: RefObject<string | null>) {
   const onMoveEnd = useCallback(
     (_event: unknown, viewport: Viewport) => {
       const now = flow.getViewport();
-      const settled = now.x === viewport.x && now.y === viewport.y && now.zoom === viewport.zoom;
+      const settled = isSettled(now, viewport, isAnimating(wrapper.current));
       const snapped = crisp(viewport);
       const moved = snapped.x !== viewport.x || snapped.y !== viewport.y;
       if (settled && moved) void flow.setViewport(snapped);

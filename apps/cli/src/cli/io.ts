@@ -10,6 +10,13 @@ export interface Io {
   readonly cwd: string;
 }
 
+/** Lukker modtageren pipen (fx `| head`), er der ikke mere at skrive til; det er ikke en fejl. */
+export function ignoreBrokenPipe(stream: Pick<NodeJS.WriteStream, 'on'>): void {
+  stream.on('error', (error: NodeJS.ErrnoException) => {
+    if (error.code !== 'EPIPE') throw error;
+  });
+}
+
 export const processIo: Io = {
   out: (text) => process.stdout.write(text),
   err: (text) => process.stderr.write(text),

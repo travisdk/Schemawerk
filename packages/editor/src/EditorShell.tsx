@@ -21,6 +21,7 @@ import { applyTheme, usePreferences } from './preferences';
 import { t } from './messages';
 import { Toolbar } from './Toolbar';
 import { WelcomeView } from './WelcomeView';
+import { useRefocus } from './useRefocus';
 import { exampleMenuItems } from './toolbar-items';
 
 const importersOf = (registry: EditorRegistry) =>
@@ -62,14 +63,7 @@ export function EditorShell({
   // Billeder der er fjernet fra dokumentet frigives (object URL'er).
   useEffect(() => releaseUnusedAssetUrls(doc), [doc]);
 
-  const refocus = useCallback(() => canvas.current?.focus(), []);
-  const after = useCallback(
-    <T,>(promise: Promise<T>) =>
-      promise.finally(() => {
-        if (!document.querySelector('[role="dialog"]')) refocus();
-      }),
-    [refocus],
-  );
+  const { refocus, after } = useRefocus(canvas);
   const allImporters = useMemo(() => importersOf(registry), [registry]);
   const { chooseImage, imageAction, onDragOver, onDrop } = useImageActions(
     store,
@@ -153,6 +147,7 @@ export function EditorShell({
         examples={examples}
         api={api}
         dialogs={dialogNodes}
+        version={about.version}
       />
     );
   }

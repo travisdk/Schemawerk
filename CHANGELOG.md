@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.3 (2026-12-14)
+
+- The start page shows the version in small text under the logo (it replaces the «Beta» mark).
+- Fixed: the toolbar of a relation could cover the line itself, so a click meant to select it could hit «Delete».
+- Fixed: «Fit» was ignored when clicked right after zooming.
+- Fixed: the command line no longer prints an error when its output is piped to a command that stops reading, such as
+  `head`.
+
 ## 1.0.0-beta.2 (2026-12-14)
 
 - The Linux packages are built on Ubuntu 22.04, so the program needs glibc 2.34 or newer (beta.1 was built on a newer

@@ -6,6 +6,7 @@ import type { Point } from '@schemawerk/core';
 import { DASH } from '../svg';
 import type { EndShape, RelationGeometry } from '../relations';
 import { t } from '../messages';
+import { toolbarAnchor, type ToolbarAnchor } from '../toolbar-anchor';
 
 export function relationGeometry(props: DiagramEdgeProps): RelationGeometry {
   return props.edge.data as unknown as RelationGeometry;
@@ -161,18 +162,13 @@ function LabelForm({
 
 const HIDE_DELAY = 300;
 
-/** Placeringen af værktøjslinjen: midt på linjen, skubbet væk fra navneteksten. */
-function toolbarPoint(g: RelationGeometry): Point {
-  const mid = g.midPoint;
-  const dx = mid.x - g.labelPoint.x;
-  const dy = mid.y - g.labelPoint.y;
-  const length = Math.hypot(dx, dy);
-  if (length < 0.5) return { x: mid.x, y: mid.y - 30 };
-  return { x: mid.x + (dx / length) * 30, y: mid.y + (dy / length) * 30 };
-}
-
 const at = (p: Point) => ({
   transform: `translate(-50%, -50%) translate(${p.x}px, ${p.y}px)`,
+});
+
+/** Sætter elementets kant i ankerpunktet, så det strækker sig væk fra linjen. */
+const beside = ({ point, away }: ToolbarAnchor) => ({
+  transform: `translate(${(away.x - 1) * 50}%, ${(away.y - 1) * 50}%) translate(${point.x}px, ${point.y}px)`,
 });
 
 /**
@@ -265,7 +261,7 @@ export function RelationEdge(props: DiagramEdgeProps) {
             className="uml-edge-tools nodrag nopan"
             role="toolbar"
             aria-label={t('relation.toolbar')}
-            style={at(toolbarPoint(g))}
+            style={beside(toolbarAnchor(g.linePath, g.midPoint, g.labelPoint))}
             {...hover}
             onPointerDown={(e) => e.stopPropagation()}
           >
