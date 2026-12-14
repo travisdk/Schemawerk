@@ -10,7 +10,7 @@
 Schemawerk is a diagram editor for mind maps, UML and database diagrams that runs in the browser and as a desktop app,
 and can turn C# and TypeScript code into diagrams and back again.
 
-> **Schemawerk 1.0 is work in progress.** More features are being added over time.
+> **Schemawerk 1.0 beta 1 is work in progress.** More features are being added over time.
 
 ![C# code with an EF Core model imported as an ER diagram, a column added, and EF Core code exported again](docs/images/readme-efcore.gif)
 
@@ -125,7 +125,7 @@ graph TD
 | Desktop end-to-end (tauri-driver, Xvfb) | 31                                   |
 | Performance regression (Vitest)         | 7                                    |
 
-Numbers as of version 1.0. A few tests are skipped when a tool or a sample project is not installed.
+Numbers as of version 1.0 beta 1. A few tests are skipped when a tool or a sample project is not installed.
 
 `pnpm verify` runs type checking, lint, a size ratchet for long files and functions, formatting, copyright headers,
 third-party license checks, unit and performance tests, web end-to-end tests, a desktop build, a check that no build
@@ -172,13 +172,13 @@ pnpm verify         # everything
 `pnpm release` builds the packages for the system it runs on into `dist/release`, with checksums in `SHA256SUMS`. The
 build workflow ([build.yml](.github/workflows/build.yml), started by hand) makes all of them:
 
-| File                             | For                                                |
-| -------------------------------- | -------------------------------------------------- |
-| `Schemawerk_1.0.0_amd64.deb`     | Debian and Ubuntu: `sudo apt install ./<file>`     |
-| `Schemawerk-1.0.0-1.x86_64.rpm`  | Fedora and relatives: `sudo dnf install ./<file>`  |
-| `Schemawerk_1.0.0_x64-setup.exe` | Windows installer                                  |
-| `schemawerk-cli-1.0.0.tar.gz`    | Command line on Linux; needs Node.js 20 or newer   |
-| `schemawerk-cli-1.0.0.zip`       | Command line on Windows; needs Node.js 20 or newer |
+| File                                    | For                                                |
+| --------------------------------------- | -------------------------------------------------- |
+| `Schemawerk_1.0.0-beta.1_amd64.deb`     | Debian and Ubuntu: `sudo apt install ./<file>`     |
+| `Schemawerk-1.0.0-beta.1-1.x86_64.rpm`  | Fedora and relatives: `sudo dnf install ./<file>`  |
+| `Schemawerk_1.0.0-beta.1_x64-setup.exe` | Windows installer                                  |
+| `schemawerk-cli-1.0.0-beta.1.tar.gz`    | Command line on Linux; needs Node.js 20 or newer   |
+| `schemawerk-cli-1.0.0-beta.1.zip`       | Command line on Windows; needs Node.js 20 or newer |
 
 The Linux packages use the system's GTK and WebKitGTK. They have been installed and started in clean Ubuntu 24.04 and
 Fedora containers. The Windows packages are built by CI but have not been tried on a real Windows machine yet, and they

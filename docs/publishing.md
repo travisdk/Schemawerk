@@ -66,7 +66,7 @@ pnpm fetch:release   # seneste grønne kørsel på main → dist/release
 
 - [ ] Når `schemawerk.henrikjuhl.dk` svarer: sæt links til siden og webdemoen ind i README igen, sæt `DOWNLOAD_URL` i
       `DemoFrame.tsx` (og ret `demo.spec.ts`), og udfyld repoets Website-felt med `https://schemawerk.henrikjuhl.dk`.
-- [ ] Opret eventuelt en release `v1.0.0` med teksten fra `CHANGELOG.md` og filerne fra `dist/release`.
+- [ ] Opret eventuelt en release `v1.0.0-beta.1` med teksten fra `CHANGELOG.md` og filerne fra `dist/release`.
 - [ ] Fastgør projektet på profilen: gå til `https://github.com/travisdk`, vælg **Customize your pins**, sæt kryds ved
       `Schemawerk`, gem, og træk det øverst.
 - [ ] Sæt et forhåndsbillede (Settings → General → Social preview), fx `docs/images/readme-class.png`.

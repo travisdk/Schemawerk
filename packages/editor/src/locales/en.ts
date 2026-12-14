@@ -114,6 +114,7 @@ export const en = {
   'node.dragToConnect': 'Drag to connect',
   // Startsiden
   'welcome.heading': 'Welcome to Schemawerk',
+  'welcome.beta': 'Beta',
   'welcome.intro':
     'Choose which kind of diagram you want to draw, or continue with an existing one.',
   'welcome.new': 'New diagram',

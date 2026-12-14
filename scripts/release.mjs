@@ -5,8 +5,16 @@
 // dist/release med kontrolsummer. Linux giver deb, rpm og tar.gz; Windows NSIS-installer og zip.
 
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { homedir } from 'node:os';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeSums } from './checksums.mjs';
@@ -18,6 +26,8 @@ const OUT = join(ROOT, 'dist/release');
 const TAURI = join(ROOT, 'apps/desktop/src-tauri');
 const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 const WINDOWS = process.platform === 'win32';
+/** Debian sorterer 1.0.0~beta.1 før 1.0.0 og 1.0.0-beta.1 efter; Tauri skriver bindestregen. */
+const DEB_VERSION = version.replace('-', '~');
 /** Pakkeformaterne og enden på det filnavn, Tauri giver hver af dem. */
 const BUNDLES = WINDOWS
   ? [['nsis', `_${version}_x64-setup.exe`]]
@@ -50,7 +60,26 @@ function desktop() {
     const name = readdirSync(dir).find((file) => file.endsWith(end));
     if (!name) throw new Error(`Ingen ${kind}-pakke for version ${version}`);
     cpSync(join(dir, name), join(OUT, name));
+    if (kind === 'deb') setDebVersion(join(OUT, name));
   }
+}
+
+/** Skriver deb-versionen med tilde, så den sorteres før udgivelsen; pakkens øvrige indhold er uændret. */
+function setDebVersion(file) {
+  const dir = mkdtempSync(join(tmpdir(), 'schemawerk-deb-'));
+  try {
+    run('dpkg-deb', ['-R', file, dir]);
+    const control = join(dir, 'DEBIAN/control');
+    writeFileSync(
+      control,
+      readFileSync(control, 'utf8').replace(/^Version: .*$/m, `Version: ${DEB_VERSION}`),
+    );
+    run('dpkg-deb', ['--build', '--root-owner-group', dir, file]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  const shown = execFileSync('dpkg-deb', ['-f', file, 'Version'], { encoding: 'utf8' }).trim();
+  if (shown !== DEB_VERSION) throw new Error(`deb-versionen er ${shown}, ikke ${DEB_VERSION}`);
 }
 
 /** tar.gz på Linux; zip på Windows med systemets tar (bsdtar vælger format efter endelsen). */

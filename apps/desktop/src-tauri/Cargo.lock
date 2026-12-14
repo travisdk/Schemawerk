@@ -2774,7 +2774,7 @@ dependencies = [
 
 [[package]]
 name = "schemawerk-desktop"
-version = "1.0.0"
+version = "1.0.0-beta.1"
 dependencies = [
  "gtk",
  "serde_json",

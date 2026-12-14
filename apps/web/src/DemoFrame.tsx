@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ReactNode } from 'react';
-import { displayVersion, usePreferences } from '@schemawerk/editor';
+import { displayVersion } from '@schemawerk/core';
+import { usePreferences } from '@schemawerk/editor';
 import { t } from './messages';
 import './demo.css';
 

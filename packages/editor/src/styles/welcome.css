@@ -139,3 +139,21 @@
     padding: 22px 18px;
   }
 }
+
+/* Beta-markering ved siden af navnet på startskærmen; farverne følger temaet. */
+.dmx-welcome-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dmx-beta-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--dmx-accent-soft);
+  color: var(--dmx-accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}

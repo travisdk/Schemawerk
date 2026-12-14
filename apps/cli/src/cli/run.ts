@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { displayVersion } from '@schemawerk/core';
 import { VERSION } from '../version';
 import { UserError } from '../types';
 import { convertCommands } from './commands-convert';
@@ -35,7 +36,7 @@ export const commands: readonly Command[] = [
 ];
 
 function help(io: Io, version: string): void {
-  io.out(line(`schemawerk ${version}: read and edit .swerk diagrams`));
+  io.out(line(`schemawerk ${displayVersion(version)}: read and edit .swerk diagrams`));
   io.out(line('\nUsage: schemawerk <command> [options]\n'));
   for (const c of commands) io.out(line(`  ${c.name.padEnd(10)}${c.summary}`));
   io.out(line('\nRun "schemawerk <command> --help" for the options of a command.'));
@@ -65,7 +66,7 @@ export async function run(argv: readonly string[], io: Io, version = VERSION): P
     return name ? EXIT_OK : EXIT_USAGE;
   }
   if (name === '--version' || name === '-v') {
-    io.out(line(version));
+    io.out(line(displayVersion(version)));
     return EXIT_OK;
   }
   const command = commands.find((c) => c.name === name);

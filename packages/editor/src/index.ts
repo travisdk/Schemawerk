@@ -4,7 +4,7 @@ export { SchemawerkEditor } from './SchemawerkEditor';
 export type { SchemawerkEditorProps, EditorApi, EditorStatus } from './SchemawerkEditor';
 export { NodeTextEditor } from './NodeTextEditor';
 export type { NodeTextEditorProps } from './NodeTextEditor';
-export { COPYRIGHT, displayVersion } from './AboutDialog';
+export { COPYRIGHT } from './AboutDialog';
 export type { AboutInfo } from './AboutDialog';
 export { loadEditorFonts } from './fonts';
 export { Icon } from './icons';
