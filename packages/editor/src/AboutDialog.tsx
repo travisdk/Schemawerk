@@ -1,13 +1,11 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { BrandIcon, BrandName } from './Brand';
 import { useEffect, useId, useRef, useState } from 'react';
+import { displayVersion } from '@schemawerk/core';
 import { t } from './messages';
 import { Dialog } from './Dialog';
 
 export const COPYRIGHT = 'Copyright (c) 2026 Henrik Juhl. All rights reserved.';
-
-/** Versionen som mennesker ser den: 1.0.0 vises som «1.0»; filnavne og værktøjer bruger alle tre tal. */
-export const displayVersion = (version: string) => version.replace(/^(\d+\.\d+)\.0$/, '$1');
 
 export interface AboutInfo {
   readonly version: string;

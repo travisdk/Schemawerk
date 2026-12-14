@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createZip } from '@schemawerk/core';
+import { createZip, displayVersion } from '@schemawerk/core';
+import { VERSION } from '../version';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 import { captureIo, tempDirFactory } from '../testing/helpers';
@@ -34,7 +35,7 @@ describe('hjælp og brugsfejl', () => {
 
   it('--help og --version giver 0', async () => {
     expect((await cli(['--help'])).code).toBe(0);
-    expect((await cli(['--version'])).out).toMatch(/^\d+\.\d+\.\d+/);
+    expect((await cli(['--version'])).out).toBe(`${displayVersion(VERSION)}\n`);
     const sub = await cli(['export', '--help']);
     expect(sub.code).toBe(0);
     expect(sub.out).toContain('--format');

@@ -49,7 +49,7 @@ test('demoen siger, at den er en demo og under udvikling, uden links til sider d
   await open(page);
   const notice = page.getByRole('contentinfo');
   await expect(notice).toContainText('Demo: documents are only saved in this browser.');
-  await expect(notice).toContainText('Schemawerk 1.0 is work in progress');
+  await expect(notice).toContainText('Schemawerk 1.0 beta 1 is work in progress');
   await expect(notice.getByRole('link')).toHaveCount(0);
 });
 
@@ -99,7 +99,7 @@ test('alle diagramtyper, kodeimport, PDF og licenser uden et eneste kald udad', 
 
   await page.getByRole('button', { name: 'About Schemawerk' }).click();
   const about = page.getByRole('dialog', { name: 'About Schemawerk' });
-  await expect(about).toContainText(/Version 1\.0(?!\.)/);
+  await expect(about).toContainText('Version 1.0 beta 1');
   await expect(about).toContainText('work in progress');
   await about.getByRole('button', { name: 'Third-party licenses' }).click();
   await expect(about.getByLabel('Third-party licenses')).toContainText('react-dom');

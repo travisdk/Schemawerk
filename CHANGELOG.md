@@ -1,17 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-beta.1 (2026-12-14)
+
+First versioned release. Version 1.0 is work in progress; more features are being added over time.
 
 - **CI** on Linux and Windows with GitHub Actions.
 - **Windows packages:** a desktop installer (NSIS) and the command line as a zip, built by a workflow that is started by
   hand. Not yet tried on a real Windows machine.
 - The About dialog, the web demo and the README say that Schemawerk is work in progress.
 - Fixed: on Windows, saving or updating a diagram whose source code is on another drive than the file no longer hangs.
-
-## 1.0.0 (2026-12-13)
-
-First versioned release. Version 1.0 is work in progress; more features are being added over time.
-
+- The version is shown as «1.0 beta 1» in the app, the web demo and the command line; the file names keep `1.0.0-beta.1`.
 - **Diagram types:** mind map; UML class, use case, state, activity and sequence diagrams; ER diagrams in crow's foot
   notation.
 - **Editing:** keyboard and mouse editing, undo and redo, automatic layout, right-angle or straight lines, minimap,

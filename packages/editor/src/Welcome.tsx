@@ -125,9 +125,12 @@ export function Welcome(props: WelcomeProps) {
         <div className="dmx-welcome-brand">
           <BrandIcon size={48} />
           <div>
-            <h1 id={headingId}>
-              <BrandName text={t('welcome.heading')} />
-            </h1>
+            <div className="dmx-welcome-title">
+              <h1 id={headingId}>
+                <BrandName text={t('welcome.heading')} />
+              </h1>
+              <span className="dmx-beta-badge">{t('welcome.beta')}</span>
+            </div>
             <p>{t('welcome.intro')}</p>
           </div>
         </div>

@@ -12,6 +12,7 @@ export * from './registry';
 export * from './bulk';
 export * from './examples';
 export * from './i18n';
+export * from './version';
 export * from './replace';
 export * from './lines';
 export * from './source-location';
