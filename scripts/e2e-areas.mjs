@@ -17,6 +17,7 @@ export const SPEC_AREAS = {
   'editing.spec.ts': ['mindmap'],
   'er-diagram.spec.ts': ['er', 'mindmap'],
   'examples.spec.ts': ['*'],
+  'edit-form-visible.spec.ts': ['*'],
   'files.spec.ts': ['mindmap'],
   'icons.spec.ts': ['mindmap'],
   'images.spec.ts': ['mindmap'],

@@ -350,6 +350,9 @@ engelsk og vises i brugerens sprog.
 - **Kodeimport er parsing, ikke kompilering.** Typer, der ikke kendes, kopieres uændret med en advarsel.
 - **Mermaid kan ikke udtrykke sekvensdiagrammets roller** (database m.m.); de udelades ved eksport.
 - **Datatyper i ER kontrolleres ikke.** Listen giver eksempler og en advarsel; en ukendt type gemmes uændret.
+- **Tilstande med en overgang til sig selv** tegnes med en løkke, der forlader tilstanden og vender tilbage på samme side.
+- **Værktøjslinjen over en linje** ligger under linjen, når linjen ikke har et navn, så den ikke dækker fx en fragments overskrift.
+- **Redigeringsformularen** løftes op, hvis den ellers ville gå under lærredet eller ind i hjælpelinjen nederst.
 - **Typer i klasseformularen** får eksempler og en advarsel om ukendte typer, ligesom ER-formularen; der er ingen
   automatisk udfyldning af typer.
 - **Fremmednøgler kobles ud fra navnet.** En kolonne som `customer_id` kobles til Customer, når relationen tegnes

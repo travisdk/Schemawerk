@@ -7,6 +7,8 @@
 }
 
 .dmx-canvas {
+  /* Det der står nederst over lærredet (tastaturtip): formularer løftes over det (se form-lift.ts). */
+  --dmx-canvas-bottom-inset: 96px;
   position: absolute;
   inset: 0;
   outline: none;

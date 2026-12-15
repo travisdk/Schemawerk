@@ -747,7 +747,7 @@
     "key": "max-lines packages/uml-common/src/react/FieldForm.tsx  #1",
     "rule": "max-lines",
     "path": "packages/uml-common/src/react/FieldForm.tsx",
-    "size": 261
+    "size": 259
   },
   {
     "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx LabelForm #1",
