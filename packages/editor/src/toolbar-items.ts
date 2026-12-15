@@ -13,6 +13,11 @@ import type { MenuItem } from './Menu';
 import { t } from './messages';
 import type { EditorDiagramType, EditorRegistry } from './types';
 
+/** Typens faste handlinger og dem, der afhænger af markeringen (`actionsFor`). */
+export function actionsOf(type: EditorDiagramType, ctx: EditorContext): readonly DiagramAction[] {
+  return [...(type.actions ?? []), ...(type.actionsFor?.(ctx) ?? [])];
+}
+
 /** Samler handlinger med samme gruppe (i den rækkefølge gruppen først optræder). */
 export function groupActions(
   actions: readonly DiagramAction[],

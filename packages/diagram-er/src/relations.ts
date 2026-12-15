@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
-  type DiagramEdge,
   composite,
   setEdgeData,
   setEdgeType,
@@ -18,7 +17,9 @@ import {
 } from './constants';
 import { attributeJson, attributesOf, emptyAttribute } from './entity';
 import { guessForeignKey } from './fk-guess';
-import { cardinalitiesOf } from './layout';
+import { cardinalitiesOf, fkChildEnd } from './cardinality';
+
+export { fkChildEnd };
 import { t } from './messages';
 
 /** Kommandoer for relationer: forbind, kardinalitet, type, tekst og fremmednøgler. */
@@ -129,13 +130,6 @@ export function setRelationLabel(
  * Tilføjer fremmednøgler for relationen i kildens entitet: én pr.
  * primærnøgle i målet, navngivet `<mål>_<nøgle>` og knyttet til relationen.
  */
-/** Den ende der har fremmednøglen: den der er markeret «mange» (ellers startenden). */
-export function fkChildEnd(edge: DiagramEdge): 'source' | 'target' {
-  const many = (c: Cardinality) => c === 'zero-or-more' || c === 'one-or-more';
-  const { source, target } = cardinalitiesOf(edge);
-  return many(target) && !many(source) ? 'target' : 'source';
-}
-
 export function addForeignKeys(doc: DiagramDocument, edgeId: string): Command | null {
   const edge = doc.edges.find((e) => e.id === edgeId && isRelationship(e.type));
   if (!edge) return null;

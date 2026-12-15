@@ -64,8 +64,8 @@ export function routeLoop(
   // Et punkt på den valgte side, spredt langs siden: strålen fra midten rammer netop der.
   const half = n.y !== 0 ? node.height / 2 : node.width / 2;
   const onSide = (k: number) => add(add(c, n, half), t, k * span);
-  const start = exitPoint(node, c, onSide(-0.2));
-  const end = exitPoint(node, c, onSide(0.2));
+  const start = exitPoint(node, c, onSide(-0.3));
+  const end = exitPoint(node, c, onSide(0.3));
   const c1 = add(start, n, size);
   const c2 = add(end, n, size);
   const apex = {

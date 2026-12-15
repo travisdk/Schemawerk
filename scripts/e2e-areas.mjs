@@ -6,6 +6,7 @@
  */
 export const SPEC_AREAS = {
   'about.spec.ts': ['mindmap'],
+  'class-type-help.spec.ts': ['class', 'code', 'mindmap'],
   'code-focus.spec.ts': ['code', 'class', 'mindmap'],
   'code-hide-bases.spec.ts': ['code', 'class', 'mindmap'],
   'code-source.spec.ts': ['code', 'class', 'mindmap'],
@@ -16,6 +17,7 @@ export const SPEC_AREAS = {
   'demo.spec.ts': ['*'],
   'editing.spec.ts': ['mindmap'],
   'er-diagram.spec.ts': ['er', 'mindmap'],
+  'er-foreign-key.spec.ts': ['er', 'code'],
   'examples.spec.ts': ['*'],
   'edit-form-visible.spec.ts': ['*'],
   'files.spec.ts': ['mindmap'],
@@ -26,6 +28,8 @@ export const SPEC_AREAS = {
   'mindmap-formats.spec.ts': ['mindmap'],
   'minimap-visual.spec.ts': ['*'],
   'minimap.spec.ts': ['mindmap'],
+  'sequence-toolbar.spec.ts': ['sequence'],
+  'state-loop-visual.spec.ts': ['state'],
   'multi-select.spec.ts': ['class'],
   'notes.spec.ts': ['mindmap'],
   'pdf-visual.spec.ts': ['pdf', 'class', 'activity', 'er'],

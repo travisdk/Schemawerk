@@ -20,16 +20,10 @@ import {
   type Outline,
   type RelationGeometry,
 } from '@schemawerk/uml-common';
-import {
-  DEFAULT_SOURCE_CARDINALITY,
-  DEFAULT_TARGET_CARDINALITY,
-  ENTITY_NODE,
-  IDENTIFYING,
-  isCardinality,
-  isRelationship,
-  type Cardinality,
-} from './constants';
+import { ENTITY_NODE, IDENTIFYING, isRelationship } from './constants';
+import { cardinalitiesOf } from './cardinality';
 import { attributesOf, type Attribute } from './entity';
+import { resolveForeignKey } from './fk-resolve';
 import { formatIndex, indexesOf } from './indexes';
 
 export const ENTITY_STYLE = {
@@ -101,17 +95,6 @@ export function measureEntity(
   return { width, height, data: { name: node.text, attributes, indexes, nameColumn } };
 }
 
-export function cardinalitiesOf(edge: DiagramEdge): { source: Cardinality; target: Cardinality } {
-  return {
-    source: isCardinality(edge.data.sourceCardinality)
-      ? edge.data.sourceCardinality
-      : DEFAULT_SOURCE_CARDINALITY,
-    target: isCardinality(edge.data.targetCardinality)
-      ? edge.data.targetCardinality
-      : DEFAULT_TARGET_CARDINALITY,
-  };
-}
-
 /** Hvordan en relation tegnes: linjen efter typen, enderne efter kardinaliteterne. */
 export function relationAppearance(edge: DiagramEdge): EdgeAppearance | undefined {
   if (!isRelationship(edge.type)) return undefined;
@@ -127,6 +110,8 @@ export function relationAppearance(edge: DiagramEdge): EdgeAppearance | undefine
 }
 
 /** ER-diagrammer placeres frit: positionen kommer fra dokumentet, størrelsen fra indholdet. */
+export { cardinalitiesOf };
+
 export function layoutErDiagram(doc: DiagramDocument, options: LayoutOptions = {}): LayoutResult {
   const nodes = new Map<string, NodeLayout>();
   for (const node of doc.nodes) {
@@ -159,7 +144,15 @@ export function layoutErDiagram(doc: DiagramDocument, options: LayoutOptions = {
     relationAppearance,
     routing,
   );
-  return layoutWithLabels(nodes, edges, nodes, options.measureText);
+  const ownEnds = new Map(doc.edges.map((e) => [e.id, e]));
+  // Rækkens id var kun til linjeføringen: kanten hører til entiteterne, ellers tegner editoren den ikke.
+  const restored = new Map(
+    [...edges].map(([id, laid]) => {
+      const own = ownEnds.get(id);
+      return [id, own ? { ...laid, source: own.source, target: own.target } : laid];
+    }),
+  );
+  return layoutWithLabels(nodes, restored, nodes, options.measureText);
 }
 
 /**
@@ -177,8 +170,10 @@ function endId(
   const node = nodes.get(id);
   const entity = doc.nodes.find((n) => n.id === id);
   if (!node || !entity) return id;
-  const attrs = attributesOf(entity);
-  const index = attrs.findIndex((a) => a.relation === edge.id);
+  const [from, to] = [edge.source, edge.target].map((n) => doc.nodes.find((x) => x.id === n));
+  const fk = from && to ? resolveForeignKey(edge, from, to) : null;
+  const column = fk && fk.side === end ? fk.columns[0] : undefined;
+  const index = attributesOf(entity).findIndex((a) => a.name === column);
   if (index < 0) return id;
   const rowId = `${id}#row:${index}`;
   // Linjen går ud af den side af tabellen, der vender mod den anden ende, ud for rækken.

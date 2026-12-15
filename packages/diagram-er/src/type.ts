@@ -17,6 +17,7 @@ import {
   parseEdgeLabel,
 } from '@schemawerk/uml-common';
 import { erActions } from './actions';
+import { foreignKeyChoices } from './fk-actions';
 import { erClipboard } from './clipboard';
 import { addEntity, deleteErElement, setEntityText } from './commands';
 import { connectEntities, setRelationKind, setRelationLabel } from './relations';
@@ -125,6 +126,7 @@ export function createErType<TNodeComponent, TEdgeComponent = unknown>(
     ...(edgeComponents ? { edgeComponents } : {}),
     keyboard: erKeyboard,
     actions: erActions,
+    actionsFor: foreignKeyChoices,
     hints: [t('hint.doubleClick'), t('hint.dragDot'), t('hint.edit'), t('hint.arrows')],
     editOnType: false,
     editText(ctx, id, text) {

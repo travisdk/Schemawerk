@@ -274,8 +274,8 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
 - **Datatyper:** feltet til typen har eksempler i den grå hjælpetekst (fx `int`, `varchar(100)`).
   Typer som ikke findes i listen (fx en tastefejl som `strng`) får en besked under formularen,
   men de bliver ikke afvist: typen gemmes uændret.
-- **Fremmednøgler** knyttes til relationen («Tilføj fremmednøgle» laver dem ud fra målets
-  primærnøgler). Slettes fremmednøglen, slettes relationen også; omdøbes den, følger relationen
+- **Fremmednøgler** knyttes til relationen: ud fra kolonnens navn, eller med menuen «Fremmednøgle»
+  (se Kendte begrænsninger). «Tilføj fremmednøgle» laver dem ud fra målets primærnøgler. Slettes fremmednøglen, slettes relationen også; omdøbes den, følger relationen
   med. Slettes relationen, bliver kolonnen stående uden kobling.
 - Som de andre UML-typer: tastatur, undo/redo, flervalg, kopiér og indsæt, højreklikmenu og
   «Arrangér» (forældre over børn).
@@ -351,13 +351,16 @@ engelsk og vises i brugerens sprog.
 - **Mermaid kan ikke udtrykke sekvensdiagrammets roller** (database m.m.); de udelades ved eksport.
 - **Datatyper i ER kontrolleres ikke.** Listen giver eksempler og en advarsel; en ukendt type gemmes uændret.
 - **Tilstande med en overgang til sig selv** tegnes med en løkke, der forlader tilstanden og vender tilbage på samme side.
-- **Værktøjslinjen over en linje** ligger under linjen, når linjen ikke har et navn, så den ikke dækker fx en fragments overskrift.
+- **Værktøjslinjen over en linje** vælger en plads (under, over eller ved siden af midten), hvor den ikke dækker tekst,
+  heller ikke en nabolinjes (fx beskeder tæt på hinanden i et sekvensdiagram).
 - **Redigeringsformularen** løftes op, hvis den ellers ville gå under lærredet eller ind i hjælpelinjen nederst.
 - **Typer i klasseformularen** får eksempler og en advarsel om ukendte typer, ligesom ER-formularen; der er ingen
   automatisk udfyldning af typer.
-- **Fremmednøgler kobles ud fra navnet.** En kolonne som `customer_id` kobles til Customer, når relationen tegnes
-  eller en ældre fil eksporteres. Koblingen kan flyttes til en anden kolonne i menuen, men ikke fjernes: en kolonne med
-  det rigtige navn kobles igen ved eksport.
+- **Fremmednøgler kobles ud fra navnet.** En kolonne som `customer_id`, `customerId` eller `CustomerId` kobles til
+  Customer (også når tabellen hedder Customers), uanset om kolonnen findes, før relationen tegnes, tilføjes eller
+  omdøbes bagefter, eller filen er ældre. Menuen «Fremmednøgle» (værktøjslinje og højreklik på relationen) viser
+  kolonnerne i «mange»-tabellen som valg med flueben ved den valgte, og «Ingen». «Ingen» gemmes i filen, så navnet ikke
+  kobler igen. Kun én kolonne kan vælges ad gangen; en sammensat nøgle følger navnene, men kan ikke vælges i menuen.
 - **Automatisk rette vinkler** gælder op til 150 elementer i et diagram; over det tegnes lige linjer, medmindre
   diagrammet selv har valgt rette vinkler i «Linjer».
 - **Direkte udskrift** er kun testet på Linux.
@@ -596,6 +599,8 @@ eller `string`). En type der ikke kendes, kopieres uændret, og eksporten skrive
 Medlemmer får PascalCase-navne som standard (valget «PascalCase for medlemmer» slås fra for at beholde navnene).
 Kun de `using`-linjer filen bruger, skrives med. Namespace-feltet foreslår et navn ud fra filnavnet (eller titlen, hvis
 filen ikke er gemt), og `DbContext` får navnet efter filen, fx `OrderSysDbContext`.
+EF Core-eksporten giver navigationer i begge ender af en relation (`Customer` i `Order`, og en samling i flertal,
+fx `ICollection<Order> Orders`, i `Customer`); en valgfri fremmednøgle giver nullable navigationer.
 
 Eksporten er en engangsgenerering: den skriver nye filer og følger ikke senere ændringer i diagrammet eller
 i koden. Vil du have koden opdateret, eksportér igen til en ny mappe og sammenlign selv. (Den modsatte vej

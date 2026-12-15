@@ -278,6 +278,8 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   /** Tekst indsat fra udklipsholderen, mens der ikke redigeres. */
   pasteText?(ctx: EditorContext, text: string): EditorEffect | null;
   readonly actions?: readonly DiagramAction[];
+  /** Handlinger der afhænger af markeringen (fx de kolonner en relation kan pege på); vises sammen med `actions`. */
+  actionsFor?(ctx: EditorContext): readonly DiagramAction[];
   /** Korte tips der vises nederst på lærredet, fx "Træk: flyt gren". */
   readonly hints?: readonly string[];
   readonly colorChoices?: readonly ColorChoice[];
