@@ -39,8 +39,8 @@ export function toolbarAnchor(linePath: string, mid: Point, label: Point): Toolb
   if (direction) {
     const normal = { x: direction.y, y: -direction.x };
     const towardLabel = (label.x - mid.x) * normal.x + (label.y - mid.y) * normal.y;
-    // Uden navnetekst til en af siderne vælges oversiden.
-    const flip = towardLabel > 0.5 || (towardLabel >= -0.5 && normal.y > 0);
+    // Uden navn til en af siderne vælges undersiden (væk fra fragmenters overskrifter over linjen).
+    const flip = towardLabel > 0.5 || (towardLabel >= -0.5 && normal.y < 0);
     away = flip ? { x: -normal.x, y: -normal.y } : normal;
   }
   return { point: { x: mid.x + away.x * GAP, y: mid.y + away.y * GAP }, away };

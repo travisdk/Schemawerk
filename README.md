@@ -82,6 +82,7 @@ A detailed user guide, in Danish, is in [docs/brugervejledning.md](docs/brugerve
 - **Code import parses the source; it does not compile it.** Types it does not know are copied unchanged, with a warning.
 - **Mermaid cannot express sequence diagram participant roles** (such as database). They are left out of a Mermaid export.
 - **ER data types are not checked.** The type field shows examples of common types and warns about unknown ones; it never blocks.
+- **Class type fields show examples and warn about unknown types**, like the ER type field; there is no type autocomplete.
 - **Foreign keys are linked by name** (`customer_id` to Customer). The link can be moved to another column in the menu, but not
   removed: a column with the matching name is linked again when the diagram is exported.
 - **Automatic orthogonal lines** apply up to 150 elements in a diagram. Above that, straight lines are used unless the

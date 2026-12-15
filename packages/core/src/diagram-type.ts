@@ -292,6 +292,8 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   renderSvg?(doc: DiagramDocument, layout: LayoutResult, options: SvgRenderOptions): string;
   /** Forenklet tegning til minikortet; udeladt tegnes kasser og lige linjer. */
   readonly overview?: DiagramOverview;
+  /** Navne der kan bruges som typer i diagrammet (fx klasser og enums); formularer hjælper og advarer ud fra dem. */
+  typeNamesOf?(doc: DiagramDocument): readonly string[];
 
   // --- Frit placerede diagrammer (UML m.fl.) ---
 

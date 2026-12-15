@@ -13,6 +13,8 @@ import type {
 /** Det en diagramtypes nodekomponent får fra editoren. */
 export interface DiagramNodeProps {
   readonly node: DiagramNode;
+  /** Typenavne i diagrammet; sat mens noden redigeres (se DiagramType.typeNamesOf). */
+  readonly knownTypes?: readonly string[];
   readonly layout: NodeLayout;
   readonly selected: boolean;
   /** Sat mens noden redigeres; initialText erstatter teksten (fx når man begynder at skrive). */

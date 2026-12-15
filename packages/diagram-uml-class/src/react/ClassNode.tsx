@@ -5,6 +5,7 @@ import { FieldForm, useClickedField, type FormValues } from '@schemawerk/uml-com
 import { classSpecOf, formatClassText, type ClassSpec } from '../class-text';
 import { CLASS_STYLE, umlNodeData } from '../layout';
 import { t } from '../messages';
+import { classFormProps } from './class-form';
 
 /** Fjerner «» eller <<>> som brugeren selv har skrevet om stereotypen. */
 const bareStereotype = (value: string) =>
@@ -101,31 +102,7 @@ export function ClassNode(props: DiagramNodeProps) {
       {editing && (
         <FieldForm
           title={t('form.title')}
-          fields={[
-            {
-              id: 'stereotype',
-              label: t('form.stereotype'),
-              value: spec.stereotype ?? '',
-              placeholder: t('form.stereotypePlaceholder'),
-            },
-            { id: 'name', label: t('form.name'), value: spec.name, primary: true },
-          ]}
-          lists={[
-            {
-              id: 'attributes',
-              label: t('form.attributes'),
-              itemLabel: t('form.attribute'),
-              items: spec.attributes,
-              placeholder: t('form.attributePlaceholder'),
-            },
-            {
-              id: 'operations',
-              label: t('form.operations'),
-              itemLabel: t('form.operation'),
-              items: spec.operations,
-              placeholder: t('form.operationPlaceholder'),
-            },
-          ]}
+          {...classFormProps(spec, props.knownTypes ?? [])}
           {...(clicked.recent() ? { focus: clicked.recent() } : {})}
           {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}
           minWidth={Math.max(260, layout.width + 12)}

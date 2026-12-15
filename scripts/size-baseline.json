@@ -351,7 +351,7 @@
     "key": "max-lines-per-function packages/diagram-uml-class/src/react/ClassNode.tsx ClassNode #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-class/src/react/ClassNode.tsx",
-    "size": 109
+    "size": 85
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-class/src/svg.ts renderClassDiagramSvg #1",
@@ -363,7 +363,7 @@
     "key": "max-lines-per-function packages/diagram-uml-class/src/type.ts createUmlClassType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-class/src/type.ts",
-    "size": 122
+    "size": 109
   },
   {
     "key": "complexity packages/diagram-uml-sequence/src/commands.ts setRefText #1",
