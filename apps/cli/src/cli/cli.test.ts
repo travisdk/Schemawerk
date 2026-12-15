@@ -318,6 +318,16 @@ describe('eksport af kode', () => {
     expect((await cli(['export', src, '--format', 'csharp-efcore', '--out', out])).code).toBe(0);
     expect(readFileSync(join(out, 'A.cs'), 'utf8')).toContain('[Table("a")]');
   });
+
+  it('DbContext får navnet efter filen, ikke efter diagrammets titel', async () => {
+    const sql = join(dir, 's.sql');
+    writeFileSync(sql, 'CREATE TABLE a (id INT PRIMARY KEY);');
+    const src = join(dir, 'OrderSys.swerk');
+    await cli(['import', 'sql', sql, '--out', src]);
+    const out = join(dir, 'ef-name');
+    expect((await cli(['export', src, '--format', 'csharp-efcore', '--out', out])).code).toBe(0);
+    expect(existsSync(join(out, 'OrderSysDbContext.cs'))).toBe(true);
+  });
 });
 
 describe('mind map-formater', () => {

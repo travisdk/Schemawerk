@@ -48,6 +48,7 @@ describe('round trip: C# klassediagram', () => {
     const doc = await classDiagramFrom('csharp', 'csharp', 'Domain.cs');
     const { files, warnings } = generator('uml-class', 'csharp-classes').generate(doc, {
       namespace: '',
+      pascalMembers: false,
     });
     expect(warnings).toEqual([]);
     const back = await reimport(files, 'csharp', 'class');
@@ -58,7 +59,10 @@ describe('round trip: C# klassediagram', () => {
 
   it('navnerum, abstrakte klasser, interfaces, records, structs og enums overlever', async () => {
     const doc = await classDiagramFrom('csharp', 'csharp', 'Domain.cs');
-    const { files } = generator('uml-class', 'csharp-classes').generate(doc, { namespace: '' });
+    const { files } = generator('uml-class', 'csharp-classes').generate(doc, {
+      namespace: '',
+      pascalMembers: false,
+    });
     const text = files.map((f) => f.text).join('\n');
     expect(text).toContain('namespace Library.Domain;');
     expect(text).toContain('public abstract class Item');

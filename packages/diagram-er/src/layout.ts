@@ -17,6 +17,7 @@ import {
   routeEdges,
   routingOf,
   type EdgeAppearance,
+  type Outline,
   type RelationGeometry,
 } from '@schemawerk/uml-common';
 import {
@@ -141,6 +142,58 @@ export function layoutErDiagram(doc: DiagramDocument, options: LayoutOptions = {
       data: data as unknown as Record<string, unknown>,
     });
   }
-  const edges = routeEdges(doc.edges, nodes, relationAppearance, routingOf(doc));
+  const rows = new Map<string, Outline>();
+  const routing = routingOf(doc);
+  // Rette linjer går ud af kolonnens række; rette vinkler kan kun gøre det pænt, så rækken bruges der.
+  const ends = doc.edges.map((edge) => {
+    if (routing(edge) !== 'orthogonal') return edge;
+    return {
+      ...edge,
+      source: endId(edge, 'source', nodes, rows, doc),
+      target: endId(edge, 'target', nodes, rows, doc),
+    };
+  });
+  const edges = routeEdges(
+    ends,
+    new Map<string, Outline>([...nodes, ...rows]),
+    relationAppearance,
+    routing,
+  );
   return layoutWithLabels(nodes, edges, nodes, options.measureText);
 }
+
+/**
+ * Id'et linjen går ud fra i en ende: rækken for fremmednøglen (den der peger på relationen) eller
+ * primærnøglen, ellers selve entiteten. Rækken får sit eget omrids under et syntetisk id.
+ */
+function endId(
+  edge: DiagramEdge,
+  end: 'source' | 'target',
+  nodes: ReadonlyMap<string, NodeLayout>,
+  rows: Map<string, Outline>,
+  doc: DiagramDocument,
+): string {
+  const id = edge[end];
+  const node = nodes.get(id);
+  const entity = doc.nodes.find((n) => n.id === id);
+  if (!node || !entity) return id;
+  const attrs = attributesOf(entity);
+  const index = attrs.findIndex((a) => a.relation === edge.id);
+  if (index < 0) return id;
+  const rowId = `${id}#row:${index}`;
+  // Linjen går ud af den side af tabellen, der vender mod den anden ende, ud for rækken.
+  const other = nodes.get(edge[end === 'source' ? 'target' : 'source']);
+  const toLeft = other ? other.x + other.width / 2 < node.x + node.width / 2 : true;
+  // Et lille kvadrat centreret på kanten ud for rækkens midte: linjen forlader det ved siden af tabellen.
+  const mid = rowTop(node.y, index) + ENTITY_STYLE.row / 2;
+  rows.set(rowId, {
+    x: (toLeft ? node.x : node.x + node.width) - 1,
+    y: mid - 1,
+    width: 2,
+    height: 2,
+  });
+  return rowId;
+}
+
+const rowTop = (top: number, index: number) =>
+  top + ENTITY_STYLE.headerHeight + index * ENTITY_STYLE.row;

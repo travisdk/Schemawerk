@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import { DATA_TYPES, lookupDataType, unknownTypes } from './data-types';
+import { parseAttribute } from './entity';
 import { SQL_DIALECTS, sqlType } from './sql/dialect';
 
 describe('datatyper: én kilde for SQL- og EF Core-eksporten', () => {
@@ -55,5 +56,13 @@ describe('ukendte typer i formularen', () => {
 
   it('samme type flere gange nævnes én gang', () => {
     expect(unknownTypes(['a: foo', 'b: foo NN'])).toEqual(['foo']);
+  });
+});
+
+describe('kolon til sidst i typen', () => {
+  it('fjernes, så advarslen og den gemte type stemmer overens', () => {
+    expect(parseAttribute('name: string:')?.type).toBe('string');
+    expect(unknownTypes(['name: string:'])).toEqual([]);
+    expect(unknownTypes(['name: strin:'])).toEqual(['strin']);
   });
 });

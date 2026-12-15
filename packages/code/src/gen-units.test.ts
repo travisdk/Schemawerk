@@ -82,7 +82,10 @@ describe('C#-klasser', () => {
   );
 
   it('navnerum på elementet, egne using-linjer, og en abstrakt basisklasse', () => {
-    const r = gen('uml-class', 'csharp-classes').generate(doc, { namespace: 'Fallback' });
+    const r = gen('uml-class', 'csharp-classes').generate(doc, {
+      namespace: 'Fallback',
+      pascalMembers: false,
+    });
     expect(text(r.files, 'Child.cs')).toContain('namespace App.Model;');
     expect(text(r.files, 'Base.cs')).toContain('namespace Fallback;');
     expect(text(r.files, 'Base.cs')).toContain('public abstract class Base : Alpha');
@@ -90,7 +93,10 @@ describe('C#-klasser', () => {
   });
 
   it('stereotyper: interface, record, struct og enum', () => {
-    const r = gen('uml-class', 'csharp-classes').generate(doc, { namespace: '' });
+    const r = gen('uml-class', 'csharp-classes').generate(doc, {
+      namespace: '',
+      pascalMembers: false,
+    });
     expect(text(r.files, 'Alpha.cs')).toContain('public interface Alpha');
     expect(text(r.files, 'Rec.cs')).toContain('public record Rec');
     expect(text(r.files, 'Pt.cs')).toContain('public struct Pt');
@@ -98,7 +104,10 @@ describe('C#-klasser', () => {
   });
 
   it('nullable, initialisering og override', () => {
-    const r = gen('uml-class', 'csharp-classes').generate(doc, { namespace: '' });
+    const r = gen('uml-class', 'csharp-classes').generate(doc, {
+      namespace: '',
+      pascalMembers: false,
+    });
     const child = text(r.files, 'Child.cs');
     expect(child).toContain('private int id { get; set; }');
     expect(child).toContain('public string Name { get; set; } = string.Empty;');
@@ -136,7 +145,10 @@ describe('C#-klasser', () => {
         },
       ],
     );
-    const a = text(gen('uml-class', 'csharp-classes').generate(d, { namespace: '' }).files, 'A.cs');
+    const a = text(
+      gen('uml-class', 'csharp-classes').generate(d, { namespace: '', pascalMembers: false }).files,
+      'A.cs',
+    );
     expect(a).toContain('public B? one { get; set; }');
     expect(a).toContain('public List<B> many { get; set; } = new();');
     expect(a).toContain('[MinLength(1)]');
@@ -159,7 +171,7 @@ describe('C#-klasser', () => {
       ],
     );
     const car = text(
-      gen('uml-class', 'csharp-classes').generate(d, { namespace: '' }).files,
+      gen('uml-class', 'csharp-classes').generate(d, { namespace: '', pascalMembers: false }).files,
       'Car.cs',
     );
     expect(car).toContain('// @uml composition');
@@ -175,7 +187,7 @@ describe('C#-klasser', () => {
       ],
     ]);
     const svc = text(
-      gen('uml-class', 'csharp-classes').generate(d, { namespace: '' }).files,
+      gen('uml-class', 'csharp-classes').generate(d, { namespace: '', pascalMembers: false }).files,
       'Svc.cs',
     );
     expect(svc).toContain('public T? Find<T>(int id, bool strict = false)');
@@ -195,7 +207,10 @@ describe('C#-klasser', () => {
         { id: 'y', type: 'uml.note-link', source: 'a', target: 'b', data: {} },
       ],
     );
-    const { warnings } = gen('uml-class', 'csharp-classes').generate(d, { namespace: '' });
+    const { warnings } = gen('uml-class', 'csharp-classes').generate(d, {
+      namespace: '',
+      pascalMembers: false,
+    });
     expect(warnings.some((w) => w.includes('«service»'))).toBe(true);
     expect(warnings.some((w) => w.includes('implementerer ikke IThing.Do'))).toBe(true);
   });

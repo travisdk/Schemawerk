@@ -5,6 +5,7 @@ import { createTranslator } from '@schemawerk/core';
 
 const en = {
   'option.namespace': 'Namespace (for types without one)',
+  'option.pascalMembers': 'PascalCase for members',
   'csharp.classes': 'C# (classes)',
   'csharp.efcore': 'C# with EF Core',
   'ts.files': 'Files',
@@ -43,6 +44,7 @@ const en = {
 
 const da: typeof en = {
   'option.namespace': 'Navnerum (for typer uden et)',
+  'option.pascalMembers': 'PascalCase for medlemmer',
   'csharp.classes': 'C# (klasser)',
   'csharp.efcore': 'C# med EF Core',
   'ts.files': 'Filer',

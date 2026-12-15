@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import {
   Handle,
   Position,
@@ -77,8 +77,9 @@ const CONNECTOR_SIDES = [
   { id: 'left', position: Position.Left },
 ] as const;
 
-function useEditCallbacks() {
+function useEditCallbacks(editing: boolean) {
   const store = useEditorStore();
+  const knownTypes = useKnownTypes(editing);
   const onCommitText = useCallback((text: string) => store.getState().commitEdit(text), [store]);
   const onCancelEdit = useCallback(() => store.getState().cancelEdit(), [store]);
   const onTabFromEdit = useCallback(
@@ -91,7 +92,14 @@ function useEditCallbacks() {
     },
     [store],
   );
-  return { onCommitText, onCancelEdit, onTabFromEdit };
+  return { onCommitText, onCancelEdit, onTabFromEdit, knownTypes };
+}
+
+/** Typenavnene i diagrammet; hentes kun mens noden redigeres, så de andre noder ikke tegnes om. */
+function useKnownTypes(editing: boolean): readonly string[] | undefined {
+  const type = useEditor((s) => s.type);
+  const doc = useEditor((s) => (editing ? s.doc : null));
+  return useMemo(() => (doc && type.typeNamesOf ? type.typeNamesOf(doc) : undefined), [doc, type]);
 }
 
 function useResize(id: string) {
@@ -116,7 +124,7 @@ const useIsSelected = (id: string | undefined) =>
 function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
   const Component = useEditor((s) => s.type.nodeComponents[data.node.type]) ?? FallbackNode;
   const isSelected = useIsSelected(id);
-  const callbacks = useEditCallbacks();
+  const callbacks = useEditCallbacks(data.editing !== null);
   const onResize = useResize(id);
 
   return (
@@ -188,7 +196,7 @@ function DiagramEdgeViewImpl({ data }: EdgeProps<FlowEdge>) {
   const doc = useEditor((s) => s.doc);
   const edgeType = data?.edgeType;
   const Component = useEditor((s) => (edgeType ? s.type.edgeComponents?.[edgeType] : undefined));
-  const { onCommitText, onCancelEdit } = useEditCallbacks();
+  const { onCommitText, onCancelEdit } = useEditCallbacks(false);
   const store = useEditorStore();
   const edgeId = data?.edge.id;
   const isSelected = useIsSelected(edgeId);

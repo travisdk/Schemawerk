@@ -227,7 +227,13 @@ export interface CodeGenerator {
   generate(
     doc: DiagramDocument,
     settings: Readonly<Record<string, string | boolean>>,
+    context?: CodeContext,
   ): CodeGenerated;
+}
+
+/** Det værten ved om dokumentet ud over selve diagrammet (fx filnavnet, hvis filen er gemt). */
+export interface CodeContext {
+  readonly fileName: string | null;
 }
 
 /** Eksport af kode: generatorerne for en diagramtype. */

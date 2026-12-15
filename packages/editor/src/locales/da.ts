@@ -124,7 +124,7 @@ export const da: Translation<typeof en> = {
   'code.noGenerator': 'Der kan ikke genereres kode fra denne diagramtype.',
   'code.language': 'Sprog',
   'code.files': 'Filer',
-  'code.exportWarnings': '{count} ting kan ikke udtrykkes i kode og bevares ikke:',
+  'code.exportWarnings': 'Advarsler ved eksporten:',
   'code.downloadZip': 'Hent som zip',
   'code.saveToFolder': 'Gem i mappe…',
   'code.exportFailed': 'Koden kunne ikke eksporteres: {message}',
@@ -153,8 +153,7 @@ export const da: Translation<typeof en> = {
     'Filerne har en ModelSnapshot fra migrationerne. Den indeholder EF Cores færdigberegnede model og er den mest præcise kilde, så den er valgt på forhånd. Du kan stadig vælge DbContext i stedet.',
   'code.efContext': 'DbContext og entitetsklasser',
   'code.efSnapshot': 'ModelSnapshot (migrationer)',
-  'code.warningsIntro':
-    'Diagrammet er oprettet. {count} ting kunne ikke læses eller blev sprunget over:',
+  'code.warningsIntro': 'Diagrammet er oprettet med advarsler:',
   'code.updateMenu': 'Opdater fra kode…',
   'code.updateTitle': 'Opdater diagrammet fra koden',
   'code.updateIntro':

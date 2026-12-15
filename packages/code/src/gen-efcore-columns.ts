@@ -18,14 +18,17 @@ export interface ColumnMapping {
 export function columnMapping(type: string): ColumnMapping {
   const trimmed = type.trim();
   const lower = trimmed.toLowerCase();
+  // `string` er en generel type: en almindelig string-property, længden som SQL-eksporten (VARCHAR(255)).
+  if (lower === 'string') return { cs: 'string', maxLength: 255, typeName: null };
   const sized = /^(n?varchar|n?char)\((\d+)\)$/.exec(lower);
-  let mapping: ColumnMapping;
-  if (sized) {
-    mapping = { cs: 'string', maxLength: Number(sized[2]), typeName: null };
-  } else {
-    // Datatyper med parametre (decimal(10,2)) får C#-typen for grundtypen og gemmes som TypeName.
-    mapping = { cs: lookupDataType(trimmed)?.cs ?? 'string', maxLength: null, typeName: null };
-  }
-  const candidate = columnType(mapping.cs, mapping.maxLength, new Set());
+  // En størrelse (varchar(100)) giver længden, og den konkrete type gemmes også som TypeName.
+  if (sized) return { cs: 'string', maxLength: Number(sized[2]), typeName: trimmed };
+  // Datatyper med parametre (decimal(10,2)) får C#-typen for grundtypen og gemmes som TypeName.
+  const mapping: ColumnMapping = {
+    cs: lookupDataType(trimmed)?.cs ?? 'string',
+    maxLength: null,
+    typeName: null,
+  };
+  const candidate = columnType(mapping.cs, null, new Set());
   return candidate === trimmed || trimmed === '' ? mapping : { ...mapping, typeName: trimmed };
 }

@@ -14,6 +14,11 @@ describe('toolbarAnchor', () => {
     expect(anchor.point).toEqual({ x: 100, y: -20 });
   });
 
+  it('lægger den under en vandret linje, når navnet står ud for den (fx en besked til sig selv)', () => {
+    const anchor = toolbarAnchor('M 0 0 L 40 0 L 40 30 L 0 30', { x: 0, y: 0 }, { x: 60, y: 0 });
+    expect(anchor.point).toEqual({ x: 0, y: 20 });
+  });
+
   it('bruger det stykke af en knækket linje, midtpunktet ligger på', () => {
     const path = 'M 0 0 L 0 50 L 200 50 L 200 100';
     const anchor = toolbarAnchor(path, { x: 100, y: 50 }, { x: 100, y: 38 });

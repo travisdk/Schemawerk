@@ -3,6 +3,7 @@ import {
   createDocument,
   createId,
   type DiagramAction,
+  type DiagramDocument,
   type DiagramType,
   type EditorContext,
   type EditorEffect,
@@ -42,6 +43,7 @@ import { layoutClassDiagram, measureClass } from './layout';
 import { fromMermaidClass, toMermaidClass } from './mermaid';
 import { fromPlantUml, toPlantUml } from './plantuml';
 import { classDrawings } from './overview';
+import { classTypeNames } from './class-types';
 import { validateClassDiagram } from './validate';
 import { t } from './messages';
 
@@ -128,6 +130,24 @@ const defaultClassSize = () =>
   measureClass({ id: '?', type: CLASS_NODE, text: t('default.className'), data: {} });
 
 /** Laver klassediagram-typen med de givne (platformsspecifikke) komponenter. */
+type EmptyOptions = NonNullable<Parameters<NonNullable<DiagramType['createEmptyDocument']>>[0]>;
+
+function emptyClassDocument(options: EmptyOptions = {}): DiagramDocument {
+  const empty = createDocument({
+    id: options.id ?? createId('doc'),
+    diagramType: UML_CLASS_TYPE_ID,
+    title: options.title ?? t('type.untitled'),
+    ...(options.now ? { now: options.now } : {}),
+  });
+  const size = defaultClassSize();
+  const { command } = addClass(empty, {
+    at: { x: -size.width / 2, y: -size.height / 2 },
+    exact: true,
+    spec: { name: t('default.className') },
+  });
+  return command.apply(empty).doc;
+}
+
 export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
   nodeComponents: Readonly<Record<string, TNodeComponent>>,
   edgeComponents?: Readonly<Record<string, TEdgeComponent>>,
@@ -138,21 +158,7 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
     displayName: t('type.name'),
     description: t('type.description'),
     icon: 'box',
-    createEmptyDocument(options = {}) {
-      const empty = createDocument({
-        id: options.id ?? createId('doc'),
-        diagramType: UML_CLASS_TYPE_ID,
-        title: options.title ?? t('type.untitled'),
-        ...(options.now ? { now: options.now } : {}),
-      });
-      const size = defaultClassSize();
-      const { command } = addClass(empty, {
-        at: { x: -size.width / 2, y: -size.height / 2 },
-        exact: true,
-        spec: { name: t('default.className') },
-      });
-      return command.apply(empty).doc;
-    },
+    createEmptyDocument: emptyClassDocument,
     layout: layoutClassDiagram,
     validate: validateClassDiagram,
     nodeComponents,
@@ -248,5 +254,6 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
       },
     ],
     ...classDrawings,
+    typeNamesOf: classTypeNames,
   };
 }

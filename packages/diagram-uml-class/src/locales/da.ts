@@ -45,6 +45,8 @@ export const da: Translation<typeof en> = {
   'form.attributes': 'Attributter',
   'form.attribute': 'Attribut',
   'form.attributePlaceholder': '+ navn: Type',
+  'form.typeExamples': 'Typer, fx: {types}',
+  'form.unknownType': 'Ukendt type: {type}. Den gemmes uændret.',
   'form.operations': 'Operationer',
   'form.operation': 'Operation',
   'form.operationPlaceholder': '+ metode(): Type',

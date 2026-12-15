@@ -18,6 +18,15 @@ const text = (s: Readonly<Record<string, string | boolean>>, id: string, fallbac
   return typeof value === 'string' ? value : fallback;
 };
 
+const PASCAL_OPTION = {
+  kind: 'boolean' as const,
+  id: 'pascalMembers',
+  get label() {
+    return g('option.pascalMembers');
+  },
+  default: true,
+};
+
 const NAMESPACE_OPTION = {
   kind: 'text' as const,
   id: 'namespace',
@@ -33,10 +42,11 @@ const csharpClasses: CodeGenerator = {
     return g('csharp.classes');
   },
   diagramType: 'uml-class',
-  options: [NAMESPACE_OPTION],
+  options: [NAMESPACE_OPTION, PASCAL_OPTION],
   generate(doc: DiagramDocument, settings): CodeGenerated {
     return generateCsharpClasses(readClassView(doc), {
       namespace: text(settings, 'namespace', ''),
+      pascalMembers: settings.pascalMembers !== false,
     });
   },
 };
@@ -110,8 +120,11 @@ const csharpEfCore: CodeGenerator = {
   },
   diagramType: 'er',
   options: [NAMESPACE_OPTION],
-  generate(doc, settings): CodeGenerated {
-    return generateEfCore(doc, { namespace: text(settings, 'namespace', '') });
+  generate(doc, settings, context): CodeGenerated {
+    return generateEfCore(doc, {
+      namespace: text(settings, 'namespace', ''),
+      fileName: context?.fileName ?? null,
+    });
   },
 };
 

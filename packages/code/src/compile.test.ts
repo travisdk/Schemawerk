@@ -53,7 +53,10 @@ if (!DOTNET) console.warn('dotnet er ikke installeret: C#-compile-testene spring
 describe.skipIf(!DOTNET)('compile: genereret C# (dotnet build)', () => {
   it('klassediagrammet fra C#-biblioteket bygger uden fejl', async () => {
     const doc = await classesFrom('csharp', 'csharp', 'Domain.cs');
-    const { files } = gen('uml-class', 'csharp-classes').generate(doc, { namespace: '' });
+    const { files } = gen('uml-class', 'csharp-classes').generate(doc, {
+      namespace: '',
+      pascalMembers: false,
+    });
     const root = tempProject();
     try {
       writeFiles(root, files);

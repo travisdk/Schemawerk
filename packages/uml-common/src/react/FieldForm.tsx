@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '@schemawerk/editor';
 import { t } from '../messages';
+import { useLiftIntoView } from './form-lift';
 
 /** Et enkelt felt øverst i formularen (fx stereotype eller navn). */
 export interface FormField {
@@ -77,10 +78,7 @@ function collectValues(values: Record<string, string>, rows: Record<string, Row[
   };
 }
 
-interface Row {
-  readonly key: number;
-  readonly text: string;
-}
+type Row = { readonly key: number; readonly text: string };
 
 let rowKey = 0;
 const toRows = (items: readonly string[]): Row[] => items.map((text) => ({ key: ++rowKey, text }));
@@ -106,7 +104,7 @@ export function FieldForm(props: FieldFormProps) {
       result[focus.list] = [...(result[focus.list] ?? []), { key: ++rowKey, text: '' }];
     return result;
   });
-  const form = useRef<HTMLDivElement>(null);
+  const [form, formStyle] = useLiftIntoView(minWidth);
   const done = useRef(false);
   /** Feltet der skal have fokus efter næste render (efter tilføj/fjern linje). */
   const pendingFocus = useRef<{ selector: string; caret: 'all' | 'end' } | null>(null);
@@ -231,7 +229,7 @@ export function FieldForm(props: FieldFormProps) {
       className="uml-field-form nodrag nopan"
       role="group"
       aria-label={title}
-      style={{ minWidth }}
+      style={formStyle}
       onKeyDown={onFormKeyDown}
       onBlur={(e) => {
         if (!form.current?.contains(e.relatedTarget as Node | null)) finish(true);

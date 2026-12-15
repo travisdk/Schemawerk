@@ -43,6 +43,8 @@ export const en = {
   'form.attributes': 'Attributes',
   'form.attribute': 'Attribute',
   'form.attributePlaceholder': '+ name: Type',
+  'form.typeExamples': 'Types, e.g.: {types}',
+  'form.unknownType': 'Unknown type: {type}. It is saved unchanged.',
   'form.operations': 'Operations',
   'form.operation': 'Operation',
   'form.operationPlaceholder': '+ method(): Type',

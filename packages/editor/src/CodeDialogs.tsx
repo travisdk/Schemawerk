@@ -85,6 +85,7 @@ export function CodeDialogs({
           service={exportService}
           diagramType={store.getState().type.id}
           doc={store.getState().doc}
+          fileName={store.getState().fileName}
           platform={platform}
           onClose={close(set.setExportService)}
         />
