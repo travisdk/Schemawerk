@@ -180,12 +180,6 @@
     "size": 32
   },
   {
-    "key": "max-lines-per-function packages/diagram-er/src/react/EntityNode.tsx EntityNode #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/diagram-er/src/react/EntityNode.tsx",
-    "size": 64
-  },
-  {
     "key": "complexity packages/diagram-er/src/sql/index-parse.ts parseCreateIndex #1",
     "rule": "complexity",
     "path": "packages/diagram-er/src/sql/index-parse.ts",
@@ -729,7 +723,7 @@
     "key": "max-lines-per-function packages/editor/src/useViewport.ts useViewport #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/useViewport.ts",
-    "size": 110
+    "size": 106
   },
   {
     "key": "complexity packages/uml-common/src/mermaid.ts readMermaid #1",

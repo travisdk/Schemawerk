@@ -5,7 +5,7 @@
   inset: 0;
   box-sizing: border-box;
   background: var(--uml-surface);
-  border: 1.2px solid var(--uml-border);
+  border: solid var(--uml-border);
   border-radius: 8px;
   box-shadow: var(--uml-shadow);
   color: var(--dmx-ink);
@@ -40,10 +40,6 @@
   color: #b45309;
   font: 700 11px/16px var(--dmx-font);
   text-align: center;
-}
-
-.er-entity-body {
-  padding-top: 4px;
 }
 
 .er-entity-indexes {

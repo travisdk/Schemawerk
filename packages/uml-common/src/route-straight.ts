@@ -66,6 +66,9 @@ export function spread(wanted: readonly number[], lo: number, hi: number): numbe
   return p;
 }
 
+/** Et omrids højst så stort er et punkt (en kolonnes række), ikke en side. */
+const POINT_SIZE = 2;
+
 function pointOn(o: Rect, side: Side, along: number): Point {
   if (side === 'top') return { x: along, y: o.y };
   if (side === 'bottom') return { x: along, y: o.y + o.height };
@@ -78,7 +81,13 @@ function spreadEnds(
   outlines: ReadonlyMap<string, Outline>,
 ): Map<string, { source: Point; target: Point }> {
   const groups = new Map<string, End[]>();
+  const placedEnds = new Map<string, Partial<Record<'source' | 'target', Point>>>();
   const add = (edge: DiagramEdge, end: 'source' | 'target', own: Outline, other: Outline) => {
+    if (own.width <= POINT_SIZE && own.height <= POINT_SIZE) {
+      // Et punkt (fx en kolonnes række) er et bestemt sted, ikke en side at sprede langs.
+      placedEnds.set(edge.id, { ...placedEnds.get(edge.id), [end]: center(own) });
+      return;
+    }
     const p = exitPoint(own, center(own), center(other));
     const side = sideOf(own, p);
     const node = end === 'source' ? edge.source : edge.target;
@@ -100,7 +109,6 @@ function spreadEnds(
     add(e, 'source', s, t);
     add(e, 'target', t, s);
   }
-  const result = new Map<string, { source: Point; target: Point }>();
   for (const entries of groups.values()) {
     const first = entries[0] as End;
     const o = outlines.get(first.node) as Outline;
@@ -113,12 +121,12 @@ function spreadEnds(
     );
     entries.forEach((e, i) => {
       const point = pointOn(o, e.side, placed[i] ?? e.along);
-      result.set(e.edge, {
-        ...(result.get(e.edge) ?? { source: point, target: point }),
-        [e.end]: point,
-      });
+      placedEnds.set(e.edge, { ...placedEnds.get(e.edge), [e.end]: point });
     });
   }
+  const result = new Map<string, { source: Point; target: Point }>();
+  for (const [id, ends] of placedEnds)
+    if (ends.source && ends.target) result.set(id, { source: ends.source, target: ends.target });
   return result;
 }
 
@@ -158,7 +166,15 @@ const boxOf = (a: Point, b: Point): Rect => ({
  */
 function blockersOf(edge: DiagramEdge, ctx: StraightContext, inset: number) {
   const [s, t] = [ctx.outlines.get(edge.source) as Rect, ctx.outlines.get(edge.target) as Rect];
-  const open = new Set([edge.source, edge.target, ...(ctx.passable?.(edge) ?? [])]);
+  // Et rækkeanker (`<element>#row:…`) hører til sit element, som ikke er en hindring for linjen.
+  const owner = (id: string) => id.split('#row:')[0] as string;
+  const open = new Set([
+    edge.source,
+    edge.target,
+    owner(edge.source),
+    owner(edge.target),
+    ...(ctx.passable?.(edge) ?? []),
+  ]);
   return (a: Point, b: Point): Rect[] =>
     ctx.index
       .query(boxOf(a, b), open)

@@ -33,6 +33,9 @@ export const ENTITY_STYLE = {
   type: { size: 12, weight: 400 } satisfies FontSpec,
   paddingX: 10,
   headerHeight: 34,
+  /** Entitetens kant, og luften mellem overskriften og første række; nodekomponenten bruger de samme mål. */
+  border: 1.2,
+  bodyPadding: 4,
   row: 22,
   /** Indekslinjerne under attributterne. */
   indexRow: 20,
@@ -90,7 +93,7 @@ export function measureEntity(
   const rows = attributes.length;
   const height =
     ENTITY_STYLE.headerHeight +
-    (rows > 0 ? rows * ENTITY_STYLE.row + 8 : ENTITY_STYLE.emptyBody) +
+    (rows > 0 ? rows * ENTITY_STYLE.row + 2 * ENTITY_STYLE.bodyPadding : ENTITY_STYLE.emptyBody) +
     (indexes.length > 0 ? indexes.length * ENTITY_STYLE.indexRow + 8 : 0);
   return { width, height, data: { name: node.text, attributes, indexes, nameColumn } };
 }
@@ -129,9 +132,9 @@ export function layoutErDiagram(doc: DiagramDocument, options: LayoutOptions = {
   }
   const rows = new Map<string, Outline>();
   const routing = routingOf(doc);
-  // Rette linjer går ud af kolonnens række; rette vinkler kan kun gøre det pænt, så rækken bruges der.
+  // Linjen går ud fra rækken i begge ender: fremmednøglens og den primærnøgle den peger på.
   const ends = doc.edges.map((edge) => {
-    if (routing(edge) !== 'orthogonal') return edge;
+    if (edge.source === edge.target) return edge;
     return {
       ...edge,
       source: endId(edge, 'source', nodes, rows, doc),
@@ -156,8 +159,7 @@ export function layoutErDiagram(doc: DiagramDocument, options: LayoutOptions = {
 }
 
 /**
- * Id'et linjen går ud fra i en ende: rækken for fremmednøglen (den der peger på relationen) eller
- * primærnøglen, ellers selve entiteten. Rækken får sit eget omrids under et syntetisk id.
+ * Id'et linjen går ud fra i en ende: rækken for fremmednøglen eller den nøgle den peger på, ellers selve entiteten. Rækken får sit eget omrids under et syntetisk id.
  */
 function endId(
   edge: DiagramEdge,
@@ -172,15 +174,15 @@ function endId(
   if (!node || !entity) return id;
   const [from, to] = [edge.source, edge.target].map((n) => doc.nodes.find((x) => x.id === n));
   const fk = from && to ? resolveForeignKey(edge, from, to) : null;
-  const column = fk && fk.side === end ? fk.columns[0] : undefined;
+  const column = fk ? (fk.side === end ? fk.columns[0] : fk.references[0]) : undefined;
   const index = attributesOf(entity).findIndex((a) => a.name === column);
   if (index < 0) return id;
-  const rowId = `${id}#row:${index}`;
   // Linjen går ud af den side af tabellen, der vender mod den anden ende, ud for rækken.
   const other = nodes.get(edge[end === 'source' ? 'target' : 'source']);
   const toLeft = other ? other.x + other.width / 2 < node.x + node.width / 2 : true;
+  const rowId = `${id}#row:${index}:${toLeft ? 'left' : 'right'}`;
   // Et lille kvadrat centreret på kanten ud for rækkens midte: linjen forlader det ved siden af tabellen.
-  const mid = rowTop(node.y, index) + ENTITY_STYLE.row / 2;
+  const mid = rowCenter(node.y, index);
   rows.set(rowId, {
     x: (toLeft ? node.x : node.x + node.width) - 1,
     y: mid - 1,
@@ -190,5 +192,10 @@ function endId(
   return rowId;
 }
 
-const rowTop = (top: number, index: number) =>
-  top + ENTITY_STYLE.headerHeight + index * ENTITY_STYLE.row;
+/** Rækkens lodrette midte for en entitet, der står på `top`: kant, overskrift og polstring, så rækker over. */
+export const rowCenter = (top: number, index: number) =>
+  top +
+  ENTITY_STYLE.border +
+  ENTITY_STYLE.headerHeight +
+  ENTITY_STYLE.bodyPadding +
+  (index + 0.5) * ENTITY_STYLE.row;

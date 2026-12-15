@@ -7,6 +7,15 @@ import { t } from '../messages';
 import { AttributeRow } from './AttributeRow';
 import { EntityForm } from './EntityForm';
 
+/** Kant og polstring står i `ENTITY_STYLE`, så layoutet regner rækkernes plads ud fra de samme mål. */
+const FRAME_STYLE = { borderWidth: ENTITY_STYLE.border };
+const BODY_STYLE = { paddingTop: ENTITY_STYLE.bodyPadding };
+const INDEX_STYLE = {
+  height: ENTITY_STYLE.indexRow,
+  padding: `0 ${ENTITY_STYLE.paddingX}px`,
+  font: cssFont(ENTITY_STYLE.index),
+};
+
 /** En entitet: navnet øverst (med en advarsel uden primærnøgle), derefter attributterne. */
 export function EntityNode(props: DiagramNodeProps) {
   const { node, layout, selected, editing, onCommitText, onCancelEdit } = props;
@@ -17,6 +26,7 @@ export function EntityNode(props: DiagramNodeProps) {
   return (
     <div
       className={selected ? 'er-entity er-entity-selected' : 'er-entity'}
+      style={FRAME_STYLE}
       onPointerDownCapture={clicked.onPointerDownCapture}
     >
       <div
@@ -36,7 +46,7 @@ export function EntityNode(props: DiagramNodeProps) {
           </span>
         )}
       </div>
-      <div className="er-entity-body" data-focus="list:attributes">
+      <div className="er-entity-body" data-focus="list:attributes" style={BODY_STYLE}>
         {d.attributes.map((a, i) => (
           <AttributeRow key={i} attribute={a} index={i} />
         ))}
@@ -44,15 +54,7 @@ export function EntityNode(props: DiagramNodeProps) {
       {d.indexes.length > 0 && (
         <div className="er-entity-indexes" data-testid="er-indexes">
           {d.indexes.map((line, i) => (
-            <div
-              key={i}
-              className="er-index"
-              style={{
-                height: ENTITY_STYLE.indexRow,
-                padding: `0 ${ENTITY_STYLE.paddingX}px`,
-                font: cssFont(ENTITY_STYLE.index),
-              }}
-            >
+            <div key={i} className="er-index" style={INDEX_STYLE}>
               {line}
             </div>
           ))}

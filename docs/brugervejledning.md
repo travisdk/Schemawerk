@@ -26,6 +26,8 @@ tilføjes uden at ændre kernen eller editoren.
 | Zoom, panorér, tilpas til skærm | Musehjul, træk i baggrunden, knapperne nederst      |
 | Minikort til/fra                | `Alt+M` eller knappen med kortet nederst til højre  |
 
+«Tilpas til skærm» og visningen efter import og åbning holder diagrammet fri af tastaturtippet og knapperne nederst.
+
 - **Minikort.** Et lille overblik i hjørnet nederst til højre, over zoomknapperne. Klik i det centrerer
   udsnittet, træk panorerer, og musehjulet zoomer. Det viser elementerne og forbindelserne i forenklet form
   (rammer som kontur, sekvensdiagrammets livslinjer, mind mappets grene i deres farver) og opdateres, når
@@ -275,7 +277,7 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   Typer som ikke findes i listen (fx en tastefejl som `strng`) får en besked under formularen,
   men de bliver ikke afvist: typen gemmes uændret.
 - **Fremmednøgler** knyttes til relationen: ud fra kolonnens navn, eller med menuen «Fremmednøgle»
-  (se Kendte begrænsninger). «Tilføj fremmednøgle» laver dem ud fra målets primærnøgler. Slettes fremmednøglen, slettes relationen også; omdøbes den, følger relationen
+  (se Kendte begrænsninger). Linjen går ud fra fremmednøglens række og ind ved den primærnøgle, den peger på, både med rette vinkler og med lige linjer. «Tilføj fremmednøgle» laver dem ud fra målets primærnøgler. Slettes fremmednøglen, slettes relationen også; omdøbes den, følger relationen
   med. Slettes relationen, bliver kolonnen stående uden kobling.
 - Som de andre UML-typer: tastatur, undo/redo, flervalg, kopiér og indsæt, højreklikmenu og
   «Arrangér» (forældre over børn).

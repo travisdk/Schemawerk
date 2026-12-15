@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useReactFlow, type Viewport } from '@xyflow/react';
 import type { CanvasHandle } from './canvas-types';
 import { useEditor, useEditorStore } from './context';
+import { bottomOverlaysOf, fitInto } from './fit-area';
 import type { FlowEdge, FlowNode } from './flow-elements';
 
 export const MIN_ZOOM = 0.2;
@@ -67,20 +68,16 @@ export function useViewport(dragging: RefObject<string | null>) {
       const el = wrapper.current;
       const { bounds } = store.getState().layout;
       if (!el || el.clientWidth === 0) return;
-      const padding = 48;
-      const exact = Math.min(
-        (el.clientWidth - padding * 2) / Math.max(bounds.width, 1),
-        (el.clientHeight - padding * 2) / Math.max(bounds.height, 1),
+      const viewport = crisp(
+        fitInto(bounds, bottomOverlaysOf(el), {
+          width: el.clientWidth,
+          height: el.clientHeight,
+          padding: 48,
+          step: FIT_ZOOM_STEP,
+          min: MIN_ZOOM,
+          max: FIT_MAX_ZOOM,
+        }),
       );
-      const stepped = Math.floor(exact / FIT_ZOOM_STEP + 1e-9) * FIT_ZOOM_STEP;
-      const zoom = Math.min(FIT_MAX_ZOOM, Math.max(MIN_ZOOM, stepped || exact));
-      const cx = bounds.x + bounds.width / 2;
-      const cy = bounds.y + bounds.height / 2;
-      const viewport = crisp({
-        x: el.clientWidth / 2 - cx * zoom,
-        y: el.clientHeight / 2 - cy * zoom,
-        zoom,
-      });
       void flow.setViewport(viewport, animate ? { duration: 250 } : undefined);
       updateViewport(viewport);
     },
