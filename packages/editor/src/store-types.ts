@@ -24,6 +24,7 @@ export interface EditingState {
   readonly nodeId: string;
   readonly initialText?: string;
   readonly fresh: boolean;
+  readonly focus?: string;
 }
 
 export interface Notice {

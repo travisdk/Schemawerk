@@ -2,7 +2,7 @@
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
 import { Menu } from './Menu';
 import { ToolButton } from './ToolButton';
-import type { groupActions } from './toolbar-items';
+import { groupDisabled, type groupActions } from './toolbar-items';
 
 type ActionEntry = ReturnType<typeof groupActions>[number];
 
@@ -22,7 +22,8 @@ export function ToolbarActionList({
         'group' in entry ? (
           <Menu
             key={entry.group}
-            label={entry.group}
+            label={entry.actions[0]?.groupLabel?.(ctx) ?? entry.group}
+            disabled={groupDisabled(entry.actions, ctx)}
             {...(entry.actions[0]?.icon ? { icon: entry.actions[0].icon } : {})}
             items={entry.actions.map((action) => ({
               id: action.id,

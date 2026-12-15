@@ -16,7 +16,7 @@ export interface DiagramNodeProps {
   readonly layout: NodeLayout;
   readonly selected: boolean;
   /** Sat mens noden redigeres; initialText erstatter teksten (fx når man begynder at skrive). */
-  readonly editing: { readonly initialText?: string } | null;
+  readonly editing: { readonly initialText?: string; readonly focus?: string } | null;
   /** Noden er mål for en igangværende træk-og-slip. */
   readonly dropTarget: boolean;
   onCommitText(text: string): void;
@@ -32,7 +32,7 @@ export interface DiagramEdgeProps {
   readonly doc: DiagramDocument;
   readonly selected: boolean;
   /** Sat mens kantens tekster redigeres. */
-  readonly editing: { readonly initialText?: string } | null;
+  readonly editing: { readonly initialText?: string; readonly focus?: string } | null;
   onCommitText(text: string): void;
   onCancelEdit(): void;
   /** Markér kanten og start redigering af dens tekster. */

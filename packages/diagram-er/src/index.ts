@@ -27,4 +27,5 @@ export { fromPlantUmlEr, toPlantUmlEr } from './plantuml';
 export { fromSql } from './sql/import';
 export { toSql } from './sql/export';
 export { detectDialect, SQL_DIALECTS, type SqlDialect } from './sql/dialect';
+export { DATA_TYPES, lookupDataType, type DataType } from './data-types';
 export { erExamples } from './examples';

@@ -28,7 +28,8 @@ import {
 import { fragmentData, layoutSequenceDiagram, messageGeometry, participantData } from './layout';
 import { fromMermaidSequence, toMermaidSequence } from './mermaid';
 import { fromPlantUmlSequence, toPlantUmlSequence } from './plantuml';
-import { computeActivations, sequenceStructure } from './structure';
+import { computeActivations } from './activations';
+import { sequenceStructure } from './structure';
 import { renderSequenceSvg } from './svg';
 import { createUmlSequenceType } from './type';
 import { validateSequenceDiagram } from './validate';
@@ -86,7 +87,7 @@ const inOf = (doc: DiagramDocument, id: string) =>
 
 describe('aktiveringsbjælker', () => {
   it('udledes af kald og svar, med en indlejret bjælke for kald til sig selv', () => {
-    const acts = computeActivations(sequenceStructure(sample()).messages);
+    const acts = computeActivations(sequenceStructure(sample()));
     expect(acts).toEqual([
       { participant: 'shop', startRow: 0, endRow: 4, depth: 0, self: false },
       { participant: 'lager', startRow: 1, endRow: 2, depth: 0, self: false },
@@ -395,7 +396,6 @@ describe('PlantUML og SVG med rammer', () => {
         '  activate P2',
         '  deactivate P2',
         '  P2 --> P1 : kvittering',
-        '  deactivate P2',
         'end',
         '@enduml',
         '',
@@ -463,7 +463,6 @@ describe('PlantUML og SVG med rammer', () => {
         '    activate P2',
         '    deactivate P2',
         '    P2-->>P1: kvittering',
-        '    deactivate P2',
         '  end',
         '',
       ].join('\n'),

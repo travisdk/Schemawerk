@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="444" height="628" viewBox="-48 -48 444 628" font-family="system-ui, -apple-system, BlinkMacSystemFont, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Arial, sans-serif">
-<rect x="-48" y="-48" width="444" height="628" fill="#f7f8fa"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="417" height="628" viewBox="-48 -48 417 628" font-family="system-ui, -apple-system, BlinkMacSystemFont, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Arial, sans-serif">
+<rect x="-48" y="-48" width="417" height="628" fill="#f7f8fa"/>
 <g data-node="n1">
 <line x1="30" y1="74" x2="30" y2="532" stroke="#667085" stroke-width="1.2" stroke-dasharray="6 4"/>
 <circle cx="30" cy="8" r="8" fill="#ffffff" stroke="#4b5565" stroke-width="1.6"/>
@@ -13,18 +13,19 @@
 <rect x="151" y="118" width="10" height="360" rx="2" fill="#e7f3f0" stroke="#9aa4b2" stroke-width="1.2"/>
 </g>
 <g data-node="n3">
-<line x1="300" y1="74" x2="300" y2="532" stroke="#667085" stroke-width="1.2" stroke-dasharray="6 4"/>
-<rect x="252" y="34" width="96" height="40" rx="8" fill="#e7f3f0" stroke="#9aa4b2" stroke-width="1.2"/>
-<text x="300" y="54" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#18202e">Lager</text>
+<line x1="291" y1="74" x2="291" y2="532" stroke="#667085" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path d="M 276 7 V 45 A 15 7 0 0 0 306 45 V 7" fill="#ffffff" stroke="#4b5565" stroke-width="1.6"/>
+<ellipse cx="291" cy="7" rx="15" ry="7" fill="#ffffff" stroke="#4b5565" stroke-width="1.6"/>
+<text x="291" y="66" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#18202e">Lager</text>
 </g>
 <g data-node="n4">
-<rect x="140" y="184" width="176" height="146" rx="4" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<rect x="140" y="184" width="167" height="146" rx="4" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
 <path d="M 140 184 H 174 V 197 L 167 204 H 140 Z" fill="#e7f3f0" stroke="#9aa4b2" stroke-width="1.2"/>
 <text x="148" y="194" font-size="12" font-weight="700" dominant-baseline="central" fill="#18202e">alt</text>
 <text x="182" y="194" font-size="12" dominant-baseline="central" fill="#18202e">[på lager]</text>
 </g>
 <g data-node="n5">
-<line x1="140" y1="258" x2="316" y2="258" stroke="#9aa4b2" stroke-width="1.2" stroke-dasharray="6 4"/>
+<line x1="140" y1="258" x2="307" y2="258" stroke="#9aa4b2" stroke-width="1.2" stroke-dasharray="6 4"/>
 <text x="148" y="268" font-size="12" dominant-baseline="central" fill="#18202e">[udsolgt]</text>
 </g>
 <g data-node="n6">
@@ -34,9 +35,9 @@
 <text x="192" y="352" font-size="12" dominant-baseline="central" fill="#18202e">[hver vare]</text>
 </g>
 <g><path d="M 30 118 L 138 118" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 151 118 L 138 112.48 L 138 123.53 Z" fill="#4b5565" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="93" y="107" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">bestil</text></g>
-<g><path d="M 161 166 L 286 166" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 299 166 L 286 160.48 L 286 171.53 Z" fill="#4b5565" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="228" y="155" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">reservér</text></g>
-<g><path d="M 300 240 L 161 240" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M 174 246.5 L 161 240 L 174 233.5" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="228" y="229" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">ok</text></g>
-<g><path d="M 300 314 L 161 314" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M 174 320.5 L 161 314 L 174 307.5" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="228" y="303" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">fejl</text></g>
+<g><path d="M 161 166 L 277 166" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 290 166 L 277 160.48 L 277 171.53 Z" fill="#4b5565" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="223.5" y="155" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">reservér</text></g>
+<g><path d="M 291 240 L 161 240" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M 174 246.5 L 161 240 L 174 233.5" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="223.5" y="229" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">ok</text></g>
+<g><path d="M 291 314 L 161 314" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M 174 320.5 L 161 314 L 174 307.5" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="223.5" y="303" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">fejl</text></g>
 <g><path d="M 161 398 L 197 398 L 197 420 L 174 420" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 161 420 L 174 425.53 L 174 414.48 Z" fill="#4b5565" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="236.5" y="409" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">beregn pris</text></g>
 <g><path d="M 151 478 L 31 478" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M 44 484.5 L 31 478 L 44 471.5" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/><text x="93" y="467" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">kvittering</text></g>
 </svg>

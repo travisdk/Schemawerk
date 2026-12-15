@@ -37,7 +37,9 @@
       "id": "n5",
       "type": "uml.participant",
       "text": "Database",
-      "data": {}
+      "data": {
+        "role": "database"
+      }
     },
     {
       "id": "n6",

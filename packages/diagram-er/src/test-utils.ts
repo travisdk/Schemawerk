@@ -71,8 +71,17 @@ export function shopDoc(): DiagramDocument {
     kind: string,
     options: Parameters<typeof connectEntities>[4],
   ) => (doc = connectEntities(doc, s, t, kind, options)?.command.apply(doc).doc ?? doc);
-  link('o', 'c', NON_IDENTIFYING, { id: 'r1', label: 'places' });
-  link('l', 'o', IDENTIFYING, { id: 'r2', sourceCardinality: 'one-or-more' });
+  link('o', 'c', NON_IDENTIFYING, {
+    id: 'r1',
+    label: 'places',
+    sourceCardinality: 'zero-or-more',
+    targetCardinality: 'one',
+  });
+  link('l', 'o', IDENTIFYING, {
+    id: 'r2',
+    sourceCardinality: 'one-or-more',
+    targetCardinality: 'one',
+  });
   return doc;
 }
 

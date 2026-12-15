@@ -25,6 +25,7 @@ import type { FileRef } from './platform';
 import { nextSelection, validSelection } from './selection';
 import type { EditorActions, EditorState } from './store-types';
 import type { EditorDiagramType } from './types';
+import { editingOf } from './editing-state';
 
 export type StoreSet = (partial: Partial<EditorState & EditorActions>) => void;
 export type StoreGet = () => EditorState & EditorActions;
@@ -145,15 +146,7 @@ export function documentActions(
         layout: doc === state.doc ? state.layout : layoutOf(state.type, doc),
         selection: next.selection,
         multi: next.multi,
-        editing: effect.edit
-          ? {
-              nodeId: effect.edit.nodeId,
-              fresh: effect.edit.fresh ?? false,
-              ...(effect.edit.initialText !== undefined
-                ? { initialText: effect.edit.initialText }
-                : {}),
-            }
-          : null,
+        editing: effect.edit ? editingOf(effect.edit) : null,
       });
       return true;
     },

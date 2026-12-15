@@ -72,7 +72,10 @@ function actionItems(
   let lastGroup: string | undefined;
   for (const action of actions) {
     if (!action.isEnabled(ctx)) continue;
-    const section = action.group && action.group !== lastGroup ? action.group : undefined;
+    const section =
+      action.group && action.group !== lastGroup
+        ? (action.groupLabel?.(ctx) ?? action.group)
+        : undefined;
     lastGroup = action.group;
     items.push({
       id: `action:${action.id}`,

@@ -21,11 +21,17 @@ export interface FormList {
   readonly itemLabel: string;
   readonly items: readonly string[];
   readonly placeholder?: string;
+  /** Grå hjælpetekst under listen, fx formatet for linjerne. */
+  readonly hint?: string;
 }
 
-/** Hvilket felt der får fokus: et topfelt, en linje i en liste, eller en ny linje sidst i listen. */
+/**
+ * Hvilket felt der får fokus: et topfelt, en linje i en liste, eller en ny linje sidst i listen.
+ * `caret: 'end'` sætter markøren sidst i feltet i stedet for at markere teksten.
+ */
 export type FormFocus =
-  { readonly field: string } | { readonly list: string; readonly index?: number };
+  | { readonly field: string; readonly caret?: 'end' }
+  | { readonly list: string; readonly index?: number; readonly caret?: 'end' };
 
 export interface FormValues {
   readonly fields: Readonly<Record<string, string>>;
@@ -41,8 +47,34 @@ export interface FieldFormProps {
   /** Tekst brugeren begyndte at skrive med; erstatter det første felt. */
   readonly initialText?: string;
   readonly minWidth: number;
+  /** Diskret besked under felterne, beregnet ud fra det brugeren har skrevet nu (ingen blokering). */
+  readonly notice?: (values: FormValues) => string | null;
   onCommit(values: FormValues): void;
   onCancel(): void;
+}
+
+/** Feltet der får fokus ved åbning: det der er peget ud, ellers det primære felt. */
+function initialSelector(
+  focus: FormFocus | undefined,
+  rows: Record<string, Row[]>,
+  fields: readonly FormField[],
+): string | undefined {
+  if (focus && 'field' in focus) return focus.field;
+  if (focus && 'list' in focus) {
+    const count = rows[focus.list]?.length ?? 0;
+    if (count > 0) return `${focus.list}:${Math.min(focus.index ?? count - 1, count - 1)}`;
+  }
+  return (fields.find((f) => f.primary) ?? fields[0])?.id;
+}
+
+/** Det brugeren har skrevet: felterne og listerne, med mellemrum i enderne væk og tomme linjer ude. */
+function collectValues(values: Record<string, string>, rows: Record<string, Row[]>): FormValues {
+  return {
+    fields: Object.fromEntries(Object.entries(values).map(([id, v]) => [id, v.trim()])),
+    lists: Object.fromEntries(
+      Object.entries(rows).map(([id, r]) => [id, r.map((x) => x.text.trim()).filter(Boolean)]),
+    ),
+  };
 }
 
 interface Row {
@@ -60,7 +92,7 @@ const toRows = (items: readonly string[]): Row[] => items.map((text) => ({ key: 
  * topfelt, Ctrl/Cmd+Enter eller klik udenfor gemmer; Escape fortryder.
  */
 export function FieldForm(props: FieldFormProps) {
-  const { title, fields, lists, focus, initialText, minWidth, onCommit, onCancel } = props;
+  const { title, fields, lists, focus, initialText, minWidth, notice, onCommit, onCancel } = props;
   const [values, setValues] = useState<Record<string, string>>(() => {
     const result = Object.fromEntries(fields.map((f) => [f.id, f.value]));
     const first = fields.find((f) => f.primary) ?? fields[0];
@@ -79,6 +111,10 @@ export function FieldForm(props: FieldFormProps) {
   /** Feltet der skal have fokus efter næste render (efter tilføj/fjern linje). */
   const pendingFocus = useRef<{ selector: string; caret: 'all' | 'end' } | null>(null);
 
+  const current = () => collectValues(values, rows);
+
+  const note = notice ? notice(current()) : null;
+
   const finish = (commit: boolean) => {
     if (done.current) return;
     done.current = true;
@@ -86,13 +122,7 @@ export function FieldForm(props: FieldFormProps) {
       onCancel();
       return;
     }
-    const trimmed = Object.fromEntries(
-      Object.entries(values).map(([id, v]) => [id, v.trim()]),
-    ) as Record<string, string>;
-    const listValues = Object.fromEntries(
-      Object.entries(rows).map(([id, r]) => [id, r.map((x) => x.text.trim()).filter(Boolean)]),
-    );
-    onCommit({ fields: trimmed, lists: listValues });
+    onCommit(current());
   };
 
   const inputFor = (selector: string) =>
@@ -108,16 +138,9 @@ export function FieldForm(props: FieldFormProps) {
 
   // Første fokus.
   useLayoutEffect(() => {
-    let selector: string | undefined;
-    if (focus && 'field' in focus) selector = focus.field;
-    else if (focus && 'list' in focus) {
-      const count = rows[focus.list]?.length ?? 0;
-      const index = focus.index ?? count - 1;
-      if (count > 0) selector = `${focus.list}:${Math.min(index, count - 1)}`;
-    }
-    selector ??= (fields.find((f) => f.primary) ?? fields[0])?.id;
+    const selector = initialSelector(focus, rows, fields);
     const el = selector ? inputFor(selector) : null;
-    focusInput(el, initialText !== undefined ? 'end' : 'all');
+    focusInput(el, initialText !== undefined || focus?.caret === 'end' ? 'end' : 'all');
     // Kun ved start.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -281,43 +304,14 @@ export function FieldForm(props: FieldFormProps) {
             <Icon name="plus" size={14} />
             {t('form.addItem', { item: list.itemLabel.toLowerCase() })}
           </button>
+          {list.hint && <div className="uml-ff-hint">{list.hint}</div>}
         </div>
       ))}
+      {note && <div className="uml-ff-notice">{note}</div>}
       <div className="uml-ff-help" aria-hidden="true">
         <kbd>Enter</kbd> {t('form.helpNewLine')} · <kbd>↑↓</kbd> {t('form.helpSwitchField')} ·{' '}
         <kbd>Esc</kbd> {t('form.helpCancel')}
       </div>
     </div>
   );
-}
-
-/**
- * Husker hvilken del af en node der blev klikket på (elementer med
- * `data-focus="field:navn"`, `"list:attributes:2"` eller `"list:attributes"`),
- * så et dobbeltklik åbner formularen med fokus netop dér.
- */
-export function useClickedField() {
-  const last = useRef<{ focus: FormFocus; at: number } | null>(null);
-  return {
-    onPointerDownCapture(e: { target: EventTarget | null }) {
-      const el = e.target instanceof Element ? e.target.closest('[data-focus]') : null;
-      const spec = el?.getAttribute('data-focus');
-      last.current = spec ? { focus: parseFocus(spec), at: Date.now() } : null;
-    },
-    /**
-     * Fokus fra et nyligt klik (fx dobbeltklik på en linje), ellers undefined
-     * (første felt). Rydder ikke, så StrictModes dobbelte initialisering ser det samme.
-     */
-    recent(): FormFocus | undefined {
-      const value = last.current;
-      return value && Date.now() - value.at < 1500 ? value.focus : undefined;
-    },
-  };
-}
-
-function parseFocus(spec: string): FormFocus {
-  const [kind, id = '', index] = spec.split(':');
-  if (kind === 'list')
-    return index === undefined ? { list: id } : { list: id, index: Number(index) };
-  return { field: id };
 }

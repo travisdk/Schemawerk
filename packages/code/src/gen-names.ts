@@ -49,45 +49,6 @@ export function renderType(text: string, map: (name: string) => string, nullable
   return render(parseTypeExpr(text));
 }
 
-const CS_FROM_TS: Record<string, string> = {
-  number: 'int',
-  boolean: 'bool',
-  any: 'object',
-  unknown: 'object',
-  Date: 'DateTime',
-  Set: 'HashSet',
-  Map: 'Dictionary',
-};
-
-const TS_FROM_CS: Record<string, string> = {
-  int: 'number',
-  long: 'number',
-  short: 'number',
-  byte: 'number',
-  double: 'number',
-  float: 'number',
-  decimal: 'number',
-  bool: 'boolean',
-  DateTime: 'Date',
-  DateOnly: 'Date',
-  TimeOnly: 'string',
-  TimeSpan: 'string',
-  Guid: 'string',
-  object: 'unknown',
-  char: 'string',
-  List: 'Array',
-  IList: 'Array',
-  IEnumerable: 'Array',
-  ICollection: 'Array',
-  IReadOnlyList: 'Array',
-  HashSet: 'Set',
-  Dictionary: 'Map',
-};
-
-export const csharpType = (text: string) => renderType(text, (n) => CS_FROM_TS[n] ?? n);
-export const typescriptType = (text: string) =>
-  renderType(text, (n) => TS_FROM_CS[n] ?? n, ' | null');
-
 /** Værdityper i C#: de må ikke være null, med mindre typen er `?`. */
 export const VALUE_TYPES = new Set([
   'int',

@@ -149,11 +149,13 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
         ['uml.else', 'udsolgt'],
       ],
     );
+    // Én bjælke pr. gren: Webshop er aktiv før alt, svaret i første gren lukker den, og den anden gren
+    // lader den stå til sin sidste besked.
     assert.equal(
       await waitFor('bjælke', () =>
         session.execute<number>("return document.querySelectorAll('.seq-bar').length"),
       ),
-      1,
+      2,
     );
     assert.ok(await session.find('.seq-tab', 'alt'));
   });
@@ -276,7 +278,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
        const [a, b] = t.doc.nodes;
        t.dispatch({ command: t.type.editText(t.context(), a.id, 'customer\\nid: int PK\\nemail: varchar(255) UQ NN') });
        const u = window.schemawerk.store.getState();
-       const edge = u.type.connect(u.context(), b.id, a.id, 'er.non-identifying');
+       const edge = u.type.connect(u.context(), a.id, b.id, 'er.non-identifying');
        u.dispatch(edge);
        const v = window.schemawerk.store.getState();
        const fk = v.type.actions.find((x) => x.id === 'add-foreign-key');

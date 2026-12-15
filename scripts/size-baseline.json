@@ -375,7 +375,7 @@
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/layout.ts layoutSequenceDiagram #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-sequence/src/layout.ts",
-    "size": 294
+    "size": 292
   },
   {
     "key": "complexity packages/diagram-uml-sequence/src/layout.ts layoutSequenceDiagram #1",
@@ -387,7 +387,7 @@
     "key": "max-lines packages/diagram-uml-sequence/src/layout.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-sequence/src/layout.ts",
-    "size": 446
+    "size": 442
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/layout.ts (anonym) #1",
@@ -411,19 +411,13 @@
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/plantuml.ts fromPlantUmlSequence #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-sequence/src/plantuml.ts",
-    "size": 136
+    "size": 135
   },
   {
     "key": "complexity packages/diagram-uml-sequence/src/plantuml.ts fromPlantUmlSequence #1",
     "rule": "complexity",
     "path": "packages/diagram-uml-sequence/src/plantuml.ts",
-    "size": 49
-  },
-  {
-    "key": "max-lines-per-function packages/diagram-uml-sequence/src/react/ParticipantNode.tsx ParticipantNode #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-sequence/src/react/ParticipantNode.tsx",
-    "size": 73
+    "size": 48
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/react/RefEdge.tsx RefForm #1",
@@ -447,7 +441,7 @@
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/svg.ts renderSequenceSvg #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-sequence/src/svg.ts",
-    "size": 90
+    "size": 87
   },
   {
     "key": "complexity packages/diagram-uml-sequence/src/type.ts (anonym) #1",
@@ -471,13 +465,13 @@
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/walk.ts sequenceLines #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-sequence/src/walk.ts",
-    "size": 78
+    "size": 75
   },
   {
     "key": "complexity packages/diagram-uml-sequence/src/walk.ts (anonym) #1",
     "rule": "complexity",
     "path": "packages/diagram-uml-sequence/src/walk.ts",
-    "size": 24
+    "size": 21
   },
   {
     "key": "complexity packages/diagram-uml-state/src/hierarchy.ts stateTree #1",
@@ -501,7 +495,7 @@
     "key": "max-lines-per-function packages/diagram-uml-state/src/plantuml.ts fromPlantUmlState #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-state/src/plantuml.ts",
-    "size": 94
+    "size": 92
   },
   {
     "key": "complexity packages/diagram-uml-state/src/plantuml.ts fromPlantUmlState #1",
@@ -513,7 +507,7 @@
     "key": "max-lines-per-function packages/diagram-uml-state/src/react/nodes.tsx StateNode #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-state/src/react/nodes.tsx",
-    "size": 109
+    "size": 94
   },
   {
     "key": "complexity packages/diagram-uml-state/src/structure.ts moveStateElement #1",
@@ -657,13 +651,13 @@
     "key": "max-lines-per-function packages/editor/src/document-slice.ts documentActions #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/document-slice.ts",
-    "size": 215
+    "size": 207
   },
   {
     "key": "max-lines packages/editor/src/document-slice.ts  #1",
     "rule": "max-lines",
     "path": "packages/editor/src/document-slice.ts",
-    "size": 261
+    "size": 254
   },
   {
     "key": "max-lines-per-function packages/editor/src/EditorShell.tsx EditorShell #1",
@@ -747,13 +741,13 @@
     "key": "max-lines-per-function packages/uml-common/src/react/FieldForm.tsx FieldForm #1",
     "rule": "max-lines-per-function",
     "path": "packages/uml-common/src/react/FieldForm.tsx",
-    "size": 208
+    "size": 199
   },
   {
     "key": "max-lines packages/uml-common/src/react/FieldForm.tsx  #1",
     "rule": "max-lines",
     "path": "packages/uml-common/src/react/FieldForm.tsx",
-    "size": 267
+    "size": 261
   },
   {
     "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx LabelForm #1",

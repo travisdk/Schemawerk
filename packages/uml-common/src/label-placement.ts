@@ -127,7 +127,38 @@ function* candidates(points: readonly Point[], steps: readonly number[], size: R
     }
 }
 
-/** Den første frie plads; findes ingen, den der dækker mindst. */
+/** Den bedste plads blandt `steps`; `keepPreferred`: den foreslåede plads gælder, hvis den er fri. */
+function search(
+  text: string,
+  field: Field,
+  preferred: Point,
+  points: readonly Point[],
+  steps: readonly number[],
+  obstacles: LabelObstacles,
+  measure: TextMeasurer,
+  keepPreferred: boolean,
+): { point: Point; cost: number } {
+  const total = lengthOf(points);
+  const from = field === 'target' ? [...points].reverse() : points;
+  const size = labelBox(text, preferred, field, measure);
+  const anchor = along(from, steps[0] ?? total / 2).at;
+  let best = {
+    point: preferred,
+    cost: keepPreferred ? obstacles.penalty(size, anchor) : Number.POSITIVE_INFINITY,
+  };
+  if (best.cost === 0) return best;
+  for (const c of candidates(from, steps.length > 0 ? steps : [total / 2], size)) {
+    const cost = obstacles.penalty(labelBox(text, c.point, field, measure), c.anchor);
+    if (cost === 0) return { point: c.point, cost };
+    if (cost < best.cost) best = { point: c.point, cost };
+  }
+  return best;
+}
+
+/**
+ * Den første frie plads; findes ingen, den der dækker mindst. Et navn på en linje med knæk
+ * prøves først på linjens første stykke, tæt ved udgangspunktet, og først dernæst midt på linjen.
+ */
 function choose(
   text: string,
   field: Field,
@@ -135,21 +166,34 @@ function choose(
   points: readonly Point[],
   obstacles: LabelObstacles,
   measure: TextMeasurer,
+  bent: boolean,
 ): Point {
   const total = lengthOf(points);
+  if (field === 'label' && bent && points.length > 1) {
+    const first = distance(points[0] as Point, points[1] as Point);
+    const near = ALONG.filter((s) => s < first - 4);
+    if (near.length > 0) {
+      const found = search(text, field, preferred, points, near, obstacles, measure, false);
+      if (found.cost === 0) return found.point;
+    }
+  }
   const steps =
     field === 'label' ? FRACTIONS.map((f) => f * total) : ALONG.filter((s) => s < total * 0.8);
-  const from = field === 'target' ? [...points].reverse() : points;
-  const size = labelBox(text, preferred, field, measure);
-  const anchor = along(from, steps[0] ?? total / 2).at;
-  let best = { point: preferred, cost: obstacles.penalty(size, anchor) };
-  if (best.cost === 0) return preferred;
-  for (const c of candidates(from, steps.length > 0 ? steps : [total / 2], size)) {
-    const cost = obstacles.penalty(labelBox(text, c.point, field, measure), c.anchor);
-    if (cost === 0) return c.point;
-    if (cost < best.cost) best = { point: c.point, cost };
-  }
-  return best.point;
+  return search(text, field, preferred, points, steps, obstacles, measure, true).point;
+}
+
+/**
+ * En retvinklet linje: mindst ét knæk, og hvert stykke er vandret eller lodret (ingen kurve, og
+ * ikke en skrå linje uden om elementer).
+ */
+function isBent(g: RelationGeometry): boolean {
+  if (/C/.test(g.linePath)) return false;
+  const points = linePoints(g);
+  if (points.length < 3) return false;
+  return points.every((p, i) => {
+    const before = points[i - 1];
+    return !before || Math.abs(p.x - before.x) < 0.5 || Math.abs(p.y - before.y) < 0.5;
+  });
 }
 
 const KEYS = {
@@ -205,7 +249,7 @@ export function layoutWithLabels(
       const g = data.get(edge.id) as RelationGeometry;
       const [text, key] = KEYS[field];
       if (!g[text]) continue;
-      const point = choose(g[text], field, g[key], linePoints(g), obstacles, measure);
+      const point = choose(g[text], field, g[key], linePoints(g), obstacles, measure, isBent(g));
       data.set(edge.id, { ...g, [key]: point });
       obstacles.addMark(labelBox(g[text], point, field, measure));
     }

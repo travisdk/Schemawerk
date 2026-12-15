@@ -23,7 +23,7 @@ import { t } from './messages';
 export interface FlowNodeData extends Record<string, unknown> {
   readonly node: DiagramNode;
   readonly layout: NodeLayout;
-  readonly editing: { readonly initialText?: string } | null;
+  readonly editing: { readonly initialText?: string; readonly focus?: string } | null;
   readonly dropTarget: boolean;
   /** Diagramtypen tillader at trække forbindelser fra noden. */
   readonly connectable: boolean;
@@ -36,7 +36,7 @@ export type FlowNode = Node<FlowNodeData, 'diagram'>;
 export interface FlowEdgeData extends Record<string, unknown> {
   readonly edge: EdgeLayout;
   readonly edgeType: string;
-  readonly editing: { readonly initialText?: string } | null;
+  readonly editing: { readonly initialText?: string; readonly focus?: string } | null;
 }
 
 export type FlowEdge = Edge<FlowEdgeData, 'diagram'>;

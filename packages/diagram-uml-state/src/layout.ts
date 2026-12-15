@@ -143,13 +143,12 @@ export function layoutStateDiagram(
     else if (kids.length === 0) rect = { ...nodePosition(node), width: m.width, height: m.height };
     else {
       const u = unionRects(kids.map(rectOf));
-      const p = COMPOSITE_STYLE.padding;
       const top = compositeHeader(m.height);
       rect = {
-        x: u.x - p,
-        y: u.y - p - top,
-        width: Math.max(m.width, u.width + 2 * p),
-        height: top + u.height + 2 * p,
+        x: u.x - COMPOSITE_STYLE.padding,
+        y: u.y - COMPOSITE_STYLE.padding - top,
+        width: Math.max(m.width, u.width + 2 * COMPOSITE_STYLE.padding),
+        height: top + u.height + 2 * COMPOSITE_STYLE.padding,
       };
     }
     rects.set(node.id, rect);
@@ -188,9 +187,13 @@ export function layoutStateDiagram(
     (edge) => (edge.type === TRANSITION ? TRANSITION_APPEARANCE : undefined),
     routingOf(doc),
     (edge) => passableFor(tree, edge.source, edge.target),
+    LOOP_OPTIONS,
   );
   return layoutWithLabels(nodes, edges, outlines, options.measureText);
 }
+
+/** Løkker: ud af den side der er fri, og stor nok til at pilespidsen og navnet hører til dem. */
+const LOOP_OPTIONS = { size: 56 } as const;
 
 /** En forbindelse må gå igennem de rammer, der omslutter dens ender. */
 function passableFor(tree: StateTree, source: string, target: string): ReadonlySet<string> {

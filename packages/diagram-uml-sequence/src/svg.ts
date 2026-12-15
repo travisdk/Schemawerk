@@ -15,6 +15,37 @@ export function sequenceActorPath(cx: number, top: number): string {
   ].join(' ');
 }
 
+/** Radius for cylinderen i en database (sidens bue og den øverste ellipse). */
+export const DATABASE_RX = 15;
+export const DATABASE_RY = 7;
+
+/** Siden og den nederste bue af en database med toppen i (cx, top); den øverste ellipse tegnes særskilt. */
+export function sequenceDatabasePath(cx: number, top: number): string {
+  const r = round2;
+  const h = SEQ_STYLE.actorFigure;
+  const bottom = top + h - DATABASE_RY;
+  return `M ${r(cx - DATABASE_RX)} ${r(top + DATABASE_RY)} V ${r(bottom)} A ${DATABASE_RX} ${DATABASE_RY} 0 0 0 ${r(cx + DATABASE_RX)} ${r(bottom)} V ${r(top + DATABASE_RY)}`;
+}
+
+/** Figuren over navnet: aktørens hoved og krop, eller databasens cylinder med toppen i `y`. */
+function headFigure(
+  kind: 'actor' | 'database',
+  cx: number,
+  y: number,
+  c: { readonly surface: string; readonly line: string },
+): string[] {
+  const stroke = `fill="${c.surface}" stroke="${c.line}" stroke-width="1.6"`;
+  if (kind === 'actor')
+    return [
+      `<circle cx="${round2(cx)}" cy="${round2(y + 8)}" r="8" ${stroke}/>`,
+      `<path d="${sequenceActorPath(cx, y)}" fill="none" stroke="${c.line}" stroke-width="1.6" stroke-linecap="round"/>`,
+    ];
+  return [
+    `<path d="${sequenceDatabasePath(cx, y)}" ${stroke}/>`,
+    `<ellipse cx="${round2(cx)}" cy="${round2(y + DATABASE_RY)}" rx="${DATABASE_RX}" ry="${DATABASE_RY}" ${stroke}/>`,
+  ];
+}
+
 /** Fanen med rammens operator: et rektangel med afskåret nederste højre hjørne. */
 export function fragmentTabPath(x: number, y: number, width: number): string {
   const h = SEQ_STYLE.tabHeight;
@@ -42,11 +73,8 @@ export function renderSequenceSvg(
     out.push(
       `<line x1="${r(cx)}" y1="${r(headerBottom)}" x2="${r(cx)}" y2="${r(node.y + node.height)}" stroke="${c.muted}" stroke-width="1.2" stroke-dasharray="${DASH}"/>`,
     );
-    if (d.kind === 'actor') {
-      out.push(
-        `<circle cx="${r(cx)}" cy="${r(node.y + 8)}" r="8" fill="${c.surface}" stroke="${c.line}" stroke-width="1.6"/>`,
-        `<path d="${sequenceActorPath(cx, node.y)}" fill="none" stroke="${c.line}" stroke-width="1.6" stroke-linecap="round"/>`,
-      );
+    if (d.kind === 'actor' || d.kind === 'database') {
+      out.push(...headFigure(d.kind, cx, node.y, c));
       const top = node.y + SEQ_STYLE.actorFigure + SEQ_STYLE.actorGap;
       d.lines.forEach((l, i) =>
         out.push(
