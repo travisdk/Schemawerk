@@ -4,7 +4,7 @@ import { ToolbarActionList } from './ToolbarActionList';
 import { useEditor, useEditorStore } from './context';
 import type { DiagramAction } from '@schemawerk/core';
 import { ToolbarTypeMenus } from './ToolbarTypeMenus';
-import { groupActions } from './toolbar-items';
+import { actionsOf, groupActions } from './toolbar-items';
 import { t } from './messages';
 
 /** Anden række: den aktuelle diagramtypes handlinger og dens menuer. */
@@ -21,7 +21,7 @@ export function ToolbarTools({
   const layout = useEditor((s) => s.layout);
   const selection = useEditor((s) => s.selection);
   const ctx = { doc, layout, selection };
-  const actionEntries = groupActions(type.actions ?? []);
+  const actionEntries = groupActions(actionsOf(type, ctx));
 
   const runAction = (action: DiagramAction) => {
     const state = store.getState();

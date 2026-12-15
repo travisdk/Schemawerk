@@ -1,11 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import {
-  createDocument,
-  createId,
-  type DiagramDocument,
-  type DiagramEdge,
-  type DiagramNode,
-} from '@schemawerk/core';
+import { createDocument, createId, type DiagramDocument, type DiagramNode } from '@schemawerk/core';
 import { arrangeEr } from './arrange';
 import {
   ENTITY_NODE,
@@ -14,8 +8,7 @@ import {
   NON_IDENTIFYING,
   type Cardinality,
 } from './constants';
-import { fkChildEnd } from './relations';
-import { guessForeignKey } from './fk-guess';
+import { resolveForeignKey } from './fk-resolve';
 import { uniqueAttributes } from './names';
 import { attributeJson, attributesOf, type Attribute } from './entity';
 import { indexJson, indexesOf, splitIndexes, type EntityIndex } from './indexes';
@@ -92,7 +85,7 @@ export function documentToModel(doc: DiagramDocument): ErModel {
       targetCardinality: tc,
       identifying: edge.type === IDENTIFYING,
       label: nameOf(edge.data.label),
-      foreignKey: foreignKeyOf(edge, source, target),
+      foreignKey: resolveForeignKey(edge, source, target),
       ...(typeof edge.data.onDelete === 'string' ? { onDelete: edge.data.onDelete } : {}),
     });
   }
@@ -109,46 +102,6 @@ export function documentToModel(doc: DiagramDocument): ErModel {
 /** Relationens navn; den viste sletteadfærd (`on delete cascade`) er ikke et navn. */
 const nameOf = (label: unknown) =>
   typeof label === 'string' && !ON_DELETE_LABEL.test(label) ? label : '';
-
-/**
- * Fremmednøglen i en relation: den der er koblet i diagrammet; ellers den FK-kolonne i børnetabellen,
- * hvis navn svarer til forælderen (ældre filer, og relationer tegnet før koblingen fandtes).
- */
-function foreignKeyOf(
-  edge: DiagramEdge,
-  source: DiagramNode,
-  target: DiagramNode,
-): ModelForeignKey | null {
-  const explicit = linkedForeignKey(edge.id, source, target);
-  if (explicit) return explicit;
-  const side = fkChildEnd(edge);
-  const [child, parent] = side === 'source' ? [source, target] : [target, source];
-  const guess = guessForeignKey(child, parent, edge.id);
-  return guess ? { side, columns: guess.columns, references: guess.references } : null;
-}
-
-function linkedForeignKey(
-  edgeId: string,
-  source: DiagramNode,
-  target: DiagramNode,
-): ModelForeignKey | null {
-  for (const [side, holder, other] of [
-    ['source', source, target],
-    ['target', target, source],
-  ] as const) {
-    const linked = attributesOf(holder).filter((a) => a.relation === edgeId);
-    if (linked.length === 0) continue;
-    const keys = attributesOf(other)
-      .filter((a) => a.pk)
-      .map((a) => a.name);
-    return {
-      side,
-      columns: linked.map((a) => a.name),
-      references: linked.map((a, i) => a.references ?? keys[i] ?? keys[0] ?? 'id'),
-    };
-  }
-  return null;
-}
 
 /** Entitetsnavne skal være unikke; en senere med samme navn springes over. */
 function uniqueEntities(model: ErModel): ErModel {

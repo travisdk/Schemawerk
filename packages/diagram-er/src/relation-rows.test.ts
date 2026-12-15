@@ -22,4 +22,13 @@ describe('relationer går ud fra kolonnens række', () => {
     expect(g.sourcePoint.y).toBeGreaterThanOrEqual(top);
     expect(g.sourcePoint.y).toBeLessThanOrEqual(top + ENTITY_STYLE.row);
   });
+
+  it('kanten peger stadig på entiteterne, ikke på rækkens syntetiske id (ellers tegnes den ikke)', () => {
+    const doc = shopDoc();
+    const layout = layoutErDiagram(doc, { routing: 'orthogonal' } as never);
+    for (const edge of doc.edges) {
+      const laid = layout.edges.get(edge.id) ?? missing(edge.id);
+      expect([laid.source, laid.target]).toEqual([edge.source, edge.target]);
+    }
+  });
 });

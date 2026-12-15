@@ -6,7 +6,7 @@ import type { Point } from '@schemawerk/core';
 import { DASH } from '../svg';
 import type { EndShape, RelationGeometry } from '../relations';
 import { t } from '../messages';
-import { toolbarAnchor, type ToolbarAnchor } from '../toolbar-anchor';
+import { useEdgeHover, useToolbarSpot } from './useEdgeTools';
 
 export function relationGeometry(props: DiagramEdgeProps): RelationGeometry {
   return props.edge.data as unknown as RelationGeometry;
@@ -160,15 +160,8 @@ function LabelForm({
   );
 }
 
-const HIDE_DELAY = 300;
-
 const at = (p: Point) => ({
   transform: `translate(-50%, -50%) translate(${p.x}px, ${p.y}px)`,
-});
-
-/** Sætter elementets kant i ankerpunktet, så det strækker sig væk fra linjen. */
-const beside = ({ point, away }: ToolbarAnchor) => ({
-  transform: `translate(${(away.x - 1) * 50}%, ${(away.y - 1) * 50}%) translate(${point.x}px, ${point.y}px)`,
 });
 
 /**
@@ -179,35 +172,17 @@ const beside = ({ point, away }: ToolbarAnchor) => ({
 export function RelationEdge(props: DiagramEdgeProps) {
   const g = relationGeometry(props);
   const { editing, selected, onEdit, onDelete } = props;
-  const [hovered, setHovered] = useState(false);
-  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { hovered, setHovered, hover } = useEdgeHover();
   const focusField = useRef<LabelField>('label');
   const editable = g.labels !== 'none';
   const all = g.labels === 'all';
-
-  useEffect(
-    () => () => {
-      if (hideTimer.current) clearTimeout(hideTimer.current);
-    },
-    [],
-  );
-
-  const enter = () => {
-    if (hideTimer.current) clearTimeout(hideTimer.current);
-    hideTimer.current = null;
-    setHovered(true);
-  };
-  const leave = () => {
-    if (hideTimer.current) clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => setHovered(false), HIDE_DELAY);
-  };
   const edit = (field: LabelField) => {
     focusField.current = field;
     setHovered(false);
     onEdit();
   };
-  const hover = { onMouseEnter: enter, onMouseLeave: leave };
   const showTools = (hovered || selected) && !editing;
+  const spot = useToolbarSpot(g, showTools);
   const keepFocus = (e: { preventDefault(): void; stopPropagation(): void }) => {
     e.preventDefault();
     e.stopPropagation();
@@ -261,7 +236,8 @@ export function RelationEdge(props: DiagramEdgeProps) {
             className="uml-edge-tools nodrag nopan"
             role="toolbar"
             aria-label={t('relation.toolbar')}
-            style={beside(toolbarAnchor(g.linePath, g.midPoint, g.labelPoint))}
+            ref={spot.ref}
+            style={spot.style}
             {...hover}
             onPointerDown={(e) => e.stopPropagation()}
           >

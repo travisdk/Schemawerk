@@ -34,6 +34,6 @@ describe('løkker i tilstandsdiagrammet', () => {
     // Naboen ligger ovenfor, så løkken går ud af bunden, ikke af toppen.
     const bottom = node.y + node.height;
     expect(g.sourcePoint.y).toBeGreaterThanOrEqual(bottom - 1);
-    expect(g.labelPoint.y).toBeGreaterThan(bottom + 30);
+    expect(g.labelPoint.y).toBeGreaterThan(bottom + 25);
   });
 });

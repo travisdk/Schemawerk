@@ -15,6 +15,7 @@ import { MOD } from './platform-keys';
 import { decorMenuItems, type DecorMenuOps } from './decor-menu-items';
 import { relationMenuItems } from './relation-menu-items';
 import { clipboardMenuItems } from './clipboard-menu-items';
+import { actionsOf } from './toolbar-items';
 
 type State = EditorState & EditorActions;
 
@@ -162,7 +163,7 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
 
   if (single) {
     // For en relation kun de handlinger der gælder den (fx kardinalitet i ER-diagrammer).
-    const actions = (state.type.actions ?? []).filter(
+    const actions = actionsOf(state.type, ctx).filter(
       (a) => (a.menu === 'element' || a.menu === 'both') && (!isEdge(single) || a.isEnabled(ctx)),
     );
     items = items.concat(group(actionItems(state, actions, ctx, null), items));

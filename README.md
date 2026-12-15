@@ -83,11 +83,12 @@ A detailed user guide, in Danish, is in [docs/brugervejledning.md](docs/brugerve
 - **Mermaid cannot express sequence diagram participant roles** (such as database). They are left out of a Mermaid export.
 - **ER data types are not checked.** The type field shows examples of common types and warns about unknown ones; it never blocks.
 - **State self-transitions are drawn as loops** that leave and return on the same side of the state.
-- **The line toolbar sits under an unnamed line**, so it does not cover fragment headers above it.
+- **The line toolbar picks a free spot** (below, above or beside the middle) so it does not cover text, including that of a neighbouring line.
 - **The edit form is lifted** when it would go below the canvas or into the bottom help line.
 - **Class type fields show examples and warn about unknown types**, like the ER type field; there is no type autocomplete.
-- **Foreign keys are linked by name** (`customer_id` to Customer). The link can be moved to another column in the menu, but not
-  removed: a column with the matching name is linked again when the diagram is exported.
+- **Foreign keys are linked by name** (`customer_id`, `customerId`, `CustomerId` to Customer or Customers), also for columns
+  added or renamed later and in older files. The Foreign key menu lists the columns of the "many" table and "None"; "None" is
+  saved in the file. Only one column can be chosen at a time.
 - **Automatic orthogonal lines** apply up to 150 elements in a diagram. Above that, straight lines are used unless the
   diagram sets orthogonal routing itself.
 - **Direct printing** has been tried on Linux only.

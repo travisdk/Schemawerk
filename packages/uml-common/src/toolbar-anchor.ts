@@ -45,3 +45,62 @@ export function toolbarAnchor(linePath: string, mid: Point, label: Point): Toolb
   }
   return { point: { x: mid.x + away.x * GAP, y: mid.y + away.y * GAP }, away };
 }
+
+export interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Afstande langs linjen (px) hvor værktøjslinjen prøves, når begge sider er optaget. */
+const ALONG = [70, -70, 120, -120, 170, -170];
+
+/**
+ * Pladserne værktøjslinjen prøves på, i rækkefølge: den foretrukne side, modsat side, og midt på linjen et stykke
+ * til hver side (så den ikke dækker navnet eller en nabolinjes tekst).
+ */
+export function toolbarCandidates(linePath: string, mid: Point, label: Point): ToolbarAnchor[] {
+  const first = toolbarAnchor(linePath, mid, label);
+  const opposite = {
+    point: { x: mid.x - first.away.x * GAP, y: mid.y - first.away.y * GAP },
+    away: { x: -first.away.x, y: -first.away.y },
+  };
+  const direction = segmentDirection(linePath, mid) ?? { x: 1, y: 0 };
+  const along = ALONG.map((d) => ({
+    point: { x: mid.x + direction.x * d, y: mid.y + direction.y * d },
+    away: { x: 0, y: 0 },
+  }));
+  return [first, opposite, ...along];
+}
+
+/** Rammen værktøjslinjen får på en plads: kanten sidder i punktet og strækker sig i `away`s retning. */
+export function toolbarBox(anchor: ToolbarAnchor, size: { width: number; height: number }): Box {
+  return {
+    x: anchor.point.x + ((anchor.away.x - 1) * size.width) / 2,
+    y: anchor.point.y + ((anchor.away.y - 1) * size.height) / 2,
+    width: size.width,
+    height: size.height,
+  };
+}
+
+const overlapArea = (a: Box, b: Box) =>
+  Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+  Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+
+/** Nummeret på den første plads uden overlap med `obstacles`; ellers den med mindst overlap. */
+export function pickToolbarSpot(
+  candidates: readonly ToolbarAnchor[],
+  size: { width: number; height: number },
+  obstacles: readonly Box[],
+): number {
+  let best = 0;
+  let bestArea = Infinity;
+  for (const [i, candidate] of candidates.entries()) {
+    const box = toolbarBox(candidate, size);
+    const area = obstacles.reduce((sum, o) => sum + overlapArea(box, o), 0);
+    if (area === 0) return i;
+    if (area < bestArea) [best, bestArea] = [i, area];
+  }
+  return best;
+}

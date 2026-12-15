@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ErModel, ModelRelation } from '@schemawerk/diagram-er';
-import { propName } from './gen-names';
+import { plural, propName } from './gen-names';
 
 /** Hvordan en ER-relation udtrykkes i C#: navigationer, fremmednøgle og om den skal sættes op med fluent API. */
 export interface RelPlan {
@@ -70,8 +70,8 @@ export function planRelations(model: ErModel, classOf: ReadonlyMap<string, strin
     );
     const prinNav = unique(
       used.get(principal) ?? new Set(),
-      oneToOne ? dep : propName(depTable),
-      `${oneToOne ? dep : propName(depTable)}${depNav}`,
+      oneToOne ? dep : plural(propName(depTable)),
+      `${oneToOne ? dep : plural(propName(depTable))}${depNav}`,
     );
     const principalEntity = model.entities.find((e) => e.name === principalTable);
     const pk = (principalEntity?.attributes ?? []).filter((a) => a.pk).map((a) => a.name);

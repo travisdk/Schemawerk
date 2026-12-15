@@ -1,14 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
 import { arrangeEffect } from './arrange';
-import { addForeignKeys, fkChildEnd, setCardinality } from './relations';
+import { addForeignKeys, setCardinality } from './relations';
 import { CARDINALITIES, cardinalityLabel, type Cardinality } from './constants';
-import { attributesOf } from './entity';
 import { newEntityEffect, deleteEffect } from './keyboard';
 import { cardinalitiesOf } from './layout';
 import { t } from './messages';
 import { selectedEntity, selectedRelation } from './selection';
-import { foreignKeyActions } from './fk-actions';
+import { resolveForeignKey } from './fk-resolve';
 
 /** «Ved Customer» (den entitet kardinaliteten gælder for) eller gruppens generelle navn uden markering. */
 function entityGroupLabel(ctx: EditorContext, end: 'source' | 'target'): string {
@@ -43,8 +42,10 @@ function cardinalityActions(end: 'source' | 'target'): DiagramAction[] {
 /** Kan den markerede relation få fremmednøgler (har den ingen endnu)? */
 function canAddForeignKeys(ctx: EditorContext): boolean {
   const edge = selectedRelation(ctx);
-  const child = edge && ctx.doc.nodes.find((n) => n.id === edge[fkChildEnd(edge)]);
-  return Boolean(child && !attributesOf(child).some((a) => a.relation === edge.id));
+  const [from, to] = [edge?.source, edge?.target].map((id) =>
+    ctx.doc.nodes.find((n) => n.id === id),
+  );
+  return Boolean(edge && from && to && !resolveForeignKey(edge, from, to));
 }
 
 export const erActions: readonly DiagramAction[] = [
@@ -72,7 +73,6 @@ export const erActions: readonly DiagramAction[] = [
   },
   ...cardinalityActions('source'),
   ...cardinalityActions('target'),
-  ...foreignKeyActions,
   {
     id: 'delete',
     label: t('action.delete'),

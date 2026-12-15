@@ -35,6 +35,14 @@ export function singular(text: string): string {
   return text;
 }
 
+/** Enkelt flertal til samlinger: `Order` → `Orders`, `Category` → `Categories`; et navn der allerede ender på s røres ikke. */
+export function plural(text: string): string {
+  if (/[^aeiou]y$/i.test(text)) return `${text.slice(0, -1)}ies`;
+  if (/(s|x|z|ch|sh)$/i.test(text))
+    return /s$/i.test(text) && !/ss$/i.test(text) ? text : `${text}es`;
+  return `${text}s`;
+}
+
 /** Navnet på en type i C#: PascalCase, og generics (`Repo<T>`) tages ud. */
 export const typeName = (text: string) => pascal(text.split('<')[0] ?? text);
 
