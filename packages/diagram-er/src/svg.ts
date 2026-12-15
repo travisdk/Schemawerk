@@ -32,7 +32,7 @@ function entitySvg(node: NodeLayout, c: Theme): string[] {
     `<line x1="${round2(x)}" y1="${round2(y + h)}" x2="${round2(x + width)}" y2="${round2(y + h)}" stroke="${c.border}" stroke-width="1"/>`,
   ];
   d.attributes.forEach((a, i) => {
-    const cy = y + h + 4 + ENTITY_STYLE.row * (i + 0.5);
+    const cy = y + h + ENTITY_STYLE.bodyPadding + ENTITY_STYLE.row * (i + 0.5);
     const left = x + ENTITY_STYLE.paddingX;
     const badge = keyBadge(a);
     if (badge)
@@ -58,7 +58,7 @@ function entitySvg(node: NodeLayout, c: Theme): string[] {
       y +
       h +
       (d.attributes.length > 0
-        ? d.attributes.length * ENTITY_STYLE.row + 8
+        ? d.attributes.length * ENTITY_STYLE.row + 2 * ENTITY_STYLE.bodyPadding
         : ENTITY_STYLE.emptyBody);
     out.push(
       `<line x1="${round2(x)}" y1="${round2(top)}" x2="${round2(x + width)}" y2="${round2(top)}" stroke="${c.border}" stroke-width="1"/>`,

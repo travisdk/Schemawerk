@@ -18,6 +18,10 @@ import { build, EXAMPLES, types } from './examples';
 const CROSSINGS: Record<string, number> = {
   'uml-class:webshop': 2,
   'uml-usecase:library': 1,
+  // ER med rette vinkler: linjerne går ud fra rækken i begge ender (testrunde 4).
+  'er:webshop': 1,
+  'er-orthogonal': 1,
+  'er-straight': 1,
   'class-straight': 1,
   'class-orthogonal': 2,
   'class-orthogonal-obstacle': 5,
@@ -29,7 +33,12 @@ const CROSSINGS: Record<string, number> = {
 };
 
 /** Gitter-referencerne (30 klasser i fast gitter) har enkelte forbindelser, der deler et stykke. */
-const SHARED: Record<string, number> = { 'class-grid-straight': 1, 'class-grid-orthogonal': 8 };
+/** To retvinklede ER-linjer fra samme primærnøgle-række følges ad det første stykke (testrunde 4). */
+const SHARED: Record<string, number> = {
+  'class-grid-straight': 1,
+  'class-grid-orthogonal': 8,
+  'er:webshop': 1,
+};
 
 const withRouting = (
   doc: DiagramDocument,

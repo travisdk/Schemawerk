@@ -18,6 +18,8 @@ export const SPEC_AREAS = {
   'editing.spec.ts': ['mindmap'],
   'er-diagram.spec.ts': ['er', 'mindmap'],
   'er-foreign-key.spec.ts': ['er', 'code'],
+  'er-line-rows.spec.ts': ['er'],
+  'fit-visible-area.spec.ts': ['state', 'mindmap'],
   'examples.spec.ts': ['*'],
   'edit-form-visible.spec.ts': ['*'],
   'files.spec.ts': ['mindmap'],

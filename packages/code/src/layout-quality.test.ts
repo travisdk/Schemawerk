@@ -28,6 +28,8 @@ interface Case {
   };
   /** Højst så mange tekster der dækker noget (lige, rette); standard ingen. */
   readonly labels?: readonly [number, number];
+  /** Linjer fra samme primærnøgle-række følges ad et stykke (retvinklet, testrunde 4). */
+  readonly shared?: readonly [number, number];
 }
 
 const CASES: Case[] = [
@@ -41,7 +43,9 @@ const CASES: Case[] = [
     name: 'efcore',
     files: () => fixture('efcore'),
     languages: ['csharp'],
-    crossings: { class: [0, 0], er: [0, 0] },
+    // Retvinklede ER-linjer går ud fra rækken i begge ender (testrunde 4): to krydsninger.
+    crossings: { class: [0, 0], er: [2, 2] },
+    shared: [0, 2],
   },
   {
     name: 'focus-clean',
@@ -87,8 +91,10 @@ const CASES: Case[] = [
           // Buyer → PaymentMethod: én krydsning, og med rette vinkler krydser den teksten.
           // Retvinklede ER-linjer går ud fra FK-rækken (punkt 1 i testrunde 2); i eShop giver det
           // én krydsning, som er den pris for at linjen går ud ved rækken og ikke øverst i tabellen.
-          crossings: { class: [1, 1], er: [0, 1] } as const,
+          // Linjerne går nu også ind ved den primærnøgle de peger på (testrunde 4): to krydsninger.
+          crossings: { class: [1, 1], er: [2, 2] } as const,
           labels: [0, 1] as const,
+          shared: [0, 2] as const,
         },
       ]
     : []),
@@ -123,7 +129,7 @@ describe('layoutkvalitet efter kodeimport', () => {
             nodes: 0,
           });
           expect(q.labelOverlaps).toBeLessThanOrEqual(c.labels?.[i] ?? 0);
-          expect(q.overlappingEdges).toBe(0);
+          expect(q.overlappingEdges).toBeLessThanOrEqual(c.shared?.[i] ?? 0);
           expect(q.crossings).toBeLessThanOrEqual(c.crossings[target]?.[i] ?? 0);
         });
       });
