@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
+  type DiagramEdge,
   setEdgeData,
   setEdgeType,
   setNodeData,
@@ -8,13 +9,14 @@ import {
 } from '@schemawerk/core';
 import { connectNodes } from '@schemawerk/uml-common';
 import {
-  DEFAULT_SOURCE_CARDINALITY,
-  DEFAULT_TARGET_CARDINALITY,
+  NEW_SOURCE_CARDINALITY,
+  NEW_TARGET_CARDINALITY,
   ENTITY_NODE,
   isRelationship,
   type Cardinality,
 } from './constants';
 import { attributeJson, attributesOf, emptyAttribute } from './entity';
+import { cardinalitiesOf } from './layout';
 import { t } from './messages';
 
 /** Kommandoer for relationer: forbind, kardinalitet, type, tekst og fremmednøgler. */
@@ -45,8 +47,8 @@ export function connectEntities(
       source: sourceId,
       target: targetId,
       data: {
-        sourceCardinality: options.sourceCardinality ?? DEFAULT_SOURCE_CARDINALITY,
-        targetCardinality: options.targetCardinality ?? DEFAULT_TARGET_CARDINALITY,
+        sourceCardinality: options.sourceCardinality ?? NEW_SOURCE_CARDINALITY,
+        targetCardinality: options.targetCardinality ?? NEW_TARGET_CARDINALITY,
         ...(options.label ? { label: options.label } : {}),
       },
     },
@@ -94,11 +96,21 @@ export function setRelationLabel(
  * Tilføjer fremmednøgler for relationen i kildens entitet: én pr.
  * primærnøgle i målet, navngivet `<mål>_<nøgle>` og knyttet til relationen.
  */
+/** Den ende der har fremmednøglen: den der er markeret «mange» (ellers startenden). */
+export function fkChildEnd(edge: DiagramEdge): 'source' | 'target' {
+  const many = (c: Cardinality) => c === 'zero-or-more' || c === 'one-or-more';
+  const { source, target } = cardinalitiesOf(edge);
+  return many(target) && !many(source) ? 'target' : 'source';
+}
+
 export function addForeignKeys(doc: DiagramDocument, edgeId: string): Command | null {
   const edge = doc.edges.find((e) => e.id === edgeId && isRelationship(e.type));
-  const child = edge && doc.nodes.find((n) => n.id === edge.source);
-  const parent = edge && doc.nodes.find((n) => n.id === edge.target);
-  if (!edge || !child || !parent) return null;
+  if (!edge) return null;
+  const childEnd = fkChildEnd(edge);
+  const parentEnd = childEnd === 'source' ? 'target' : 'source';
+  const child = doc.nodes.find((n) => n.id === edge[childEnd]);
+  const parent = doc.nodes.find((n) => n.id === edge[parentEnd]);
+  if (!child || !parent) return null;
   const existing = attributesOf(child);
   if (existing.some((a) => a.relation === edgeId)) return null;
   const keys = attributesOf(parent).filter((a) => a.pk);
@@ -112,7 +124,7 @@ export function addForeignKeys(doc: DiagramDocument, edgeId: string): Command | 
     return {
       ...emptyAttribute(name, key.type),
       fk: true,
-      nullable: edge.data.targetCardinality === 'zero-or-one',
+      nullable: cardinalitiesOf(edge)[parentEnd] === 'zero-or-one',
       relation: edgeId,
       references: key.name,
     };

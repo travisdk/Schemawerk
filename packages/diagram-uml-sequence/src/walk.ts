@@ -2,13 +2,8 @@
 import type { DiagramDocument, DiagramEdge, DiagramNode } from '@schemawerk/core';
 import { REF_EDGE } from './constants';
 import { activationsOff } from './layout';
-import {
-  computeActivations,
-  containerChain,
-  isParticipant,
-  operatorOf,
-  sequenceStructure,
-} from './structure';
+import { computeActivations, type Activation } from './activations';
+import { containerChain, isParticipant, operatorOf, sequenceStructure } from './structure';
 
 /** Det der adskiller PlantUML og Mermaid, når et sekvensdiagram skrives som tekst. */
 export interface SequenceDialect {
@@ -30,6 +25,28 @@ export interface SequenceDialect {
  * Skriver deltagere, beskeder, aktiveringer og rammer i tidsorden. Rammer
  * åbnes og lukkes når beskedernes grene skifter, og indrykkes efter dybde.
  */
+/**
+ * Aktiverings- og deaktiveringslinjer for en række. En bjælke der starter før en ramme og slutter i
+ * flere grene, er én aktivering i teksten: `started` husker hvilke der allerede er skrevet.
+ */
+function activationLines(
+  activations: readonly Activation[],
+  row: number,
+  ref: ReadonlyMap<string, string>,
+  indent: string,
+  started: Set<string>,
+): string[] {
+  const out: string[] = [];
+  for (const a of activations) {
+    const who = ref.get(a.participant);
+    const key = `${a.startRow}:${a.participant}`;
+    if (a.startRow === row && !started.has(key)) out.push(`${indent}activate ${who}`);
+    if (a.startRow === row) started.add(key);
+    if (a.endRow === row) out.push(`${indent}deactivate ${who}`);
+  }
+  return out;
+}
+
 export function sequenceLines(doc: DiagramDocument, dialect: SequenceDialect): string[] {
   const out: string[] = [];
   const s = sequenceStructure(doc);
@@ -39,7 +56,7 @@ export function sequenceLines(doc: DiagramDocument, dialect: SequenceDialect): s
     ref.set(n.id, id);
     out.push(`${dialect.base}${dialect.participant(n, id)}`);
   });
-  const activations = activationsOff(doc) ? [] : computeActivations(s.messages);
+  const activations = activationsOff(doc) ? [] : computeActivations(s);
   const participantRefs = [...ref.values()];
   const order = doc.nodes.filter(isParticipant).map((n) => n.id);
   /** Deltagerne en ref dækker (fra den første til den sidste i rækken). */
@@ -54,6 +71,7 @@ export function sequenceLines(doc: DiagramDocument, dialect: SequenceDialect): s
     const text = s.nodeById.get(id)?.text ?? '';
     return text ? ` ${dialect.text(text)}` : '';
   };
+  const started = new Set<string>();
   const operator = (container: string) =>
     operatorOf(s.nodeById.get(s.fragmentOf.get(container) ?? ''));
   // Åbne grene fra yderst til inderst.
@@ -101,11 +119,7 @@ export function sequenceLines(doc: DiagramDocument, dialect: SequenceDialect): s
       open.push(container);
     }
     out.push(`${at(open.length)}${line}`);
-    for (const a of activations) {
-      const who = ref.get(a.participant);
-      if (a.startRow === row) out.push(`${at(open.length)}activate ${who}`);
-      if (a.endRow === row) out.push(`${at(open.length)}deactivate ${who}`);
-    }
+    out.push(...activationLines(activations, row, ref, at(open.length), started));
   });
   close(0);
   return out;

@@ -23,6 +23,13 @@ export const CARDINALITIES: readonly Cardinality[] = [
 /** Standard for en ny relation: kilden (barnet med fremmednøglen) mange, målet præcis én. */
 export const DEFAULT_SOURCE_CARDINALITY: Cardinality = 'zero-or-more';
 export const DEFAULT_TARGET_CARDINALITY: Cardinality = 'one';
+/**
+ * Standard for en nyoprettet relation: tegnes fra primærnøglen (start) til fremmednøglen (slut),
+ * altså én ved start og nul eller mange ved slut. Relationer uden kardinalitet i filen læses
+ * stadig med DEFAULT_*, så gamle dokumenter ikke ændrer betydning.
+ */
+export const NEW_SOURCE_CARDINALITY: Cardinality = 'one';
+export const NEW_TARGET_CARDINALITY: Cardinality = 'zero-or-more';
 
 export function isCardinality(value: unknown): value is Cardinality {
   return typeof value === 'string' && (CARDINALITIES as readonly string[]).includes(value);

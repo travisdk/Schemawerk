@@ -112,6 +112,8 @@ interface MenuProps {
   readonly items: readonly MenuItem[];
   readonly align?: 'start' | 'end';
   readonly wide?: boolean;
+  /** Menuknappen er slået fra (fx en gruppe hvor ingen handling kan bruges nu). */
+  readonly disabled?: boolean;
   onClose?(): void;
 }
 
@@ -158,10 +160,21 @@ export function MenuEntry(props: {
 }
 
 /** Rullemenu med ikoner, beskrivelser og genveje. */
-export function Menu({ label, ariaLabel, icon, title, items, align, wide, onClose }: MenuProps) {
+export function Menu({
+  label,
+  ariaLabel,
+  icon,
+  title,
+  items,
+  align,
+  wide,
+  disabled,
+  onClose,
+}: MenuProps) {
   return (
     <Dropdown
       label={label}
+      disabled={disabled === true}
       {...(ariaLabel ? { ariaLabel } : {})}
       {...(icon ? { icon } : {})}
       {...(title ? { title } : {})}

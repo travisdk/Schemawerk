@@ -94,8 +94,9 @@ export function toPlantUmlState(doc: DiagramDocument): string {
   return `${out.join('\n')}\n`;
 }
 
+/** `state Navn`, med alias, `<<choice>>`, en aktivitet efter `:` og `{` for en sammensat tilstand. */
 const STATE_DECL =
-  /^state\s+(?:"([^"]*)"\s+as\s+(\S+)|"([^"]*)"|(\S+)\s+as\s+"([^"]*)"|([^\s{<]+))\s*(?:<<\s*(\w+)\s*>>)?\s*(\{)?\s*$/;
+  /^state\s+(?:"([^"]*)"\s+as\s+(\S+)|"([^"]*)"|(\S+)\s+as\s+"([^"]*)"|([^\s{<:]+))\s*(?:<<\s*(\w+)\s*>>)?\s*(?::\s*([^{]+?))?\s*(\{)?\s*$/;
 const ACTIVITY = /^([^\s:"]+)\s*:\s*(.+)$/;
 const TRANSITION_LINE = /^(\[\*\]|[^\s-]+)\s*-+(?:\w+-+)?>\s*(\[\*\]|[^\s:]+)\s*(?::\s*(.*))?$/;
 
@@ -120,6 +121,13 @@ export function fromPlantUmlState(text: string): DiagramDocument {
     nodes.push({ id, type, text: name, data: { x: 0, y: 0, ...(parent ? { parent } : {}) } });
     if (ref !== null) byRef.set(ref, id);
     return id;
+  };
+  /** Føjer en aktivitet (fx «entry / …») til en tilstand. */
+  const addActivity = (id: string, text: string) => {
+    const index = nodes.findIndex((n) => n.id === id);
+    const node = nodes[index];
+    if (node && node.type === STATE_NODE)
+      nodes[index] = { ...node, data: { ...node.data, activities: [...activitiesOf(node), text] } };
   };
   const resolve = (raw: string, side: 'source' | 'target') => {
     if (raw === '[*]') {
@@ -148,12 +156,14 @@ export function fromPlantUmlState(text: string): DiagramDocument {
     if (decl) {
       const name = decl[1] ?? decl[3] ?? decl[5] ?? decl[6] ?? decl[4] ?? '';
       const ref = decl[2] ?? decl[4] ?? name;
-      const opens = decl[8] === '{';
+      const opens = decl[9] === '{';
       let id = byRef.get(ref);
       if (!id) {
         const choice = decl[7]?.toLowerCase() === 'choice';
         id = add(choice ? CHOICE_NODE : STATE_NODE, choice ? '' : name, ref);
       }
+      const description = decl[8]?.trim();
+      if (description) addActivity(id, description);
       if (opens) stack.push(id);
       continue;
     }
@@ -172,17 +182,7 @@ export function fromPlantUmlState(text: string): DiagramDocument {
       continue;
     }
     const activity = ACTIVITY.exec(line);
-    if (activity) {
-      const id = resolve(activity[1] ?? '', 'source');
-      const index = nodes.findIndex((n) => n.id === id);
-      const node = nodes[index];
-      if (node && node.type === STATE_NODE) {
-        nodes[index] = {
-          ...node,
-          data: { ...node.data, activities: [...activitiesOf(node), (activity[2] ?? '').trim()] },
-        };
-      }
-    }
+    if (activity) addActivity(resolve(activity[1] ?? '', 'source'), (activity[2] ?? '').trim());
   }
 
   const doc = createDocument({

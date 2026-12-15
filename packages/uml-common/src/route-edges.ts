@@ -2,6 +2,7 @@
 import { AUTO_ORTHOGONAL_LIMIT } from '@schemawerk/core';
 import type { DiagramDocument, DiagramEdge, EdgeLayout, Point } from '@schemawerk/core';
 import { routeOrthogonalEdges } from './ortho-router';
+import { freeLoopSides, routeLoop, type LoopSide } from './loops';
 import {
   parallelOffsets,
   exitPoint,
@@ -10,6 +11,7 @@ import {
   routeSelfLoop,
   type Routing,
   type Outline,
+  type RelationGeometry,
   type RelationLabels,
   type RelationStyle,
 } from './relations';
@@ -88,6 +90,29 @@ function awayFromPartners(
 }
 
 /**
+ * Løkkers udseende. Med denne indstilling går en løkke ud af den side af noden, der har mest plads
+ * (væk fra naboerne), og størrelsen er `size` (plus lidt pr. løkke på samme node).
+ */
+export interface LoopOptions {
+  readonly size: number;
+}
+
+/** Løkke på en node: med `loops` går den ud af den frie side, ellers som før. */
+function selfLoop(
+  edge: DiagramEdge,
+  node: Outline,
+  style: RelationStyle,
+  labels: RelationLabels,
+  offsets: ReadonlyMap<string, number>,
+  loops: LoopOptions | undefined,
+  sides: ReadonlyMap<string, LoopSide> | null,
+): RelationGeometry {
+  const offset = offsets.get(edge.id) ?? 0;
+  if (!loops || !sides) return routeSelfLoop(node, style, labels, offset);
+  return routeLoop(node, sides.get(edge.source) ?? 'top', style, labels, loops.size + offset * 18);
+}
+
+/**
  * Lægger alle kanter: lige linjer klippet til nodernes omrids, side om side
  * når flere går mellem samme par, og løkker når kilde og mål er den samme.
  */
@@ -98,6 +123,7 @@ export function routeEdges(
   routing: (edge: DiagramEdge) => Routing = () => 'straight',
   /** Noder en forbindelse må krydse med rette vinkler (fx rammer der omslutter dens ender). */
   passable?: (edge: DiagramEdge) => ReadonlySet<string>,
+  loops?: LoopOptions,
 ): Map<string, EdgeLayout> {
   const routable = edges.filter(
     (e) => outlines.has(e.source) && outlines.has(e.target) && appearanceOf(e),
@@ -111,6 +137,7 @@ export function routeEdges(
     passable ? (e) => passable(e as DiagramEdge) : undefined,
   );
   const awayFrom = awayFromPartners(routable, orthogonal, appearanceOf);
+  const loopSides = loops ? freeLoopSides(routable, outlines) : null;
   const straight = straightRouter(
     routable.filter((e) => e.source !== e.target && routing(e) === 'straight'),
     outlines,
@@ -128,7 +155,7 @@ export function routeEdges(
     const geometry = path
       ? finishPath(appearance.style, labels, onOutlines(path, source, target), awayFrom(edge))
       : edge.source === edge.target
-        ? routeSelfLoop(source, appearance.style, labels, offsets.get(edge.id) ?? 0)
+        ? selfLoop(edge, source, appearance.style, labels, offsets, loops, loopSides)
         : routing(edge) === 'straight'
           ? straight(edge, appearance.style, labels, source, target)
           : routeOrthogonal(source, target, appearance.style, labels, {

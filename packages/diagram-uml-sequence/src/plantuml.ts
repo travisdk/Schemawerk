@@ -21,6 +21,7 @@ import {
 } from './constants';
 import { cleanupFragments } from './fragments';
 import { ManualActivations } from './import-activations';
+import { PARTICIPANT_ROLES, participantRole } from './structure';
 import { sequenceLines } from './walk';
 import { t } from './messages';
 
@@ -32,8 +33,7 @@ export function toPlantUmlSequence(doc: DiagramDocument): string {
   out.push(
     ...sequenceLines(doc, {
       base: '',
-      participant: (n, id) =>
-        `${n.type === SEQ_ACTOR_NODE ? 'actor' : 'participant'} ${quote(n.text)} as ${id}`,
+      participant: (n, id) => `${keywordOf(n)} ${quote(n.text)} as ${id}`,
       message(e, src, tgt) {
         const kind = MESSAGES[e.type];
         if (!kind) return null;
@@ -48,6 +48,18 @@ export function toPlantUmlSequence(doc: DiagramDocument): string {
   out.push('@enduml');
   return `${out.join('\n')}\n`;
 }
+
+/** Nøgleordet i PlantUML for en deltager: aktør, en rolle, eller `participant`. */
+const keywordOf = (n: DiagramNode): string =>
+  n.type === SEQ_ACTOR_NODE ? 'actor' : (participantRole(n) ?? 'participant');
+
+/** Rollen som data, når nøgleordet er en rolle (database, entity, …). */
+const roleData = (keyword = ''): DiagramNode['data'] =>
+  PARTICIPANT_ROLES.includes(keyword) ? { role: keyword } : {};
+
+/** Typen for et nøgleord: aktør, ellers en deltager (roller er data på den). */
+const typeOfKeyword = (keyword = ''): string =>
+  keyword === 'actor' ? SEQ_ACTOR_NODE : PARTICIPANT_NODE;
 
 const DECL =
   /^(participant|actor|boundary|control|entity|database|collections|queue)\s+(?:"([^"]*)"|(\S+))(?:\s+as\s+(\S+))?(?:\s+order\s+\d+)?(?:\s+#\S+)?\s*$/;
@@ -99,12 +111,12 @@ export function fromPlantUmlSequence(text: string): DiagramDocument {
       data: { ...(label ? { label } : {}), ...(container ? { in: container } : {}) },
     });
   };
-  const ensure = (raw: string, type = PARTICIPANT_NODE): string => {
+  const ensure = (raw: string, type = PARTICIPANT_NODE, data: DiagramNode['data'] = {}): string => {
     const name = raw.startsWith('"') ? raw.slice(1, -1) : raw;
     const known = byRef.get(raw) ?? byRef.get(name);
     if (known) return known;
     const id = createId('n');
-    nodes.push({ id, type, text: name, data: {} });
+    nodes.push({ id, type, text: name, data });
     byRef.set(name, id);
     return id;
   };
@@ -174,9 +186,8 @@ export function fromPlantUmlSequence(text: string): DiagramDocument {
     const decl = DECL.exec(line);
     if (decl) {
       const name = decl[2] ?? decl[3] ?? '';
-      const type = decl[1] === 'actor' ? SEQ_ACTOR_NODE : PARTICIPANT_NODE;
       if (byRef.has(name) || (decl[4] && byRef.has(decl[4]))) continue;
-      const id = ensure(name, type);
+      const id = ensure(name, typeOfKeyword(decl[1]), roleData(decl[1]));
       if (decl[4]) byRef.set(decl[4], id);
       continue;
     }

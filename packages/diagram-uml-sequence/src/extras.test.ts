@@ -19,7 +19,8 @@ import {
 import { fragmentData, layoutSequenceDiagram, participantData, refGeometry } from './layout';
 import { fromMermaidSequence, toMermaidSequence } from './mermaid';
 import { fromPlantUmlSequence, toPlantUmlSequence } from './plantuml';
-import { computeActivations, sequenceStructure } from './structure';
+import { computeActivations } from './activations';
+import { sequenceStructure } from './structure';
 import { renderSequenceSvg } from './svg';
 import { createUmlSequenceType } from './type';
 import { validateSequenceDiagram } from './validate';
@@ -122,7 +123,7 @@ describe('ref-rammer', () => {
     const next = layout.edges.get('m2');
     expect(next?.sourcePoint.y).toBeGreaterThan((box?.y ?? 0) + (box?.height ?? 0) + 16);
     // ref påvirker ikke aktiveringerne.
-    expect(computeActivations(sequenceStructure(doc).messages)).toHaveLength(2);
+    expect(computeActivations(sequenceStructure(doc))).toHaveLength(2);
   });
 
   it('flyttes, rammes ind og slettes som en besked', () => {
@@ -191,9 +192,7 @@ describe('aktiveringer styret manuelt', () => {
     doc = run(doc, 'm2', 'message-activates').doc;
     expect(doc.edges.find((e) => e.id === 'm2')?.data.activate).toBe(false);
     expect(bars(doc, 'lager')).toBe(0);
-    const shop = computeActivations(sequenceStructure(doc).messages).find(
-      (a) => a.participant === 'shop',
-    );
+    const shop = computeActivations(sequenceStructure(doc)).find((a) => a.participant === 'shop');
     expect(shop).toMatchObject({ startRow: 0, endRow: 3 });
     // Svar kan ikke aktivere.
     expect(toggle?.isEnabled(ctx(doc, 'm3'))).toBe(false);

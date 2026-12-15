@@ -1,5 +1,11 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { ColorChoice, DiagramAction, ExampleRegistry, TextImport } from '@schemawerk/core';
+import type {
+  ColorChoice,
+  DiagramAction,
+  EditorContext,
+  ExampleRegistry,
+  TextImport,
+} from '@schemawerk/core';
 import type { ExportKind } from './export-actions';
 import type { PrintIntent } from './PrintDialog';
 import { MOD } from './platform-keys';
@@ -22,6 +28,11 @@ export function groupActions(
     else result.push({ group: action.group, actions: [action] });
   }
   return result;
+}
+
+/** En gruppe er slået fra, når ingen af dens handlinger kan bruges nu. */
+export function groupDisabled(actions: readonly DiagramAction[], ctx: EditorContext): boolean {
+  return !actions.some((action) => action.isEnabled(ctx));
 }
 
 export function colorValue(choices: readonly ColorChoice[], id: string | null): string {

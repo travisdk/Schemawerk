@@ -12,6 +12,7 @@ export const da: Translation<typeof en> = {
   'action.newState': 'Ny tilstand',
   'action.newSubstate': 'Ny undertilstand',
   'action.initial': 'Start',
+  'action.activity': 'Aktivitet',
   'action.final': 'Slut',
   'action.choice': 'Valg',
   'action.delete': 'Slet',
@@ -32,6 +33,8 @@ export const da: Translation<typeof en> = {
   'form.activities': 'Aktiviteter',
   'form.activity': 'Aktivitet',
   'form.activityPlaceholder': 'entry / handling',
+  'form.activityHint':
+    'Én linje pr. aktivitet: entry / handling, do / handling eller exit / handling.',
   'node.dragComposite': 'Træk for at flytte tilstanden med indhold',
   'import.plantuml': 'PlantUML (tilstand)',
   'import.mermaid': 'Mermaid (tilstand)',

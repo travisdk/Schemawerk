@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { FieldForm, type FormFocus } from '@schemawerk/uml-common/react';
 import { formatAttribute, type Attribute } from '../entity';
+import { TYPE_EXAMPLES, unknownTypes } from '../data-types';
 import { t } from '../messages';
 
 export interface EntityFormProps {
@@ -31,8 +32,15 @@ export function EntityForm(props: EntityFormProps) {
           itemLabel: t('form.attribute'),
           items: attributes.map(formatAttribute),
           placeholder: t('form.attributePlaceholder'),
+          hint: t('form.typeExamples', { types: TYPE_EXAMPLES.join(', ') }),
         },
       ]}
+      notice={(values) => {
+        const unknown = unknownTypes(values.lists.attributes ?? []);
+        return unknown.length > 0
+          ? unknown.map((type) => t('form.unknownType', { type })).join(' ')
+          : null;
+      }}
       {...(focus ? { focus } : {})}
       {...(initialText !== undefined ? { initialText } : {})}
       minWidth={minWidth}

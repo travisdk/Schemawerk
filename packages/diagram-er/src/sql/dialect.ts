@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { lookupDataType } from '../data-types';
 
 export type SqlDialect = 'sqlserver' | 'postgresql' | 'sqlite';
 
@@ -66,46 +67,11 @@ export function quoteName(name: string, dialect: SqlDialect): string {
 }
 
 /**
- * Generiske typenavne der ikke findes i dialekten, oversættes; alt andet
- * skrives som det står (så en dialekts egne typer bevares).
+ * Skrivemåden af en datatype i dialekten (fra den fælles liste i `data-types.ts`). En type der ikke
+ * står der, skrives som den står, så en dialekts egne typer bevares.
  */
-const TYPE_MAP: Record<SqlDialect, Record<string, string>> = {
-  sqlserver: {
-    boolean: 'BIT',
-    bool: 'BIT',
-    string: 'NVARCHAR(255)',
-    uuid: 'UNIQUEIDENTIFIER',
-    timestamp: 'DATETIME2',
-    timestamptz: 'DATETIMEOFFSET',
-    json: 'NVARCHAR(MAX)',
-    jsonb: 'NVARCHAR(MAX)',
-    serial: 'INT IDENTITY(1,1)',
-    bigserial: 'BIGINT IDENTITY(1,1)',
-    double: 'FLOAT',
-  },
-  postgresql: {
-    datetime: 'TIMESTAMP',
-    datetime2: 'TIMESTAMP',
-    string: 'VARCHAR(255)',
-    bit: 'BOOLEAN',
-    uniqueidentifier: 'UUID',
-    double: 'DOUBLE PRECISION',
-    tinyint: 'SMALLINT',
-  },
-  sqlite: {
-    string: 'TEXT',
-    uuid: 'TEXT',
-    json: 'TEXT',
-    jsonb: 'TEXT',
-    serial: 'INTEGER',
-    bigserial: 'INTEGER',
-    boolean: 'INTEGER',
-    bool: 'INTEGER',
-  },
-};
-
 export function sqlType(type: string, dialect: SqlDialect): string {
   const trimmed = type.trim();
   if (!trimmed) return dialect === 'sqlite' ? 'TEXT' : 'VARCHAR(255)';
-  return TYPE_MAP[dialect][trimmed.toLowerCase()] ?? trimmed;
+  return lookupDataType(trimmed)?.sql?.[dialect] ?? trimmed;
 }

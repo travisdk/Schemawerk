@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ViewMember } from './view';
-import { COLLECTION_NAMES, csharpType, VALUE_TYPES } from './gen-names';
+import { COLLECTION_NAMES, VALUE_TYPES } from './gen-names';
 import { parseTypeExpr } from './type-text';
 
 /** C#-medlemmer: properties med nullable reference types, metoder med NotImplementedException. */
@@ -16,7 +16,7 @@ export const VISIBILITY_CS: Record<string, string> = {
 
 /** Typen en egenskab får ud fra multiplicitet; `List<T>` for samlinger. */
 export function propertyType(m: ViewMember): string {
-  const base = csharpType(m.type || 'object');
+  const base = m.type || 'object';
   switch (m.multiplicity) {
     case '0..1':
       return base.endsWith('?') ? base : `${base}?`;
@@ -66,7 +66,7 @@ export function propertyLines(
 function paramList(m: ViewMember): string {
   return m.params
     .map((p) => {
-      const type = csharpType(p.type || 'object');
+      const type = p.type || 'object';
       const value =
         p.defaultValue !== null ? ` = ${p.defaultValue}` : p.optional ? ' = default' : '';
       return `${type} ${p.name}${value}`;
@@ -97,7 +97,7 @@ export function operationLines(
   const bareName = m.name.includes('<') ? m.name.slice(0, m.name.indexOf('<')) : m.name;
   const head = isCtor
     ? `${vis}${className}(${paramList(m)})`
-    : `${vis}${stat}${abstract}${modifier}${csharpType(m.type || 'void')} ${bareName}${generic}(${paramList(m)})`;
+    : `${vis}${stat}${abstract}${modifier}${m.type || 'void'} ${bareName}${generic}(${paramList(m)})`;
   const bodyless = inInterface || abstract !== '';
   out.push(bodyless ? `${indent}${head};` : `${indent}${head}`);
   if (!bodyless) {

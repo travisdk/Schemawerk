@@ -32,6 +32,7 @@ import {
 } from './constants';
 import { descendantsOf, hasChildren, stateTree } from './hierarchy';
 import { layoutStateDiagram, measureStateNode } from './layout';
+import { activityActions } from './activity-actions';
 import {
   arrangeStates,
   containerAt,
@@ -71,15 +72,13 @@ function addEffect(type: string) {
       parent: parentForNew(ctx),
     });
     const from = selectedNode(ctx);
-    const afterAdd = added.command.apply(ctx.doc).doc;
-    const link = from ? connectStates(afterAdd, from.id, added.nodeId) : null;
+    const link = from && connectStates(added.command.apply(ctx.doc).doc, from.id, added.nodeId);
     const command = link
       ? composite(added.command.label, [added.command, link.command])
       : added.command;
-    const nodeId = added.nodeId;
     return type === STATE_NODE
-      ? { command, select: nodeId, edit: { nodeId, fresh: true } }
-      : { command, select: nodeId };
+      ? { command, select: added.nodeId, edit: { nodeId: added.nodeId, fresh: true } }
+      : { command, select: added.nodeId };
   };
 }
 
@@ -193,6 +192,7 @@ const actions: readonly DiagramAction[] = [
     isEnabled: () => true,
     run: addEffect(CHOICE_NODE),
   },
+  ...activityActions,
   {
     id: 'delete',
     label: t('action.delete'),

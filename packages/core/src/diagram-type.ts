@@ -81,6 +81,11 @@ export interface EditorEffect {
     readonly initialText?: string;
     /** Noden er netop oprettet: afbrydes redigeringen, fjernes den igen. */
     readonly fresh?: boolean;
+    /**
+     * Hvilket felt der får fokus i en formular, fx `list:activities:1:end` (liste, række, markøren
+     * sidst i feltet). Udeladt: diagramtypens standard.
+     */
+    readonly focus?: string;
   };
 }
 
@@ -206,6 +211,8 @@ export interface DiagramAction {
   readonly icon?: string;
   /** Handlinger med samme gruppe vises samlet i en menu med gruppens navn. */
   readonly group?: string;
+  /** Gruppens navn ud fra den aktuelle markering (fx «Ved Customer»); ellers `group`. */
+  readonly groupLabel?: (ctx: EditorContext) => string;
   /**
    * Hvor handlingen også vises i højreklikmenuen: på et element, på den tomme
    * flade eller begge. Udeladt: kun i værktøjslinjen.

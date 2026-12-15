@@ -39,6 +39,12 @@
   stroke-width: 1.6px;
 }
 
+.seq-figure ellipse {
+  fill: var(--uml-surface);
+  stroke: var(--uml-line);
+  stroke-width: 1.6px;
+}
+
 .seq-figure path {
   fill: none;
   stroke: var(--uml-line);

@@ -75,6 +75,17 @@ app, and `schemawerk mcp` lets an AI tool read and edit diagrams. See [docs/mcp.
 
 A detailed user guide, in Danish, is in [docs/brugervejledning.md](docs/brugervejledning.md).
 
+## Known limitations
+
+- **Diagram to code is a one-off export.** It writes new files and does not keep code and diagram in sync. The reverse
+  direction, updating a diagram from code, is a separate feature and only covers ER and class diagrams.
+- **Code import parses the source; it does not compile it.** Types it does not know are copied unchanged, with a warning.
+- **Mermaid cannot express sequence diagram participant roles** (such as database). They are left out of a Mermaid export.
+- **ER data types are not checked.** The type field shows examples of common types and warns about unknown ones; it never blocks.
+- **Automatic orthogonal lines** apply up to 150 elements in a diagram. Above that, straight lines are used unless the
+  diagram sets orthogonal routing itself.
+- **Direct printing** has been tried on Linux only.
+
 ## Everything stays on your machine
 
 The web app is static files and runs in the browser. Documents are saved in the browser's own storage (IndexedDB) or in

@@ -1,0 +1,13 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Hjælpe- og advarselslinjer under formularens lister. */
+.uml-ff-notice {
+  font-size: 12px;
+  color: var(--dmx-muted);
+  padding: 2px 6px;
+}
+
+.uml-ff-hint {
+  font-size: 11px;
+  color: var(--dmx-muted);
+  padding: 0 6px;
+}

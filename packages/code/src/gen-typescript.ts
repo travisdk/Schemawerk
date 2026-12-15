@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { g } from './gen-messages';
 import type { CodeGenerated, GeneratedFile } from '@schemawerk/core';
-import { kebab, typeName, typescriptType } from './gen-names';
+import { kebab, typeName } from './gen-names';
 import { methodLines, propertyLine } from './gen-typescript-members';
+import { canonicalView } from './gen-types';
 import type { ClassView, ViewClass, ViewMember } from './view';
 
 /** Klassediagram → TypeScript: én fil pr. type, eller alt i én fil; enums som enum eller union-typer. */
@@ -44,7 +45,7 @@ function enumLines(c: ViewClass, options: TypescriptOptions): string[] {
 
 /** Konstruktøren; en afledt klasse kalder `super` med basisklassens konstruktørparametre. */
 function constructorLine(c: ViewClass, m: ViewMember, byName: Map<string, ViewClass>): string {
-  const params = m.params.map((p) => `${p.name}: ${typescriptType(p.type || 'any')}`).join(', ');
+  const params = m.params.map((p) => `${p.name}: ${p.type || 'any'}`).join(', ');
   const base = c.extends[0] ? byName.get(c.extends[0]) : undefined;
   const baseCtor = base?.members.find(
     (x) => x.isOperation && x.name === base.name && x.type === '',
@@ -94,10 +95,14 @@ function importsFor(c: ViewClass, owner: Map<string, string>, file: string): str
 
 /** Genererer TypeScript-filerne og advarsler for det der ikke kan udtrykkes. */
 export function generateTypescriptClasses(
-  view: ClassView,
+  input: ClassView,
   options: TypescriptOptions,
 ): CodeGenerated {
-  const warnings = [...view.warnings];
+  const { view, unknown } = canonicalView(input, 'typescript');
+  const warnings = [
+    ...view.warnings,
+    ...unknown.map((u) => g('types.unknown', { name: u.member, type: u.type })),
+  ];
   const single = options.layout === 'single';
   const fileOf = (c: ViewClass) => (single ? `${options.moduleName}.ts` : `${kebab(tsName(c))}.ts`);
   const owner = new Map(view.classes.map((c) => [tsName(c), fileOf(c)] as const));

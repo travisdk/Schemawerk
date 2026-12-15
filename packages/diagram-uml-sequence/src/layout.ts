@@ -20,14 +20,11 @@ import {
   FRAGMENT_OPERATORS,
   MESSAGES,
   REF_EDGE,
-  SEQ_ACTOR_NODE,
 } from './constants';
-import {
-  computeActivations,
-  operatorOf,
-  sequenceStructure,
-  type SequenceStructure,
-} from './structure';
+import { computeActivations } from './activations';
+import { barDepthAt } from './lifeline';
+import { figureOf, participantKind, stereotypeOf } from './participant-figure';
+import { operatorOf, sequenceStructure, type SequenceStructure } from './structure';
 
 export const SEQ_STYLE = {
   participantFont: { size: 14, weight: 600 } satisfies FontSpec,
@@ -86,7 +83,7 @@ export function refGeometry(layout: EdgeLayout): RefGeometry | null {
 }
 
 export interface ParticipantData {
-  readonly kind: 'participant' | 'actor';
+  readonly kind: 'participant' | 'actor' | 'database';
   readonly lines: readonly string[];
   /** Højden af selve hovedet (kassen eller figur + navn); resten er livslinjen. */
   readonly headerHeight: number;
@@ -120,11 +117,12 @@ export function measureHeader(
   node: DiagramNode,
   measure: TextMeasurer = estimateTextWidth,
 ): { width: number; height: number; lines: string[] } {
-  const actor = node.type === SEQ_ACTOR_NODE;
-  const font = actor ? SEQ_STYLE.actorFont : SEQ_STYLE.participantFont;
-  const lines = wrapText(node.text || ' ', SEQ_STYLE.maxNameWidth, font, measure);
+  const figure = figureOf(node);
+  const font = figure ? SEQ_STYLE.actorFont : SEQ_STYLE.participantFont;
+  const named = wrapText(node.text || ' ', SEQ_STYLE.maxNameWidth, font, measure);
+  const lines = [...stereotypeOf(node, figure), ...named];
   const textWidth = Math.max(0, ...lines.map((l) => Math.ceil(measure(l, font))));
-  if (actor) {
+  if (figure) {
     return {
       width: Math.max(60, textWidth + 8),
       height: SEQ_STYLE.actorFigure + SEQ_STYLE.actorGap + lines.length * SEQ_STYLE.line,
@@ -255,7 +253,7 @@ export function layoutSequenceDiagram(
     lastY.set(m.source, y);
     lastY.set(m.target, y);
   });
-  const activations = activationsOff(doc) ? [] : computeActivations(messages);
+  const activations = activationsOff(doc) ? [] : computeActivations(s);
   const bars: Bar[] = activations.map((a) => {
     const y = rowY(a.startRow);
     if (a.self) {
@@ -266,14 +264,12 @@ export function layoutSequenceDiagram(
       a.endRow !== null ? rowY(a.endRow) : Math.max(y + 24, (lastY.get(a.participant) ?? y) + 12);
     return { participant: a.participant, top: y, bottom, depth: a.depth };
   });
-  /** Hvor en pil møder livslinjen: på den øverste aktive bjælkes kant, ellers på linjen. */
-  const lifelineX = (id: string, y: number, side: 1 | -1): number | null => {
-    const depth = bars
-      .filter((b) => b.participant === id && b.top <= y && y <= b.bottom)
-      .reduce((d, b) => Math.max(d, b.depth + 1), 0);
-    return depth === 0
+
+  const lifelineX = (id: string, y: number, side: 1 | -1, pick: 'outer' | 'inner' = 'inner') => {
+    const depth = barDepthAt(bars, id, y, pick);
+    return depth === null
       ? null
-      : centerOf(id) + (depth - 1) * SEQ_STYLE.barShift + (side * SEQ_STYLE.barWidth) / 2;
+      : centerOf(id) + depth * SEQ_STYLE.barShift + (side * SEQ_STYLE.barWidth) / 2;
   };
 
   let bottom =
@@ -297,7 +293,7 @@ export function layoutSequenceDiagram(
       height: bottom - y,
       passThrough: true,
       data: {
-        kind: p.type === SEQ_ACTOR_NODE ? 'actor' : 'participant',
+        kind: participantKind(p),
         lines: h.lines,
         headerHeight: h.height,
         bars: bars
@@ -382,7 +378,7 @@ export function layoutSequenceDiagram(
     } else {
       const dir = tx > sx ? 1 : -1;
       const start = { x: lifelineX(m.source, y, dir) ?? sx, y };
-      const tip = { x: lifelineX(m.target, y, dir === 1 ? -1 : 1) ?? tx - dir, y };
+      const tip = { x: lifelineX(m.target, y, dir === 1 ? -1 : 1, 'outer') ?? tx - dir, y };
       const end = endShape(kind.style.targetEnd, tip, { x: dir, y: 0 });
       const mid = (sx + tx) / 2;
       geometry = {

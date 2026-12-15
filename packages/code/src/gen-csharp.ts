@@ -2,6 +2,7 @@
 import { g } from './gen-messages';
 import type { CodeGenerated, GeneratedFile } from '@schemawerk/core';
 import { typeName } from './gen-names';
+import { canonicalView } from './gen-types';
 import { operationLines, propertyLines, type OverrideKind } from './gen-csharp-members';
 import type { ClassView, ViewClass, ViewMember } from './view';
 
@@ -127,8 +128,12 @@ function fileFor(
 }
 
 /** Genererer C#-filerne og advarsler for det der ikke kan udtrykkes. */
-export function generateCsharpClasses(view: ClassView, options: CsharpOptions): CodeGenerated {
-  const warnings = [...view.warnings];
+export function generateCsharpClasses(input: ClassView, options: CsharpOptions): CodeGenerated {
+  const { view, unknown } = canonicalView(input, 'csharp');
+  const warnings = [
+    ...view.warnings,
+    ...unknown.map((u) => g('types.unknown', { name: u.member, type: u.type })),
+  ];
   const namespaceOf = new Map(
     view.classes.map((c) => [csName(c), c.namespace || options.namespace] as const),
   );

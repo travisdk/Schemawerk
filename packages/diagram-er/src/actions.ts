@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
 import { arrangeEffect } from './arrange';
-import { addForeignKeys, setCardinality } from './relations';
+import { addForeignKeys, fkChildEnd, setCardinality } from './relations';
 import { CARDINALITIES, cardinalityLabel, type Cardinality } from './constants';
 import { attributesOf } from './entity';
 import { newEntityEffect, deleteEffect } from './keyboard';
@@ -9,12 +9,22 @@ import { cardinalitiesOf } from './layout';
 import { t } from './messages';
 import { selectedEntity, selectedRelation } from './selection';
 
+/** «Ved Customer» (den entitet kardinaliteten gælder for) eller gruppens generelle navn uden markering. */
+function entityGroupLabel(ctx: EditorContext, end: 'source' | 'target'): string {
+  const edge = selectedRelation(ctx);
+  const id = edge && (end === 'source' ? edge.source : edge.target);
+  const name = ctx.doc.nodes.find((n) => n.id === id)?.text;
+  if (name) return t('group.at', { name });
+  return t(end === 'source' ? 'group.sourceCardinality' : 'group.targetCardinality');
+}
+
 /** Valg af kardinalitet i den ene ende af den markerede relation (en til/fra-gruppe). */
 function cardinalityActions(end: 'source' | 'target'): DiagramAction[] {
   return CARDINALITIES.map((c: Cardinality) => ({
     id: `cardinality-${end}-${c}`,
     label: cardinalityLabel(c),
     group: t(end === 'source' ? 'group.sourceCardinality' : 'group.targetCardinality'),
+    groupLabel: (ctx: EditorContext) => entityGroupLabel(ctx, end),
     menu: 'element' as const,
     checked: (ctx: EditorContext) => {
       const edge = selectedRelation(ctx);
@@ -32,7 +42,7 @@ function cardinalityActions(end: 'source' | 'target'): DiagramAction[] {
 /** Kan den markerede relation få fremmednøgler (har den ingen endnu)? */
 function canAddForeignKeys(ctx: EditorContext): boolean {
   const edge = selectedRelation(ctx);
-  const child = edge && ctx.doc.nodes.find((n) => n.id === edge.source);
+  const child = edge && ctx.doc.nodes.find((n) => n.id === edge[fkChildEnd(edge)]);
   return Boolean(child && !attributesOf(child).some((a) => a.relation === edge.id));
 }
 

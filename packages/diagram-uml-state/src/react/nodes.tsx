@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { cssFont } from '@schemawerk/core';
 import type { DiagramNodeProps } from '@schemawerk/editor';
-import { FieldForm, useClickedField } from '@schemawerk/uml-common/react';
-import { formatStateText } from '../commands';
+import { parseFocus, useClickedField } from '@schemawerk/uml-common/react';
 import { STATE_STYLE, stateNodeData } from '../layout';
 import { t } from '../messages';
+import { StateForm } from './StateForm';
 
 export function StateNode(props: DiagramNodeProps) {
   const { layout, selected, dropTarget, editing, onCommitText, onCancelEdit } = props;
@@ -53,30 +53,16 @@ export function StateNode(props: DiagramNodeProps) {
       )}
     </>
   );
+  // Redigeringen fra «Aktivitet» sætter markøren på den nye linje; ellers det der blev klikket på.
+  const focus = editing?.focus ? parseFocus(editing.focus) : clicked.recent();
   const form = editing && (
-    <FieldForm
-      title={t('form.title')}
-      fields={[{ id: 'name', label: t('form.name'), value: d.name, primary: true }]}
-      lists={[
-        {
-          id: 'activities',
-          label: t('form.activities'),
-          itemLabel: t('form.activity'),
-          items: d.activities,
-          placeholder: t('form.activityPlaceholder'),
-        },
-      ]}
-      {...(clicked.recent() ? { focus: clicked.recent() } : {})}
-      {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}
+    <StateForm
+      name={d.name}
+      activities={d.activities}
       minWidth={Math.max(240, (composite ? Math.min(layout.width, 360) : layout.width) + 12)}
-      onCommit={(values) =>
-        onCommitText(
-          formatStateText({
-            name: values.fields.name || d.name,
-            activities: (values.lists.activities ?? []).filter((a) => !/^-{2,}$/.test(a)),
-          }),
-        )
-      }
+      {...(focus ? { focus } : {})}
+      {...(editing.initialText !== undefined ? { initialText: editing.initialText } : {})}
+      onCommit={onCommitText}
       onCancel={onCancelEdit}
     />
   );

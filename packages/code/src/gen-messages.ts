@@ -31,6 +31,7 @@ const en = {
   'ef.noForeignKey':
     '{source} → {target}: the relationship has no foreign key and produces no code.',
   'ef.label': '{source} → {target}: the relationship name «{label}» is not kept.',
+  'types.unknown': '{name}: the type {type} is not known; it is copied unchanged.',
   'csharp.missing': '{name} does not implement {base}.{member}.',
   'csharp.renamed': '{name} is called {csharp} in C# (naming convention).',
   'csharp.public': '{name}: interface members are always public.',
@@ -66,6 +67,7 @@ const da: typeof en = {
   'ef.noForeignKey':
     '{source} → {target}: relationen har ingen fremmednøgle og bliver ikke til kode.',
   'ef.label': '{source} → {target}: relationens navn «{label}» bevares ikke.',
+  'types.unknown': '{name}: typen {type} kendes ikke; den kopieres uændret.',
   'csharp.missing': '{name} implementerer ikke {base}.{member}.',
   'csharp.renamed': '{name} hedder {csharp} i C# (navnekonvention).',
   'csharp.public': '{name}: interface-medlemmer er altid offentlige.',

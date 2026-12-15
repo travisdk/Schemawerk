@@ -55,12 +55,13 @@ test('opretter entiteter, attributter og en relation med fremmednøgle og kardin
 
   await page.getByRole('button', { name: 'New entity' }).click();
   await fillEntity(page, 'orders', ['id: int PK', 'note: text']);
-  await connect(page, 'orders', 'customer');
+  // Tegnet fra primærnøglen (customer) til fremmednøglen (orders): én ved start, nul eller flere ved slut.
+  await connect(page, 'customer', 'orders');
   let doc = await docState(page);
   const edge = doc.edges[0];
   expect(edge).toMatchObject({
     type: 'er.non-identifying',
-    data: { sourceCardinality: 'zero-or-more', targetCardinality: 'one' },
+    data: { sourceCardinality: 'one', targetCardinality: 'zero-or-more' },
   });
 
   // Fremmednøgle til relationen og "nul eller én" i målenden, via højreklikmenuen.
@@ -86,7 +87,7 @@ test('opretter entiteter, attributter og en relation med fremmednøgle og kardin
 
   // Ét undo-trin pr. handling.
   await page.keyboard.press('Control+z');
-  expect((await docState(page)).edges[0]?.data.targetCardinality).toBe('one');
+  expect((await docState(page)).edges[0]?.data.targetCardinality).toBe('zero-or-more');
 });
 
 test('SQL-import viser advarsler for ignorerede sætninger og genkender dialekten', async ({

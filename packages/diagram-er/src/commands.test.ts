@@ -101,12 +101,12 @@ describe('ER-kommandoer', () => {
       doc,
       erType.connect?.(
         { doc, layout: erType.layout(doc), selection: null },
-        'o',
         'c',
+        'o',
         'er.non-identifying',
       )?.command ?? null,
     );
-    const edge = doc.edges.find((e) => e.source === 'o') ?? never();
+    const edge = doc.edges.find((e) => e.source === 'c') ?? never();
     doc = apply(doc, addForeignKeys(doc, edge.id));
     const fk = attributesOf(entity(doc, 'orders') as never).find((a) => a.relation === edge.id);
     expect(fk).toMatchObject({ name: 'customer_id_2', fk: true, references: 'id', type: 'INT' });

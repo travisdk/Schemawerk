@@ -199,6 +199,11 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
 - **Transitioner** trækkes mellem tilstande, også fra en tilstand til sig selv (tegnes som en
   løkke). Teksten redigeres som `hændelse [vagt] / handling`. Transitioner i begge retninger
   mellem to tilstande lægges side om side med teksten på hver sin side.
+- **Aktivitet ▾** i værktøjslinjen (kun aktiv, når en tilstand er valgt) indsætter en ny linje
+  `entry /`, `do /` eller `exit /` sidst i tilstanden og åbner redigeringen med markøren på linjen.
+  Formularen viser en grå hjælpetekst med formatet.
+- Løkker (en transition til sig selv) tegnes ud fra tilstandens frie side, den side der vender væk
+  fra de andre transitioner.
 - Reglerne håndhæves: intet ind i start, intet ud af slut, og løkker kun på tilstande.
 - «Arrangér» lægger forløbet ovenfra og ned (cykler brydes automatisk). Eksport til SVG, PNG og
   PlantUML; import fra PlantUML (`[*]`, `state`, `<<choice>>`, aktiviteter, retningspile som
@@ -236,6 +241,12 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   med. Rammer kan ligge i hinanden; «Ny else-gren» deler en `alt`/`par` ved den valgte
   besked. Klik på fanen eller betingelsen for at vælge en ramme (`Enter` redigerer
   betingelsen, «Ramme» skifter type, `Delete` pakker den ud). Tomme rammer fjernes af sig selv.
+- Aktiveringsbjælker følger rammerne: hver gren starter med de bjælker, der er åbne før rammen,
+  og efter rammen fortsætter diagrammet med tilstanden efter første gren. Eksporten skriver hver
+  `activate` én gang.
+- **Roller:** en deltager kan være en database (tegnes som en cylinder), `entity`, `collections`,
+  `queue`, `boundary` eller `control`. Databasen har sin egen figur; de øvrige vises med en
+  stereotype (fx ««queue»»). Mermaid kan ikke udtrykke roller, så de forsvinder ved eksport til Mermaid.
 - Rækkefølge: træk en deltager sidelæns, eller brug `Alt+←/→`. Beskeder flyttes i tid med
   `Alt+↑/↓` (eller «Tidligere»/«Senere»); ved en rammekant krydses kanten ét skridt ad gangen
   (ud af, ind i eller over i nabogrenen). Piletaster uden `Alt` går mellem deltagere og beskeder.
@@ -256,8 +267,13 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   en entitet uden primærnøgle får en advarsel (og kan stadig gemmes og åbnes).
 - **Relationer** i crow's foot-notation med kardinalitet i begge ender (præcis én, nul eller én,
   én eller flere, nul eller flere), identificerende (optrukket) eller ikke-identificerende
-  (stiplet), og en tekst. Kardinalitet, type og linjeføring (lige eller rette vinkler) vælges i
-  værktøjslinjen eller relationens højreklikmenu.
+  (stiplet), og en tekst. En ny relation tegnet fra primærnøglens entitet til fremmednøglens er
+  én ved start og nul eller flere ved slut. Kardinalitet, type og linjeføring (lige eller rette
+  vinkler) vælges i værktøjslinjen eller relationens højreklikmenu; kardinalitetsmenuerne hedder
+  efter den entitet, kardinaliteten gælder for («Ved Customer»).
+- **Datatyper:** feltet til typen har eksempler i den grå hjælpetekst (fx `int`, `varchar(100)`).
+  Typer som ikke findes i listen (fx en tastefejl som `strng`) får en besked under formularen,
+  men de bliver ikke afvist: typen gemmes uændret.
 - **Fremmednøgler** knyttes til relationen («Tilføj fremmednøgle» laver dem ud fra målets
   primærnøgler). Slettes fremmednøglen, slettes relationen også; omdøbes den, følger relationen
   med. Slettes relationen, bliver kolonnen stående uden kobling.
@@ -326,6 +342,17 @@ engelsk og vises i brugerens sprog.
   web og desktop uden filadgang. Appen samler dem med `createExampleRegistry` (ikke et felt i
   `DiagramType`). Ændres en kilde, opdateres indholdet med
   `pnpm vitest run packages/<pakke>/src/examples -u`.
+
+## Kendte begrænsninger
+
+- **Diagram til kode er en engangseksport.** Den skriver nye filer og holder ikke koden og diagrammet
+  synkrone. Den modsatte vej (opdatering fra kode) er en egen funktion, der kun gælder ER- og klassediagrammer.
+- **Kodeimport er parsing, ikke kompilering.** Typer, der ikke kendes, kopieres uændret med en advarsel.
+- **Mermaid kan ikke udtrykke sekvensdiagrammets roller** (database m.m.); de udelades ved eksport.
+- **Datatyper i ER kontrolleres ikke.** Listen giver eksempler og en advarsel; en ukendt type gemmes uændret.
+- **Automatisk rette vinkler** gælder op til 150 elementer i et diagram; over det tegnes lige linjer, medmindre
+  diagrammet selv har valgt rette vinkler i «Linjer».
+- **Direkte udskrift** er kun testet på Linux.
 
 ## Struktur
 
@@ -554,6 +581,13 @@ desktop gemmer i en mappe, og en eksisterende fil erstattes kun efter bekræftel
 | Klassediagram | C#: klasser, abstrakte klasser, interfaces, records, structs, enums, properties med nullable reference types, metoder der kaster `NotImplementedException`, arv, implementering, navnerum og én fil pr. type   | navnerum for typer uden et |
 | Klassediagram | TypeScript: interfaces, klasser, enums (eller union-typer), valgfrie felter (`?`), og én fil pr. type eller alt i én fil                                                                                       | filer, enum-form, filnavn  |
 | ER-diagram    | C# med EF Core: entiteter med `[Table]`, nøgler, kolonner med `MaxLength`/`Required`/`TypeName`, navigationer, `DbContext` med `DbSet` og `OnModelCreating` (unikke indekser, standardværdier for tal og bool) | navnerum                   |
+
+Typer i klassediagrammet oversættes til C#- og TypeScript-typer, uanset hvordan de er skrevet (fx `Int`
+eller `string`). En type der ikke kendes, kopieres uændret, og eksporten skriver en advarsel om den.
+
+Eksporten er en engangsgenerering: den skriver nye filer og følger ikke senere ændringer i diagrammet eller
+i koden. Vil du have koden opdateret, eksportér igen til en ny mappe og sammenlign selv. (Den modsatte vej
+findes som opdatering fra kode, se nedenfor.)
 
 Koden kan importeres igen med kodeimporten og giver det samme diagram (testet for alle tre). Ikke alt kan udtrykkes:
 relationsnavne i ER-diagrammer, kolonnekommentarer, ikke-numeriske standardværdier, `internal` i TypeScript og

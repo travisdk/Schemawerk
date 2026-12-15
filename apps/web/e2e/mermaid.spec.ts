@@ -83,7 +83,9 @@ test('sekvensdiagram: importerer og eksporterer Mermaid med rammer og aktivering
   );
   await expect(node(page, 'Webshop')).toBeAttached();
   await expect(page.locator('.seq-tab')).toHaveText('alt');
-  await expect(page.locator('.seq-bar')).toHaveCount(1);
+  // Én bjælke pr. gren: Webshop er aktiv før alt, svaret i første gren lukker den, og den anden gren
+  // lader den stå til sin sidste besked.
+  await expect(page.locator('.seq-bar')).toHaveCount(2);
   const exported = await exportMermaid(page);
   expect(exported.text).toBe(
     [
