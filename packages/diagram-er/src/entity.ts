@@ -156,7 +156,8 @@ export function parseAttribute(line: string): Attribute | null {
   rest = takeFlags(rest, a);
   const colon = rest.indexOf(':');
   a.name = (colon >= 0 ? rest.slice(0, colon) : rest).trim();
-  a.type = colon >= 0 ? rest.slice(colon + 1).trim() : '';
+  // Et kolon til sidst (`string:`) er ikke en del af typen.
+  a.type = (colon >= 0 ? rest.slice(colon + 1).trim() : '').replace(/:+$/, '').trim();
   if (a.pk) a.nullable = false;
   return a.name ? a : null;
 }

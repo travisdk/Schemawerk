@@ -609,7 +609,7 @@
     "key": "max-lines-per-function packages/editor/src/CodeExportDialog.tsx CodeExportDialog #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/CodeExportDialog.tsx",
-    "size": 128
+    "size": 124
   },
   {
     "key": "complexity packages/editor/src/CodeExportDialog.tsx CodeExportDialog #1",

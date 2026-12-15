@@ -8,6 +8,7 @@ import {
   type ModelEntity,
 } from '@schemawerk/diagram-er';
 import { contextFile } from './gen-efcore-context';
+import { usingsFor } from './gen-usings';
 import { initializerFor } from './gen-csharp-members';
 import { columnMapping, type ColumnMapping } from './gen-efcore-columns';
 import { planRelations, type RelPlan } from './gen-efcore-relations';
@@ -17,17 +18,11 @@ import { entityClassName, propName, VALUE_TYPES } from './gen-names';
 
 export interface EfCoreOptions {
   readonly namespace: string;
+  /** Filnavnet uden endelse; DbContext får navnet efter det, ellers efter diagrammets titel. */
+  readonly fileName?: string | null;
 }
 
 type ClassOf = ReadonlyMap<string, string>;
-
-const USINGS = [
-  '#nullable enable',
-  'using System;',
-  'using System.Collections.Generic;',
-  'using System.ComponentModel.DataAnnotations;',
-  'using System.ComponentModel.DataAnnotations.Schema;',
-];
 
 function classNames(model: ErModel): Map<string, string> {
   const used = new Set<string>();
@@ -127,10 +122,9 @@ function entityFile(
   }
   body.push(...navigationLines(cls, mine));
   const trimmed = body.slice(0, body.length - (body.at(-1) === '' ? 1 : 0));
-  const lines = [...USINGS, ''];
-  if (options.namespace) lines.push(`namespace ${options.namespace};`, '');
   const keyless = entity.attributes.some((a) => a.pk) ? [] : ['[Keyless]'];
-  lines.push(
+  const rest = [
+    ...(options.namespace ? [`namespace ${options.namespace};`, ''] : []),
     ...keyless,
     `[Table("${entity.name}")]`,
     `public class ${cls}`,
@@ -138,7 +132,8 @@ function entityFile(
     ...trimmed,
     '}',
     '',
-  );
+  ];
+  const lines = ['#nullable enable', ...usingsFor(rest.join('\n')), '', ...rest];
   return { path: `${cls}.cs`, text: lines.join('\n') };
 }
 
@@ -156,7 +151,8 @@ export function generateEfCore(doc: DiagramDocument, options: EfCoreOptions): Co
   const files = model.entities.map((e) =>
     entityFile(e, classOf.get(e.name) ?? entityClassName(e.name), plans, options, warnings),
   );
-  const contextName = `${propName(doc.metadata.title || 'Model')}DbContext`;
+  const base = (options.fileName ?? '').replace(/\.[^./\\]*$/, '') || doc.metadata.title || 'Model';
+  const contextName = `${propName(base)}DbContext`;
   files.push(contextFile(model, classOf, plans, contextName, options.namespace));
   return { files, warnings };
 }

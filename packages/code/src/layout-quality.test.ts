@@ -85,7 +85,9 @@ const CASES: Case[] = [
           languages: ['csharp'] as const,
           // Order ligger under Buyer, så arven op til Entity må passere laget med
           // Buyer → PaymentMethod: én krydsning, og med rette vinkler krydser den teksten.
-          crossings: { class: [1, 1], er: [0, 0] } as const,
+          // Retvinklede ER-linjer går ud fra FK-rækken (punkt 1 i testrunde 2); i eShop giver det
+          // én krydsning, som er den pris for at linjen går ud ved rækken og ikke øverst i tabellen.
+          crossings: { class: [1, 1], er: [0, 1] } as const,
           labels: [0, 1] as const,
         },
       ]

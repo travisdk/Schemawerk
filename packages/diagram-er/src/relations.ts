@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
   type DiagramEdge,
+  composite,
   setEdgeData,
   setEdgeType,
   setNodeData,
@@ -16,6 +17,7 @@ import {
   type Cardinality,
 } from './constants';
 import { attributeJson, attributesOf, emptyAttribute } from './entity';
+import { guessForeignKey } from './fk-guess';
 import { cardinalitiesOf } from './layout';
 import { t } from './messages';
 
@@ -39,7 +41,7 @@ export function connectEntities(
   if (!isRelationship(kind)) return null;
   const isEntity = (id: string) => doc.nodes.some((n) => n.id === id && n.type === ENTITY_NODE);
   if (!isEntity(sourceId) || !isEntity(targetId)) return null;
-  return connectNodes(
+  const made = connectNodes(
     doc,
     {
       ...(options.id ? { id: options.id } : {}),
@@ -53,6 +55,37 @@ export function connectEntities(
       },
     },
     { allowSelf: true, allowDuplicate: true },
+  );
+  if (!made) return null;
+  const link = linkForeignKey(made.command.apply(doc).doc, made.edgeId);
+  if (!link) return made;
+  return { edgeId: made.edgeId, command: composite(made.command.label, [made.command, link]) };
+}
+
+/**
+ * Kobler børnetabellens kolonne (fx `customer_id`) til relationen, hvis navnet svarer til forælderen.
+ * Gør intet, hvis der ingen passende kolonne er, eller den allerede er koblet.
+ */
+export function linkForeignKey(doc: DiagramDocument, edgeId: string): Command | null {
+  const edge = doc.edges.find((e) => e.id === edgeId);
+  if (!edge) return null;
+  const childEnd = fkChildEnd(edge);
+  const child = doc.nodes.find((n) => n.id === edge[childEnd]);
+  const parent = doc.nodes.find((n) => n.id === edge[childEnd === 'source' ? 'target' : 'source']);
+  if (!child || !parent) return null;
+  const guess = guessForeignKey(child, parent, edgeId);
+  if (!guess) return null;
+  const attributes = attributesOf(child).map((a) => {
+    const index = guess.columns.indexOf(a.name);
+    if (index < 0 || a.relation === edgeId) return a;
+    return { ...a, fk: true, relation: edgeId, references: guess.references[index] ?? null };
+  });
+  if (attributes.every((a, i) => a === attributesOf(child)[i])) return null;
+  return setNodeData(
+    child.id,
+    'attributes',
+    attributes.map(attributeJson),
+    t('command.linkForeignKey'),
   );
 }
 

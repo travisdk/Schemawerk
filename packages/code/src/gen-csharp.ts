@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { usingsFor } from './gen-usings';
 import { g } from './gen-messages';
 import type { CodeGenerated, GeneratedFile } from '@schemawerk/core';
-import { typeName } from './gen-names';
+import { propName, typeName } from './gen-names';
 import { canonicalView } from './gen-types';
 import { operationLines, propertyLines, type OverrideKind } from './gen-csharp-members';
 import type { ClassView, ViewClass, ViewMember } from './view';
@@ -9,6 +10,8 @@ import type { ClassView, ViewClass, ViewMember } from './view';
 /** Klassediagram → C#: én fil pr. type, med navnerum og `using` for typer i andre navnerum. */
 
 export interface CsharpOptions {
+  /** Egenskaber og metoder får PascalCase-navne (konstruktører og generiske metoder ændres ikke). */
+  readonly pascalMembers?: boolean;
   /** Navnerum for typer der ikke har et (fra kodeimport). Tom: ingen navnerum. */
   readonly namespace: string;
 }
@@ -113,7 +116,7 @@ function fileFor(
   valueTypes: ReadonlySet<string>,
 ): GeneratedFile {
   const ns = c.namespace || options.namespace;
-  const usings = new Set(['System', 'System.Collections.Generic']);
+  const usings = new Set<string>();
   if (c.members.some((m) => m.multiplicity === '1..*'))
     usings.add('System.ComponentModel.DataAnnotations');
   const refs = referencedNames(c);
@@ -121,15 +124,31 @@ function fileFor(
     const their = namespaceOf.get(other);
     if (their && their !== ns && their !== c.namespace) usings.add(their);
   }
-  const lines = [...[...usings].sort().map((u) => `using ${u};`), ''];
+  const members = [header(c, csName(c)), ...body(c, (m) => overrideFor(c, m, byName), valueTypes)];
+  const lines = [...usingsFor(members.join('\n'), [...usings]), ''];
   if (ns) lines.push(`namespace ${ns};`, '');
-  lines.push(header(c, csName(c)), ...body(c, (m) => overrideFor(c, m, byName), valueTypes));
+  lines.push(...members);
   return { path: `${csName(c)}.cs`, text: `${lines.join('\n')}\n` };
 }
 
 /** Genererer C#-filerne og advarsler for det der ikke kan udtrykkes. */
+/** Medlemmerne med PascalCase-navne; konstruktører (navnet som klassen) og generiske metoder står uændret. */
+function pascalMembers(view: ClassView): ClassView {
+  const classes = view.classes.map((c) => ({
+    ...c,
+    members: c.members.map((m) =>
+      (m.name === c.name && m.type === '') || m.name.includes('<')
+        ? m
+        : { ...m, name: propName(m.name) },
+    ),
+  }));
+  return { ...view, classes };
+}
+
 export function generateCsharpClasses(input: ClassView, options: CsharpOptions): CodeGenerated {
-  const { view, unknown } = canonicalView(input, 'csharp');
+  const canonical = canonicalView(input, 'csharp');
+  const unknown = canonical.unknown;
+  const view = options.pascalMembers === false ? canonical.view : pascalMembers(canonical.view);
   const warnings = [
     ...view.warnings,
     ...unknown.map((u) => g('types.unknown', { name: u.member, type: u.type })),

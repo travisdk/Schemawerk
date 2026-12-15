@@ -94,7 +94,7 @@ describe('ER-kommandoer', () => {
     expect(setCardinality(doc, 'r1', 'target', 'zero-or-one')).toBeNull();
   });
 
-  it('fremmednøgler tilføjes for en relation og kobles til den', () => {
+  it('en tegnet relation kobler den eksisterende FK-kolonne; addForeignKeys tilføjer ingen ny', () => {
     let doc = shopDoc();
     doc = apply(doc, deleteErElement(doc, 'r1'));
     doc = apply(
@@ -107,9 +107,8 @@ describe('ER-kommandoer', () => {
       )?.command ?? null,
     );
     const edge = doc.edges.find((e) => e.source === 'c') ?? never();
-    doc = apply(doc, addForeignKeys(doc, edge.id));
     const fk = attributesOf(entity(doc, 'orders') as never).find((a) => a.relation === edge.id);
-    expect(fk).toMatchObject({ name: 'customer_id_2', fk: true, references: 'id', type: 'INT' });
+    expect(fk).toMatchObject({ name: 'customer_id', fk: true, references: 'id', type: 'INT' });
     expect(addForeignKeys(doc, edge.id)).toBeNull();
   });
 

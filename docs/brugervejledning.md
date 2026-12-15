@@ -350,6 +350,9 @@ engelsk og vises i brugerens sprog.
 - **Kodeimport er parsing, ikke kompilering.** Typer, der ikke kendes, kopieres uændret med en advarsel.
 - **Mermaid kan ikke udtrykke sekvensdiagrammets roller** (database m.m.); de udelades ved eksport.
 - **Datatyper i ER kontrolleres ikke.** Listen giver eksempler og en advarsel; en ukendt type gemmes uændret.
+- **Fremmednøgler kobles ud fra navnet.** En kolonne som `customer_id` kobles til Customer, når relationen tegnes
+  eller en ældre fil eksporteres. Koblingen kan flyttes til en anden kolonne i menuen, men ikke fjernes: en kolonne med
+  det rigtige navn kobles igen ved eksport.
 - **Automatisk rette vinkler** gælder op til 150 elementer i et diagram; over det tegnes lige linjer, medmindre
   diagrammet selv har valgt rette vinkler i «Linjer».
 - **Direkte udskrift** er kun testet på Linux.
@@ -584,6 +587,10 @@ desktop gemmer i en mappe, og en eksisterende fil erstattes kun efter bekræftel
 
 Typer i klassediagrammet oversættes til C#- og TypeScript-typer, uanset hvordan de er skrevet (fx `Int`
 eller `string`). En type der ikke kendes, kopieres uændret, og eksporten skriver en advarsel om den.
+
+Medlemmer får PascalCase-navne som standard (valget «PascalCase for medlemmer» slås fra for at beholde navnene).
+Kun de `using`-linjer filen bruger, skrives med. Namespace-feltet foreslår et navn ud fra filnavnet (eller titlen, hvis
+filen ikke er gemt), og `DbContext` får navnet efter filen, fx `OrderSysDbContext`.
 
 Eksporten er en engangsgenerering: den skriver nye filer og følger ikke senere ændringer i diagrammet eller
 i koden. Vil du have koden opdateret, eksportér igen til en ny mappe og sammenlign selv. (Den modsatte vej

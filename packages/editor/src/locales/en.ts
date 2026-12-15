@@ -136,7 +136,7 @@ export const en = {
   'code.noGenerator': 'No code can be generated from this diagram type.',
   'code.language': 'Language',
   'code.files': 'Files',
-  'code.exportWarnings': '{count} thing(s) cannot be expressed in code and are not kept:',
+  'code.exportWarnings': 'Warnings from the export:',
   'code.downloadZip': 'Download as zip',
   'code.saveToFolder': 'Save to folder…',
   'code.exportFailed': 'The code could not be exported: {message}',
@@ -165,8 +165,7 @@ export const en = {
     'The files include a ModelSnapshot from the migrations. It holds the model EF Core has already computed and is the most precise source, so it is chosen by default. You can still read the DbContext instead.',
   'code.efContext': 'DbContext and entity classes',
   'code.efSnapshot': 'ModelSnapshot (migrations)',
-  'code.warningsIntro':
-    'The diagram was created. {count} thing(s) could not be read or were skipped:',
+  'code.warningsIntro': 'The diagram was created with warnings:',
   'code.updateMenu': 'Update from code…',
   'code.updateTitle': 'Update the diagram from code',
   'code.updateIntro':

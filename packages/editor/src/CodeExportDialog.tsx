@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { useId, useMemo, useState } from 'react';
+import { useId, useState } from 'react';
 import {
   createZip,
   type CodeExportService,
@@ -10,21 +10,17 @@ import type { PlatformServices } from './platform';
 import { errorText } from './errors';
 import { CodeExportPreview } from './CodeExportPreview';
 import { t } from './messages';
+import { useCodeGeneration, type Settings } from './useCodeGeneration';
 import { Dialog } from './Dialog';
 
 interface Props {
   readonly service: CodeExportService;
   readonly diagramType: string;
   readonly doc: DiagramDocument;
+  /** Filnavnet, hvis dokumentet er gemt. */
+  readonly fileName: string | null;
   readonly platform: PlatformServices;
   onClose(): void;
-}
-
-type Settings = Record<string, string | boolean>;
-
-/** Start-værdierne for generatorens indstillinger. */
-function defaultsOf(options: readonly CodeOption[]): Settings {
-  return Object.fromEntries(options.map((o) => [o.id, o.default]));
 }
 
 function OptionField({
@@ -81,7 +77,14 @@ function OptionField({
 // Over 60 linjer og kompleksitet bevidst: dialogen samler valg, generering og handlinger om samme
 // tilstand; en opdeling ville sende tilstanden rundt mellem flere filer.
 /** Eksport af kode fra et diagram: valg af sprog og indstillinger, forhåndsvisning, og zip eller mappe. */
-export function CodeExportDialog({ service, diagramType, doc, platform, onClose }: Props) {
+export function CodeExportDialog({
+  service,
+  diagramType,
+  doc,
+  fileName,
+  platform,
+  onClose,
+}: Props) {
   const titleId = useId();
   const generators = service.generatorsFor(diagramType);
   const [generatorId, setGeneratorId] = useState(generators[0]?.id ?? '');
@@ -90,18 +93,7 @@ export function CodeExportDialog({ service, diagramType, doc, platform, onClose 
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const settings = useMemo(
-    () => (generator ? { ...defaultsOf(generator.options), ...settingsById[generator.id] } : {}),
-    [generator, settingsById],
-  );
-  const result = useMemo(() => {
-    if (!generator) return null;
-    try {
-      return { ...generator.generate(doc, settings), error: null as string | null };
-    } catch (e) {
-      return { files: [], warnings: [], error: errorText(e) };
-    }
-  }, [generator, doc, settings]);
+  const { settings, result } = useCodeGeneration(generator, doc, settingsById, fileName);
   const file = result?.files.find((f) => f.path === selectedFile) ?? result?.files[0] ?? null;
   const base = doc.metadata.title.replace(/[^\p{L}\p{N}_-]+/gu, '-') || 'diagram';
 

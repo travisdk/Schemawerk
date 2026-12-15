@@ -3,6 +3,7 @@ import type { CodeGenerated, GeneratedFile } from '@schemawerk/core';
 import type { Attribute, EntityIndex, ErModel } from '@schemawerk/diagram-er';
 import type { RelPlan } from './gen-efcore-relations';
 import { propName } from './gen-names';
+import { usingsFor } from './gen-usings';
 
 /** DbContext-filen: DbSet pr. entitet og OnModelCreating med det der ikke kan stå som attributter. */
 
@@ -76,13 +77,7 @@ export function contextFile(
   contextName: string,
   namespace: string,
 ): GeneratedFile {
-  const lines = [
-    '#nullable enable',
-    'using System;',
-    'using System.Collections.Generic;',
-    'using Microsoft.EntityFrameworkCore;',
-    '',
-  ];
+  const lines = ['#nullable enable', ''];
   if (namespace) lines.push(`namespace ${namespace};`, '');
   lines.push(
     `public class ${contextName} : DbContext`,
@@ -103,7 +98,8 @@ export function contextFile(
     '}',
     '',
   );
-  return { path: `${contextName}.cs`, text: lines.join('\n') };
+  const usings = usingsFor(lines.join('\n'), ['Microsoft.EntityFrameworkCore']);
+  return { path: `${contextName}.cs`, text: [lines[0], ...usings, ...lines.slice(1)].join('\n') };
 }
 
 export type { CodeGenerated };

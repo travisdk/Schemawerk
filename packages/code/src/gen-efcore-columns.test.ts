@@ -21,6 +21,21 @@ describe('ER-datatyper → C#-typer (EF Core)', () => {
     expect(columnMapping('int').typeName).toBeNull();
   });
 
+  it('generelle typer får ingen TypeName; string får MaxLength(255) som SQL-eksporten', () => {
+    for (const type of ['int', 'boolean', 'date', 'uuid', 'decimal']) {
+      expect(columnMapping(type).typeName, type).toBeNull();
+    }
+    expect(columnMapping('string')).toEqual({ cs: 'string', maxLength: 255, typeName: null });
+  });
+
+  it('varchar(100) beholder TypeName sammen med MaxLength(100)', () => {
+    expect(columnMapping('varchar(100)')).toEqual({
+      cs: 'string',
+      maxLength: 100,
+      typeName: 'varchar(100)',
+    });
+  });
+
   it('kendte typer uden for listen bliver stadig til string', () => {
     expect(columnMapping('xml').cs).toBe('string');
     expect(columnMapping('ukendttype').cs).toBe('string');

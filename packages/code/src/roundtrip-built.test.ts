@@ -25,7 +25,7 @@ const gen = (type: string, id: string): CodeGenerator => {
 
 describe('round trip: bygget klassediagram', () => {
   for (const [language, id, options, ignoreNamespace, ts] of [
-    ['csharp', 'csharp-classes', { namespace: '' }, false, false],
+    ['csharp', 'csharp-classes', { namespace: '', pascalMembers: false }, false, false],
     [
       'typescript',
       'typescript-classes',

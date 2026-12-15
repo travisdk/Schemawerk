@@ -8,6 +8,7 @@ import { newEntityEffect, deleteEffect } from './keyboard';
 import { cardinalitiesOf } from './layout';
 import { t } from './messages';
 import { selectedEntity, selectedRelation } from './selection';
+import { foreignKeyActions } from './fk-actions';
 
 /** «Ved Customer» (den entitet kardinaliteten gælder for) eller gruppens generelle navn uden markering. */
 function entityGroupLabel(ctx: EditorContext, end: 'source' | 'target'): string {
@@ -71,6 +72,7 @@ export const erActions: readonly DiagramAction[] = [
   },
   ...cardinalityActions('source'),
   ...cardinalityActions('target'),
+  ...foreignKeyActions,
   {
     id: 'delete',
     label: t('action.delete'),
