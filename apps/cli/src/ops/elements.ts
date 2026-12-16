@@ -83,7 +83,9 @@ export function addElement(ws: Workspace, input: NewElement): { doc: DiagramDocu
     );
   // Typer med et træ (mindmap) bruger den valgte node som forælder; rod er standard.
   const selection = input.parent ?? (action.id === 'add-child' ? type.defaultSelection(doc) : null);
-  const ctx = contextOf(ws, selection, input.at);
+  // I diagrammer med niveauer er forælderen det underdiagram, elementet lægges i.
+  const scope = type.levels ? (input.parent ?? null) : null;
+  const ctx = contextOf(ws, selection, input.at, scope);
   if (!action.isEnabled(ctx))
     throw new UserError(
       `"${action.id}" is not possible here` +

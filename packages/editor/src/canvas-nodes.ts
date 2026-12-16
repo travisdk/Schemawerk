@@ -22,7 +22,7 @@ export function buildNodes(
   const nodesById = new Map(doc.nodes.map((n) => [n.id, n]));
   const result: FlowNode[] = [];
   for (const item of layout.nodes.values()) {
-    const node = nodesById.get(item.id);
+    const node = nodesById.get(item.id) ?? item.virtual;
     if (!node) continue;
     const isEditing = editing?.nodeId === item.id;
     const nodeConnectable = connectable && item.connectable !== false;

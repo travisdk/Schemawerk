@@ -46,7 +46,7 @@ export function useViewport(dragging: RefObject<string | null>) {
   const wrapper = useRef<HTMLDivElement>(null);
   const layout = useEditor((s) => s.layout);
   const selection = useEditor((s) => s.selection);
-  const loadCount = useEditor((s) => s.loadCount);
+  const view = useEditor((s) => `${s.loadCount}/${s.scope ?? ''}`);
 
   const updateViewport = useCallback(
     (viewport: Viewport) => {
@@ -114,11 +114,11 @@ export function useViewport(dragging: RefObject<string | null>) {
     [fit, flow, store],
   );
 
-  // Tilpas til skærm når et nyt dokument indlæses.
+  // Tilpas til skærm når et nyt dokument indlæses, og når et andet niveau åbnes.
   useEffect(() => {
     const id = requestAnimationFrame(() => fit(false));
     return () => cancelAnimationFrame(id);
-  }, [loadCount, fit]);
+  }, [view, fit]);
 
   // Hold den valgte node synlig, når der navigeres med tastaturet.
   useEffect(() => {

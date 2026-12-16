@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useReactFlow, type NodeChange, type OnNodeDrag } from '@xyflow/react';
 import { type Point } from '@schemawerk/core';
 import { independentIds, shifted } from './group';
 import { canvasDrop, useDragAssist } from './useDragAssist';
-import { previewLayout } from './drag-preview-layout';
+import { useShownLayout } from './useShownLayout';
 import { useEditor, useEditorStore } from './context';
 import type { FlowEdge, FlowNode } from './flow-elements';
 import { t } from './messages';
@@ -26,7 +26,6 @@ export function useDragPreview() {
   const layout = useEditor((s) => s.layout);
   const doc = useEditor((s) => s.doc);
   const type = useEditor((s) => s.type);
-  const measure = useEditor((s) => s.measure);
   const selection = useEditor((s) => s.selection);
   const multiEnabled = type.multiSelect ?? Boolean(type.moveNode);
   const dragging = useRef<string | null>(null);
@@ -39,10 +38,7 @@ export function useDragPreview() {
 
   const { assist, altKey } = useDragAssist(dragPosition, groupDrag, layout, doc, selection);
 
-  const shownLayout = useMemo(
-    () => previewLayout({ type, doc, layout, selection, measure }, dragPosition, groupDrag, assist),
-    [dragPosition, groupDrag, assist, type, doc, layout, selection, measure],
-  );
+  const shownLayout = useShownLayout(dragPosition, groupDrag, assist);
 
   const findDropTarget = useCallback(
     (event: { clientX: number; clientY: number }, draggedId: string): string | null => {

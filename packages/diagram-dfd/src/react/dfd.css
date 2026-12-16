@@ -1,0 +1,115 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+.dfd-element,
+.dfd-frame,
+.dfd-port {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  color: var(--dmx-ink);
+}
+
+.dfd-element svg {
+  display: block;
+  overflow: visible;
+}
+
+.dfd-fill {
+  fill: var(--uml-surface);
+}
+
+.dfd-stroke {
+  fill: none;
+  stroke: var(--uml-line);
+  stroke-width: 1.4px;
+}
+
+.dfd-name,
+.dfd-number {
+  fill: var(--dmx-ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.dfd-number {
+  fill: var(--dmx-muted);
+}
+
+.dfd-element.dfd-selected .dfd-stroke {
+  stroke: var(--dmx-focus);
+  stroke-width: 2.4px;
+}
+
+.dfd-warning {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--uml-note-fill, #fdf6dc);
+  border: 1px solid var(--uml-note-line, #d4b04f);
+  font: 700 11px/15px var(--dmx-font);
+  text-align: center;
+}
+
+.dfd-element .dfd-input {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.dfd-frame {
+  border: 1.4px dashed var(--uml-border);
+  border-radius: 8px;
+}
+
+.dfd-frame-title {
+  text-align: center;
+  padding-top: 6px;
+  font: 700 13px var(--dmx-font);
+  color: var(--dmx-muted);
+}
+
+.dfd-port {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.2px solid var(--uml-border);
+  border-radius: 8px;
+  background: var(--uml-tint);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dfd-port-name {
+  font: 600 12px var(--dmx-font);
+}
+
+.dfd-port-other {
+  font: 400 11px var(--dmx-font);
+  color: var(--dmx-muted);
+}
+
+.dfd-port-missing {
+  border-style: dashed;
+  border-color: var(--uml-note-line, #d4b04f);
+}
+
+.dfd-port.dfd-selected {
+  border-color: var(--dmx-focus);
+  border-width: 2px;
+}
+
+.dfd-flow-warning circle {
+  fill: var(--uml-note-fill, #fdf6dc);
+  stroke: var(--uml-note-line, #d4b04f);
+}
+
+.dfd-flow-warning text {
+  fill: var(--dmx-ink);
+  font: 700 11px var(--dmx-font);
+  text-anchor: middle;
+  dominant-baseline: central;
+}

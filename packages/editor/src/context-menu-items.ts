@@ -6,6 +6,7 @@ import {
   type EditorContext,
   type Point,
 } from '@schemawerk/core';
+import { allNodeIds } from './selection';
 import type { MenuItem } from './Menu';
 import { selectedIds, type EditorActions, type EditorState } from './store';
 import { t } from './messages';
@@ -196,7 +197,7 @@ export function canvasMenuItems(state: State, point: Point, ops: CanvasMenuOps):
       label: t('menu.selectAll'),
       icon: 'box-select',
       hint: `${MOD}A`,
-      onSelect: () => state.selectMany(state.doc.nodes.map((n) => n.id)),
+      onSelect: () => state.selectMany(allNodeIds(state)),
     });
   }
   extra.push({ id: 'fit', label: t('menu.fit'), icon: 'maximize', onSelect: () => ops.fit() });

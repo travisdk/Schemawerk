@@ -45,6 +45,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
     loadCount: 0,
     // UI
     selection: initialType.defaultSelection(initialDoc),
+    scope: null,
     multi: [],
     editing: null,
     notices: [],

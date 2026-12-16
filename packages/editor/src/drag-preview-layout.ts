@@ -18,15 +18,16 @@ export function previewLayout(
     layout: LayoutResult;
     selection: string | null;
     measure: TextMeasurer;
+    scope: string | null;
   },
   dragPosition: { id: string; x: number; y: number } | null,
   groupDrag: GroupDrag | null,
   assist: DragAssist | null,
 ): LayoutResult {
-  const { type, doc, layout, selection, measure } = state;
+  const { type, doc, layout, selection, measure, scope } = state;
   if (!dragPosition || !type.moveNode) return layout;
-  const relayout = (d: DiagramDocument) => type.layout(d, { measureText: measure });
-  const ctx = { doc, layout, selection };
+  const relayout = (d: DiagramDocument) => type.layout(d, { measureText: measure, scope });
+  const ctx = { doc, layout, selection, scope };
   try {
     if (groupDrag) {
       // Hele markeringen i én operation og ét layout (typens moveElements).

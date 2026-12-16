@@ -188,7 +188,8 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   flervalg) og ikke sekvensdiagrammet.
 - **Slip på tom plads:** trækkes en linje fra en node og slippes, hvor der intet er, vises en lille menu ved slippunktet:
   tilstand, valg og slut (tilstandsdiagram), entitet (ER), klasse, interface og enum (klassediagram), handling,
-  beslutning, fork/join og slut (aktivitet) samt use case og aktør (use case). Valget opretter noden dér og forbinder den
+  beslutning, fork/join og slut (aktivitet), use case og aktør (use case) samt proces, datalager og ekstern enhed
+  (dataflowdiagram, kun dem reglerne tillader). Valget opretter noden dér og forbinder den
   med den relationstype, der er valgt i værktøjslinjen; kun valg der må forbindes, vises. I ER får den nye entitet også
   fremmednøglekolonnen ud fra den anden ends primærnøgle. `Escape` eller klik udenfor ændrer intet, og hele handlingen
   fortrydes i ét trin. Sekvensdiagrammer og mind maps har ikke menuen.
@@ -327,6 +328,30 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   advarsel. Kardinaliteter udledes af fremmednøglens `NULL`/`UNIQUE`. SQL kan ikke udtrykke
   «én eller flere», relationstekster, kommentarer eller relationer uden fremmednøgle.
 
+## Funktioner i dataflowdiagram
+
+Dataflowdiagrammer (DFD) fra struktureret analyse viser, hvordan data løber gennem et system.
+
+- **Elementer:** processer, datalagre og eksterne enheder. Dobbeltklik på lærredet (eller `Insert`) giver en ny proces;
+  datalagre og eksterne enheder oprettes i værktøjslinjen eller med højreklik. Dobbeltklik på et element omdøber det.
+- **Datastrømme:** træk fra en prik til et andet element. Dobbeltklik på strømmen for at navngive dataene.
+- **Notation:** menuen «Notation» skifter hele diagrammet mellem Yourdon/DeMarco (processer som cirkler, datalagre som
+  to vandrette streger) og Gane & Sarson (afrundede rektangler med nummer øverst, datalagre som åben kasse med id til
+  venstre). Eksterne enheder er rektangler i begge. Valget gemmes i filen.
+- **Regler:** brud giver advarsler («!»), aldrig forbud. En datastrøm skal have en proces i mindst én ende, og en
+  proces bør have både indgående og udgående strømme. Hold musen over mærket for at læse advarslen.
+- **Niveauer:** markér en proces, og vælg «Åbn underdiagram» (`Ctrl+↓`). Stien øverst viser, hvor du er; klik på et
+  trin eller brug `Ctrl+↑` for at gå op. Alt ligger i samme fil.
+- **Numre:** står der kun én proces øverst, er det kontekstdiagrammets system med nummer 0, og delprocesserne hedder
+  1, 2 og så videre, derunder 1.1 og 1.2. Står der flere øverst, hedder de 1, 2. Datalagre hedder D1, D2.
+- **Strømme på kanten:** processens ind- og udgående strømme vises på rammen om underdiagrammet. Træk fra en af dem til
+  en delproces (eller omvendt) for at føre strømmen videre. Strømme, der ikke er ført videre, har stiplet kant.
+  Slettes forælderens strøm, forsvinder de videreførte med den, og slettes en proces, forsvinder dens underdiagrammer.
+- **Arrangér, minikort, hjælpelinjer og fortryd** virker som i de andre diagramtyper; Arrangér ordner det viste niveau.
+- **Eksport:** SVG, PNG og PDF viser det åbne niveau. Mermaid (flowchart) indeholder alle niveauer som indlejrede
+  grupper; placeringer, rammen og de præcise DFD-symboler går tabt, hvilket står øverst i filen. Der er ingen import.
+  Kommandolinjens billedeksport viser niveau 0.
+
 ## PDF og udskrift
 
 **Eksport → PDF…** og **Eksport → Udskriv…** (`Ctrl+P`, ⌘P på Mac) åbner den samme dialog med
@@ -376,7 +401,8 @@ engelsk og vises i brugerens sprog.
   eller Mermaid) pr. sprog og det genererede `.swerk`-indhold ved siden af, så de virker ens på
   web og desktop uden filadgang. Appen samler dem med `createExampleRegistry` (ikke et felt i
   `DiagramType`). Ændres en kilde, opdateres indholdet med
-  `pnpm vitest run packages/<pakke>/src/examples -u`.
+  `pnpm vitest run packages/<pakke>/src/examples -u`. Dataflowdiagrammets eksempler (et lønsystem og en webshop)
+  har ingen tekstkilde; de bygges med typens kommandoer i `packages/diagram-dfd/src/examples/`.
 
 ## Kendte begrænsninger
 

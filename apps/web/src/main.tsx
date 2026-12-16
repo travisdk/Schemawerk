@@ -2,6 +2,7 @@
 import { Fragment, StrictMode, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createExampleRegistry, createRegistry } from '@schemawerk/core';
+import { dfdExamples } from '@schemawerk/diagram-dfd';
 import { erExamples } from '@schemawerk/diagram-er';
 import { mindMapExamples } from '@schemawerk/diagram-mindmap';
 import { activityExamples } from '@schemawerk/diagram-uml-activity';
@@ -9,6 +10,7 @@ import { classExamples } from '@schemawerk/diagram-uml-class';
 import { sequenceExamples } from '@schemawerk/diagram-uml-sequence';
 import { stateExamples } from '@schemawerk/diagram-uml-state';
 import { useCaseExamples } from '@schemawerk/diagram-uml-usecase';
+import { dfdDiagramType } from '@schemawerk/diagram-dfd/react';
 import { erDiagramType } from '@schemawerk/diagram-er/react';
 import { mindMapDiagramType } from '@schemawerk/diagram-mindmap/react';
 import { umlActivityDiagramType } from '@schemawerk/diagram-uml-activity/react';
@@ -65,6 +67,7 @@ const registry = createRegistry([
   umlActivityDiagramType,
   umlSequenceDiagramType,
   erDiagramType,
+  dfdDiagramType,
 ]);
 /** De indbyggede eksempler; hver diagramtype leverer sine egne. */
 const examples = createExampleRegistry([
@@ -76,6 +79,7 @@ const examples = createExampleRegistry([
   ...sequenceExamples,
   ...codeExamples,
   ...erExamples,
+  ...dfdExamples,
 ]);
 
 const platform = { ...createWebPlatform(), ...createWebPrinting() };

@@ -2,6 +2,7 @@
 import type { RefObject } from 'react';
 import { Canvas, type CanvasHandle, type ContextTarget } from './Canvas';
 import { KeyHints } from './KeyHints';
+import { LevelPath } from './LevelPath';
 import { LineLimitNotice } from './LineLimitNotice';
 import { Notices } from './Notices';
 import { ViewControls } from './ViewControls';
@@ -19,6 +20,7 @@ export function EditorStage({
   return (
     <main className="dmx-stage">
       <Canvas ref={canvas} onContextMenu={onContextMenu} />
+      <LevelPath refocus={refocus} />
       <ViewControls canvas={canvas} refocus={refocus} />
       <KeyHints />
       <Notices />

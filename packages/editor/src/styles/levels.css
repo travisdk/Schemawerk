@@ -1,0 +1,37 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Stien gennem underdiagrammerne, øverst til venstre på lærredet. */
+.dmx-levels {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  max-width: calc(100% - 20px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border: 1px solid var(--dmx-line);
+  border-radius: 8px;
+  background: var(--dmx-surface);
+  color: var(--dmx-muted);
+  font-size: 12px;
+  z-index: 5;
+}
+
+.dmx-levels button {
+  border: 0;
+  border-radius: 5px;
+  padding: 3px 7px;
+  background: none;
+  color: var(--dmx-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dmx-levels button:hover {
+  background: var(--dmx-bg);
+}
+
+.dmx-levels button[aria-current='page'] {
+  font-weight: 700;
+}

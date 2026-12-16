@@ -62,6 +62,7 @@ export const en = {
   // Højreklikmenuen
   'menu.canvas': 'Canvas',
   'menu.drop': 'New and connect',
+  'levels.label': 'Levels',
   'menu.element': 'Element',
   'menu.edit': 'Edit',
   'menu.editText': 'Edit text',

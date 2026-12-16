@@ -633,13 +633,7 @@
     "key": "max-lines-per-function packages/editor/src/document-slice.ts documentActions #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/document-slice.ts",
-    "size": 207
-  },
-  {
-    "key": "max-lines packages/editor/src/document-slice.ts  #1",
-    "rule": "max-lines",
-    "path": "packages/editor/src/document-slice.ts",
-    "size": 254
+    "size": 175
   },
   {
     "key": "max-lines-per-function packages/editor/src/EditorShell.tsx EditorShell #1",
@@ -699,7 +693,7 @@
     "key": "max-lines-per-function packages/editor/src/useDragPreview.ts useDragPreview #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/useDragPreview.ts",
-    "size": 112
+    "size": 108
   },
   {
     "key": "complexity packages/editor/src/useKeyboardShortcuts.ts (anonym) #1",

@@ -19,7 +19,7 @@ export function connectedNew(
   const placed = placedEffect(state, action, ctx, point);
   if (!placed?.command || !placed.select) return null;
   const doc = placed.command.apply(ctx.doc).doc;
-  const layout = state.type.layout(doc, { measureText: state.measure });
+  const layout = state.type.layout(doc, { measureText: state.measure, scope: state.scope });
   const next = { ...ctx, doc, layout };
   const link = state.type.connectNew
     ? state.type.connectNew(next, sourceId, placed.select, kind)

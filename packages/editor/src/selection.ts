@@ -1,5 +1,10 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { existsIn, type DiagramDocument, type EditorEffect } from '@schemawerk/core';
+import {
+  existsIn,
+  type DiagramDocument,
+  type EditorEffect,
+  type LayoutResult,
+} from '@schemawerk/core';
 import type { EditorDiagramType } from './types';
 
 /** De markerede elementer (ét eller flere). */
@@ -16,11 +21,24 @@ export function validSelection(
   type: EditorDiagramType,
   doc: DiagramDocument,
   wanted: string | null | undefined,
+  scope: string | null = null,
 ): string | null {
-  return wanted &&
-    (doc.nodes.some((n) => n.id === wanted) || doc.edges.some((e) => e.id === wanted))
-    ? wanted
-    : type.defaultSelection(doc);
+  if (wanted && (doc.nodes.some((n) => n.id === wanted) || doc.edges.some((e) => e.id === wanted)))
+    return wanted;
+  const fallback = type.defaultSelection(doc);
+  // Et element på et andet niveau må ikke markeres usynligt.
+  const hidden = type.levels && fallback && type.levels.scopeOf(doc, fallback) !== scope;
+  return hidden ? null : fallback;
+}
+
+/** Alt der kan markeres med «markér alt»: i diagrammer med niveauer kun det viste. */
+export function allNodeIds(state: {
+  readonly type: EditorDiagramType;
+  readonly doc: DiagramDocument;
+  readonly layout: LayoutResult;
+}): string[] {
+  const ids = state.doc.nodes.map((n) => n.id);
+  return state.type.levels ? ids.filter((id) => state.layout.nodes.has(id)) : ids;
 }
 
 /**

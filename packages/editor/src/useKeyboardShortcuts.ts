@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useEffect, useRef } from 'react';
 import type { DiagramDocument } from '@schemawerk/core';
+import { allNodeIds } from './selection';
 import { independentIds, nudgeOffset, originsOf, shifted } from './group';
 import { t } from './messages';
 import { isMac } from './platform-keys';
@@ -48,7 +49,8 @@ function nudgeSelection(store: EditorStore, binding: EditorDiagramType['keyboard
     ids.filter((id) => state.doc.nodes.some((n) => n.id === id)),
   );
   const probe = nodeIds[0];
-  const relayout = (d: DiagramDocument) => state.type.layout(d, { measureText: state.measure });
+  const relayout = (d: DiagramDocument) =>
+    state.type.layout(d, { measureText: state.measure, scope: state.scope });
   const offset = probe ? nudgeOffset(binding, state.context(), probe, relayout) : null;
   if (offset) {
     const moves = shifted(originsOf(state.layout, nodeIds), offset.x, offset.y);
@@ -103,7 +105,7 @@ function executeSelection(
   const state = store.getState();
   switch (action.kind) {
     case 'selectAll':
-      state.selectMany(state.doc.nodes.map((n) => n.id));
+      state.selectMany(allNodeIds(state));
       return true;
     case 'copy':
       return copyElements(store, selectedIds(state), action.cut);

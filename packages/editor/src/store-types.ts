@@ -56,6 +56,8 @@ export interface EditorState {
   readonly notices: readonly Notice[];
   /** Den synlige del af lærredet i diagramkoordinater. */
   readonly viewport: Rect | null;
+  /** Det åbne underdiagram (diagrammer i flere niveauer); null er det øverste niveau. */
+  readonly scope: string | null;
   /** Den relationstype nye forbindelser får (frit placerede diagrammer). */
   readonly connectionKind: string | null;
   /** Markøren hvis emner fremhæves (de andre dæmpes); null når fremhævningen er slået fra. */

@@ -23,7 +23,7 @@ export function placedEffect(
   if (!effect?.command || !id || !state.type.moveNode) return effect;
   try {
     const doc = effect.command.apply(ctx.doc).doc;
-    const layout = state.type.layout(doc, { measureText: state.measure });
+    const layout = state.type.layout(doc, { measureText: state.measure, scope: state.scope });
     const box = layout.nodes.get(id);
     const move = box
       ? state.type.moveNode({ ...ctx, doc, layout, selection: id }, id, {

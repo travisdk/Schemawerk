@@ -2,9 +2,12 @@
 import type { Command } from './commands';
 import type { DiagramDocument, DiagramEdge, DiagramNode, ElementStyle } from './model';
 import type { TextMeasurer } from './text';
+import type { TextExport, TextImport } from './text-formats';
 import type { ValidationIssue } from './validation';
 import type { DiagramOverview } from './overview';
 import type { DragAssist, EdgeEnds } from './drag-types';
+
+export * from './text-formats';
 
 export interface Point {
   readonly x: number;
@@ -30,6 +33,8 @@ export interface NodeLayout extends Rect {
    * gør klikbare (fx en rammes titel). Bruges til rammer der omslutter andet.
    */
   readonly passThrough?: boolean;
+  /** Noden findes kun i layoutet (fx en ramme om et underdiagram), ikke i dokumentet. */
+  readonly virtual?: DiagramNode;
   /** Om der kan trækkes forbindelser til og fra noden (standard: ja, hvis typen kan forbinde). */
   readonly connectable?: boolean;
 }
@@ -54,6 +59,8 @@ export interface LayoutResult {
 
 export interface LayoutOptions {
   readonly measureText?: TextMeasurer;
+  /** Det åbne underdiagram (se `DiagramType.levels`); udeladt eller null: det øverste niveau. */
+  readonly scope?: string | null;
 }
 
 /** Den tilstand en diagramtype får at arbejde med, når brugeren gør noget. */
@@ -66,6 +73,8 @@ export interface EditorContext {
   readonly viewport?: Rect;
   /** Den relationstype brugeren har valgt til nye forbindelser. */
   readonly connectionKind?: string | null;
+  /** Det åbne underdiagram (se `DiagramType.levels`). */
+  readonly scope?: string | null;
 }
 
 /**
@@ -75,6 +84,8 @@ export interface EditorContext {
 export interface EditorEffect {
   readonly command?: Command;
   readonly select?: string | null;
+  /** Åbn et underdiagram (null: det øverste niveau). Ændrer ikke dokumentet. */
+  readonly scope?: string | null;
   /** Yderligere elementer der markeres sammen med `select` (fx alt der lige er indsat). */
   readonly selectAlso?: readonly string[];
   readonly edit?: {
@@ -113,67 +124,6 @@ export interface KeyBinding {
   readonly alt?: boolean;
   readonly description: string;
   run(ctx: EditorContext): EditorEffect | null;
-}
-
-export interface TextExport {
-  readonly id: string;
-  readonly label: string;
-  readonly extension: string;
-  readonly mimeType: string;
-  export(doc: DiagramDocument): string;
-  /** Formater med filer ved siden af teksten (fx billeder i en Images-mappe); skrives sammen med teksten. */
-  exportFiles?(doc: DiagramDocument): {
-    readonly text: string;
-    readonly files: readonly { readonly path: string; readonly bytes: Uint8Array }[];
-  };
-  /** Det formatet ikke kan vise af dokumentet (fx billeder i OPML); vises før eksporten. */
-  exportWarnings?(doc: DiagramDocument): readonly string[];
-}
-
-/** Et importeret dokument med advarsler om det, der ikke kunne læses (fx ignorerede sætninger). */
-export interface ImportResult {
-  readonly document: DiagramDocument;
-  readonly warnings: readonly string[];
-}
-
-export interface TextImport {
-  readonly id: string;
-  readonly label: string;
-  readonly extensions: readonly string[];
-  readonly placeholder?: string;
-  /**
-   * Binær fil (fx en zip): værten læser bytes og kalder `importBytes` i stedet for `import`.
-   * Så kan `import` (tekst) bare kaste en fejl.
-   */
-  readonly binary?: boolean;
-  /** Om teksten er i dette format; bruges til automatisk valg af format når der indsættes tekst. */
-  detect?(text: string): boolean;
-  /** Ark i en binær fil med flere ark; importdialogen lader brugeren vælge (indeks = `sheet`). */
-  sheets?(bytes: Uint8Array): readonly string[];
-  /** Relative filer teksten refererer til (fx billeder i en FreeMind-fil); værten henter dem før importen. */
-  references?(text: string): readonly string[];
-  /** Kaster ved tekst der slet ikke kan læses; kan returnere advarsler for det, der blev sprunget over. */
-  import(text: string, options?: TextImportOptions): DiagramDocument | ImportResult;
-  /** Binære formater: læser filens bytes (og det valgte ark, hvis der er flere). */
-  importBytes?(
-    bytes: Uint8Array,
-    options: { readonly sheet?: number },
-  ): DiagramDocument | ImportResult;
-}
-
-/** Filer der er hentet til en import, adresseret med den relative sti teksten bruger. */
-export interface ImportResources {
-  /** Indholdet af filen, eller null hvis den ikke er hentet. */
-  resolve(path: string): Uint8Array | null;
-}
-
-export interface TextImportOptions {
-  readonly resources?: ImportResources;
-}
-
-/** Ensretter en importørs svar til dokument + advarsler. */
-export function importResult(value: DiagramDocument | ImportResult): ImportResult {
-  return 'document' in value ? value : { document: value, warnings: [] };
 }
 
 export interface ColorChoice {
@@ -227,6 +177,20 @@ export interface DiagramAction {
   checked?(ctx: EditorContext): boolean;
   isEnabled(ctx: EditorContext): boolean;
   run(ctx: EditorContext): EditorEffect | null;
+}
+
+/** Et trin på stien ned gennem underdiagrammerne; `id` null er det øverste niveau. */
+export interface LevelStep {
+  readonly id: string | null;
+  readonly label: string;
+}
+
+/** Diagrammer i flere niveauer: ét dokument, hvor et element kan åbnes som underdiagram. */
+export interface DiagramLevels {
+  /** Niveauet et element står på; undefined når det ikke findes i dokumentet. */
+  scopeOf(doc: DiagramDocument, elementId: string): string | null | undefined;
+  /** Stien fra det øverste niveau til `scope`. */
+  path(doc: DiagramDocument, scope: string | null): readonly LevelStep[];
 }
 
 /**
@@ -309,6 +273,8 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
    * slettes/flyttes samlet. Standard: ja for typer med moveNode.
    */
   readonly multiSelect?: boolean;
+  /** Sat for diagrammer med underdiagrammer; editoren viser så stien øverst. */
+  readonly levels?: DiagramLevels;
   /**
    * Elementerne kan have ikoner og markører (prioritet, fremdrift, flag m.m.). Editoren viser
    * ikonvælgeren, menupunkter og Alt-genveje for dem.
