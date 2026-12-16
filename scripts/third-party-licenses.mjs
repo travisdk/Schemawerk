@@ -328,7 +328,7 @@ function render(items) {
   const header = [
     'Schemawerk – Third-party software notices and licenses',
     '',
-    'Schemawerk is proprietary software. Copyright (c) 2026 Henrik Juhl. All rights reserved.',
+    'Schemawerk is free to use, but not open source (see LICENSE). Copyright (c) 2026 Henrik Juhl. All rights reserved.',
     'It includes the third-party components listed below, each licensed under its own terms.',
     'Nothing in the Schemawerk license limits the rights granted by these licenses.',
     '',

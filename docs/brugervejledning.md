@@ -755,9 +755,15 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
 
 Copyright (c) 2026 Henrik Juhl. All rights reserved.
 
-Schemawerk er proprietær software med alle rettigheder forbeholdt. Ingen må bruge, kopiere,
-ændre, flette, publicere, distribuere, underlicensere eller sælge koden eller dele af den uden
-forudgående skriftlig tilladelse fra ophavsmanden. Se [LICENSE](../LICENSE).
+Schemawerk er gratis at bruge, men det er ikke open source.
+
+- Du må hente og bruge de officielle udgaver gratis til alle formål, også på arbejdet.
+- Du må læse kildekoden og selv bygge den uændret til eget brug.
+- Du må ikke ændre koden og dele den, udgive egne versioner eller videredistribuere kildekoden eller udgaver
+  af programmet.
+- Diagrammer, kode og andre filer, du laver med Schemawerk, er dine.
+
+De fulde vilkår står i [LICENSE](../LICENSE) (på engelsk).
 
 Linux-udgaven distribueres kun som deb og rpm og bruger systemets egne biblioteker (GTK,
 WebKitGTK m.fl.); de følger ikke med Schemawerk og er derfor ikke med i listen nedenfor. AppImage

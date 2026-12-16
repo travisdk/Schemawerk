@@ -37,7 +37,7 @@ Navnet skrives med fed «Schema» og almindelig «werk»: i appen med `BrandLogo
 
 ## Udgivelse
 
-Repoet er source-available («All rights reserved»); README er på engelsk og må kun påstå det, der er kontrolleret.
+Repoet er offentligt, men ikke open source (gratis at bruge, må ikke ændres og deles videre; se `LICENSE`); README er på engelsk og må kun påstå det, der er kontrolleret.
 Skriv aldrig private stier eller personlige oplysninger i kode, test eller dokumentation. `pnpm build:demo` bygger
 webdemoen til `/app/` i `dist/demo`, `pnpm release` bygger pakkerne i `dist/release`, og `scripts/readme-media.mjs`
 laver README's billeder. Ingen builds må indeholde source maps (`scripts/sourcemaps.mjs`). Versionen står i alle

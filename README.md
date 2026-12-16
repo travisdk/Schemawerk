@@ -14,15 +14,16 @@ and can turn C# and TypeScript code into diagrams and back again.
 
 ![C# code with an EF Core model imported as an ER diagram, a column added, and EF Core code exported again](docs/images/readme-efcore.gif)
 
-## Source-available, not open source
+## License
 
-**Copyright (c) 2026 Henrik Juhl. All rights reserved.** Schemawerk is proprietary software. The source is public so
-that it can be read. No license is granted to use, copy, modify or distribute it, in whole or in part; see [LICENSE](LICENSE).
+Schemawerk is free to use, but it is not open source.
 
-GitHub's Terms of Service let other GitHub users view a public repository and fork it on GitHub. Those rights apply to
-GitHub's own functions and grant nothing more.
+- You may download and use the official builds for free, for any purpose, including at work.
+- You may read the source code and build it yourself for your own use.
+- You may not modify the code and share it, publish your own versions, or redistribute the source code or builds.
+- Diagrams and other files you make with Schemawerk are yours.
 
-To ask for permission, contact me through my [GitHub profile](https://github.com/travisdk).
+The full terms are in [LICENSE](LICENSE). Third-party components keep their own licenses, listed in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
 
 ## Diagrams
 
@@ -176,7 +177,7 @@ steered: the conventions, the test strategy and the places where new functionali
 
 ## Run it locally
 
-This repository is published for reading; running it is subject to the license above.
+You may build Schemawerk from the unmodified source for your own use; see [License](#license).
 
 The project is developed with Node.js 24 and pnpm 10 (`corepack enable pnpm`). The desktop app also needs Rust and
 [Tauri's system packages](https://tauri.app/start/prerequisites/).

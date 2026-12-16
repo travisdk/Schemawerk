@@ -15,5 +15,5 @@ The same command works on Windows. On Linux, to have a `schemawerk` command, lin
 ln -s "$PWD/schemawerk.mjs" ~/.local/bin/schemawerk
 ```
 
-Copyright (c) 2026 Henrik Juhl. All rights reserved. See `LICENSE`; third-party components are listed in
-`THIRD_PARTY_LICENSES.txt`.
+Copyright (c) 2026 Henrik Juhl. All rights reserved. Schemawerk is free to use, but it is not open source; see
+`LICENSE`. Third-party components are listed in `THIRD_PARTY_LICENSES.txt`.
