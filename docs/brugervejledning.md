@@ -455,6 +455,7 @@ packages/
   diagram-uml-sequence/ Sekvensdiagrammet: deltagere, automatisk layout med livslinjer,
                     beskeder i tidsorden, aktiveringsbjælker, rammer (fragmenter),
                     PlantUML, Mermaid og SVG.
+  diagram-dfd/      dataflowdiagrammet: processer, datalagre, eksterne enheder og datastrømme i niveauer
   diagram-er/       ER-diagrammet: entiteter med attributter, crow's foot-relationer og
                     fremmednøgler; Mermaid, PlantUML og SQL (egen lexer/parser, tre dialekter).
                     Følger fase 4-skabelonen: selection, actions, keyboard, type, arrange.
