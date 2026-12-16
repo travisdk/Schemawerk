@@ -4,6 +4,8 @@ import type { en } from './en';
 
 /** Danske tekster for uml-common. */
 export const da: Translation<typeof en> = {
+  'action.autoPlacement': 'Automatisk placering',
+  'command.edgeSide': 'Flyt linjeende',
   'command.move': 'Flyt',
   'command.arrange': 'Arrangér',
   'command.newElement': 'Nyt element',

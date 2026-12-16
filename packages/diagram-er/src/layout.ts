@@ -12,6 +12,7 @@ import {
   type TextMeasurer,
 } from '@schemawerk/core';
 import {
+  forcedSide,
   nodePosition,
   layoutWithLabels,
   routeEdges,
@@ -23,7 +24,8 @@ import {
 import { ENTITY_NODE, IDENTIFYING, isRelationship } from './constants';
 import { cardinalitiesOf } from './cardinality';
 import { attributesOf, type Attribute } from './entity';
-import { resolveForeignKey } from './fk-resolve';
+import { rowIndexFor } from './fk-resolve';
+import { erSides } from './sides';
 import { formatIndex, indexesOf } from './indexes';
 
 export const ENTITY_STYLE = {
@@ -170,16 +172,11 @@ function endId(
 ): string {
   const id = edge[end];
   const node = nodes.get(id);
-  const entity = doc.nodes.find((n) => n.id === id);
-  if (!node || !entity) return id;
-  const [from, to] = [edge.source, edge.target].map((n) => doc.nodes.find((x) => x.id === n));
-  const fk = from && to ? resolveForeignKey(edge, from, to) : null;
-  const column = fk ? (fk.side === end ? fk.columns[0] : fk.references[0]) : undefined;
-  const index = attributesOf(entity).findIndex((a) => a.name === column);
-  if (index < 0) return id;
+  const index = rowIndexFor(doc, edge, end);
+  if (!node || index === null) return id;
   // Linjen går ud af den side af tabellen, der vender mod den anden ende, ud for rækken.
   const other = nodes.get(edge[end === 'source' ? 'target' : 'source']);
-  const toLeft = other ? other.x + other.width / 2 < node.x + node.width / 2 : true;
+  const toLeft = other ? sidesOf(edge, nodes)[end === 'source' ? 0 : 1] === 'left' : true;
   const rowId = `${id}#row:${index}:${toLeft ? 'left' : 'right'}`;
   // Et lille kvadrat centreret på kanten ud for rækkens midte: linjen forlader det ved siden af tabellen.
   const mid = rowCenter(node.y, index);
@@ -191,6 +188,12 @@ function endId(
   });
   return rowId;
 }
+
+const sidesOf = (edge: DiagramEdge, nodes: ReadonlyMap<string, NodeLayout>) =>
+  erSides(nodes.get(edge.source) as NodeLayout, nodes.get(edge.target) as NodeLayout, [
+    forcedSide(edge, 'source'),
+    forcedSide(edge, 'target'),
+  ]);
 
 /** Rækkens lodrette midte for en entitet, der står på `top`: kant, overskrift og polstring, så rækker over. */
 export const rowCenter = (top: number, index: number) =>

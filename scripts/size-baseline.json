@@ -204,22 +204,10 @@
     "size": 17
   },
   {
-    "key": "max-lines-per-function packages/diagram-mindmap/src/layout.ts layoutMindMap #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/diagram-mindmap/src/layout.ts",
-    "size": 103
-  },
-  {
     "key": "complexity packages/diagram-mindmap/src/layout.ts layoutMindMap #1",
     "rule": "complexity",
     "path": "packages/diagram-mindmap/src/layout.ts",
-    "size": 23
-  },
-  {
-    "key": "max-lines packages/diagram-mindmap/src/layout.ts  #1",
-    "rule": "max-lines",
-    "path": "packages/diagram-mindmap/src/layout.ts",
-    "size": 293
+    "size": 19
   },
   {
     "key": "complexity packages/diagram-mindmap/src/markdown.ts parseOutline #1",
@@ -243,7 +231,7 @@
     "key": "max-lines-per-function packages/diagram-mindmap/src/validate.ts validateMindMap #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-mindmap/src/validate.ts",
-    "size": 73
+    "size": 63
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-activity/src/arrange.ts arrangeActivity #1",
@@ -711,7 +699,7 @@
     "key": "max-lines-per-function packages/editor/src/useDragPreview.ts useDragPreview #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/useDragPreview.ts",
-    "size": 128
+    "size": 112
   },
   {
     "key": "complexity packages/editor/src/useKeyboardShortcuts.ts (anonym) #1",

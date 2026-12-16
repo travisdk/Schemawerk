@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
+  AlignLeft,
   ArrowDown,
   ArrowRightLeft,
   ArrowUp,
@@ -10,6 +11,8 @@ import {
   KeyRound,
   ChevronsDownUp,
   ChevronsLeftRight,
+  GitFork,
+  Unlink,
   ChevronsRightLeft,
   Code,
   Circle,
@@ -96,6 +99,9 @@ const ICONS: Readonly<Record<string, LucideIcon>> = {
   map: MapIcon,
   maximize: Maximize,
   network: Network,
+  'align-left': AlignLeft,
+  'git-fork': GitFork,
+  unlink: Unlink,
   palette: Palette,
   pencil: Pencil,
   plus: Plus,
@@ -111,6 +117,7 @@ const ICONS: Readonly<Record<string, LucideIcon>> = {
   spline: Spline,
   'square-plus': SquarePlus,
   note: StickyNote,
+  'sticky-note': StickyNote,
   trash: Trash2,
   undo: Undo2,
   upload: Upload,

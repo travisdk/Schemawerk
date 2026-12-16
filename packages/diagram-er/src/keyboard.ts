@@ -3,6 +3,7 @@ import type { EditorContext, EditorEffect, KeyBinding } from '@schemawerk/core';
 import { freeformKeyboard, placementPoint } from '@schemawerk/uml-common';
 import { addEntity, deleteErElement } from './commands';
 import { t } from './messages';
+import { erNudge } from './row-snap';
 
 /** Hvor en ny entitet lægges: til højre for den markerede, ellers midt i visningen. */
 function newEntityPoint(ctx: EditorContext): { x: number; y: number } {
@@ -23,6 +24,6 @@ export function deleteEffect(ctx: EditorContext): EditorEffect | null {
 
 /** De fælles taster for frit placerede diagrammer, plus Insert for en ny entitet. */
 export const erKeyboard: readonly KeyBinding[] = [
-  ...freeformKeyboard({ remove: deleteEffect }),
+  ...freeformKeyboard({ remove: deleteEffect, move: erNudge }),
   { key: 'Insert', description: t('key.newEntity'), run: newEntityEffect },
 ];

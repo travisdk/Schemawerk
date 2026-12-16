@@ -1,20 +1,26 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-// Over 250 linjer bevidst: layoutet af mind map'et (træ, sider, folding og billedernes størrelse) bruger én
-// beregning af nodernes mål; billedmålene hører med og splittes ikke ud.
-import { hierarchy, tree as d3Tree, type HierarchyPointNode } from 'd3-hierarchy';
 import {
   estimateTextWidth,
   type DiagramDocument,
   type DiagramNode,
-  type EdgeLayout,
   type FontSpec,
   type LayoutOptions,
   type LayoutResult,
   type NodeLayout,
-  type Point,
 } from '@schemawerk/core';
-import { BRANCH_PALETTE, paletteColor, type Side } from './constants';
+import type { Side } from './constants';
+import { freePosition, freeTopicIds } from './free';
 import { IMAGE_GAP, nodeImage } from './image';
+import {
+  LAYOUT_GAPS,
+  placeFree,
+  placeOrg,
+  placeRoot,
+  placeSides,
+  type Sized,
+} from './layout-place';
+import { boundsOf, buildEdges, resolveColors } from './layout-support';
+import { layoutOf } from './map-layout';
 import { textBlockOf } from './text-block';
 import {
   assignSides,
@@ -25,8 +31,12 @@ import {
   type MindMapTree,
 } from './tree';
 
+export { LAYOUT_GAPS } from './layout-place';
+export { branchPath } from './layout-support';
+export { mindMapEdgeData, mindMapNodeData } from './layout-types';
+
 export type { MindMapEdgeData, MindMapNodeData, NodeVariant } from './layout-types';
-import type { MindMapEdgeData, MindMapNodeData, NodeVariant } from './layout-types';
+import type { NodeVariant } from './layout-types';
 
 interface VariantStyle {
   readonly font: FontSpec;
@@ -60,18 +70,6 @@ export const VARIANT_STYLES: Readonly<Record<NodeVariant, VariantStyle>> = {
   },
 };
 
-export const LAYOUT_GAPS = {
-  /** Vandret afstand fra roden til første kolonne. */
-  rootColumn: 64,
-  /** Vandret afstand mellem kolonner. */
-  column: 44,
-  /** Lodret afstand mellem søskende. */
-  sibling: 10,
-  /** Lodret afstand mellem hovedgrene og mellem noder med forskellige forældre. */
-  group: 22,
-  badge: 28,
-} as const;
-
 export function lineHeightFor(font: FontSpec): number {
   return Math.round(font.size * 1.4);
 }
@@ -80,57 +78,15 @@ export function variantForDepth(depth: number): NodeVariant {
   return depth === 0 ? 'root' : depth === 1 ? 'branch' : 'leaf';
 }
 
-export function mindMapNodeData(layout: NodeLayout): MindMapNodeData {
-  return layout.data as unknown as MindMapNodeData;
-}
-
-export function mindMapEdgeData(layout: EdgeLayout): MindMapEdgeData {
-  return layout.data as unknown as MindMapEdgeData;
-}
-
-/** Blød kubisk kurve mellem to punkter med vandrette tangenter. */
-export function branchPath(s: Point, t: Point): string {
-  const mx = (s.x + t.x) / 2;
-  const f = (n: number) => Math.round(n * 100) / 100;
-  return `M ${f(s.x)} ${f(s.y)} C ${f(mx)} ${f(s.y)} ${f(mx)} ${f(t.y)} ${f(t.x)} ${f(t.y)}`;
-}
-
-interface Sized {
-  readonly id: string;
-  readonly width: number;
-  readonly height: number;
-  readonly data: MindMapNodeData;
-}
-
-interface HNode {
-  readonly id: string;
-  readonly children: HNode[];
-}
-
-function visibleIds(tree: MindMapTree): string[] {
+function visibleIds(tree: MindMapTree, start: string): string[] {
   const result: string[] = [];
   const visit = (id: string) => {
     result.push(id);
     if (isCollapsed(tree.nodes.get(id))) return;
     for (const child of childrenOf(tree, id)) visit(child);
   };
-  visit(tree.rootId);
+  visit(start);
   return result;
-}
-
-/** Effektiv farve pr. node: grenens palette-farve, overstyret af nærmeste stil. */
-function resolveColors(doc: DiagramDocument, tree: MindMapTree): Map<string, string | null> {
-  const colors = new Map<string, string | null>([[tree.rootId, null]]);
-  const visit = (id: string, inherited: string | null) => {
-    const override = doc.styles[id]?.color;
-    const color = paletteColor(override) ? (override as string) : inherited;
-    colors.set(id, color);
-    for (const child of childrenOf(tree, id)) visit(child, color);
-  };
-  childrenOf(tree, tree.rootId).forEach((id, index) => {
-    visit(id, BRANCH_PALETTE[index % BRANCH_PALETTE.length]?.id ?? null);
-  });
-  return colors;
 }
 
 /**
@@ -206,21 +162,27 @@ function sizeNode(id: string, node: DiagramNode, ctx: SizeContext): Sized {
 
 export function layoutMindMap(doc: DiagramDocument, options: LayoutOptions = {}): LayoutResult {
   const measure = options.measureText ?? estimateTextWidth;
+  const mode = layoutOf(doc);
   const tree = buildTree(doc);
-  const sides = assignSides(tree);
+  const sides = assignSides(tree, mode);
   const colors = resolveColors(doc, tree);
-  const visible = visibleIds(tree);
-  const depths = new Map<string, number>([[tree.rootId, 0]]);
+  const free = freeTopicIds(doc);
+  const visible = [tree.rootId, ...free].flatMap((start) => visibleIds(tree, start));
+  const depths = new Map<string, number>([[tree.rootId, 0], ...free.map((id) => [id, 1] as const)]);
   for (const id of visible) {
     for (const child of childrenOf(tree, id)) depths.set(child, (depths.get(id) ?? 0) + 1);
   }
   const sideOfNode = new Map<string, Side | null>([[tree.rootId, null]]);
   for (const id of visible) {
     if (id === tree.rootId) continue;
-    const parent = tree.parent.get(id) as string;
+    const parent = tree.parent.get(id);
     sideOfNode.set(
       id,
-      parent === tree.rootId ? (sides.get(id) ?? 'right') : (sideOfNode.get(parent) ?? 'right'),
+      parent === undefined
+        ? 'right'
+        : parent === tree.rootId
+          ? (sides.get(id) ?? 'right')
+          : (sideOfNode.get(parent) ?? 'right'),
     );
   }
 
@@ -231,107 +193,19 @@ export function layoutMindMap(doc: DiagramDocument, options: LayoutOptions = {})
     if (node) sized.set(id, sizeNode(id, node, ctx));
   }
 
-  const root = sized.get(tree.rootId) as Sized;
   const nodes = new Map<string, NodeLayout>();
-  nodes.set(root.id, {
-    id: root.id,
-    x: -root.width / 2,
-    y: -root.height / 2,
-    width: root.width,
-    height: root.height,
-    data: root.data as unknown as Record<string, unknown>,
-  });
-
-  const build = (id: string): HNode => ({
-    id,
-    children: isCollapsed(tree.nodes.get(id)) ? [] : childrenOf(tree, id).map(build),
-  });
-  const heightOf = (n: HierarchyPointNode<HNode>) => sized.get(n.data.id)?.height ?? 0;
-
-  for (const side of ['right', 'left'] as const) {
-    const branches = childrenOf(tree, tree.rootId).filter((id) => sides.get(id) === side);
-    if (branches.length === 0) continue;
-    const h = hierarchy<HNode>({ id: '', children: branches.map(build) });
-    const laidOut = d3Tree<HNode>()
-      .nodeSize([1, 1])
-      .separation((a, b) => {
-        const gap = a.parent === b.parent && a.depth > 1 ? LAYOUT_GAPS.sibling : LAYOUT_GAPS.group;
-        return heightOf(a) / 2 + heightOf(b) / 2 + gap;
-      })(h);
-
-    const columnWidth: number[] = [];
-    laidOut.each((n) => {
-      if (n.depth === 0) return;
-      columnWidth[n.depth] = Math.max(columnWidth[n.depth] ?? 0, sized.get(n.data.id)?.width ?? 0);
-    });
-    const columnStart: number[] = [0, root.width / 2 + LAYOUT_GAPS.rootColumn];
-    for (let d = 2; d < columnWidth.length; d++) {
-      columnStart[d] = (columnStart[d - 1] ?? 0) + (columnWidth[d - 1] ?? 0) + LAYOUT_GAPS.column;
-    }
-    laidOut.each((n) => {
-      if (n.depth === 0) return;
-      const s = sized.get(n.data.id);
-      if (!s) return;
-      const start = columnStart[n.depth] ?? 0;
-      const x = side === 'right' ? start : -start - s.width;
-      nodes.set(s.id, {
-        id: s.id,
-        x,
-        y: n.x - s.height / 2,
-        width: s.width,
-        height: s.height,
-        data: s.data as unknown as Record<string, unknown>,
-      });
-    });
+  const place = { tree, sized, nodes };
+  placeRoot(place);
+  if (mode === 'org') placeOrg(place);
+  else placeSides(place, sides);
+  const loose = new Set<string>();
+  for (const id of free) {
+    const node = tree.nodes.get(id);
+    if (!node) continue;
+    placeFree(place, id, freePosition(node));
+    loose.add(id);
+    for (const below of descendants(tree, id)) loose.add(below);
   }
-
-  const edges = new Map<string, EdgeLayout>();
-  for (const edge of doc.edges) {
-    const source = nodes.get(edge.source);
-    const target = nodes.get(edge.target);
-    if (!source || !target) continue;
-    const td = mindMapNodeData(target);
-    const side: Side = td.side ?? 'right';
-    edges.set(edge.id, {
-      id: edge.id,
-      source: edge.source,
-      target: edge.target,
-      sourcePoint: anchorOut(source, side),
-      targetPoint: anchorIn(target, side),
-      data: { color: td.color, depth: td.depth, side } satisfies MindMapEdgeData,
-    });
-  }
-
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const n of nodes.values()) {
-    minX = Math.min(minX, n.x);
-    minY = Math.min(minY, n.y);
-    maxX = Math.max(maxX, n.x + n.width);
-    maxY = Math.max(maxY, n.y + n.height);
-  }
-  return { nodes, edges, bounds: { x: minX, y: minY, width: maxX - minX, height: maxY - minY } };
-}
-
-/** Hvor en kant forlader en forælder mod en given side. */
-function anchorOut(node: NodeLayout, side: Side): Point {
-  const data = mindMapNodeData(node);
-  const right = side === 'right';
-  if (data.variant === 'root')
-    return { x: node.x + (right ? node.width : 0), y: node.y + node.height / 2 };
-  if (data.variant === 'branch')
-    return { x: right ? node.x + node.width : node.x, y: node.y + node.height / 2 };
-  return { x: right ? node.x + node.width : node.x, y: node.y + node.height };
-}
-
-/** Hvor en kant rammer et barn. Blade forbindes til deres understregning. */
-function anchorIn(node: NodeLayout, side: Side): Point {
-  const data = mindMapNodeData(node);
-  const right = side === 'right';
-  const x = right ? node.x : node.x + node.width;
-  return data.variant === 'leaf'
-    ? { x, y: node.y + node.height }
-    : { x, y: node.y + node.height / 2 };
+  const vertical = new Set(mode === 'org' ? visible.filter((id) => !loose.has(id)) : []);
+  return { nodes, edges: buildEdges(doc, nodes, vertical), bounds: boundsOf(nodes) };
 }

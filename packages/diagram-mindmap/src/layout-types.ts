@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { FontSpec } from '@schemawerk/core';
+import type { EdgeLayout, FontSpec, NodeLayout } from '@schemawerk/core';
 import type { Side } from './constants';
 import type { NodeImage } from './image';
 import type { DecorItem } from './decor';
@@ -40,4 +40,14 @@ export interface MindMapEdgeData {
   readonly color: string | null;
   readonly depth: number;
   readonly side: Side;
+  /** Organisationsdiagram: linjen går lodret fra forælderens underkant til barnets overkant. */
+  readonly vertical?: boolean;
+}
+
+export function mindMapNodeData(layout: NodeLayout): MindMapNodeData {
+  return layout.data as unknown as MindMapNodeData;
+}
+
+export function mindMapEdgeData(layout: EdgeLayout): MindMapEdgeData {
+  return layout.data as unknown as MindMapEdgeData;
 }

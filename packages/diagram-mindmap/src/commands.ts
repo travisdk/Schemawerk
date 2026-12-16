@@ -24,6 +24,7 @@ import {
   lighterSide,
   type MindMapTree,
 } from './tree';
+import { isFree } from './free';
 import { t } from './messages';
 
 export interface NewNodeOptions {
@@ -142,15 +143,20 @@ export function moveSubtree(
   if (!canMoveSubtree(doc, nodeId, newParentId)) return null;
   const tree = buildTree(doc);
   const edgeId = tree.incomingEdge.get(nodeId);
-  if (!edgeId) return null;
   const edge = doc.edges.find((e) => e.id === edgeId);
-  if (!edge) return null;
-  const detach = removeEdge(edgeId, t('command.moveTopic'));
-  const detached = detach.apply(doc).doc;
-  const commands: Command[] = [detach, ...expandIfCollapsed(tree, newParentId)];
+  if (edgeId && !edge) return null;
+  const wasFree = isFree(tree.nodes.get(nodeId));
+  if (!edge && !wasFree) return null;
+  const detach = edgeId ? [removeEdge(edgeId, t('command.moveTopic'))] : [];
+  const detached = detach.reduce((d, c) => c.apply(d).doc, doc);
+  const commands: Command[] = [...detach, ...expandIfCollapsed(tree, newParentId)];
+  if (wasFree) {
+    for (const key of ['free', 'x', 'y'])
+      commands.push(setNodeData(nodeId, key, undefined, t('command.moveTopic')));
+  }
   commands.push(
     insertEdge(
-      { ...edge, source: newParentId },
+      edge ? { ...edge, source: newParentId } : newEdge(createId('e'), newParentId, nodeId),
       endOfChildrenIndex(detached, newParentId),
       t('command.moveTopic'),
     ),

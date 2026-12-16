@@ -9,22 +9,23 @@ tilføjes uden at ændre kernen eller editoren.
 
 ## Funktioner i mind map
 
-| Handling                        | Tast / greb                                         |
-| ------------------------------- | --------------------------------------------------- |
-| Nyt underemne                   | `Tab` (også under redigering: gemmer og går videre) |
-| Nyt emne på samme niveau        | `Enter` (på roden: nyt underemne)                   |
-| Navigér                         | Piletaster – ud fra layoutet, på begge sider        |
-| Redigér tekst                   | `F2`, dobbeltklik eller bare begynd at skrive       |
-| Bekræft / afbryd redigering     | `Enter` / `Escape`                                  |
-| Slet emne med undertræ          | `Delete` eller `Backspace` (roden kan ikke slettes) |
-| Fold gren ind/ud                | `Mellemrum` – foldede grene viser antal skjulte     |
-| Gå til centrum                  | `Home`                                              |
-| Flyt gren                       | Træk emnet hen på et andet emne                     |
-| Fortryd / gentag                | `Ctrl+Z` / `Ctrl+Y` eller `Ctrl+Shift+Z` (⌘ på Mac) |
-| Ny / Åbn / Gem / Gem som        | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` / `Ctrl+Shift+S`     |
-| Indsæt indrykket liste          | `Ctrl+V` indsætter listen under det valgte emne     |
-| Zoom, panorér, tilpas til skærm | Musehjul, træk i baggrunden, knapperne nederst      |
-| Minikort til/fra                | `Alt+M` eller knappen med kortet nederst til højre  |
+| Handling                        | Tast / greb                                                        |
+| ------------------------------- | ------------------------------------------------------------------ |
+| Nyt underemne                   | `Tab` (også under redigering: gemmer og går videre)                |
+| Nyt emne på samme niveau        | `Enter` (på roden: nyt underemne)                                  |
+| Navigér                         | Piletaster – ud fra layoutet, på begge sider                       |
+| Redigér tekst                   | `F2`, dobbeltklik eller bare begynd at skrive                      |
+| Bekræft / afbryd redigering     | `Enter` / `Escape`                                                 |
+| Slet emne med undertræ          | `Delete` eller `Backspace` (roden kan ikke slettes)                |
+| Fold gren ind/ud                | `Mellemrum` – foldede grene viser antal skjulte                    |
+| Gå til centrum                  | `Home`                                                             |
+| Flyt gren                       | Træk emnet hen på et andet emne                                    |
+| Frit emne                       | «Free topic» (eller højreklik på lærredet) – lægges hvor som helst |
+| Fortryd / gentag                | `Ctrl+Z` / `Ctrl+Y` eller `Ctrl+Shift+Z` (⌘ på Mac)                |
+| Ny / Åbn / Gem / Gem som        | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` / `Ctrl+Shift+S`                    |
+| Indsæt indrykket liste          | `Ctrl+V` indsætter listen under det valgte emne                    |
+| Zoom, panorér, tilpas til skærm | Musehjul, træk i baggrunden, knapperne nederst                     |
+| Minikort til/fra                | `Alt+M` eller knappen med kortet nederst til højre                 |
 
 «Tilpas til skærm» og visningen efter import og åbning holder diagrammet fri af tastaturtippet og knapperne nederst.
 
@@ -138,6 +139,21 @@ Oversættelse til og fra andre formater:
 Navnene for XMind og for de fleste FreeMind-ansigter, -statusser og -flag er ikke verificeret mod formatets
 officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet udelades med besked.
 
+### Frie emner og layout i mind map
+
+- **Frie emner** hænger ikke i træet. «Free topic» i værktøjslinjen (eller højreklik på det tomme lærred) laver et nyt
+  emne ved siden af mind map'et, og det trækkes derefter hen, hvor det skal ligge. Et frit emne kan have egne
+  underemner, som ligger til højre for det. Træk det hen på et emne for at hænge det i træet. Omvendt trækkes et emne ud
+  til et tomt sted for at gøre det frit (et dybere emne skal trækkes mindst 60 px; «Make free» i højreklikmenuen gør
+  det uden at flytte det). Frie emner gemmes i `.swerk`-filen (`data.free`, `data.x`, `data.y`) og er med i SVG, PNG og
+  PDF. Markdown, OPML, Mermaid, PlantUML og FreeMind har kun et træ, så de frie emner udelades med en advarsel.
+- **Hovedgrene skifter side:** træk en hovedgren over på den anden side af roden (tæt på roden); siden gemmes i filen.
+  Trækkes den langt væk, bliver den et frit emne. Den automatiske placering bruges stadig for resten.
+- **Layout for hele mind map'et** vælges i «Layout» i værktøjslinjen (og i højreklikmenuen på lærredet): _Balanceret_
+  (som hidtil), _Kun til højre_ eller _Organisationsdiagram_ (roden øverst, grenene nedad). Valget gemmes i filen
+  (`layout` på roden) og bruges af SVG, PNG og PDF. Piletasterne følger retningen: i organisationsdiagrammet går
+  ned til barnet, op til forælderen og til siderne til naboen på samme niveau.
+
 ## Funktioner i UML-klassediagram
 
 | Handling                       | Tast / greb                                                      |
@@ -166,6 +182,14 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   associationer i samme lag ved siden af hinanden, få krydsninger og ingen linjer gennem
   elementer; lige linjer føres uden om elementer, og flere forbindelser til samme side får hver sit
   tilslutningspunkt. Resultatet er det samme hver gang. Målingen bag står i [layout-2026-12.md](layout-2026-12.md).
+- **Hjælpelinjer ved træk** (alle frit placerede typer): et element der trækkes snapper (inden for 6 px) til andre
+  elementers kanter og midter, vandret og lodret, og en tynd linje viser hvortil. Gitteret på 8 px gælder, hvor der intet er
+  at snappe til. Hold `Alt` nede for at slå hjælpen fra under trækket. Hjælpelinjerne gælder ét element ad gangen (ikke et
+  flervalg) og ikke sekvensdiagrammet.
+- **Linjernes ender:** en relation vælger selv den side af kassen, der giver den korteste linje. Den valgte relations ender
+  har et håndtag; træk det til en anden side af kassen, så gemmes valget i filen og følges, også når elementer flyttes.
+  «Automatic placement» i relationens højreklikmenu nulstiller valget. I ER kan en ende kun skifte mellem venstre og højre
+  og sidder altid ved den koblede række. Ellipserne i use case-diagrammet bruger ikke et gemt valg.
 - **Linjeføring** (alle UML-diagrammer og ER): et diagram uden eget valg får rette vinkler op til 150
   elementer og lige linjer i større diagrammer; så siger en lille besked til og tilbyder rette vinkler
   (én gang pr. diagram). Grænsen rører kun standarden: «Lines» i værktøjslinjen gemmer et fast valg for
@@ -273,6 +297,9 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   én ved start og nul eller flere ved slut. Kardinalitet, type og linjeføring (lige eller rette
   vinkler) vælges i værktøjslinjen eller relationens højreklikmenu; kardinalitetsmenuerne hedder
   efter den entitet, kardinaliteten gælder for («Ved Customer»).
+- **Række-snap:** når en entitet trækkes (eller flyttes med piletaster), og en række, der er koblet til en relation, kommer
+  inden for få pixel af rækken i den anden ende, låses den, så linjen bliver vandret, og en tynd linje viser det. `Alt`
+  slår det fra; med piletasterne standser et tryk, der passerer den lige position, dér.
 - **Datatyper:** feltet til typen har eksempler i den grå hjælpetekst (fx `int`, `varchar(100)`).
   Typer som ikke findes i listen (fx en tastefejl som `strng`) får en besked under formularen,
   men de bliver ikke afvist: typen gemmes uændret.
@@ -365,6 +392,10 @@ engelsk og vises i brugerens sprog.
   kobler igen. Kun én kolonne kan vælges ad gangen; en sammensat nøgle følger navnene, men kan ikke vælges i menuen.
 - **Automatisk rette vinkler** gælder op til 150 elementer i et diagram; over det tegnes lige linjer, medmindre
   diagrammet selv har valgt rette vinkler i «Linjer».
+- **Frie emner i mind map** er kun med i `.swerk`, SVG, PNG og PDF; formater med et ren træ (Markdown, OPML, Mermaid,
+  PlantUML, FreeMind) udelader dem med en advarsel. Et frit emnes undertræ ligger altid til højre for det, også i
+  organisationsdiagrammet.
+- **Hjælpelinjer ved træk** gælder ét element ad gangen; et flervalg følger kun gitteret.
 - **Direkte udskrift** er kun testet på Linux.
 
 ## Struktur

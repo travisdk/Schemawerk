@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useReactFlow, type NodeChange, type OnNodeDrag } from '@xyflow/react';
-import { moveElements, type DiagramDocument, type Point } from '@schemawerk/core';
+import { type Point } from '@schemawerk/core';
 import { independentIds, shifted } from './group';
+import { canvasDrop, useDragAssist } from './useDragAssist';
+import { previewLayout } from './drag-preview-layout';
 import { useEditor, useEditorStore } from './context';
 import type { FlowEdge, FlowNode } from './flow-elements';
 import { t } from './messages';
@@ -35,30 +37,12 @@ export function useDragPreview() {
     null,
   );
 
-  const shownLayout = useMemo(() => {
-    if (!dragPosition || !type.moveNode) return layout;
-    const relayout = (d: DiagramDocument) => type.layout(d, { measureText: measure });
-    if (groupDrag) {
-      // Hele markeringen i én operation og ét layout (typens moveElements).
-      const start = groupDrag.origin.get(dragPosition.id);
-      if (!start) return layout;
-      const moves = shifted(groupDrag.origin, dragPosition.x - start.x, dragPosition.y - start.y);
-      try {
-        const effect = moveElements(type, { doc, layout, selection }, moves, relayout, '');
-        return effect?.command ? relayout(effect.command.apply(doc).doc) : layout;
-      } catch {
-        return layout;
-      }
-    }
-    const ctx = { doc, layout, selection };
-    const effect = type.moveNode(ctx, dragPosition.id, { x: dragPosition.x, y: dragPosition.y });
-    if (!effect?.command) return layout;
-    try {
-      return relayout(effect.command.apply(doc).doc);
-    } catch {
-      return layout;
-    }
-  }, [dragPosition, groupDrag, type, doc, layout, selection, measure]);
+  const { assist, altKey } = useDragAssist(dragPosition, groupDrag, layout, doc, selection);
+
+  const shownLayout = useMemo(
+    () => previewLayout({ type, doc, layout, selection, measure }, dragPosition, groupDrag, assist),
+    [dragPosition, groupDrag, assist, type, doc, layout, selection, measure],
+  );
 
   const findDropTarget = useCallback(
     (event: { clientX: number; clientY: number }, draggedId: string): string | null => {
@@ -97,6 +81,7 @@ export function useDragPreview() {
 
   const onNodeDrag = useCallback<OnNodeDrag<FlowNode>>(
     (event, node) => {
+      altKey.current = event.altKey;
       if (groupDrag) return;
       const state = store.getState();
       const target = state.type.dropContainer
@@ -104,7 +89,7 @@ export function useDragPreview() {
         : findDropTarget(clientPoint(event), node.id);
       setDropTarget((current) => (current === target ? current : target));
     },
-    [findDropTarget, groupDrag, store],
+    [altKey, findDropTarget, groupDrag, store],
   );
 
   const onNodeDragStop = useCallback<OnNodeDrag<FlowNode>>(
@@ -129,8 +114,8 @@ export function useDragPreview() {
       const target = findDropTarget(clientPoint(event), node.id);
       if (target && state.type.dropNode) {
         state.dispatch(state.type.dropNode(state.context(), node.id, target));
-      } else if (state.type.moveNode) {
-        state.dispatch(state.type.moveNode(state.context(), node.id, node.position));
+      } else {
+        state.dispatch(canvasDrop(state, node.id, node.position, event.altKey));
       }
       // Uden moveNode kan noder ikke placeres frit: de falder tilbage til layoutet.
       setDragPosition(null);
@@ -151,6 +136,7 @@ export function useDragPreview() {
     dragging,
     dropTarget,
     dragPosition,
+    guides: assist?.guides ?? [],
     shownLayout,
     onNodeDragStart,
     onNodeDrag,

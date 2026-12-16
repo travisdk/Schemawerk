@@ -10,7 +10,7 @@ export function MindMapEdge({ edge }: DiagramEdgeProps) {
   return (
     <path
       className="mm-edge"
-      d={branchPath(edge.sourcePoint, edge.targetPoint)}
+      d={branchPath(edge.sourcePoint, edge.targetPoint, data.vertical)}
       style={{ stroke: branchColorValue(data.color), strokeWidth: edgeStrokeWidth(data.depth) }}
     />
   );

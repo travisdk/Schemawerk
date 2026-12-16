@@ -8,68 +8,30 @@ import {
   type DiagramAction,
   type DiagramType,
   type EditorContext,
-  type EditorEffect,
   type KeyBinding,
 } from '@schemawerk/core';
-import {
-  addChild,
-  addSibling,
-  deleteSubtree,
-  insertOutline,
-  moveSubtree,
-  setBranchColor,
-  setTopicText,
-  toggleCollapse,
-} from './commands';
+import { insertOutline, moveSubtree, setBranchColor, setTopicText } from './commands';
 import { BRANCH_PALETTE, MINDMAP_TYPE_ID, ROOT_NODE, TOPIC_NODE } from './constants';
 import { clampImageWidth, nodeImage } from './image';
 import { layoutMindMap, mindMapNodeData } from './layout';
 import { parseOutline } from './markdown';
-import { navigate, selectionAfterDelete, type Direction } from './navigation';
 import { mindMapDrawings } from './overview';
 import { findRootId } from './tree';
+import {
+  createChildEffect,
+  createSiblingEffect,
+  deleteEffect,
+  move,
+  target,
+  toggleFoldEffect,
+} from './effects';
+import { freeActions, layoutActions } from './actions-free';
+import { freeDrop } from './drop';
+
+export { createChildEffect, createSiblingEffect, deleteEffect, toggleFoldEffect } from './effects';
 import { validateMindMap } from './validate';
 import { t } from './messages';
-import { textExportsOf, textImportsOf } from './formats/text-formats';
-
-function target(ctx: EditorContext): string | null {
-  if (ctx.selection && ctx.doc.nodes.some((n) => n.id === ctx.selection)) return ctx.selection;
-  return findRootId(ctx.doc);
-}
-
-export function createChildEffect(ctx: EditorContext): EditorEffect | null {
-  const parent = target(ctx);
-  if (!parent) return null;
-  const { command, nodeId } = addChild(ctx.doc, parent);
-  return { command, select: nodeId, edit: { nodeId, fresh: true } };
-}
-
-export function createSiblingEffect(ctx: EditorContext): EditorEffect | null {
-  const node = target(ctx);
-  if (!node) return null;
-  const { command, nodeId } = addSibling(ctx.doc, node);
-  return { command, select: nodeId, edit: { nodeId, fresh: true } };
-}
-
-export function deleteEffect(ctx: EditorContext): EditorEffect | null {
-  if (!ctx.selection) return null;
-  const command = deleteSubtree(ctx.doc, ctx.selection);
-  if (!command) return null;
-  return { command, select: selectionAfterDelete(ctx, ctx.selection) };
-}
-
-export function toggleFoldEffect(ctx: EditorContext): EditorEffect | null {
-  const node = target(ctx);
-  const command = node ? toggleCollapse(ctx.doc, node) : null;
-  return command ? { command } : null;
-}
-
-const move =
-  (direction: Direction) =>
-  (ctx: EditorContext): EditorEffect | null => {
-    const next = navigate(ctx, direction);
-    return next ? { select: next } : null;
-  };
+import { textFormatsOf } from './formats/text-formats';
 
 const keyboard: readonly KeyBinding[] = [
   { key: 'Tab', description: t('key.newChild'), run: createChildEffect },
@@ -142,6 +104,8 @@ const actions: readonly DiagramAction[] = [
     isEnabled: isTopicSelected,
     run: deleteEffect,
   },
+  ...freeActions,
+  ...layoutActions,
 ];
 
 /**
@@ -185,6 +149,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
       const command = moveSubtree(ctx.doc, draggedId, targetId);
       return command ? { command, select: draggedId } : null;
     },
+    ...freeDrop,
     pasteText(ctx, text) {
       const parent = target(ctx);
       if (!parent) return null;
@@ -215,8 +180,7 @@ export function createMindMapType<TNodeComponent, TEdgeComponent = unknown>(
       const command = setBranchColor(ctx.doc, ctx.selection, colorId);
       return command ? { command } : null;
     },
-    textExports: textExportsOf(),
-    textImports: textImportsOf(),
+    ...textFormatsOf(),
     ...mindMapDrawings,
   };
 }
