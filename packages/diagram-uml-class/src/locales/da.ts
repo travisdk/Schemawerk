@@ -11,6 +11,8 @@ export const da: Translation<typeof en> = {
   'default.className': 'Klasse',
   'default.noteText': 'Note',
   'action.newClass': 'Ny klasse',
+  'action.newInterface': 'Nyt interface',
+  'action.newEnum': 'Ny enum',
   'action.newNote': 'Ny note',
   'action.delete': 'Slet',
   'action.arrange': 'Arrangér',

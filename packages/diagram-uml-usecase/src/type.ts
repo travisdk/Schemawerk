@@ -13,7 +13,7 @@ import {
   bulkMove,
   freeformClipboard,
   freeformKeyboard,
-  freeformLineStyles,
+  freeformLineStylesWith,
   moveNodes,
   placementPoint,
 } from '@schemawerk/uml-common';
@@ -233,7 +233,7 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
     defaultSelection: (doc) => doc.nodes.find((n) => n.type !== SYSTEM_NODE)?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     ...freeformClipboard,
-    ...freeformLineStyles,
+    ...freeformLineStylesWith(actions, 'add-usecase', 'add-actor'),
     moveNode: moveEffect,
     ...bulkEdits,
     connectionKinds: USECASE_CONNECTION_KINDS,

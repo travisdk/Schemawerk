@@ -9,6 +9,8 @@ export const en = {
   'default.className': 'Class',
   'default.noteText': 'Note',
   'action.newClass': 'New class',
+  'action.newInterface': 'New interface',
+  'action.newEnum': 'New enum',
   'action.newNote': 'New note',
   'action.delete': 'Delete',
   'action.arrange': 'Arrange',

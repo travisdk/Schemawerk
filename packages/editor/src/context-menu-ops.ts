@@ -6,6 +6,7 @@ import { clipboardEntry } from './clipboard';
 import { copyElements, duplicateElements, pasteFromClipboard } from './clipboard-actions';
 import { removeImage } from './image-insert';
 import { runDecor } from './decor-actions';
+import { dropMenuItems } from './drop-new';
 import type { MenuItem } from './Menu';
 import { t } from './messages';
 import type { ContextMenuOptions } from './useContextMenu';
@@ -20,6 +21,7 @@ export function menuItemsFor(
   const state = store.getState();
   const clipboard = clipboardEntry();
   const canPaste = Boolean(clipboard && state.type.paste);
+  if (target.kind === 'drop') return dropMenuItems(state, target.id ?? '', target.point);
   if (target.kind === 'pane')
     return canvasMenuItems(state, target.point, {
       paste: (at) => pasteFromClipboard(store, at),

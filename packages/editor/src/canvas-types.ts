@@ -3,7 +3,7 @@ import type { Point } from '@schemawerk/core';
 
 /** Hvad der blev højreklikket på, og hvor. */
 export interface ContextTarget {
-  readonly kind: 'node' | 'edge' | 'pane';
+  readonly kind: 'node' | 'edge' | 'pane' | 'drop';
   readonly id: string | null;
   readonly clientX: number;
   readonly clientY: number;

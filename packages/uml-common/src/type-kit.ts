@@ -259,3 +259,16 @@ export const freeformLineStyles = {
     return { command: setStyle(key, next, t('command.lineStyle')) };
   },
 } as const;
+
+/**
+ * `freeformLineStyles` plus de nodetyper (typens egne oprettelseshandlinger), der tilbydes, når en linje
+ * slippes på tom plads.
+ */
+export const freeformLineStylesWith = (
+  actions: readonly DiagramAction[],
+  ...ids: readonly string[]
+) => ({
+  ...freeformLineStyles,
+  dropChoices: (): readonly DiagramAction[] =>
+    ids.flatMap((id) => actions.filter((a) => a.id === id)),
+});

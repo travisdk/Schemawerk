@@ -374,6 +374,18 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
     targetId: string,
     kindId: string,
   ): EditorEffect | null;
+  /**
+   * Nodetyper der kan oprettes, når en ny forbindelse fra `sourceId` slippes på tom plads. Editoren
+   * opretter den valgte ved slippunktet og kalder `connect`; valg der ikke kan forbindes vises ikke.
+   */
+  dropChoices?(ctx: EditorContext, sourceId: string): readonly DiagramAction[];
+  /** Forbindelsen til en node der netop er oprettet fra et `dropChoices`-valg; udeladt bruges `connect`. */
+  connectNew?(
+    ctx: EditorContext,
+    sourceId: string,
+    targetId: string,
+    kindId: string,
+  ): EditorEffect | null;
   /** Den valgte kants relationstype, hvis en kant er valgt. */
   selectedConnectionKind?(ctx: EditorContext): string | null;
   /** Skift relationstype for den valgte kant. */

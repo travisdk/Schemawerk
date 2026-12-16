@@ -22,6 +22,7 @@ export const SPEC_AREAS = {
   'er-row-snap.spec.ts': ['er', 'mindmap'],
   'drag-guides.spec.ts': ['class', 'mindmap'],
   'mindmap-free.spec.ts': ['mindmap'],
+  'drop-new.spec.ts': ['state', 'er', 'class', 'activity', 'usecase', 'mindmap'],
   'edge-sides.spec.ts': ['class', 'er', 'mindmap'],
   'fit-visible-area.spec.ts': ['state', 'mindmap'],
   'examples.spec.ts': ['*'],

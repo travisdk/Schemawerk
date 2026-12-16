@@ -18,7 +18,6 @@ import {
   selectedNode,
   freeformBulk,
   freeformClipboard,
-  freeformLineStyles,
 } from '@schemawerk/uml-common';
 import {
   addClass,
@@ -45,6 +44,7 @@ import { fromPlantUml, toPlantUml } from './plantuml';
 import { classDrawings } from './overview';
 import { classTypeNames } from './class-types';
 import { validateClassDiagram } from './validate';
+import { classDropChoices } from './drop-choices';
 import { t } from './messages';
 
 /** Hvor et nyt element skal lægges: til højre for det valgte, ellers midt i visningen. */
@@ -193,7 +193,7 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
     defaultSelection: (doc) => doc.nodes[0]?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     ...freeformClipboard,
-    ...freeformLineStyles,
+    ...classDropChoices(actions),
     moveNode(ctx, id, position) {
       const command = moveNodeTo(ctx.doc, id, position);
       return command ? { command, select: id } : { select: id };

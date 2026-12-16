@@ -57,6 +57,7 @@ export const da: Translation<typeof en> = {
   'export.codeSection': 'Kode',
   'export.textSection': 'Tekst',
   'menu.canvas': 'Lærred',
+  'menu.drop': 'Ny og forbind',
   'menu.element': 'Element',
   'menu.edit': 'Redigér',
   'menu.editText': 'Redigér tekst',

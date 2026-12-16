@@ -186,6 +186,12 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   elementers kanter og midter, vandret og lodret, og en tynd linje viser hvortil. Gitteret på 8 px gælder, hvor der intet er
   at snappe til. Hold `Alt` nede for at slå hjælpen fra under trækket. Hjælpelinjerne gælder ét element ad gangen (ikke et
   flervalg) og ikke sekvensdiagrammet.
+- **Slip på tom plads:** trækkes en linje fra en node og slippes, hvor der intet er, vises en lille menu ved slippunktet:
+  tilstand, valg og slut (tilstandsdiagram), entitet (ER), klasse, interface og enum (klassediagram), handling,
+  beslutning, fork/join og slut (aktivitet) samt use case og aktør (use case). Valget opretter noden dér og forbinder den
+  med den relationstype, der er valgt i værktøjslinjen; kun valg der må forbindes, vises. I ER får den nye entitet også
+  fremmednøglekolonnen ud fra den anden ends primærnøgle. `Escape` eller klik udenfor ændrer intet, og hele handlingen
+  fortrydes i ét trin. Sekvensdiagrammer og mind maps har ikke menuen.
 - **Linjernes ender:** en relation vælger selv den side af kassen, der giver den korteste linje. Den valgte relations ender
   har et håndtag; træk det til en anden side af kassen, så gemmes valget i filen og følges, også når elementer flyttes.
   «Automatic placement» i relationens højreklikmenu nulstiller valget. I ER kan en ende kun skifte mellem venstre og højre

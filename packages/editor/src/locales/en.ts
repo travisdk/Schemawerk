@@ -61,6 +61,7 @@ export const en = {
   'export.textSection': 'Text',
   // Højreklikmenuen
   'menu.canvas': 'Canvas',
+  'menu.drop': 'New and connect',
   'menu.element': 'Element',
   'menu.edit': 'Edit',
   'menu.editText': 'Edit text',

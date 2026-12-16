@@ -36,7 +36,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
   const type = useEditor((s) => s.type);
   const editing = useEditor((s) => s.editing);
   const drag = useDragPreview();
-  const connect = useConnectDrag();
+  const connect = useConnectDrag(onContextMenu);
   const viewport = useViewport(drag.dragging);
   const freeform = Boolean(type.moveNode);
   const multiEnabled = type.multiSelect ?? freeform;

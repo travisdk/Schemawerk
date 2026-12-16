@@ -27,6 +27,13 @@ export interface ContextMenuOptions {
   readonly openIconPicker: () => void;
 }
 
+const MENU_LABEL = {
+  pane: 'menu.canvas',
+  node: 'menu.element',
+  edge: 'menu.element',
+  drop: 'menu.drop',
+} as const;
+
 /** Højreklikmenuen (lærred og elementer) og menutasten; menuens punkter bygges af context-menu-items. */
 export function useContextMenu(opts: ContextMenuOptions) {
   const { store, canvas } = opts;
@@ -58,7 +65,7 @@ export function useContextMenu(opts: ContextMenuOptions) {
       setContextMenu({
         x: target.clientX,
         y: target.clientY,
-        label: target.kind === 'pane' ? t('menu.canvas') : t('menu.element'),
+        label: t(MENU_LABEL[target.kind]),
         items,
       });
     },
