@@ -64,7 +64,12 @@ export function PrintDialog({ store, platform, service, intent, onClose }: Print
       <div className="dmx-print-body">
         <div className="dmx-print-settings">
           <PrintPaperForm setup={setup} onChange={change} />
-          <PrintContentForm setup={setup} onChange={change} hasSelection={hasSelection} />
+          <PrintContentForm
+            setup={setup}
+            onChange={change}
+            hasSelection={hasSelection}
+            levelled={store.getState().type.levels !== undefined}
+          />
         </div>
         <PrintPreview state={state} />
       </div>

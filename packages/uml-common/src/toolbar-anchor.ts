@@ -53,25 +53,32 @@ export interface Box {
   readonly height: number;
 }
 
-/** Afstande langs linjen (px) hvor værktøjslinjen prøves, når begge sider er optaget. */
-const ALONG = [70, -70, 120, -120, 170, -170];
+/** Afstande langs linjen og ud fra den (px), i den rækkefølge pladserne prøves. */
+const ALONG = [0, 40, -40, 80, -80, 120, -120, 170, -170, 230, -230, 300, -300];
+const OUT = [GAP, 36, 56, 80, 110, 150, 200, 260, 340];
 
 /**
- * Pladserne værktøjslinjen prøves på, i rækkefølge: den foretrukne side, modsat side, og midt på linjen et stykke
- * til hver side (så den ikke dækker navnet eller en nabolinjes tekst).
+ * Pladserne værktøjslinjen prøves på, nærmest først: ved linjens midte på den foretrukne side og derefter den
+ * modsatte, så længere ud og til siderne. Der er altid en fri plads et stykke ude.
  */
 export function toolbarCandidates(linePath: string, mid: Point, label: Point): ToolbarAnchor[] {
-  const first = toolbarAnchor(linePath, mid, label);
-  const opposite = {
-    point: { x: mid.x - first.away.x * GAP, y: mid.y - first.away.y * GAP },
-    away: { x: -first.away.x, y: -first.away.y },
-  };
+  const { away } = toolbarAnchor(linePath, mid, label);
   const direction = segmentDirection(linePath, mid) ?? { x: 1, y: 0 };
-  const along = ALONG.map((d) => ({
-    point: { x: mid.x + direction.x * d, y: mid.y + direction.y * d },
-    away: { x: 0, y: 0 },
-  }));
-  return [first, opposite, ...along];
+  const spots = OUT.flatMap((out) =>
+    ALONG.flatMap((along) =>
+      [1, -1].map((side) => ({
+        cost: out + Math.abs(along),
+        anchor: {
+          point: {
+            x: mid.x + direction.x * along + away.x * out * side,
+            y: mid.y + direction.y * along + away.y * out * side,
+          },
+          away: { x: away.x * side, y: away.y * side },
+        },
+      })),
+    ),
+  );
+  return spots.sort((a, b) => a.cost - b.cost).map((spot) => spot.anchor);
 }
 
 /** Rammen værktøjslinjen får på en plads: kanten sidder i punktet og strækker sig i `away`s retning. */

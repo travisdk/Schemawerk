@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { examplePreview } from './example-preview';
 import type {
   ColorChoice,
   DiagramAction,
@@ -70,6 +71,7 @@ export function exampleMenuItems(
       id: example.id,
       label: example.title(),
       description: example.description(),
+      image: () => examplePreview(type, example),
       ...(i === 0 ? { section: type.displayName } : {}),
       onSelect: () => onSelect(example.id),
     })),

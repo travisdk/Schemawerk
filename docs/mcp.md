@@ -27,20 +27,20 @@ Filen `dist/schemawerk.mjs` indeholder al kode (også MCP-SDK'et). Kodeimport og
 
 ## Kommandoer
 
-| Kommando                                           | Gør                                                                    |
-| -------------------------------------------------- | ---------------------------------------------------------------------- |
-| `schemawerk new <type> <fil.swerk>`                | Nyt dokument (`--title`, `--force`). `schemawerk types` viser typerne. |
-| `schemawerk info <fil.swerk>`                      | Resumé; `--json` giver elementer og relationer med stabile id'er.      |
-| `schemawerk validate <fil.swerk>`                  | Kontrol; exitkode 1 ved fejl (`--strict`: også ved advarsler).         |
-| `schemawerk arrange <fil.swerk>`                   | Arrangér automatisk (`--out` for en kopi).                             |
-| `schemawerk import <format> <input\|-> --out f`    | Fra Mermaid, PlantUML, SQL eller Markdown-outline (`-` = stdin).       |
-| `schemawerk export <fil.swerk> --format <id>`      | Til Mermaid, PlantUML, SQL, Markdown eller `svg` (`--out`, `--theme`). |
-| `schemawerk set-image <fil> <node> <billede>`      | Billede på et mind map-emne (`--remove` fjerner det).                  |
-| `schemawerk set-marker <fil> <markør> <node>…`     | Markør som `priority:3`, `flag:red`, `status:yes` og lign.             |
-| `schemawerk clear-marker <fil> <kategori> <node>…` | Fjerner markørerne i én kategori.                                      |
-| `schemawerk set-icon <fil> <ikon> <node>…`         | Føjer et Lucide-ikon (`rocket`) eller en emoji til sidst.              |
-| `schemawerk clear-icons <fil> <node>…`             | Fjerner alle ikoner (markører bliver stående).                         |
-| `schemawerk mcp`                                   | MCP-server på stdio.                                                   |
+| Kommando                                           | Gør                                                                                               |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `schemawerk new <type> <fil.swerk>`                | Nyt dokument (`--title`, `--force`). `schemawerk types` viser typerne.                            |
+| `schemawerk info <fil.swerk>`                      | Resumé; `--json` giver elementer og relationer med stabile id'er.                                 |
+| `schemawerk validate <fil.swerk>`                  | Kontrol; exitkode 1 ved fejl (`--strict`: også ved advarsler).                                    |
+| `schemawerk arrange <fil.swerk>`                   | Arrangér automatisk (`--out` for en kopi).                                                        |
+| `schemawerk import <format> <input\|-> --out f`    | Fra Mermaid, PlantUML, SQL eller Markdown-outline (`-` = stdin).                                  |
+| `schemawerk export <fil.swerk> --format <id>`      | Til Mermaid, PlantUML, SQL, Markdown eller `svg` (`--out`, `--theme`, `--level`, `--all-levels`). |
+| `schemawerk set-image <fil> <node> <billede>`      | Billede på et mind map-emne (`--remove` fjerner det).                                             |
+| `schemawerk set-marker <fil> <markør> <node>…`     | Markør som `priority:3`, `flag:red`, `status:yes` og lign.                                        |
+| `schemawerk clear-marker <fil> <kategori> <node>…` | Fjerner markørerne i én kategori.                                                                 |
+| `schemawerk set-icon <fil> <ikon> <node>…`         | Føjer et Lucide-ikon (`rocket`) eller en emoji til sidst.                                         |
+| `schemawerk clear-icons <fil> <node>…`             | Fjerner alle ikoner (markører bliver stående).                                                    |
+| `schemawerk mcp`                                   | MCP-server på stdio.                                                                              |
 
 ### PDF
 

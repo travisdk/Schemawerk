@@ -105,7 +105,18 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Selve siden ruller aldrig; kun menuer, dialoger og velkomstskærmen gør. `clip` forhindrer også, at
+   fokus eller taster flytter siden. */
+@media screen {
+  html,
+  body {
+    overflow: clip;
+    overscroll-behavior: none;
+  }
+}
+
 .dmx-app {
+  overflow: clip;
   display: flex;
   flex-direction: column;
   height: 100%;

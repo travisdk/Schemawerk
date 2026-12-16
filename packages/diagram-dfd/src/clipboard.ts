@@ -2,13 +2,33 @@
 import type { DiagramDocument, DiagramFragment, EditorContext, Point } from '@schemawerk/core';
 import { copyElements, pasteElements } from '@schemawerk/uml-common';
 import { PROCESS_NODE, STORE_NODE } from './constants';
-import { boundaryOf, nextNumber, parentOf, subtree } from './model';
+import { boundaryOf, levelOf, nextNumber, nodeById, parentOf, subtree } from './model';
 
-/** Et element kopieres med sine underdiagrammer; strømme til kanten følger ikke med. */
+/**
+ * Et element kopieres med alt under sig: underdiagrammer og alle niveauer. Dertil følger forbindelserne, så
+ * kopien er komplet: forælderens strømme ind og ud af processen, og de ydre ender af strømmene til kanten.
+ */
 function copy(doc: DiagramDocument, ids: readonly string[]): DiagramFragment | null {
   const wanted = new Set(ids.flatMap((id) => [...subtree(doc, id)]));
-  const fragment = copyElements(doc, [...wanted]);
-  return fragment && { ...fragment, edges: fragment.edges.filter((e) => !boundaryOf(e)) };
+  for (const id of ids) for (const other of outerEnds(doc, id)) wanted.add(other);
+  return copyElements(doc, [...wanted]);
+}
+
+/** Noderne uden for processen, som dens strømme går til: forælderens strømme og de ydre ender af kanten. */
+function outerEnds(doc: DiagramDocument, id: string): string[] {
+  const node = nodeById(doc, id);
+  const inside = subtree(doc, id);
+  const ends: string[] = [];
+  for (const edge of doc.edges) {
+    const parentLevel = edge.source === id || edge.target === id;
+    const toEdge = boundaryOf(edge) !== null && levelOf(doc, edge) === id;
+    if (parentLevel && !boundaryOf(edge) && levelOf(doc, edge) === parentOf(node)) {
+      ends.push(edge.source, edge.target);
+    } else if (toEdge) {
+      ends.push(edge.source, edge.target);
+    }
+  }
+  return ends.filter((end) => !inside.has(end) && nodeById(doc, end) !== undefined);
 }
 
 /** Indsætter på det åbne niveau med nye numre; kun de øverste indsatte markeres. */

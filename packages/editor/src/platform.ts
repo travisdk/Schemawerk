@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { ImportResources, PrintFont } from '@schemawerk/core';
+import type { ImportResources, PrintFont, ZipEntry } from '@schemawerk/core';
 import type { SourceMemory } from './source-memory';
 
 export interface FileFilter {
@@ -138,11 +138,8 @@ export interface BundleExportRequest {
   readonly files: readonly { readonly path: string; readonly bytes: Uint8Array }[];
 }
 
-/** En fil der skal gemmes i en mappe (kodeeksport). */
-export interface OutputFile {
-  readonly path: string;
-  readonly text: string;
-}
+/** En fil der skal gemmes i en mappe (kode- og niveaueksport); tekst eller bytes (PNG). */
+export type OutputFile = ZipEntry;
 
 export interface SourceFilesRequest {
   readonly mode: 'directory' | 'files';

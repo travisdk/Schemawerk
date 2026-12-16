@@ -13,7 +13,7 @@ import type { EditorApi } from './editor-types';
 import type { PlatformServices } from './platform';
 import type { EditorStore } from './store';
 import { goHome, newDocument, openDocument, openExample, saveDocument } from './file-actions';
-import { exportDocument } from './export-actions';
+import { exportDocument, type ExportKind } from './export-actions';
 import { printApi } from './open-print';
 import { codeApi } from './open-code';
 import { importFromFile } from './file-import-actions';
@@ -31,6 +31,21 @@ export interface EditorApiDeps {
   readonly dialogs: DialogSetters;
   readonly imageAction: { readonly current: () => void };
   readonly canvas: RefObject<CanvasHandle | null>;
+}
+
+/** Eksport fra menuen; diagrammer i niveauer spørger først, hvilke niveauer der skal med. */
+function exportAction(
+  store: EditorStore,
+  platform: PlatformServices,
+  after: EditorApiDeps['after'],
+  dialogs: DialogSetters,
+  kind: ExportKind,
+): Promise<boolean> {
+  if ((kind === 'svg' || kind === 'png') && store.getState().type.levels) {
+    dialogs.setExportKind(kind);
+    return Promise.resolve(false);
+  }
+  return after(exportDocument(store, platform, kind));
 }
 
 /** Handlingerne værten kan udløse (EditorApi). Stabil, så onReady kun kaldes når det skal. */
@@ -55,7 +70,7 @@ export function useEditorApi(deps: EditorApiDeps): EditorApi {
       open: () => after(openDocument(store, platform)),
       save: () => after(saveDocument(store, platform, false)),
       saveAs: () => after(saveDocument(store, platform, true)),
-      exportAs: (kind) => after(exportDocument(store, platform, kind)),
+      exportAs: (kind) => exportAction(store, platform, after, dialogs, kind),
       ...printApi(store, pdf, dialogs),
       insertImage: () => imageAction.current(),
       openImport: (importerId) => {

@@ -204,7 +204,7 @@ export function pasteElements(
     if (!source || !target) continue;
     commands.push(
       insertEdge(
-        { ...e, id: ids.get(e.id) ?? e.id, source, target },
+        { ...e, id: ids.get(e.id) ?? e.id, source, target, data: remap(e.data) },
         undefined,
         t('command.paste'),
       ),

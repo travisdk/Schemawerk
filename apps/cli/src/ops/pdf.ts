@@ -15,6 +15,7 @@ import {
   type PdfService,
 } from '@schemawerk/core';
 import { typeById, UserError } from '../types';
+import { levelScope, levelsOf } from './convert';
 import { readDocumentFile, writeFileAtomic } from './files';
 import { lucideMarkupFor } from './lucide-markup';
 
@@ -33,6 +34,10 @@ export interface PdfOptions {
   readonly theme?: string | undefined;
   /** Id'er; kun disse elementer kommer med. */
   readonly select?: readonly string[] | undefined;
+  /** Niveau (fx `1.2` eller `top`); udeladt: det øverste niveau. */
+  readonly level?: string | undefined;
+  /** Alle niveauer, hver med sine sider. */
+  readonly allLevels?: boolean | undefined;
 }
 
 function choice<T extends string>(name: string, value: string | undefined, valid: readonly T[]) {
@@ -121,6 +126,8 @@ export async function writePdfDocument(
       name: basename(input).replace(/\.[^.]+$/, ''),
       date: new Date(),
       icons: lucideMarkupFor(lucideNamesIn(doc.nodes)),
+      ...(options.allLevels ? { levels: levelsOf(doc) } : {}),
+      ...(options.level !== undefined ? { scope: levelScope(doc, options.level) } : {}),
     });
     writeFileAtomic(output, await prepared.toPdf());
     return {

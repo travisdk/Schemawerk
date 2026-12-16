@@ -621,7 +621,7 @@
     "key": "max-lines-per-function packages/editor/src/ContextMenu.tsx ContextMenu #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/ContextMenu.tsx",
-    "size": 86
+    "size": 71
   },
   {
     "key": "max-lines-per-function packages/editor/src/Dialog.tsx Dialog #1",
@@ -658,12 +658,6 @@
     "rule": "complexity",
     "path": "packages/editor/src/keyboard-actions.ts",
     "size": 22
-  },
-  {
-    "key": "max-lines-per-function packages/editor/src/Menu.tsx Dropdown #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/editor/src/Menu.tsx",
-    "size": 65
   },
   {
     "key": "max-lines-per-function packages/editor/src/NodeTextEditor.tsx NodeTextEditor #1",

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyEffect, errorsOf, handleKey } from '@schemawerk/core';
 import { createDfdType } from './type';
-import { contextOf, nested, found } from './test-utils';
+import { build, contextOf, nested, found } from './test-utils';
 
 const type = createDfdType({});
 const key = (name: string, mod = false) => ({ key: name, mod, shift: false, alt: false });
@@ -52,13 +52,34 @@ describe('dataflowdiagramtypen', () => {
   it('indsætter et kopieret underdiagram med nyt nummer', () => {
     const doc = nested();
     const fragment = found(found(type.copy)(doc, ['sys']));
-    expect(fragment.nodes).toHaveLength(4);
-    expect(fragment.edges.map((e) => e.id)).toEqual(['gem', 'læs']);
+    // Kopien tager underprocesserne med, forælderens strømme og den ydre ende (kunde) af strømmen til kanten.
+    expect(fragment.nodes).toHaveLength(5);
+    expect(fragment.edges.map((e) => e.id)).toEqual(['ind', 'ud', 'gem', 'læs', 'ind-a']);
     const effect = found(type.paste)(contextOf(doc), fragment, { x: 24, y: 24 });
     const after = applyEffect(contextOf(doc), effect).doc;
     const copy = after.nodes.find((n) => n.id === effect?.select);
     expect(copy?.data.number).toBe(2);
-    expect(effect?.selectAlso).toEqual([]);
+    expect(effect?.selectAlso).toHaveLength(1);
     expect(after.nodes.filter((n) => n.data.parent === copy?.id)).toHaveLength(3);
+    // Strømmen til kanten peger på kopiens forælderstrøm, ikke på originalen.
+    const copied = after.edges.find((e) => e.data.level === copy?.id);
+    const parent = after.edges.find((e) => e.id === copied?.data.boundary);
+    expect(parent?.target).toBe(copy?.id);
+    expect(copied?.data.boundary).not.toBe('ind');
+  });
+
+  it('lister niveauerne i læserækkefølge: det øverste, så hver nedbrudt proces', () => {
+    const doc = nested();
+    expect(type.levels?.scopes(doc)).toEqual([null, 'sys']);
+    const deeper = build(
+      [
+        ['sys', 'p'],
+        ['a', 'p', 'sys'],
+        ['x', 'p', 'a'],
+        ['b', 'p', 'sys'],
+      ],
+      [],
+    );
+    expect(type.levels?.scopes(deeper)).toEqual([null, 'sys', 'a']);
   });
 });

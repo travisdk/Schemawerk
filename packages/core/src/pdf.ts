@@ -21,6 +21,16 @@ export interface PrintJob {
   readonly date: Date;
   /** Lucide-geometri (navn → indhold) for de ikoner dokumentet bruger. */
   readonly icons?: ReadonlyMap<string, string>;
+  /** Det åbne underdiagram (`DiagramType.levels`); udeladt: det øverste niveau. */
+  readonly scope?: string | null;
+  /** Alle niveauer, i rækkefølge; hvert får sine sider med sin sti som navn. Erstatter `scope`. */
+  readonly levels?: readonly PrintLevel[];
+}
+
+/** Et niveau i en udskrift med alle niveauer; `title` er stien, der skrives på siderne. */
+export interface PrintLevel {
+  readonly scope: string | null;
+  readonly title: string;
 }
 
 /** En indlejret skrifttype, så forhåndsvisning og udskrift kan bruge præcis samme skrift. */

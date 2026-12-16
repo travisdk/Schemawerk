@@ -10,6 +10,7 @@ import {
 import { errorText } from './errors';
 import { currentTheme } from './export-actions';
 import { baseFileName } from './file-actions';
+import { levelSheets } from './level-sheets';
 import { lucideMarkupFor } from './lucide-library';
 import { t } from './messages';
 import { selectedIds, type EditorStore } from './store';
@@ -37,11 +38,14 @@ const messageFor = (error: unknown) =>
 
 async function prepare(store: EditorStore, service: PdfService, setup: PageSetup) {
   const state = store.getState();
+  const levels = setup.levels === 'all' ? levelSheets(state.type, state.doc) : null;
   return service.prepare({
     type: state.type,
     doc: state.doc,
     setup,
     selection: selectedIds(state),
+    scope: state.scope,
+    ...(levels ? { levels } : {}),
     currentTheme: currentTheme(),
     name: baseFileName(state.fileName, state.doc),
     date: new Date(),

@@ -85,11 +85,17 @@ test('en ende kan trækkes til en anden side, valget gemmes, og «Automatic plac
   expect(Math.abs(top.source.y - first.y)).toBeLessThan(TOLERANCE);
   expect((await docState(page)).edges[0]?.data.sourceSide).toBe('top');
 
-  await page.mouse.click(
-    (top.source.x + top.target.x) / 2 + 1,
-    (top.source.y + top.target.y) / 2 + 1,
-    { button: 'right' },
-  );
+  // Højreklik på selve linjen, midt på stien; midtpunktet mellem enderne kan ligge inde i en klasse.
+  const id = (await docState(page)).edges[0]?.id ?? '';
+  const middle = await page
+    .locator(`[data-relation-id="${id}"] .uml-line`)
+    .evaluate((el: SVGPathElement) => {
+      const m = el.getScreenCTM();
+      const p = el.getPointAtLength(el.getTotalLength() / 2);
+      if (!m) throw new Error('mangler matrix');
+      return { x: p.x * m.a + p.y * m.c + m.e, y: p.x * m.b + p.y * m.d + m.f };
+    });
+  await page.mouse.click(middle.x, middle.y, { button: 'right' });
   await page.getByRole('menuitem', { name: 'Automatic placement' }).click();
   await expectViewportSettled(page);
   expect((await docState(page)).edges[0]?.data.sourceSide).toBeUndefined();

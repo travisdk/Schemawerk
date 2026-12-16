@@ -347,10 +347,19 @@ Dataflowdiagrammer (DFD) fra struktureret analyse viser, hvordan data løber gen
 - **Strømme på kanten:** processens ind- og udgående strømme vises på rammen om underdiagrammet. Træk fra en af dem til
   en delproces (eller omvendt) for at føre strømmen videre. Strømme, der ikke er ført videre, har stiplet kant.
   Slettes forælderens strøm, forsvinder de videreførte med den, og slettes en proces, forsvinder dens underdiagrammer.
+- **Kopiér og indsæt:** en kopi af en nedbrudt proces (`Ctrl+C`, `Ctrl+V` eller «Dupliker») tager hele dens
+  underdiagram med alle niveauer. Forælderens strømme og de ydre elementer, de går til, kommer med, så kopien har de
+  samme forbindelser. Det indsatte får nye numre, der passer til det sted, kopien sættes ind.
 - **Arrangér, minikort, hjælpelinjer og fortryd** virker som i de andre diagramtyper; Arrangér ordner det viste niveau.
-- **Eksport:** SVG, PNG og PDF viser det åbne niveau. Mermaid (flowchart) indeholder alle niveauer som indlejrede
-  grupper; placeringer, rammen og de præcise DFD-symboler går tabt, hvilket står øverst i filen. Der er ingen import.
-  Kommandolinjens billedeksport viser niveau 0.
+- **Eksport:** Eksport → SVG eller PNG spørger først, om det er **dette niveau** (det åbne) eller **alle niveauer**.
+  Alle niveauer giver én fil pr. niveau: i webappen en zip-fil, i desktopappen en mappe, som du vælger. Filerne
+  nummereres i rækkefølgen 01, 02 … og har stien i navnet. **PDF** (Eksport → PDF…) har det samme valg i
+  opsætningen; alle niveauer giver sider for hvert niveau i rækkefølge, og sidehovedet er niveauets sti. Mermaid
+  (flowchart) indeholder alle niveauer som indlejrede grupper; placeringer, rammen og de præcise DFD-symboler går tabt,
+  hvilket står øverst i filen. Der er ingen import.
+- **Kommandolinjen:** `schemawerk export fil.swerk --format svg --level 1.2 --out fil.svg` tegner det niveau, hvis
+  proces har nummer 1.2 (`top` er det øverste niveau). `--all-levels` skriver en SVG pr. niveau ved siden af `--out`,
+  og med `--format pdf` får PDF'en alle niveauer.
 
 ## PDF og udskrift
 

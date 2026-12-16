@@ -8,6 +8,7 @@ import {
   importBinary,
   importText,
   isBinaryImporter,
+  levelScope,
   listExporters,
   listImporters,
   readDocumentFile,
@@ -22,6 +23,7 @@ import { FOCUS_FLAGS, FOCUS_USAGE, focusFilter, type FocusValues } from './focus
 import { parse, type Command } from './commands-doc';
 import { exportCode } from './code-export';
 import { line, readInput, type Io } from './io';
+import { writeLevelSvgs } from './level-files';
 
 const CODE_FORMATS = ['csharp', 'typescript', 'code'] as const;
 
@@ -155,7 +157,13 @@ function writeBundleFiles(
 /** Mermaid, PlantUML, SQL, Markdown eller SVG. */
 function exportDocument(
   doc: ReturnType<typeof readDocumentFile>,
-  values: { format?: string | undefined; out?: string | undefined; theme?: string | undefined },
+  values: {
+    format?: string | undefined;
+    out?: string | undefined;
+    theme?: string | undefined;
+    level?: string | undefined;
+    allLevels?: boolean | undefined;
+  },
   io: Io,
 ): number {
   if (!values.format) {
@@ -165,8 +173,10 @@ function exportDocument(
   if (values.theme && values.theme !== 'light' && values.theme !== 'dark')
     throw new UserError('--theme must be "light" or "dark".');
   if (values.format === 'svg') {
-    const svg = exportSvg(doc, values.theme === 'dark' ? 'dark' : 'light');
-    return writeTextOutput(svg, values.out, io);
+    const theme = values.theme === 'dark' ? 'dark' : 'light';
+    if (values.allLevels) return writeLevelSvgs(doc, theme, values.out, io);
+    const scope = values.level !== undefined ? levelScope(doc, values.level) : undefined;
+    return writeTextOutput(exportSvg(doc, theme, scope), values.out, io);
   }
   const bundle = exportTextBundle(doc, values.format);
   for (const w of bundle.warnings) io.err(line(`warning: ${w}`));
@@ -179,11 +189,19 @@ function exportDocument(
 
 async function exportPdf(
   input: string,
-  values: Parameters<typeof pdfOptions>[0] & { out?: string | undefined },
+  values: Parameters<typeof pdfOptions>[0] & {
+    out?: string | undefined;
+    level?: string | undefined;
+    allLevels?: boolean | undefined;
+  },
   io: Io,
 ): Promise<number> {
   if (!values.out) throw new UserError('PDF export needs --out <file.pdf>.');
-  const result = await writePdfDocument(input, values.out, pdfOptions(values));
+  const result = await writePdfDocument(input, values.out, {
+    ...pdfOptions(values),
+    level: values.level,
+    allLevels: values.allLevels,
+  });
   const [width, height] = result.pageSizeMm;
   io.out(line(`Wrote ${result.path} (${result.pages} page(s), ${width} x ${height} mm)`));
   return 0;
@@ -194,6 +212,8 @@ const exportCommand: Command = {
   summary: 'Export a document as text (Mermaid, PlantUML, SQL, Markdown), SVG or PDF',
   usage:
     'schemawerk export <file.swerk> --format <id|svg> [--out <file>] [--theme light|dark]\n' +
+    '  levels (diagrams with subdiagrams): --level <number|top> (e.g. 1.2) or --all-levels;\n' +
+    '       with --all-levels, SVG writes one file per level next to --out; PDF gets one set of pages per level\n' +
     PDF_USAGE +
     '  code: --format csharp-classes|typescript-classes|csharp-efcore --out <folder> [--set key=value] [--force]\n' +
     '  formats depend on the diagram type; see "schemawerk types"',
@@ -206,11 +226,14 @@ const exportCommand: Command = {
         theme: { type: 'string' },
         set: { type: 'string', multiple: true },
         force: { type: 'boolean' },
+        level: { type: 'string' },
+        'all-levels': { type: 'boolean' },
         ...PDF_FLAGS,
       },
       1,
     );
-    if (values.format === 'pdf') return exportPdf(positionals[0] ?? '', values, io);
+    const flags = { ...values, allLevels: values['all-levels'] === true };
+    if (values.format === 'pdf') return exportPdf(positionals[0] ?? '', flags, io);
     const doc = readDocumentFile(positionals[0] ?? '');
     const generatorIds = createCodeExportService()
       .generatorsFor(doc.diagramType)

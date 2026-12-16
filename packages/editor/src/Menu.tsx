@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { Check, ChevronDown } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icons';
+import { useDismiss } from './useDismiss';
+import { useFitInWindow } from './useFitInWindow';
 
 interface DropdownProps {
   readonly label: ReactNode;
@@ -36,25 +38,12 @@ export function Dropdown(props: DropdownProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const panelId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        setOpen(false);
-      }
-    };
-    window.addEventListener('pointerdown', onPointer);
-    window.addEventListener('keydown', onKey, true);
-    return () => {
-      window.removeEventListener('pointerdown', onPointer);
-      window.removeEventListener('keydown', onKey, true);
-    };
-  }, [open]);
+  const panel = useFitInWindow(open);
+  useDismiss(
+    open,
+    root,
+    useCallback(() => setOpen(false), []),
+  );
 
   return (
     <div className="dmx-menu" ref={root}>
@@ -75,6 +64,7 @@ export function Dropdown(props: DropdownProps) {
       </button>
       {open && !disabled && (
         <div
+          ref={panel}
           className={`dmx-menu-list dmx-menu-${align} ${panelClassName ?? ''}`}
           role={panelRole}
           aria-label={panelLabel}
@@ -92,6 +82,8 @@ export interface MenuItem {
   readonly label: string;
   readonly hint?: string;
   readonly icon?: string;
+  /** Et billede af resultatet i stedet for ikonet; laves først, når menuen vises. */
+  image?(): string | null;
   /** Forklarende linje under navnet (indgår ikke i det tilgængelige navn). */
   readonly description?: string;
   readonly disabled?: boolean;
@@ -117,6 +109,29 @@ interface MenuProps {
   onClose?(): void;
 }
 
+/** Ikonet til et punkt: et billede, en afkrydsning eller punktets eget ikon. */
+function EntryIcon({
+  item,
+  image,
+  marked,
+}: {
+  readonly item: MenuItem;
+  readonly image: string | null;
+  readonly marked: boolean;
+}) {
+  return (
+    <span className="dmx-menu-icon" aria-hidden="true">
+      {image ? (
+        <img src={image} alt="" />
+      ) : marked ? (
+        item.checked && <Check size={15} strokeWidth={2.2} />
+      ) : (
+        <Icon name={item.icon} />
+      )}
+    </span>
+  );
+}
+
 /** Ét punkt i en menu: ikon, navn (+ beskrivelse) og genvej/endelse. */
 export function MenuEntry(props: {
   readonly item: MenuItem;
@@ -125,6 +140,7 @@ export function MenuEntry(props: {
 }) {
   const { item, radio } = props;
   const toggle = !radio && item.checked !== undefined;
+  const [image] = useState(() => item.image?.() ?? null);
   return (
     <>
       {item.separator && !item.section && <div className="dmx-menu-separator" role="separator" />}
@@ -138,17 +154,11 @@ export function MenuEntry(props: {
         role={radio ? 'menuitemradio' : toggle ? 'menuitemcheckbox' : 'menuitem'}
         aria-checked={radio || toggle ? Boolean(item.checked) : undefined}
         aria-label={item.description ? item.label : undefined}
-        className="dmx-menu-item"
+        className={image ? 'dmx-menu-item dmx-menu-item-pictured' : 'dmx-menu-item'}
         disabled={item.disabled}
         onClick={props.onClick}
       >
-        <span className="dmx-menu-icon" aria-hidden="true">
-          {radio || toggle ? (
-            item.checked && <Check size={15} strokeWidth={2.2} />
-          ) : (
-            <Icon name={item.icon} />
-          )}
-        </span>
+        <EntryIcon item={item} image={image} marked={radio || toggle} />
         <span className="dmx-menu-text">
           <span className="dmx-menu-label">{item.label}</span>
           {item.description && <span className="dmx-menu-description">{item.description}</span>}

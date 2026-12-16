@@ -17,6 +17,11 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
+  /* Lange menuer ruller internt; den nøjagtige højde sættes efter menuens plads (useFitInWindow). */
+  box-sizing: border-box;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 40;
   animation: dmx-pop 120ms ease-out;
   transform-origin: top left;
@@ -33,6 +38,10 @@
   .dmx-menu-list {
     animation: none;
   }
+}
+
+.dmx-menu-list > * {
+  flex-shrink: 0;
 }
 
 .dmx-menu-wide {
@@ -135,6 +144,24 @@
 
 .dmx-menu-wide .dmx-menu-item {
   grid-template-columns: 30px 1fr auto;
+}
+
+/* Punkter med et billede af resultatet (eksemplerne). */
+.dmx-menu-wide .dmx-menu-item.dmx-menu-item-pictured {
+  grid-template-columns: 76px 1fr auto;
+}
+
+.dmx-menu-wide .dmx-menu-item-pictured .dmx-menu-icon {
+  width: 76px;
+  height: 52px;
+  overflow: hidden;
+  border: 1px solid var(--dmx-line);
+}
+
+.dmx-menu-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 kbd,
