@@ -1,30 +1,31 @@
 # Gør repoet offentligt
 
 Tjekliste til at skifte `travisdk/Schemawerk` fra privat til offentligt som source-available. Synligheden skiftes i
-hånden; intet i projektet gør det. Repoet blev gjort offentligt 2026-12-13.
+hånden; intet i projektet gør det. Repoet er offentligt (`PUBLIC`, verificeret med `gh repo view` 2026-12-15) og har
+været det siden 2026-12-13.
 
 ## Skal være i orden først
 
 - [x] **LICENSE** beskriver softwaren som «proprietary». Ordet «confidential» er slettet (besluttet 2026-12-13), da det
       ikke passer til kode, alle kan læse.
 - [x] **Kontakt** går via GitHub-profilen <https://github.com/travisdk>.
-- [x] **Ingen døde links.** `schemawerk.henrikjuhl.dk` og webdemoen findes ikke endnu, og repoet går offentligt før
-      siden (besluttet 2026-12-13). README, demoen (`DOWNLOAD_URL` i `apps/web/src/DemoFrame.tsx`) og scripts linker
-      derfor ikke til dem.
+- [x] **Ingen døde links.** `schemawerk.henrikjuhl.dk` svarer nu, men webdemoen på `/app/` er stadig pladsholderen, til
+      den nye demo er lagt op (sites-projektets `npm run deploy -- schemawerk`). README, demoen (`DOWNLOAD_URL` i
+      `apps/web/src/DemoFrame.tsx`) og scripts linker derfor ikke til siden endnu.
 - [x] **Historikken.** Den indeholder to steder med lokale mappestier: en profilfil, der blev committet ved en fejl
       (commit `d4a4352`, slettet i `c7b9ce0`), og en tidligere udgave af `docs/efcore.md`. Besluttet 2026-12-13:
       historikken bliver, som den er.
 - [x] **Gentag scanningen** af historikken, hvis der er kommet commits siden:
       `gitleaks git --redact --log-opts=--all .`
-- [ ] **Det pushede er det rigtige:** `git push`, og se README på GitHub i lyst og mørkt tema (logo, billeder, GIF og
-      Mermaid-diagrammet).
+- [x] **Det pushede er det rigtige:** `main` er pushet og står på samme commit som `origin/main`.
+- [ ] Se README på GitHub i lyst og mørkt tema (logo, billeder, GIF og Mermaid-diagrammet).
 
 ## Beskrivelse og emner
 
 Beskrivelse:
 
-> Diagram editor for mind maps, UML and ER diagrams, with C#/EF Core and TypeScript code to diagram and back.
-> Source-available, all rights reserved.
+> Diagram editor for UML, ER, data flow diagrams and mind maps, with C#/EF Core and TypeScript code to diagram and
+> back. Free to use, source available.
 
 Website: tomt, indtil siden svarer (se «Efter skiftet»).
 
@@ -68,6 +69,8 @@ fra marts (actions/runner-images#14254). Skift da til `ubuntu-24.04` i begge wor
 
 ## Efter skiftet
 
+- [ ] Opdatér beskrivelsen på GitHub i hånden (repoets forside → tandhjulet ved «About») med teksten under
+      «Beskrivelse og emner»; den gamle siger «all rights reserved», som ikke passer med licensen.
 - [ ] Når `schemawerk.henrikjuhl.dk` svarer: sæt links til siden og webdemoen ind i README igen, sæt `DOWNLOAD_URL` i
       `DemoFrame.tsx` (og ret `demo.spec.ts`), og udfyld repoets Website-felt med `https://schemawerk.henrikjuhl.dk`.
 - [ ] Opret eventuelt en release `v1.0.0-beta.3` med teksten fra `CHANGELOG.md` og filerne fra `dist/release`.
