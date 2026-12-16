@@ -23,6 +23,7 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@schemawerk/code": "workspace:*",
     "@schemawerk/core": "workspace:*",
+    "@schemawerk/diagram-dfd": "workspace:*",
     "@schemawerk/diagram-er": "workspace:*",
     "@schemawerk/diagram-mindmap": "workspace:*",
     "@schemawerk/diagram-uml-activity": "workspace:*",

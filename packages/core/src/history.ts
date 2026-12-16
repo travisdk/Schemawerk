@@ -6,6 +6,8 @@ import type { DiagramDocument } from './model';
 export interface HistoryMeta {
   readonly selectionBefore?: string | null;
   readonly selectionAfter?: string | null;
+  /** Det underdiagram ændringen blev lavet i, så fortryd viser det. */
+  readonly scope?: string | null;
 }
 
 export interface HistoryEntry {

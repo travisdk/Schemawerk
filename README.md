@@ -40,7 +40,7 @@ The pictures show the built-in examples and are made by `scripts/readme-media.mj
 ## Features
 
 **Diagram types:** mind map; UML class, use case, state, activity and sequence diagrams; ER diagrams in crow's foot
-notation. The user interface is available in English and Danish, in a light and a dark theme.
+notation; data flow diagrams (Yourdon/DeMarco or Gane & Sarson) with decomposition into levels. The user interface is available in English and Danish, in a light and a dark theme.
 
 **Import and export.** Diagrams are saved as `.swerk` files (JSON). Every type exports to SVG, PNG and PDF. Text
 formats:
@@ -54,6 +54,7 @@ formats:
 | Activity | Mermaid                                                              | Mermaid                                                       |
 | Sequence | PlantUML, Mermaid                                                    | PlantUML, Mermaid                                             |
 | ER       | Mermaid, PlantUML, SQL (SQL Server, PostgreSQL, SQLite)              | Mermaid, PlantUML, SQL (same three dialects)                  |
+| DFD      | none                                                                 | Mermaid                                                       |
 
 **Code to diagram.** C# and TypeScript become UML class diagrams. A focus setting keeps the domain or data model and
 leaves out handlers, DTOs and infrastructure. The code is parsed, not compiled.
@@ -96,6 +97,9 @@ A detailed user guide, in Danish, is in [docs/brugervejledning.md](docs/brugerve
   OPML, Mermaid, PlantUML, FreeMind) leave them out with a warning. A free topic's subtopics always lie to its right.
 - **Snap guides while dragging** work on one element at a time; a multi-selection follows the grid only. Use-case
   ellipses ignore a saved line-end side.
+- **Data flow diagrams** export images and PDF of the level that is shown (the command line shows level 0). The Mermaid
+  export keeps the levels as nested groups but loses the layout, the frame and the exact symbols. There is no import,
+  and flows between levels are not checked beyond warning about a parent flow that is not connected inside.
 - **Direct printing** has been tried on Linux only.
 
 ## Everything stays on your machine

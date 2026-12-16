@@ -1,27 +1,23 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
   amendLast,
-  canRedo,
-  canUndo,
   createHistory,
   deleteElements,
-  discardLast,
   execute,
   moveElements,
-  redo,
   replaceDocument,
   serializeDocument,
-  undo,
   type DiagramDocument,
   type EditorContext,
   type EditorEffect,
-  type HistoryStep,
   type LayoutResult,
   type TextMeasurer,
 } from '@schemawerk/core';
 import { errorText } from './errors';
 import { t } from './messages';
 import type { FileRef } from './platform';
+import { historyActions } from './history-actions';
+import { openScope } from './level-scope';
 import { nextSelection, validSelection } from './selection';
 import type { EditorActions, EditorState } from './store-types';
 import type { EditorDiagramType } from './types';
@@ -41,8 +37,9 @@ export function layoutFor(
   type: EditorDiagramType,
   doc: DiagramDocument,
   measure: TextMeasurer,
+  scope: string | null = null,
 ): LayoutResult {
-  return type.layout(doc, { measureText: measure });
+  return type.layout(doc, { measureText: measure, scope });
 }
 
 /** Ugemte ændringer: dokumentet er forskelligt fra det gemte, ignoreret modifiedAt. */
@@ -66,31 +63,17 @@ export function documentActions(
   EditorActions,
   | 'context'
   | 'dispatch'
-  | 'undo'
-  | 'redo'
   | 'moveElements'
   | 'deleteElements'
   | 'commitEdit'
-  | 'cancelEdit'
   | 'loadDocument'
   | 'markSaved'
   | 'applyExternal'
   | 'showWelcome'
-> {
-  const layoutOf = (type: EditorDiagramType, doc: DiagramDocument) =>
-    layoutFor(type, doc, deps.measure);
-
-  const applyStep = (step: HistoryStep, selection: string | null | undefined) => {
-    const { type } = get();
-    set({
-      doc: step.doc,
-      history: step.history,
-      layout: layoutOf(type, step.doc),
-      selection: validSelection(type, step.doc, selection),
-      multi: [],
-      editing: null,
-    });
-  };
+> &
+  Pick<EditorActions, 'undo' | 'redo' | 'cancelEdit'> {
+  const layoutOf = (type: EditorDiagramType, doc: DiagramDocument, scope = get().scope) =>
+    layoutFor(type, doc, deps.measure, scope);
 
   /** Kører en flyt/slet af mange elementer og udfører resultatet som ét undo-trin. */
   const bulk = (
@@ -111,13 +94,16 @@ export function documentActions(
   };
 
   return {
+    ...historyActions(set, get, layoutOf),
+
     context() {
-      const { doc, layout, selection, viewport, connectionKind } = get();
+      const { doc, layout, selection, viewport, connectionKind, scope } = get();
       return {
         doc,
         layout,
         selection,
         connectionKind,
+        scope,
         ...(viewport ? { viewport } : {}),
       };
     },
@@ -127,12 +113,14 @@ export function documentActions(
       const state = get();
       let { doc, history } = state;
       let selection = effect.select !== undefined ? effect.select : state.selection;
+      if (effect.scope !== undefined && effect.select === undefined) selection = null;
       if (effect.edit) selection = effect.edit.nodeId;
       if (effect.command) {
         try {
           ({ doc, history } = execute(doc, history, effect.command, {
             selectionBefore: state.selection,
             selectionAfter: selection,
+            scope: state.scope,
           }));
         } catch (error) {
           get().notify('error', t('notice.actionFailed', { message: errorText(error) }));
@@ -140,33 +128,20 @@ export function documentActions(
         }
       }
       const next = nextSelection(state, doc, effect, selection);
+      const scope = openScope(doc, effect.scope !== undefined ? effect.scope : state.scope);
       set({
         doc,
         history,
-        layout: doc === state.doc ? state.layout : layoutOf(state.type, doc),
+        scope,
+        layout:
+          doc === state.doc && scope === state.scope
+            ? state.layout
+            : layoutOf(state.type, doc, scope),
         selection: next.selection,
         multi: next.multi,
         editing: effect.edit ? editingOf(effect.edit) : null,
       });
       return true;
-    },
-
-    undo() {
-      const state = get();
-      if (state.editing) state.cancelEdit();
-      const current = get();
-      if (!canUndo(current.history)) return;
-      const step = undo(current.doc, current.history);
-      if (step) applyStep(step, step.entry.meta.selectionBefore);
-    },
-
-    redo() {
-      const state = get();
-      if (state.editing) state.cancelEdit();
-      const current = get();
-      if (!canRedo(current.history)) return;
-      const step = redo(current.doc, current.history);
-      if (step) applyStep(step, step.entry.meta.selectionAfter);
     },
 
     moveElements(moves, label) {
@@ -191,7 +166,7 @@ export function documentActions(
         return;
       }
       try {
-        const meta = { selectionAfter: editing.nodeId };
+        const meta = { selectionAfter: editing.nodeId, scope: state.scope };
         const step = editing.fresh
           ? amendLast(state.doc, state.history, command, meta)
           : execute(state.doc, state.history, command, {
@@ -210,26 +185,13 @@ export function documentActions(
       }
     },
 
-    cancelEdit() {
-      const state = get();
-      const editing = state.editing;
-      if (!editing) return;
-      if (editing.fresh) {
-        const step = discardLast(state.doc, state.history);
-        if (step) {
-          applyStep(step, step.entry.meta.selectionBefore);
-          return;
-        }
-      }
-      set({ editing: null });
-    },
-
     loadDocument(doc, file) {
       const type = deps.resolveType(doc);
       set({
         doc,
         type,
-        layout: layoutOf(type, doc),
+        scope: null,
+        layout: layoutOf(type, doc, null),
         history: createHistory(),
         selection: type.defaultSelection(doc),
         multi: [],
@@ -252,8 +214,8 @@ export function documentActions(
       }
       if (!state.dispatch({ command: replaceDocument(doc, label) })) return;
       // Markeringen bevares hvis elementet stadig findes; ellers typens standard.
-      const { doc: next } = get();
-      set({ savedDoc: next, selection: validSelection(state.type, next, state.selection) });
+      const { doc: next, scope } = get();
+      set({ savedDoc: next, selection: validSelection(state.type, next, state.selection, scope) });
     },
 
     showWelcome() {

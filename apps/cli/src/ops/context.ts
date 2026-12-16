@@ -26,11 +26,13 @@ export function contextOf(
   { type, doc }: Workspace,
   selection: string | null = null,
   at?: Point,
+  scope: string | null = null,
 ): EditorContext {
   return {
     doc,
-    layout: type.layout(doc),
+    layout: type.layout(doc, { scope }),
     selection,
+    scope,
     ...(at ? { viewport: viewportAt(at) } : {}),
   };
 }

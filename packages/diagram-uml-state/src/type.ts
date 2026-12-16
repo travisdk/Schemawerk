@@ -17,7 +17,7 @@ import {
   pasteElements,
   placementPoint,
   selectedNode,
-  freeformLineStyles,
+  freeformLineStylesWith,
   type MoveHandler,
 } from '@schemawerk/uml-common';
 import { addStateNode, connectStates, setStateText, setTransitionLabel } from './commands';
@@ -262,7 +262,7 @@ export function createUmlStateType<TNodeComponent, TEdgeComponent = unknown>(
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     copy: copyStates,
     paste: pasteElements,
-    ...freeformLineStyles,
+    ...freeformLineStylesWith(actions, 'add-state', 'add-choice', 'add-final'),
     moveNode: moveState,
     ...bulkEdits,
     movesAlong: (doc, id) => descendantsOf(stateTree(doc), id),

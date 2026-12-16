@@ -1,13 +1,12 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
-  composite,
   matchesKey,
   type DiagramAction,
   type DiagramFragment,
   type EditorContext,
-  type EditorEffect,
   type Point,
 } from '@schemawerk/core';
+import { allNodeIds } from './selection';
 import type { MenuItem } from './Menu';
 import { selectedIds, type EditorActions, type EditorState } from './store';
 import { t } from './messages';
@@ -16,6 +15,7 @@ import { decorMenuItems, type DecorMenuOps } from './decor-menu-items';
 import { relationMenuItems } from './relation-menu-items';
 import { clipboardMenuItems } from './clipboard-menu-items';
 import { actionsOf } from './toolbar-items';
+import { placedEffect } from './placed-effect';
 
 type State = EditorState & EditorActions;
 
@@ -29,37 +29,9 @@ export function fragmentOrigin(fragment: DiagramFragment): Point | null {
   return xs.length > 0 && ys.length > 0 ? { x: Math.min(...xs), y: Math.min(...ys) } : null;
 }
 
-/**
- * Kører en oprettelseshandling og flytter den nye node, så dens midte står
- * ved `point` (ét undo-trin; redigering af den nye node bevares).
- */
+/** Kører en oprettelseshandling og lægger den nye node ved `point`. */
 export function runPlaced(state: State, action: DiagramAction, ctx: EditorContext, point: Point) {
-  const effect = action.run(ctx);
-  const id = effect?.select;
-  if (!effect?.command || !id || !state.type.moveNode) {
-    state.dispatch(effect);
-    return;
-  }
-  let placed: EditorEffect = effect;
-  try {
-    const doc = effect.command.apply(ctx.doc).doc;
-    const layout = state.type.layout(doc, { measureText: state.measure });
-    const box = layout.nodes.get(id);
-    const move = box
-      ? state.type.moveNode({ ...ctx, doc, layout, selection: id }, id, {
-          x: point.x - box.width / 2,
-          y: point.y - box.height / 2,
-        })
-      : null;
-    if (move?.command)
-      placed = {
-        ...effect,
-        command: composite(effect.command.label, [effect.command, move.command]),
-      };
-  } catch {
-    // Placeringen mislykkedes; elementet oprettes, hvor handlingen selv lægger det.
-  }
-  state.dispatch(placed);
+  state.dispatch(placedEffect(state, action, ctx, point));
 }
 
 /** Diagramtypens handlinger til en menu; grupper får en overskrift. */
@@ -225,7 +197,7 @@ export function canvasMenuItems(state: State, point: Point, ops: CanvasMenuOps):
       label: t('menu.selectAll'),
       icon: 'box-select',
       hint: `${MOD}A`,
-      onSelect: () => state.selectMany(state.doc.nodes.map((n) => n.id)),
+      onSelect: () => state.selectMany(allNodeIds(state)),
     });
   }
   extra.push({ id: 'fit', label: t('menu.fit'), icon: 'maximize', onSelect: () => ops.fit() });

@@ -12,7 +12,6 @@ import {
 import {
   bulkDelete,
   freeformBulk,
-  freeformLineStyles,
   moveNodeTo,
   parseEdgeLabel,
   edgeEnds,
@@ -28,6 +27,7 @@ import { emptyAttribute } from './entity';
 import { erKeyboard } from './keyboard';
 import { layoutErDiagram, measureEntity } from './layout';
 import { fromMermaidEr, toMermaidEr } from './mermaid';
+import { erDropChoices } from './drop';
 import { t } from './messages';
 import { fromPlantUmlEr, toPlantUmlEr } from './plantuml';
 import { selectedRelation } from './selection';
@@ -139,7 +139,7 @@ export function createErType<TNodeComponent, TEdgeComponent = unknown>(
     defaultSelection: (doc) => doc.nodes[0]?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     ...erClipboard,
-    ...freeformLineStyles,
+    ...erDropChoices(erActions),
     dragAssist: erDragAssist,
     edgeEnds: edgeEnds(['left', 'right']),
     actionsFor: foreignKeyChoices,

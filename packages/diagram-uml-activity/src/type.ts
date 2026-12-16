@@ -14,7 +14,7 @@ import {
   bulkMove,
   freeformClipboard,
   freeformKeyboard,
-  freeformLineStyles,
+  freeformLineStylesWith,
   moveNodes,
   placementPoint,
   selectedNode,
@@ -334,7 +334,7 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
       doc.nodes.find((n) => n.type === ACTION_NODE)?.id ?? doc.nodes[0]?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     ...freeformClipboard,
-    ...freeformLineStyles,
+    ...freeformLineStylesWith(actions, 'add-action', 'add-decision', 'add-bar', 'add-end'),
     moveNode: moveEffect,
     ...bulkEdits,
     resizeNode(ctx, id, bounds) {

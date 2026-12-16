@@ -31,6 +31,7 @@ test('starter på velkomstskærmen med alle diagramtyper og uden lærred', async
     'UML state diagram',
     'UML activity diagram',
     'UML sequence diagram',
+    'Data flow diagram',
   ]) {
     await expect(screen.getByRole('button', { name: label, exact: true })).toBeVisible();
   }

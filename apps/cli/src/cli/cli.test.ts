@@ -79,7 +79,7 @@ describe('new og info', () => {
 
   it('types lister alle diagramtyper som JSON', async () => {
     const r = await cli(['types']);
-    expect(JSON.parse(r.out)).toHaveLength(7);
+    expect(JSON.parse(r.out)).toHaveLength(8);
   });
 
   it('info på en manglende eller ødelagt fil giver 1 og en tydelig besked', async () => {

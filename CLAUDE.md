@@ -57,7 +57,10 @@ afsnit i `CHANGELOG.md`. Tjeklisten før offentliggørelse er `docs/publishing.m
 | `apps/web`, `apps/desktop` | Værter: registrerer diagramtyperne og leverer `PlatformServices` (browser / Tauri v2).            |
 | `apps/cli`                 | Kommandolinjen `schemawerk` og MCP-serveren; bruger diagramtyperne uden React og DOM.             |
 
-Diagramtyperne er `diagram-mindmap` og de frit placerede `diagram-uml-class`, `-usecase`,
+`diagram-dfd` (dataflowdiagrammer) har underdiagrammer i samme dokument: typen giver `DiagramType.levels`,
+editoren husker det åbne niveau (`scope`, aldrig i dokumentet), og layout og handlinger får det med.
+
+Diagramtyperne er `diagram-mindmap`, `diagram-dfd` og de frit placerede `diagram-uml-class`, `-usecase`,
 `-state`, `-activity`, `-sequence` og `diagram-er` (databaser i crow's foot med Mermaid,
 PlantUML og SQL). Den nyeste, `diagram-er`, følger den faste pakkeskabelon fra fase 4 i
 reviewet (`selection.ts`, `actions.ts`, `keyboard.ts`, `type.ts`, `arrange.ts`, én fil pr.
