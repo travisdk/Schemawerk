@@ -7,6 +7,7 @@ import {
   setStyle,
   type Command,
   type DiagramDocument,
+  type DiagramAction,
   type DiagramFragment,
   type EditorContext,
   type EditorEffect,
@@ -16,6 +17,8 @@ import {
   type KeyBinding,
   type Point,
 } from '@schemawerk/core';
+import { assistDrag } from './drag-assist';
+import { autoPlacementAction, edgeEnds } from './edge-sides';
 import { deleteElement, isFiniteNumber, moveNodeTo, nodePosition } from './freeform';
 import { DOCUMENT_STYLE, chosenRouting, documentRouting, routingOf } from './route-edges';
 import { GRID, snap } from './geometry';
@@ -39,6 +42,14 @@ export function editSelection(ctx: EditorContext): EditorEffect | null {
     ctx.doc.edges.some((e) => e.id === ctx.selection);
   return exists ? { edit: { nodeId: ctx.selection } } : null;
 }
+
+/** Træk i frit placerede diagrammer: kanter og midter på linje med andre elementer, ellers gitteret. */
+export const freeformDragAssist = (
+  ctx: EditorContext,
+  id: string,
+  position: Point,
+  options: { readonly alt: boolean },
+) => assistDrag(ctx, id, position, options);
 
 export type MoveHandler = (ctx: EditorContext, id: string, to: Point) => EditorEffect | null;
 
@@ -218,8 +229,11 @@ export const freeformClipboard = {
   paste: pasteElements,
 } as const;
 
-/** Linjeføring for frit placerede typer: `...freeformLineStyles` i typen. */
+/** Linjeføring, træk og sider for frit placerede typer: `...freeformLineStyles` i typen. */
 export const freeformLineStyles = {
+  dragAssist: freeformDragAssist,
+  edgeEnds: edgeEnds(),
+  actionsFor: (): readonly DiagramAction[] => [autoPlacementAction],
   lineStyles: [
     { id: 'straight', label: t('lineStyle.straight') },
     { id: 'orthogonal', label: t('lineStyle.orthogonal') },

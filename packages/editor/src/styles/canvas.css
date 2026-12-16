@@ -113,3 +113,37 @@
 .dmx-hint kbd {
   background: var(--dmx-surface);
 }
+
+/* Hjælpelinjer under træk (snap til andre elementer og rækker). */
+.dmx-snap-guide {
+  position: absolute;
+  background: var(--dmx-accent);
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.75;
+}
+
+/* Håndtag og forhåndsvisning for enderne af den valgte relation. */
+.dmx-edge-end,
+.dmx-edge-end-preview {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  z-index: 6;
+}
+
+.dmx-edge-end {
+  background: var(--dmx-surface);
+  border: 2px solid var(--dmx-accent);
+  cursor: grab;
+  pointer-events: all;
+}
+
+.dmx-edge-end-preview {
+  background: var(--dmx-accent);
+  opacity: 0.6;
+  pointer-events: none;
+}

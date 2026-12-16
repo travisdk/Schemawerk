@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramEdge, DiagramNode } from '@schemawerk/core';
+import type { DiagramDocument, DiagramEdge, DiagramNode } from '@schemawerk/core';
 import { attributesOf } from './entity';
 import { guessForeignKey } from './fk-guess';
 import { fkChildEnd } from './cardinality';
@@ -56,4 +56,22 @@ export function resolveForeignKey(
   const [child, parent] = side === 'source' ? [source, target] : [target, source];
   const guess = guessForeignKey(child, parent, edge.id);
   return guess ? { side, columns: guess.columns, references: guess.references } : null;
+}
+
+/**
+ * Rækken en ende af relationen hører til: fremmednøglens kolonne hos barnet og den nøgle den peger på
+ * hos forælderen. null hvis relationen ikke er koblet til en kolonne i den ende.
+ */
+export function rowIndexFor(
+  doc: DiagramDocument,
+  edge: DiagramEdge,
+  end: 'source' | 'target',
+): number | null {
+  const [from, to] = [edge.source, edge.target].map((id) => doc.nodes.find((n) => n.id === id));
+  const holder = end === 'source' ? from : to;
+  const fk = from && to ? resolveForeignKey(edge, from, to) : null;
+  if (!fk || !holder) return null;
+  const column = fk.side === end ? fk.columns[0] : fk.references[0];
+  const index = attributesOf(holder).findIndex((a) => a.name === column);
+  return index < 0 ? null : index;
 }

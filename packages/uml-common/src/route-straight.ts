@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramEdge, Point, Rect } from '@schemawerk/core';
+import { forcedSide } from './edge-sides';
 import { center, direction, normal } from './geometry';
 import { crosses } from './label-grid';
 import { ObstacleIndex } from './obstacle-index';
@@ -69,6 +70,18 @@ export function spread(wanted: readonly number[], lo: number, hi: number): numbe
 /** Et omrids højst så stort er et punkt (en kolonnes række), ikke en side. */
 const POINT_SIZE = 2;
 
+/** Punktet på den side brugeren har valgt, ud for den anden ende (men inden for siden). */
+function forcedPoint(o: Rect, side: Side, toward: Point): Point {
+  const clamp = (v: number, lo: number, size: number) => Math.min(lo + size, Math.max(lo, v));
+  return pointOn(
+    o,
+    side,
+    side === 'left' || side === 'right'
+      ? clamp(toward.y, o.y, o.height)
+      : clamp(toward.x, o.x, o.width),
+  );
+}
+
 function pointOn(o: Rect, side: Side, along: number): Point {
   if (side === 'top') return { x: along, y: o.y };
   if (side === 'bottom') return { x: along, y: o.y + o.height };
@@ -88,8 +101,11 @@ function spreadEnds(
       placedEnds.set(edge.id, { ...placedEnds.get(edge.id), [end]: center(own) });
       return;
     }
-    const p = exitPoint(own, center(own), center(other));
-    const side = sideOf(own, p);
+    const forced = forcedSide(edge, end);
+    const p = forced
+      ? forcedPoint(own, forced, center(other))
+      : exitPoint(own, center(own), center(other));
+    const side = forced ?? sideOf(own, p);
     const node = end === 'source' ? edge.source : edge.target;
     const c = center(other);
     const entry = {

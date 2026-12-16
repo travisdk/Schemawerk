@@ -21,7 +21,7 @@ export function ToolbarTools({
   const layout = useEditor((s) => s.layout);
   const selection = useEditor((s) => s.selection);
   const ctx = { doc, layout, selection };
-  const actionEntries = groupActions(actionsOf(type, ctx));
+  const actionEntries = groupActions(actionsOf(type, ctx).filter((a) => a.toolbar !== false));
 
   const runAction = (action: DiagramAction) => {
     const state = store.getState();

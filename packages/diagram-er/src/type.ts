@@ -15,10 +15,12 @@ import {
   freeformLineStyles,
   moveNodeTo,
   parseEdgeLabel,
+  edgeEnds,
 } from '@schemawerk/uml-common';
 import { erActions } from './actions';
 import { foreignKeyChoices } from './fk-actions';
 import { erClipboard } from './clipboard';
+import { erDragAssist } from './row-snap';
 import { addEntity, deleteErElement, setEntityText } from './commands';
 import { connectEntities, setRelationKind, setRelationLabel } from './relations';
 import { ENTITY_NODE, ER_CONNECTION_KINDS, ER_TYPE_ID, isRelationship } from './constants';
@@ -126,7 +128,6 @@ export function createErType<TNodeComponent, TEdgeComponent = unknown>(
     ...(edgeComponents ? { edgeComponents } : {}),
     keyboard: erKeyboard,
     actions: erActions,
-    actionsFor: foreignKeyChoices,
     hints: [t('hint.doubleClick'), t('hint.dragDot'), t('hint.edit'), t('hint.arrows')],
     editOnType: false,
     editText(ctx, id, text) {
@@ -139,6 +140,9 @@ export function createErType<TNodeComponent, TEdgeComponent = unknown>(
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     ...erClipboard,
     ...freeformLineStyles,
+    dragAssist: erDragAssist,
+    edgeEnds: edgeEnds(['left', 'right']),
+    actionsFor: foreignKeyChoices,
     moveNode(ctx, id, position) {
       const command = moveNodeTo(ctx.doc, id, position);
       return command ? { command, select: id } : { select: id };

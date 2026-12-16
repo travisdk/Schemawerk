@@ -237,7 +237,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         colorMode={preferences.theme}
         proOptions={{ hideAttribution: true }}
       >
-        <CanvasOverlay />
+        <CanvasOverlay guides={drag.guides} />
       </ReactFlow>
       {marquee.marquee && (
         <MarqueeBox marquee={marquee.marquee} wrapper={viewport.wrapper.current} />

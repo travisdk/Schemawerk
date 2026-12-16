@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { expect, test, type Page } from '@playwright/test';
 import { fillEntity } from './er-fk-helpers';
+import { chooseLines, zoomOf } from './er-line-helpers';
 import { connect, docState, expectViewportSettled, node, openApp } from './helpers';
 
 /** Højst så mange px (i diagrammets egne pixels, uden zoom) må linjens ende ligge fra rækkens midte. */
@@ -24,17 +25,6 @@ async function buildDiagram(page: Page) {
   await connect(page, 'Product', 'OrderLine', 'left');
   await expect(page.locator('.react-flow__edge')).toHaveCount(2);
 }
-
-async function chooseLines(page: Page, name: 'Straight' | 'Right angles') {
-  await page.getByRole('button', { name: /^Lines: / }).click();
-  await page.getByRole('menuitemradio', { name }).click();
-  await expect(page.getByRole('button', { name: new RegExp(`^Lines: ${name}`) })).toBeVisible();
-}
-
-const zoomOf = (page: Page) =>
-  page
-    .locator('.react-flow__viewport')
-    .evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a);
 
 /** Rækkens lodrette midte på skærmen: kolonnen med nummeret `index` i entiteten. */
 async function rowCenter(page: Page, entity: string, index: number) {

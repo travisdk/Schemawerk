@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
+import { autoPlacementAction } from '@schemawerk/uml-common';
 import { arrangeEffect } from './arrange';
 import { addForeignKeys, setCardinality } from './relations';
 import { CARDINALITIES, cardinalityLabel, type Cardinality } from './constants';
@@ -49,6 +50,7 @@ function canAddForeignKeys(ctx: EditorContext): boolean {
 }
 
 export const erActions: readonly DiagramAction[] = [
+  autoPlacementAction,
   {
     id: 'add-entity',
     menu: 'canvas',

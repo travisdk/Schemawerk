@@ -3,10 +3,12 @@ import type { Point, Rect } from '@schemawerk/core';
 import {
   candidatePorts,
   distributePorts,
+  onlySide,
   type Chosen,
   type OrthoEdge,
   type ShapedRect,
 } from './ortho-ports';
+import { forcedSide } from './edge-sides';
 import { gridLinesFor, isGridSegment } from './ortho-grid';
 import { CLEARANCE, search, type Port, type SearchResult } from './ortho-search';
 import { ObstacleIndex } from './obstacle-index';
@@ -156,8 +158,9 @@ function chooseSides(edges: readonly OrthoEdge[], round: Round): Map<string, Cho
     const source = round.rects.get(edge.source);
     const target = round.rects.get(edge.target);
     if (!source || !target) continue;
-    const starts = candidatePorts(source, target);
-    const found = round.route(edge, starts, candidatePorts(target, source), null);
+    const starts = onlySide(candidatePorts(source, target), forcedSide(edge, 'source'));
+    const goals = onlySide(candidatePorts(target, source), forcedSide(edge, 'target'));
+    const found = round.route(edge, starts, goals, null);
     if (!found) continue;
     const straight = simplify(found.points).length === 2;
     first.set(edge.id, { start: found.start, goal: found.goal, straight });

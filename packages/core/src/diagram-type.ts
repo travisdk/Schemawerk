@@ -4,6 +4,7 @@ import type { DiagramDocument, DiagramEdge, DiagramNode, ElementStyle } from './
 import type { TextMeasurer } from './text';
 import type { ValidationIssue } from './validation';
 import type { DiagramOverview } from './overview';
+import type { DragAssist, EdgeEnds } from './drag-types';
 
 export interface Point {
   readonly x: number;
@@ -218,6 +219,8 @@ export interface DiagramAction {
    * flade eller begge. Udeladt: kun i værktøjslinjen.
    */
   readonly menu?: 'element' | 'canvas' | 'both';
+  /** `false`: handlingen vises ikke i værktøjslinjen, kun i højrekliksmenuen. */
+  readonly toolbar?: false;
   /** Opretter én node, som fra lærredets menu placeres der, hvor der blev klikket. */
   readonly placeable?: boolean;
   /** En til/fra-handling: om den er slået til (vises med flueben i menuer). */
@@ -316,6 +319,23 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
 
   /** Om man kan begynde at redigere en node ved bare at skrive (standard: ja). */
   readonly editOnType?: boolean;
+  /**
+   * Hjælp under træk: gør en trukket position til den endelige (gitter, kanter og midter i
+   * andre elementer, rækker der skal ligge på linje) og returnerer de hjælpelinjer, der vises.
+   * `alt` slår hjælpen fra, så kun gitteret er tilbage.
+   */
+  dragAssist?(
+    ctx: EditorContext,
+    nodeId: string,
+    position: Point,
+    options: { readonly alt: boolean },
+  ): DragAssist;
+  /**
+   * Enderne af en markeret relation kan trækkes til en anden side af kassen (gemmes i filen).
+   * `sideAt` giver den side, et punkt hører til (null hvis typen ikke tillader det), `setSide`
+   * gemmer valget (`null` nulstiller til automatisk placering).
+   */
+  readonly edgeEnds?: EdgeEnds;
   /** En node er trukket til en ny position (øverste venstre hjørne). */
   moveNode?(ctx: EditorContext, nodeId: string, position: Point): EditorEffect | null;
   /**

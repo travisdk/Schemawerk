@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 export * from './geometry';
+export * from './edge-sides';
+export * from './drag-assist';
 export * from './relations';
 export * from './toolbar-anchor';
 export * from './route-edges';

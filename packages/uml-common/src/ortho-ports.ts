@@ -12,6 +12,14 @@ export interface OrthoEdge {
   readonly id: string;
   readonly source: string;
   readonly target: string;
+  /** Kantens data: en gemt side (`sourceSide`/`targetSide`) tvinger linjen ud af den side. */
+  readonly data?: Readonly<Record<string, unknown>>;
+}
+
+/** Kun den side brugeren har valgt (hvis nogen og mulig); ellers alle kandidater. */
+export function onlySide(ports: Port[], wanted: Side | undefined): Port[] {
+  const kept = wanted ? ports.filter((p) => p.side === wanted) : ports;
+  return kept.length > 0 ? kept : ports;
 }
 
 export type ShapedRect = Rect & { readonly shape?: string };

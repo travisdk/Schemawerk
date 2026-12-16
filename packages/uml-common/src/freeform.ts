@@ -32,13 +32,26 @@ export function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
-/** Flytter en node til et punkt på gitteret. null hvis den allerede står der. */
+/** Et punkt der er endeligt (fra træk eller piletast): det rundes ikke af til gitteret. */
+export interface ExactPoint extends Point {
+  readonly exact: true;
+}
+
+export const exactPoint = (p: Point): ExactPoint => ({
+  x: Math.round(p.x),
+  y: Math.round(p.y),
+  exact: true,
+});
+
+const isExact = (p: Point): p is ExactPoint => (p as ExactPoint).exact === true;
+
+/** Flytter en node til et punkt på gitteret (eller et `ExactPoint`). null hvis den allerede står der. */
 export function moveNodeTo(doc: DiagramDocument, nodeId: string, to: Point): Command | null {
   const node = doc.nodes.find((n) => n.id === nodeId);
   if (!node) return null;
   const from = nodePosition(node);
-  const x = snap(to.x);
-  const y = snap(to.y);
+  const x = isExact(to) ? to.x : snap(to.x);
+  const y = isExact(to) ? to.y : snap(to.y);
   if (from.x === x && from.y === y && isFiniteNumber(node.data.x) && isFiniteNumber(node.data.y)) {
     return null;
   }

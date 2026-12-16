@@ -711,7 +711,7 @@
     "key": "max-lines-per-function packages/editor/src/useDragPreview.ts useDragPreview #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/useDragPreview.ts",
-    "size": 128
+    "size": 113
   },
   {
     "key": "complexity packages/editor/src/useKeyboardShortcuts.ts (anonym) #1",

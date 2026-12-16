@@ -2,6 +2,8 @@
 
 /** Engelske tekster for @schemawerk/uml-common (reference og fallback for andre sprog). */
 export const en = {
+  'action.autoPlacement': 'Automatic placement',
+  'command.edgeSide': 'Move line end',
   'command.move': 'Move',
   'command.arrange': 'Arrange',
   'command.newElement': 'New element',
