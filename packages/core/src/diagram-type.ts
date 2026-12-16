@@ -278,6 +278,8 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
   resizeNode?(ctx: EditorContext, nodeId: string, bounds: Rect): EditorEffect | null;
   /** En node er sluppet oven på en anden. */
   dropNode?(ctx: EditorContext, draggedId: string, targetId: string): EditorEffect | null;
+  /** En node er sluppet på tomt lærred (ikke på et andet element); går forud for `moveNode`. */
+  dropOnCanvas?(ctx: EditorContext, nodeId: string, position: Point): EditorEffect | null;
   /** Tekst indsat fra udklipsholderen, mens der ikke redigeres. */
   pasteText?(ctx: EditorContext, text: string): EditorEffect | null;
   readonly actions?: readonly DiagramAction[];

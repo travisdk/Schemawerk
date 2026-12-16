@@ -20,6 +20,7 @@ import {
   TOPIC_NODE,
   type Side,
 } from '../constants';
+import { freeTopicIds } from '../free';
 import { t } from '../messages';
 import { normalizeText } from '../commands';
 
@@ -160,9 +161,19 @@ export function leftOutWarning(doc: DiagramDocument, format: string): string[] {
   const root = specOf(doc).root;
   const images = countIn(root, (t) => t.image !== null);
   const notes = countIn(root, (t) => Boolean(t.note));
+  const free = freeTopicIds(doc).length;
   const parts = [
+    free > 0 ? t('export.itemsFree', { count: free }) : '',
     images > 0 ? t('export.itemsImages', { count: images }) : '',
     notes > 0 ? t('export.itemsNotes', { count: notes }) : '',
   ].filter(Boolean);
   return parts.length > 0 ? [t('export.leftOut', { items: parts.join(', '), format })] : [];
+}
+
+/** Advarsel om frie emner i formater der kun har et træ (og ikke ellers advarer om det, der mistes). */
+export function freeTopicsWarning(doc: DiagramDocument, format: string): string[] {
+  const free = freeTopicIds(doc).length;
+  return free > 0
+    ? [t('export.leftOut', { items: t('export.itemsFree', { count: free }), format })]
+    : [];
 }

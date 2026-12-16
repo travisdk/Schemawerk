@@ -41,17 +41,7 @@ export function validateMindMap(doc: DiagramDocument): ValidationIssue[] {
     parentOf.set(edge.target, edge.source);
   });
   const rootId = roots[0]?.id;
-  doc.nodes.forEach((node, i) => {
-    const count = incoming.get(node.id) ?? 0;
-    if (node.id === rootId && count > 0) {
-      issues.push({ path: `nodes[${i}]`, message: t('validation.rootHasParent') });
-    } else if (node.id !== rootId && count !== 1) {
-      issues.push({
-        path: `nodes[${i}]`,
-        message: t('validation.oneParent', { text: node.text, count }),
-      });
-    }
-  });
+  issues.push(...parentIssues(doc, rootId, incoming));
   if (issues.length === 0 && rootId) {
     for (const node of doc.nodes) {
       const seen = new Set<string>();
@@ -75,5 +65,28 @@ export function validateMindMap(doc: DiagramDocument): ValidationIssue[] {
       });
     }
   }
+  return issues;
+}
+
+/** Hver node undtagen roden og de frie emner har præcis én forælder; roden og frie emner har ingen. */
+function parentIssues(
+  doc: DiagramDocument,
+  rootId: string | undefined,
+  incoming: ReadonlyMap<string, number>,
+): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  doc.nodes.forEach((node, i) => {
+    const count = incoming.get(node.id) ?? 0;
+    const path = `nodes[${i}]`;
+    if (node.id === rootId && count > 0) {
+      issues.push({ path, message: t('validation.rootHasParent') });
+    } else if (node.data.free === true) {
+      if (count > 0 || !Number.isFinite(node.data.x) || !Number.isFinite(node.data.y)) {
+        issues.push({ path, message: t('validation.free', { text: node.text }) });
+      }
+    } else if (node.id !== rootId && count !== 1) {
+      issues.push({ path, message: t('validation.oneParent', { text: node.text, count }) });
+    }
+  });
   return issues;
 }

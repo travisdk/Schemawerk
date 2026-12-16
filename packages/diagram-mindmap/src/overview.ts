@@ -25,7 +25,7 @@ export const mindMapOverview: DiagramOverview = {
     const data = mindMapEdgeData(edge);
     const tone = toneOf(data.color);
     return {
-      path: branchPath(edge.sourcePoint, edge.targetPoint),
+      path: branchPath(edge.sourcePoint, edge.targetPoint, data.vertical),
       weight: data.depth <= 1 ? 2 : 1,
       ...(tone ? { tone } : {}),
     };

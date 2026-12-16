@@ -45,7 +45,7 @@ export function renderMindMapSvg(
 function edgesSvg(layout: LayoutResult, tone: (id: string | null) => string): string {
   const paths = [...layout.edges.values()].map((edge) => {
     const data = mindMapEdgeData(edge);
-    return `<path d="${branchPath(edge.sourcePoint, edge.targetPoint)}" stroke="${tone(data.color)}" stroke-width="${edgeStrokeWidth(data.depth)}"/>`;
+    return `<path d="${branchPath(edge.sourcePoint, edge.targetPoint, data.vertical)}" stroke="${tone(data.color)}" stroke-width="${edgeStrokeWidth(data.depth)}"/>`;
   });
   return ['<g fill="none" stroke-linecap="round">', ...paths, '</g>'].join('\n');
 }

@@ -91,6 +91,10 @@ A detailed user guide, in Danish, is in [docs/brugervejledning.md](docs/brugerve
   saved in the file. Only one column can be chosen at a time.
 - **Automatic orthogonal lines** apply up to 150 elements in a diagram. Above that, straight lines are used unless the
   diagram sets orthogonal routing itself.
+- **Free mind map topics** are saved in the `.swerk` file and included in SVG, PNG and PDF. Tree-only formats (Markdown,
+  OPML, Mermaid, PlantUML, FreeMind) leave them out with a warning. A free topic's subtopics always lie to its right.
+- **Snap guides while dragging** work on one element at a time; a multi-selection follows the grid only. Use-case
+  ellipses ignore a saved line-end side.
 - **Direct printing** has been tried on Linux only.
 
 ## Everything stays on your machine

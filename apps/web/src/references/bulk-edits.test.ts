@@ -36,7 +36,19 @@ function sample(name: string): { type: DiagramType; doc: DiagramDocument } {
   const example = EXAMPLES.find((e) => e.name === name);
   const type = example && types[example.type];
   if (!example || !type) throw new Error(`Mangler eksempel ${name}`);
-  return { type, doc: build(example) };
+  const doc = build(example);
+  return { type, doc: type.id === 'mindmap' ? withFreeTopics(doc) : doc };
+}
+
+/** I mind map kan kun frie emner flyttes frit; resten hænger i træet. Eksemplet får tre frie emner. */
+function withFreeTopics(doc: DiagramDocument): DiagramDocument {
+  const free = ['x', 'y', 'z'].map((id, i) => ({
+    id: `free-${id}`,
+    type: 'mindmap.topic',
+    text: `Frit ${id}`,
+    data: { free: true, x: 600 + 200 * i, y: 400 },
+  }));
+  return { ...doc, nodes: [...doc.nodes, ...free] };
 }
 
 const contextOf = (type: DiagramType, doc: DiagramDocument): EditorContext => ({
@@ -65,7 +77,10 @@ function roundTrip(doc: DiagramDocument, command: Parameters<typeof execute>[2])
 
 /** Noder der kan flyttes frit, uden dem der alligevel følger med en anden. */
 function movable(type: DiagramType, doc: DiagramDocument, count: number): string[] {
-  const ids = doc.nodes.filter((n) => type.canDrag?.(doc, n.id) ?? false).map((n) => n.id);
+  const free = type.id === 'mindmap';
+  const ids = doc.nodes
+    .filter((n) => (type.canDrag?.(doc, n.id) ?? false) && (!free || n.data.free === true))
+    .map((n) => n.id);
   const carried = new Set(ids.flatMap((id) => type.movesAlong?.(doc, id) ?? []));
   return ids.filter((id) => !carried.has(id)).slice(0, count);
 }

@@ -1,6 +1,12 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useMemo, useRef } from 'react';
-import type { DiagramDocument, DragAssist, LayoutResult, Point } from '@schemawerk/core';
+import type {
+  DiagramDocument,
+  DragAssist,
+  EditorEffect,
+  LayoutResult,
+  Point,
+} from '@schemawerk/core';
 import { useEditor } from './context';
 import type { EditorStore } from './store';
 
@@ -25,13 +31,17 @@ export function useDragAssist(
   return { assist, altKey };
 }
 
-/** Positionen en node slippes på: efter træk-hjælpen, ellers hvor React Flow lagde den. */
-export function droppedAt(
+/** Det en node slippet på tomt lærred udløser: typens `dropOnCanvas`, ellers flytning efter træk-hjælpen. */
+export function canvasDrop(
   state: ReturnType<EditorStore['getState']>,
   id: string,
   position: Point,
   alt: boolean,
-): Point {
-  const assist = state.type.dragAssist?.(state.context(), id, position, { alt });
-  return assist?.position ?? position;
+): EditorEffect | null {
+  const ctx = state.context();
+  const onCanvas = state.type.dropOnCanvas?.(ctx, id, position);
+  if (onCanvas) return onCanvas;
+  if (!state.type.moveNode) return null;
+  const assist = state.type.dragAssist?.(ctx, id, position, { alt });
+  return state.type.moveNode(ctx, id, assist?.position ?? position);
 }

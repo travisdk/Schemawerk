@@ -3,7 +3,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useReactFlow, type NodeChange, type OnNodeDrag } from '@xyflow/react';
 import { type Point } from '@schemawerk/core';
 import { independentIds, shifted } from './group';
-import { droppedAt, useDragAssist } from './useDragAssist';
+import { canvasDrop, useDragAssist } from './useDragAssist';
 import { previewLayout } from './drag-preview-layout';
 import { useEditor, useEditorStore } from './context';
 import type { FlowEdge, FlowNode } from './flow-elements';
@@ -114,9 +114,8 @@ export function useDragPreview() {
       const target = findDropTarget(clientPoint(event), node.id);
       if (target && state.type.dropNode) {
         state.dispatch(state.type.dropNode(state.context(), node.id, target));
-      } else if (state.type.moveNode) {
-        const placed = droppedAt(state, node.id, node.position, event.altKey);
-        state.dispatch(state.type.moveNode(state.context(), node.id, placed));
+      } else {
+        state.dispatch(canvasDrop(state, node.id, node.position, event.altKey));
       }
       // Uden moveNode kan noder ikke placeres frit: de falder tilbage til layoutet.
       setDragPosition(null);

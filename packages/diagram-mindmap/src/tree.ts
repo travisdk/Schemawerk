@@ -2,6 +2,7 @@
 import type { DiagramDocument, DiagramNode } from '@schemawerk/core';
 import { BRANCH_EDGE, ROOT_NODE, type Side } from './constants';
 import { t } from './messages';
+import type { MapLayout } from './map-layout';
 
 /** Træstrukturen udledt af dokumentets noder og kanter. Børnenes rækkefølge følger kanternes. */
 export interface MindMapTree {
@@ -89,8 +90,12 @@ export function isCollapsed(node: DiagramNode | undefined): boolean {
  * Fordeler rodens børn på venstre og højre side. Eksplicit gemt side respekteres;
  * resten lægges på den side der har færrest grene (højre ved lighed).
  */
-export function assignSides(tree: MindMapTree): Map<string, Side> {
+export function assignSides(tree: MindMapTree, layout: MapLayout = 'balanced'): Map<string, Side> {
   const sides = new Map<string, Side>();
+  if (layout !== 'balanced') {
+    for (const id of childrenOf(tree, tree.rootId)) sides.set(id, 'right');
+    return sides;
+  }
   const counts = { left: 0, right: 0 };
   const branches = childrenOf(tree, tree.rootId);
   for (const id of branches) {

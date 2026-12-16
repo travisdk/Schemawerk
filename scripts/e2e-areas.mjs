@@ -21,6 +21,7 @@ export const SPEC_AREAS = {
   'er-line-rows.spec.ts': ['er'],
   'er-row-snap.spec.ts': ['er', 'mindmap'],
   'drag-guides.spec.ts': ['class', 'mindmap'],
+  'mindmap-free.spec.ts': ['mindmap'],
   'edge-sides.spec.ts': ['class', 'er', 'mindmap'],
   'fit-visible-area.spec.ts': ['state', 'mindmap'],
   'examples.spec.ts': ['*'],

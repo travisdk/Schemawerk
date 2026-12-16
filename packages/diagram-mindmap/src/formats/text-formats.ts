@@ -9,7 +9,7 @@ import { fromMermaidMindmap, toMermaidMindmap } from './mermaid-mindmap';
 import { fromOpml, toOpml } from './opml';
 import { fromPlantUmlMindmap, toPlantUmlMindmap } from './plantuml-mindmap';
 import { fromXmind, xmindSheets } from './xmind';
-import { leftOutWarning } from './spec';
+import { freeTopicsWarning, leftOutWarning } from './spec';
 
 /**
  * Tekstformaterne i mind map'et. Listerne er funktioner, så de oversatte navne og advarsler følger sproget
@@ -36,7 +36,10 @@ export function textExportsOf(): TextExport[] {
       mimeType: 'application/x-freemind',
       export: toFreeMind,
       exportFiles: toFreeMindBundle,
-      exportWarnings: (doc) => iconsLeftOutWarning(doc, 'freemind', t('format.freemind'), false),
+      exportWarnings: (doc) => [
+        ...freeTopicsWarning(doc, t('format.freemind')),
+        ...iconsLeftOutWarning(doc, 'freemind', t('format.freemind'), false),
+      ],
     },
     {
       id: 'opml',
@@ -128,4 +131,9 @@ export function textImportsOf(): TextImport[] {
       importBytes: (bytes, options) => fromXmind(bytes, options),
     },
   ];
+}
+
+/** Både eksportørerne og importørerne, som felter på diagramtypen. */
+export function textFormatsOf() {
+  return { textExports: textExportsOf(), textImports: textImportsOf() };
 }
