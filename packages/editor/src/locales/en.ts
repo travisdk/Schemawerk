@@ -127,7 +127,7 @@ export const en = {
   'about.version': 'Version {version}',
   'about.wip': 'Schemawerk is work in progress. More features are being added over time.',
   'about.proprietary':
-    'Schemawerk is proprietary software. Third-party components are covered by their own licenses.',
+    'Schemawerk is free to use, but not open source: you may not modify or redistribute it. Third-party components are covered by their own licenses.',
   'about.licenses': 'Third-party licenses',
   'about.licensesError': 'The third-party licenses could not be loaded.',
   'about.close': 'Close',

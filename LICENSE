@@ -4,16 +4,21 @@ Schemawerk, including its source code, object code, documentation, graphics
 and all associated files (the "Software"), is proprietary.
 The Software is the exclusive property of Henrik Juhl (the "Author").
 
-No license or other right is granted to any person or entity, whether
-expressly, by implication, by estoppel or otherwise. Without the prior
-written permission of the Author, no one may use, copy, modify, merge,
-publish, distribute, sublicense, sell, rent, lease, lend, reverse engineer,
-create derivative works of, or otherwise exploit the Software or any part of
-it, in any form or by any means.
+Permitted use
 
-Possession of a copy of the Software does not grant any rights to it. Any
-permission granted by the Author must be in writing and is limited to its
-express terms.
+The Author grants you a free, non-exclusive, non-transferable permission to:
+
+1. download, install and use the official builds of the Software published by the Author, for any purpose, including commercial and professional work;
+2. view and read the source code of the Software;
+3. build the Software from the unmodified source code, solely for your own use under item 1.
+
+Diagrams, code and other files you create with the Software belong to you.
+
+Restrictions
+
+Except as stated under Permitted use, no license or other right is granted, whether expressly, by implication, by estoppel or otherwise. Without the prior written permission of the Author, you may not modify the Software (other than changes strictly necessary to build it on your own system), create derivative works of it, or copy, publish, distribute, sublicense, sell, rent, lease or otherwise make available the Software, its source code or any build of it, in whole or in part, modified or unmodified. A fork or copy made on a hosting platform under that platform's terms of service does not grant any of these rights.
+
+Possession of a copy of the Software does not grant any rights beyond those stated here. Any further permission from the Author must be in writing and is limited to its express terms.
 
 Third-party components included with the Software are licensed under their
 own terms, which are listed in THIRD_PARTY_LICENSES.txt. Nothing in this

@@ -116,7 +116,7 @@ export const da: Translation<typeof en> = {
   'about.version': 'Version {version}',
   'about.wip': 'Schemawerk er under udvikling. Der kommer løbende flere funktioner.',
   'about.proprietary':
-    'Schemawerk er proprietær software. Tredjepartskomponenter er omfattet af deres egne licenser.',
+    'Schemawerk er gratis at bruge, men ikke open source: programmet må ikke ændres og deles videre. Tredjepartskomponenter er omfattet af deres egne licenser.',
   'about.licenses': 'Tredjepartslicenser',
   'about.licensesError': 'Tredjepartslicenserne kunne ikke indlæses.',
   'about.close': 'Luk',
