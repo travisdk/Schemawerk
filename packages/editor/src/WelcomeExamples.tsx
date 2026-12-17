@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useMemo } from 'react';
-import { exampleDocument, getLocale, type DiagramExample } from '@schemawerk/core';
-import { currentTheme } from './export-actions';
+import type { DiagramExample } from '@schemawerk/core';
+import { examplePreview } from './example-preview';
 import './welcome-examples.css';
 import type { EditorDiagramType } from './types';
 import { t } from './messages';
@@ -10,18 +10,6 @@ export interface WelcomeExamplesProps {
   readonly types: readonly EditorDiagramType[];
   readonly examples: readonly DiagramExample[];
   onOpen(exampleId: string): void;
-}
-
-/** Et lille forhåndsbillede: eksemplet tegnet med typens egen SVG-eksport. */
-function preview(type: EditorDiagramType | undefined, example: DiagramExample): string | null {
-  if (!type?.renderSvg) return null;
-  try {
-    const doc = exampleDocument(example, getLocale());
-    const svg = type.renderSvg(doc, type.layout(doc), { theme: currentTheme(), padding: 16 });
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  } catch {
-    return null;
-  }
 }
 
 /** Velkomstskærmens eksempler, grupperet efter diagramtype, med navn, beskrivelse og billede. */
@@ -33,7 +21,7 @@ export function WelcomeExamples({ types, examples, onOpen }: WelcomeExamplesProp
           type,
           items: examples
             .filter((e) => e.diagramType === type.id)
-            .map((example) => ({ example, image: preview(type, example) })),
+            .map((example) => ({ example, image: examplePreview(type, example) })),
         }))
         .filter((group) => group.items.length > 0),
     [types, examples],

@@ -99,12 +99,43 @@ export function exportTextBundle(doc: DiagramDocument, formatId: string) {
   return { text: bundle.text, files: bundle.files, warnings };
 }
 
-export function exportSvg(doc: DiagramDocument, theme: ThemeName = 'light'): string {
+/** Niveauerne i et diagram med underdiagrammer (`scope` og navnet, fx «1.2 Tag ordre»); tom ellers. */
+export function levelsOf(doc: DiagramDocument): { scope: string | null; title: string }[] {
+  const levels = typeById(doc.diagramType).levels;
+  if (!levels) return [];
+  return levels.scopes(doc).map((scope) => ({
+    scope,
+    title: levels.path(doc, scope).at(-1)?.label ?? '',
+  }));
+}
+
+/**
+ * Niveauet et tal peger på, fx `1.2` (underdiagrammet for den proces, der har det nummer) eller `top`
+ * for det øverste niveau.
+ */
+export function levelScope(doc: DiagramDocument, value: string): string | null {
+  if (value === 'top') return null;
+  const levels = levelsOf(doc);
+  if (levels.length === 0) throw new UserError(`Diagram type "${doc.diagramType}" has no levels.`);
+  const found = levels.find((level) => level.title.split(' ')[0] === value);
+  if (!found) {
+    const valid = levels.map((level) => level.title.split(' ')[0]).join(', ');
+    throw new UserError(`No level "${value}". Levels: top, ${valid}.`);
+  }
+  return found.scope;
+}
+
+export function exportSvg(
+  doc: DiagramDocument,
+  theme: ThemeName = 'light',
+  scope?: string | null,
+): string {
   const type = typeById(doc.diagramType);
   if (!type.renderSvg) throw new UserError(`Diagram type "${type.id}" cannot export SVG.`);
   // Ikoner tegnes som vektorer (Lucide-geometrien), så SVG'en ser ud som i editoren.
   const icons = lucideMarkupFor(lucideNamesIn(doc.nodes));
-  return type.renderSvg(doc, type.layout(doc), { theme, icons });
+  const layout = type.layout(doc, scope === undefined ? {} : { scope });
+  return type.renderSvg(doc, layout, { theme, icons });
 }
 
 /** Arrangerer med typens egen "arrange"-handling; typer uden (mindmap, sekvens) er altid ordnet. */

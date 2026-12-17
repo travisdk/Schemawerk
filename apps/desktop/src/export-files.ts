@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { ask, open } from '@tauri-apps/plugin-dialog';
-import { exists, writeTextFile } from '@tauri-apps/plugin-fs';
+import { exists, writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import type { OutputFile } from '@schemawerk/editor';
 import { t } from './messages';
 
@@ -12,7 +12,7 @@ export async function saveFilesToDirectory(files: readonly OutputFile[]): Promis
   const dir = await open({ directory: true, multiple: false });
   if (typeof dir !== 'string') return false;
   const sep = dir.includes('\\') && !dir.includes('/') ? '\\' : '/';
-  const targets = files.map((f) => ({ name: f.path, path: `${dir}${sep}${f.path}`, text: f.text }));
+  const targets = files.map((f) => ({ name: f.path, path: `${dir}${sep}${f.path}`, file: f }));
   const existing: string[] = [];
   for (const target of targets) if (await exists(target.path)) existing.push(target.name);
   if (existing.length > 0) {
@@ -24,6 +24,9 @@ export async function saveFilesToDirectory(files: readonly OutputFile[]): Promis
     });
     if (!replace) return false;
   }
-  for (const target of targets) await writeTextFile(target.path, target.text);
+  for (const { path, file } of targets) {
+    if ('bytes' in file) await writeFile(path, file.bytes);
+    else await writeTextFile(path, file.text);
+  }
   return true;
 }

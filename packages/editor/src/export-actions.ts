@@ -1,5 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { createZip, lucideNamesIn, type TextExport, type ThemeName } from '@schemawerk/core';
+import {
+  createZip,
+  lucideNamesIn,
+  type LevelChoice,
+  type TextExport,
+  type ThemeName,
+  type ZipEntry,
+} from '@schemawerk/core';
+import { levelSheets } from './level-sheets';
 import { lucideMarkupFor } from './lucide-library';
 import { errorText } from './errors';
 import { baseFileName } from './file-actions';
@@ -45,12 +53,16 @@ export async function svgToPng(svg: string, scale = 2): Promise<Uint8Array> {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-/** SVG for det aktuelle diagram; ikonerne i dokumentet hentes først, så de tegnes som vektorer. */
-export async function renderSvg(store: EditorStore): Promise<string | null> {
+/**
+ * SVG for det aktuelle diagram; ikonerne i dokumentet hentes først, så de tegnes som vektorer.
+ * Med et niveau (`scope`) tegnes det niveau i stedet for det åbne.
+ */
+export async function renderSvg(store: EditorStore, scope?: string | null): Promise<string | null> {
   const { type, doc, layout } = store.getState();
   if (!type.renderSvg) return null;
+  const shown = scope === undefined ? layout : type.layout(doc, { scope });
   const icons = await lucideMarkupFor(lucideNamesIn(doc.nodes));
-  return type.renderSvg(doc, layout, { theme: currentTheme(), icons });
+  return type.renderSvg(doc, shown, { theme: currentTheme(), icons });
 }
 
 /**
@@ -91,14 +103,65 @@ async function exportTextFormat(
   return ok;
 }
 
+/** Alle niveauer som filer: én pr. niveau, nummereret i rækkefølge og med stien i navnet. */
+async function levelFiles(
+  store: EditorStore,
+  kind: 'svg' | 'png',
+  base: string,
+): Promise<ZipEntry[]> {
+  const { type, doc } = store.getState();
+  const files: ZipEntry[] = [];
+  for (const [i, sheet] of (levelSheets(type, doc) ?? []).entries()) {
+    const svg = await renderSvg(store, sheet.scope);
+    if (!svg) continue;
+    const stem = `${base}-${String(i + 1).padStart(2, '0')}-${sheet.title.replace(/[^\p{L}\p{N}.]+/gu, '-')}`;
+    files.push(
+      kind === 'svg'
+        ? { path: `${stem}.svg`, text: svg }
+        : { path: `${stem}.png`, bytes: await svgToPng(svg) },
+    );
+  }
+  return files;
+}
+
+/**
+ * Alle niveauer: på desktop gemmes filerne i en mappe brugeren vælger; på web pakkes de i en zip-fil.
+ */
+async function exportAllLevels(
+  store: EditorStore,
+  platform: PlatformServices,
+  kind: 'svg' | 'png',
+  base: string,
+): Promise<boolean> {
+  const files = await levelFiles(store, kind, base);
+  if (files.length === 0) {
+    store.getState().notify('error', t('notice.noImageExport'));
+    return false;
+  }
+  const ok = platform.saveFilesToDirectory
+    ? await platform.saveFilesToDirectory(files)
+    : await platform.exportFile({
+        data: createZip(files),
+        suggestedName: `${base}-${kind}.zip`,
+        mimeType: 'application/zip',
+        filters: [{ name: 'ZIP', extensions: ['zip'] }],
+      });
+  if (ok) store.getState().notify('info', t('notice.exportedAs', { format: kind.toUpperCase() }));
+  return ok;
+}
+
 export async function exportDocument(
   store: EditorStore,
   platform: PlatformServices,
   kind: ExportKind,
+  levels: LevelChoice = 'open',
 ): Promise<boolean> {
   const state = store.getState();
   const base = baseFileName(state.fileName, state.doc);
   try {
+    if ((kind === 'svg' || kind === 'png') && levels === 'all' && state.type.levels) {
+      return await exportAllLevels(store, platform, kind, base);
+    }
     if (kind === 'svg' || kind === 'png') {
       const svg = await renderSvg(store);
       if (!svg) {

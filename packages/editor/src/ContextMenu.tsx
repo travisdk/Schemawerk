@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { useCloseOutside } from './useCloseOutside';
 import { MenuEntry, type MenuItem } from './Menu';
 
 export interface ContextMenuProps {
@@ -33,22 +34,7 @@ export function ContextMenu({ x, y, label, items, onClose }: ContextMenuProps) {
     el.querySelector<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)')?.focus();
   }, [x, y]);
 
-  useEffect(() => {
-    const onPointer = (e: PointerEvent) => {
-      if (!menu.current?.contains(e.target as Node)) onClose();
-    };
-    const onBlur = () => onClose();
-    window.addEventListener('pointerdown', onPointer, true);
-    window.addEventListener('wheel', onBlur, { passive: true });
-    window.addEventListener('blur', onBlur);
-    window.addEventListener('resize', onBlur);
-    return () => {
-      window.removeEventListener('pointerdown', onPointer, true);
-      window.removeEventListener('wheel', onBlur);
-      window.removeEventListener('blur', onBlur);
-      window.removeEventListener('resize', onBlur);
-    };
-  }, [onClose]);
+  useCloseOutside(menu, onClose);
 
   const move = (delta: number | 'first' | 'last') => {
     const entries = [

@@ -47,7 +47,12 @@ export interface PageSetup {
   readonly keepTheme: boolean;
   /** Kun de markerede elementer; ellers hele diagrammet. */
   readonly selectionOnly: boolean;
+  /** Diagrammer i niveauer: kun det åbne niveau, eller alle niveauer med hver sin side. */
+  readonly levels: LevelChoice;
 }
+
+export const LEVEL_CHOICES = ['open', 'all'] as const;
+export type LevelChoice = (typeof LEVEL_CHOICES)[number];
 
 export const PAGE_LIMITS = {
   paper: { min: 50, max: 2000 },
@@ -67,6 +72,7 @@ export const DEFAULT_PAGE_SETUP: PageSetup = {
   footer: [],
   keepTheme: false,
   selectionOnly: false,
+  levels: 'open',
 };
 
 const record = (value: unknown): Record<string, unknown> =>
@@ -108,5 +114,6 @@ export function normalizePageSetup(value: unknown): PageSetup {
     footer: fields(v.footer),
     keepTheme: v.keepTheme === true,
     selectionOnly: v.selectionOnly === true,
+    levels: oneOf(v.levels, LEVEL_CHOICES, d.levels),
   };
 }

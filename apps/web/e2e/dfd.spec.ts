@@ -10,7 +10,7 @@ import {
   useFallbackFileApi as fallbackFileApi,
   welcome,
 } from './helpers';
-import { openFromMenu, summary } from './pdf-helpers';
+import { dialog as pdfDialog, openFromMenu, readDownload, savePdf, summary } from './pdf-helpers';
 
 const nodes = (page: Page) => page.locator('[data-testid="diagram-node"]');
 const port = (page: Page) => page.locator('[data-kind="port"]');
@@ -18,6 +18,21 @@ const port = (page: Page) => page.locator('[data-kind="port"]');
 const portNode = (page: Page) => nodes(page).filter({ has: port(page) });
 const levels = (page: Page) => page.getByRole('navigation', { name: 'Levels' });
 const dropMenu = (page: Page) => page.getByRole('menu', { name: 'New and connect' });
+
+/** Eksporterer SVG eller PNG gennem menuen og dialogen om niveauer; giver den download der starter. */
+async function exportFromMenu(
+  page: Page,
+  format: 'SVG' | 'PNG',
+  choice: 'This level' | 'All levels',
+) {
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('menuitem', { name: new RegExp(format) }).click();
+  const dialog = page.getByRole('dialog', { name: 'Export levels' });
+  await dialog.getByRole('radio', { name: choice }).check();
+  const pending = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  return pending;
+}
 
 async function start(page: Page) {
   await page.setViewportSize({ width: 1400, height: 900 });
@@ -183,17 +198,105 @@ test('notation, Arrangér og eksport af eksemplet fra startsiden', async ({ page
   expect(mermaid).toContain('%% ');
   expect(mermaid).toContain('subgraph');
 
-  await page.getByRole('button', { name: 'Export' }).click();
-  const svgPending = page.waitForEvent('download');
-  await page.getByRole('menuitem', { name: /SVG/ }).click();
-  const svg = await readFile(await (await svgPending).path(), 'utf8');
+  const svgPending = await exportFromMenu(page, 'SVG', 'This level');
+  const svg = await readFile(await svgPending.path(), 'utf8');
   expect(svg).toContain('Payroll system');
 
-  await page.getByRole('button', { name: 'Export' }).click();
-  const pngPending = page.waitForEvent('download');
-  await page.getByRole('menuitem', { name: /PNG/ }).click();
-  expect((await pngPending).suggestedFilename()).toMatch(/\.png$/);
+  const pngPending = await exportFromMenu(page, 'PNG', 'This level');
+  expect(pngPending.suggestedFilename()).toMatch(/\.png$/);
 
   await openFromMenu(page, 'PDF…');
   await expect(summary(page)).toContainText('1 page');
+});
+
+test('kopier en nedbrudt proces: strømme til kanten og underniveauer følger med', async ({
+  page,
+}) => {
+  await start(page);
+  await add(page, 'New external entity', 'Customer');
+  await connect(page, 'Customer', 'System');
+  await node(page, 'System').click();
+  await page.keyboard.press('Control+ArrowDown');
+  await page.keyboard.press('Insert');
+  await page.locator('.dfd-input').fill('Take order');
+  await page.keyboard.press('Enter');
+  await drag(page, portNode(page), await centreOf(node(page, 'Take order')));
+  await node(page, 'Take order').click();
+  await page.getByRole('button', { name: 'Open subdiagram' }).click();
+  await page.keyboard.press('Insert');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Insert');
+  await page.locator('.dfd-input').fill('Check order');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Control+ArrowUp');
+  await page.keyboard.press('Control+ArrowUp');
+  await expectViewportSettled(page);
+
+  // Kopien: processen og alt under den, med strømmen ind fra Customer.
+  await node(page, 'System').click();
+  await page.keyboard.press('Control+c');
+  await page.keyboard.press('Control+v');
+  await expect(node(page, 'System')).toHaveCount(2);
+  await expectViewportSettled(page);
+
+  // Kopien har nummer 2; den vælges med klik og åbnes med sit eget underniveau.
+  await node(page, 'System')
+    .filter({ has: page.locator('.dfd-number', { hasText: /^2$/ }) })
+    .click();
+  await page.keyboard.press('Control+ArrowDown');
+  await expect(levels(page).getByRole('button')).toHaveText(['Level 0', '2 System']);
+  await expect(port(page)).toContainText('from Customer');
+  await expect(port(page)).not.toHaveAttribute('data-missing', 'true');
+  await expect(node(page, 'Take order').locator('.dfd-number')).toHaveText('2.1');
+  // Niveau 3 i kopien: delprocessen åbnes, og dens underprocesser er der.
+  await node(page, 'Take order').click();
+  await page.getByRole('button', { name: 'Open subdiagram' }).click();
+  await expect(levels(page).getByRole('button')).toHaveText([
+    'Level 0',
+    '2 System',
+    '2.1 Take order',
+  ]);
+  await expect(node(page, 'Check order').locator('.dfd-number')).toHaveText('2.1.1');
+  await expectViewportSettled(page);
+
+  // Fortryd fjerner kopien igen.
+  await levels(page).getByRole('button', { name: 'Level 0' }).click();
+  await page.keyboard.press('Control+z');
+  await expect(node(page, 'System')).toHaveCount(1);
+  await expect(node(page, 'Customer')).toHaveCount(1);
+});
+
+test('eksport og PDF af alle niveauer, og af det åbne niveau alene', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await fallbackFileApi(page);
+  await page.goto('/');
+  await welcome(page)
+    .getByRole('button', { name: /^Payroll/ })
+    .click();
+  await expect(node(page, 'Payroll system')).toBeVisible();
+
+  // Alle niveauer: én fil pr. niveau, pakket i en zip på web. Det øverste niveau og de to underniveauer.
+  const zip = await exportFromMenu(page, 'SVG', 'All levels');
+  expect(zip.suggestedFilename()).toMatch(/\.zip$/);
+  const text = (await readFile(await zip.path())).toString('latin1');
+  for (const number of ['01', '02', '03']) expect(text).toContain(`-${number}-`);
+  expect(text).not.toContain('-04-');
+  expect(text).toContain('Withhold tax');
+
+  // Det åbne niveau: kun dets elementer ligger i filen.
+  await node(page, 'Payroll system').click();
+  await page.keyboard.press('Control+ArrowDown');
+  await expect(levels(page).getByRole('button')).toHaveText(['Level 0', '0 Payroll system']);
+  const open = await exportFromMenu(page, 'SVG', 'This level');
+  const inside = await readFile(await open.path(), 'utf8');
+  expect(inside).toContain('Record hours');
+  expect(inside).not.toContain('Total gross pay');
+
+  // PDF: alle niveauer giver en side pr. niveau med niveauets navn som sidehoved.
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'PDF…' }).click();
+  await pdfDialog(page).getByRole('radio', { name: 'All levels' }).check();
+  await expect(summary(page)).toContainText('3 pages');
+  const pdf = await readDownload(await savePdf(page));
+  expect(pdf.map((p) => p.text).join(' ')).toContain('Withhold tax');
 });

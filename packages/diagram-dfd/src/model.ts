@@ -53,7 +53,7 @@ export function subtree(doc: DiagramDocument, id: string): Set<string> {
   return found;
 }
 
-const ownNumber = (node: DiagramNode) =>
+export const ownNumber = (node: DiagramNode) =>
   typeof node.data.number === 'number' ? node.data.number : 0;
 
 /** Næste løbenummer: blandt søskende for processer, i hele dokumentet for datalagre. */

@@ -29,6 +29,8 @@ export interface DialogState {
   readonly noteFor: string | null;
   /** PDF og udskrift, når PDF-tjenesten er indlæst. */
   readonly print: PrintSession | null;
+  /** SVG eller PNG, der venter på valget mellem det åbne niveau og alle niveauer. */
+  readonly exportKind: 'svg' | 'png' | null;
 }
 
 export interface PrintSession {
@@ -50,6 +52,7 @@ export interface DialogSetters {
   setIconsOpen(value: boolean): void;
   setNoteFor(value: string | null): void;
   setPrint(value: PrintSession | null): void;
+  setExportKind(value: 'svg' | 'png' | null): void;
 }
 
 export function useDialogs(): { state: DialogState; set: DialogSetters } {
@@ -61,6 +64,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
   const [iconsOpen, setIconsOpen] = useState(false);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [print, setPrint] = useState<PrintSession | null>(null);
+  const [exportKind, setExportKind] = useState<'svg' | 'png' | null>(null);
   const code = useCodeDialogState();
   const state = useMemo<DialogState>(
     () => ({
@@ -73,6 +77,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       iconsOpen,
       noteFor,
       print,
+      exportKind,
     }),
     [
       code.state,
@@ -84,6 +89,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       iconsOpen,
       noteFor,
       print,
+      exportKind,
     ],
   );
   const set = useMemo<DialogSetters>(
@@ -97,6 +103,7 @@ export function useDialogs(): { state: DialogState; set: DialogSetters } {
       setIconsOpen,
       setNoteFor,
       setPrint,
+      setExportKind,
     }),
     [code.set],
   );

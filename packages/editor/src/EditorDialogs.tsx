@@ -5,6 +5,7 @@ import { CodeDialogs } from './CodeDialogs';
 import { ImportDialogs } from './ImportDialogs';
 import { InfoDialogs } from './InfoDialogs';
 import type { PlatformServices } from './platform';
+import { ExportLevelsDialog } from './ExportLevelsDialog';
 import { PrintDialog } from './PrintDialog';
 import type { EditorStore } from './store';
 import type { DialogSetters, DialogState } from './useDialogs';
@@ -42,6 +43,17 @@ export function EditorDialogs(props: EditorDialogsProps) {
         examples={props.examples}
       />
       <InfoDialogs store={store} about={about} state={state} set={set} refocus={refocus} />
+      {state.exportKind && (
+        <ExportLevelsDialog
+          kind={state.exportKind}
+          store={store}
+          platform={platform}
+          onClose={() => {
+            set.setExportKind(null);
+            refocus();
+          }}
+        />
+      )}
       {state.print && (
         <PrintDialog
           store={store}

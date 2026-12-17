@@ -191,6 +191,8 @@ export interface DiagramLevels {
   scopeOf(doc: DiagramDocument, elementId: string): string | null | undefined;
   /** Stien fra det øverste niveau til `scope`. */
   path(doc: DiagramDocument, scope: string | null): readonly LevelStep[];
+  /** Alle niveauer i læserækkefølge: det øverste først, derefter hvert underdiagram (1, 1.1, 1.2, 2 …). */
+  scopes(doc: DiagramDocument): readonly (string | null)[];
 }
 
 /**

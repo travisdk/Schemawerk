@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { PAGE_FIELDS, type PageField } from '@schemawerk/core';
+import { LevelFields } from './LevelFields';
 import { t } from './messages';
 import { CheckField, FieldGroup } from './PrintFields';
 import type { PrintFormProps } from './PrintPaperForm';
@@ -26,12 +27,15 @@ function BandFields({
 }
 
 /** Sidehoved, sidefod og hvad der kommer med. */
-export function PrintContentForm(props: PrintFormProps & { readonly hasSelection: boolean }) {
-  const { setup, onChange, hasSelection } = props;
+export function PrintContentForm(
+  props: PrintFormProps & { readonly hasSelection: boolean; readonly levelled: boolean },
+) {
+  const { setup, onChange, hasSelection, levelled } = props;
   return (
     <>
       <BandFields band="header" setup={setup} onChange={onChange} />
       <BandFields band="footer" setup={setup} onChange={onChange} />
+      {levelled && <LevelFields value={setup.levels} onChange={(levels) => onChange({ levels })} />}
       <FieldGroup legend={t('print.content')}>
         <CheckField
           label={t('print.selectionOnly')}
