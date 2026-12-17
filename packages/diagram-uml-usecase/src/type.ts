@@ -16,6 +16,8 @@ import {
   freeformLineStylesWith,
   moveNodes,
   placementPoint,
+  autoSizeAction,
+  resizeMethods,
 } from '@schemawerk/uml-common';
 import { arrangeUseCases } from './arrange';
 import {
@@ -40,10 +42,11 @@ import {
   USECASE_RELATIONS,
 } from './constants';
 import { layoutUseCaseDiagram, measureUseCaseNode, SYSTEM_STYLE, systemOf } from './layout';
-import { fromPlantUmlUseCase, toPlantUmlUseCase } from './plantuml';
 import { useCaseDrawings } from './overview';
 import { validateUseCaseDiagram } from './validate';
 import { t } from './messages';
+import { useCaseResizable } from './resize';
+import { useCaseTextFormats } from './text-formats';
 
 const selected = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.nodes.find((n) => n.id === ctx.selection) : undefined;
@@ -127,6 +130,7 @@ const bulkEdits = {
 };
 
 const actions: readonly DiagramAction[] = [
+  autoSizeAction(useCaseResizable),
   {
     id: 'add-actor',
     menu: 'canvas',
@@ -234,6 +238,7 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     ...freeformClipboard,
     ...freeformLineStylesWith(actions, 'add-usecase', 'add-actor'),
+    ...resizeMethods(useCaseResizable),
     moveNode: moveEffect,
     ...bulkEdits,
     connectionKinds: USECASE_CONNECTION_KINDS,
@@ -263,24 +268,7 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
       });
       return fresh(command, nodeId);
     },
-    textExports: [
-      {
-        id: 'plantuml',
-        label: 'PlantUML',
-        extension: 'puml',
-        mimeType: 'text/plain',
-        export: toPlantUmlUseCase,
-      },
-    ],
-    textImports: [
-      {
-        id: 'plantuml-usecase',
-        label: t('import.plantuml'),
-        extensions: ['puml', 'plantuml', 'txt'],
-        placeholder: t('import.plantumlPlaceholder'),
-        import: fromPlantUmlUseCase,
-      },
-    ],
+    ...useCaseTextFormats,
     ...useCaseDrawings,
   };
 }

@@ -8,6 +8,7 @@ import type {
   Point,
   Rect,
   TextMeasurer,
+  DragGuide,
 } from '@schemawerk/core';
 import type { FileRef } from './platform';
 import type { EditorDiagramType, EditorRegistry } from './types';
@@ -33,7 +34,15 @@ export interface Notice {
   readonly message: string;
 }
 
+/** Et igangværende træk i et skaleringshåndtag: kun til forhåndsvisning, ikke i dokumentet. */
+export interface Resizing {
+  readonly nodeId: string;
+  readonly bounds: Rect;
+  readonly guides: readonly DragGuide[];
+}
+
 export interface EditorState {
+  readonly resizing: Resizing | null;
   readonly registry: EditorRegistry;
   readonly measure: TextMeasurer;
   readonly doc: DiagramDocument;
@@ -75,6 +84,7 @@ export interface EditorActions {
   undo(): void;
   redo(): void;
   select(id: string | null): void;
+  setResizing(resizing: Resizing | null): void;
   /** Shift/Ctrl-klik: tilføj eller fjern et element fra markeringen. */
   toggleSelect(id: string): void;
   /** Markér flere elementer på én gang (markeringsfirkant, Ctrl+A). */

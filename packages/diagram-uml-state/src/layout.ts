@@ -13,6 +13,7 @@ import {
 import { ancestorsOf, stateTree, type StateTree } from './hierarchy';
 import {
   GRID,
+  grown,
   nodePosition,
   layoutWithLabels,
   routeEdges,
@@ -105,16 +106,18 @@ export function measureStateNode(
     measure(node.text || ' ', STATE_STYLE.name),
     ...activities.map((a) => measure(a, STATE_STYLE.activity)),
   ];
-  const width = Math.max(
-    STATE_STYLE.minWidth,
-    Math.ceil(Math.max(...widths)) + 2 * STATE_STYLE.paddingX,
-  );
-  const height = Math.max(
-    STATE_STYLE.minHeight,
-    2 * STATE_STYLE.paddingY +
-      STATE_STYLE.nameLine +
-      (activities.length > 0 ? 6 + activities.length * STATE_STYLE.activityLine : 0),
-  );
+  const { width, height } = grown(node, {
+    width: Math.max(
+      STATE_STYLE.minWidth,
+      Math.ceil(Math.max(...widths)) + 2 * STATE_STYLE.paddingX,
+    ),
+    height: Math.max(
+      STATE_STYLE.minHeight,
+      2 * STATE_STYLE.paddingY +
+        STATE_STYLE.nameLine +
+        (activities.length > 0 ? 6 + activities.length * STATE_STYLE.activityLine : 0),
+    ),
+  });
   return { width, height, data: { kind: 'state', name: node.text, activities }, shape: 'rect' };
 }
 

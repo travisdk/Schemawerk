@@ -11,6 +11,8 @@ export * from './svg';
 export * from './type-kit';
 export * from './mermaid';
 export * from './bulk';
+export * from './manual-size';
+export * from './resize';
 export {
   clearRouteCache,
   createRouteCache,

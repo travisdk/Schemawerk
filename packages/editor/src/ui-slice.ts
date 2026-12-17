@@ -9,6 +9,7 @@ let noticeCounter = 0;
 type UiActions = Pick<
   EditorActions,
   | 'select'
+  | 'setResizing'
   | 'toggleSelect'
   | 'selectMany'
   | 'startEdit'
@@ -25,7 +26,11 @@ type UiActions = Pick<
  * markørens fremhævning. Ingen af disse ændrer dokumentet.
  */
 export function uiActions(set: StoreSet, get: StoreGet): UiActions {
-  return { ...selectionActions(set, get), ...viewActions(set, get) };
+  return {
+    ...selectionActions(set, get),
+    ...viewActions(set, get),
+    setResizing: (resizing) => set({ resizing }),
+  };
 }
 
 /** Markering og redigering af tekst (ingen af dem ændrer dokumentet). */

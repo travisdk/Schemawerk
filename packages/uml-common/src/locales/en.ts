@@ -21,6 +21,8 @@ export const en = {
   'key.moveFarLeft': 'Move far left',
   'key.moveFarRight': 'Move far right',
   'key.moveFarUp': 'Move far up',
+  'action.autoSize': 'Automatic size',
+  'command.resize': 'Resize',
   'key.moveFarDown': 'Move far down',
   'key.next': 'Next element',
   'key.previous': 'Previous element',

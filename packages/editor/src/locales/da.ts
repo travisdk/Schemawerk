@@ -112,6 +112,7 @@ export const da: Translation<typeof en> = {
   'text.elementLabel': 'Elementtekst',
   'text.topicLabel': 'Emnetekst',
   'node.dragToConnect': 'Træk for at forbinde',
+  'node.resize': 'Træk for at ændre størrelsen',
   'welcome.heading': 'Velkommen til Schemawerk',
   'welcome.intro': 'Vælg hvilken slags diagram du vil tegne, eller fortsæt med et eksisterende.',
   'welcome.new': 'Nyt diagram',

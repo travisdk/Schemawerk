@@ -8,13 +8,22 @@ import {
   svgOpen,
   UML_THEME,
 } from '@schemawerk/uml-common';
-import { ACTOR_STYLE, relationData, SYSTEM_STYLE, USECASE_STYLE, useCaseNodeData } from './layout';
+import {
+  ACTOR_STYLE,
+  actorWidth,
+  relationData,
+  SYSTEM_STYLE,
+  USECASE_STYLE,
+  useCaseNodeData,
+} from './layout';
+
+/** Hovedets radius ved en given figurhøjde. */
+export const actorHead = (height: number) => (8 * height) / ACTOR_STYLE.figureHeight;
 
 /** Stregfiguren for en aktør, centreret over (cx, top). Bruges af både SVG og React. */
-export function actorFigurePath(cx: number, top: number): string {
-  const h = ACTOR_STYLE.figureHeight;
-  const w = ACTOR_STYLE.figureWidth;
-  const head = 8;
+export function actorFigurePath(cx: number, top: number, h: number): string {
+  const w = actorWidth(h);
+  const head = actorHead(h);
   const neck = top + head * 2;
   const hips = top + h * 0.62;
   return [
@@ -59,10 +68,10 @@ export function renderUseCaseSvg(
     } else {
       const cx = x + width / 2;
       out.push(
-        `<circle cx="${round2(cx)}" cy="${round2(y + 8)}" r="8" fill="${c.surface}" stroke="${c.line}" stroke-width="1.6"/>`,
-        `<path d="${actorFigurePath(cx, y)}" fill="none" stroke="${c.line}" stroke-width="1.6" stroke-linecap="round"/>`,
+        `<circle cx="${round2(cx)}" cy="${round2(y + actorHead(d.figure))}" r="${round2(actorHead(d.figure))}" fill="${c.surface}" stroke="${c.line}" stroke-width="1.6"/>`,
+        `<path d="${actorFigurePath(cx, y, d.figure)}" fill="none" stroke="${c.line}" stroke-width="1.6" stroke-linecap="round"/>`,
       );
-      const top = y + ACTOR_STYLE.figureHeight + ACTOR_STYLE.gap;
+      const top = y + d.figure + ACTOR_STYLE.gap;
       d.lines.forEach((l, i) =>
         out.push(
           text(

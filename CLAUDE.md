@@ -98,6 +98,11 @@ Sekvensdiagrammet har sin egen placering.
 Teksterne tegnes oven på elementerne: på lærredet i `uml-common/src/react/RelationLabels.tsx` (eget lag), i eksport med
 `relationTextLayer` efter alle elementer. En flade er kun en «ramme» om en linje, når den rummer hele linjen.
 
+Valgt størrelse (`data.width`/`data.height`, for systemgrænser `padLeft` m.fl.) håndteres samlet i
+`uml-common/src/resize.ts`: hver type giver kun en `Resizable` pr. node (`resize.ts` i pakken) og bruger
+`resizeMethods` og `autoSizeAction`. Målefunktionerne lægger den valgte størrelse på med `grown` og `wrapWidth`
+(`manual-size.ts`), så teksten sætter mindstemålet. Editoren tegner håndtagene (`ResizeHandles.tsx`).
+
 `packages/code` er en forbruger af diagramtyperne (`diagram-uml-class`, `diagram-er`), ikke en
 diagramtype. Editoren kender kun kontrakterne i `core/src/code.ts` (`CodeImportService` m.fl.); værterne
 giver den implementeringen og wasm-filerne (`?url` i apps, `dist/wasm` i CLI'en) som separate

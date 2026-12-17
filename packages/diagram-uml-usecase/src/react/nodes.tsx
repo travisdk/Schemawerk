@@ -2,7 +2,7 @@
 import { cssFont } from '@schemawerk/core';
 import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
 import { ACTOR_STYLE, SYSTEM_STYLE, USECASE_STYLE, useCaseNodeData } from '../layout';
-import { actorFigurePath } from '../svg';
+import { actorFigurePath, actorHead } from '../svg';
 import { t } from '../messages';
 
 function Editor(props: DiagramNodeProps & { readonly font: { size: number; weight: number } }) {
@@ -32,21 +32,16 @@ export function ActorNode(props: DiagramNodeProps) {
   const cx = layout.width / 2;
   return (
     <div className={selected ? 'uc-actor uc-selected' : 'uc-actor'} data-kind="actor">
-      <svg
-        className="uc-figure"
-        width={layout.width}
-        height={ACTOR_STYLE.figureHeight + 2}
-        aria-hidden="true"
-      >
-        <circle cx={cx} cy={8} r={8} />
-        <path d={actorFigurePath(cx, 0)} />
+      <svg className="uc-figure" width={layout.width} height={d.figure + 2} aria-hidden="true">
+        <circle cx={cx} cy={actorHead(d.figure)} r={actorHead(d.figure)} />
+        <path d={actorFigurePath(cx, 0, d.figure)} />
       </svg>
       <div
         className="uc-actor-name"
         style={{
           font: cssFont(ACTOR_STYLE.font),
           lineHeight: `${ACTOR_STYLE.line}px`,
-          top: ACTOR_STYLE.figureHeight + ACTOR_STYLE.gap,
+          top: d.figure + ACTOR_STYLE.gap,
         }}
       >
         {d.lines.map((l, i) => (

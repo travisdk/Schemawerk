@@ -47,6 +47,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
     selection: initialType.defaultSelection(initialDoc),
     scope: null,
     multi: [],
+    resizing: null,
     editing: null,
     notices: [],
     viewport: null,

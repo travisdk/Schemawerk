@@ -13,7 +13,9 @@ import {
   type TextMeasurer,
 } from '@schemawerk/core';
 import {
+  grown,
   nodePosition,
+  wrapWidth,
   layoutWithLabels,
   routeEdges,
   routingOf,
@@ -109,14 +111,23 @@ export function measureActivityNode(
   measure: TextMeasurer = estimateTextWidth,
 ): { width: number; height: number; data: ActivityNodeData; shape: Outline['shape'] } {
   if (node.type === ACTION_NODE) {
-    const lines = wrapText(node.text || ' ', ACTION_STYLE.maxTextWidth, ACTION_STYLE.font, measure);
+    const max = wrapWidth(
+      node,
+      ACTION_STYLE.maxTextWidth,
+      2 * ACTION_STYLE.paddingX,
+      ACTION_STYLE.font,
+      measure,
+    );
+    const lines = wrapText(node.text || ' ', max, ACTION_STYLE.font, measure);
     const textWidth = Math.max(0, ...lines.map((l) => Math.ceil(measure(l, ACTION_STYLE.font))));
     return {
-      width: Math.max(ACTION_STYLE.minWidth, textWidth + 2 * ACTION_STYLE.paddingX),
-      height: Math.max(
-        ACTION_STYLE.minHeight,
-        lines.length * ACTION_STYLE.line + 2 * ACTION_STYLE.paddingY,
-      ),
+      ...grown(node, {
+        width: Math.max(ACTION_STYLE.minWidth, textWidth + 2 * ACTION_STYLE.paddingX),
+        height: Math.max(
+          ACTION_STYLE.minHeight,
+          lines.length * ACTION_STYLE.line + 2 * ACTION_STYLE.paddingY,
+        ),
+      }),
       data: { kind: 'action', lines },
       shape: 'rect',
     };

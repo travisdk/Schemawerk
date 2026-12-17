@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { ResizeHandles } from './ResizeHandles';
 import { memo, useCallback, useMemo } from 'react';
 import {
   Handle,
@@ -125,7 +126,6 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
   const Component = useEditor((s) => s.type.nodeComponents[data.node.type]) ?? FallbackNode;
   const isSelected = useIsSelected(id);
   const callbacks = useEditCallbacks(data.editing !== null);
-  const onResize = useResize(id);
 
   return (
     <div
@@ -184,8 +184,9 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
         editing={data.editing}
         dropTarget={data.dropTarget}
         {...callbacks}
-        onResize={onResize}
+        onResize={useResize(id)}
       />
+      {isSelected && <ResizeHandles id={id} />}
     </div>
   );
 }

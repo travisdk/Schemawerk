@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
+import { autoSizeAction } from '@schemawerk/uml-common';
 import { arrangeEffect } from './arrange';
 import { EXTERNAL_NODE, PROCESS_NODE, STORE_NODE } from './constants';
 import { copyStoreAction } from './copies';
 import { deleteEffect, newElementEffect, openLevel, selectedProcess, upLevel } from './effects';
 import { t } from './messages';
+import { dfdResizable } from './resize';
 import { nodeById } from './model';
 import { NOTATIONS, notationOf, setNotation } from './notation';
 
@@ -64,6 +66,7 @@ export const dfdActions: readonly DiagramAction[] = [
   addAction('add-external', EXTERNAL_NODE, t('action.newExternal'), 'box'),
   ...levelActions,
   copyStoreAction,
+  autoSizeAction((doc, node) => dfdResizable(doc, node)),
   {
     id: 'delete',
     label: t('action.delete'),

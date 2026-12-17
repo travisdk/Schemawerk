@@ -15,6 +15,7 @@ import {
   moveNodeTo,
   parseEdgeLabel,
   edgeEnds,
+  resizeMethods,
 } from '@schemawerk/uml-common';
 import { erActions } from './actions';
 import { foreignKeyChoices } from './fk-actions';
@@ -36,6 +37,7 @@ import { toSql } from './sql/export';
 import { fromSql } from './sql/import';
 import { erDrawings } from './overview';
 import { validateErDiagram } from './validate';
+import { entityResizable } from './resize';
 
 /** Eksport: Mermaid, PlantUML og SQL i hver dialekt (valget i eksportmenuen er dialekten). */
 const textExports: readonly TextExport[] = [
@@ -127,6 +129,7 @@ export function createErType<TNodeComponent, TEdgeComponent = unknown>(
     nodeComponents,
     ...(edgeComponents ? { edgeComponents } : {}),
     keyboard: erKeyboard,
+    ...resizeMethods(entityResizable),
     actions: erActions,
     hints: [t('hint.doubleClick'), t('hint.dragDot'), t('hint.edit'), t('hint.arrows')],
     editOnType: false,

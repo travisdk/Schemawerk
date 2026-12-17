@@ -285,13 +285,13 @@
     "key": "max-lines packages/diagram-uml-activity/src/type.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-activity/src/type.ts",
-    "size": 364
+    "size": 353
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-activity/src/type.ts createUmlActivityType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-activity/src/type.ts",
-    "size": 93
+    "size": 78
   },
   {
     "key": "complexity packages/diagram-uml-class/src/mermaid.ts toMermaidClass #1",
@@ -345,7 +345,7 @@
     "key": "max-lines-per-function packages/diagram-uml-class/src/type.ts createUmlClassType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-class/src/type.ts",
-    "size": 109
+    "size": 79
   },
   {
     "key": "complexity packages/diagram-uml-sequence/src/commands.ts setRefText #1",
@@ -513,13 +513,13 @@
     "key": "max-lines-per-function packages/diagram-uml-state/src/type.ts createUmlStateType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-state/src/type.ts",
-    "size": 108
+    "size": 78
   },
   {
     "key": "max-lines packages/diagram-uml-state/src/type.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-state/src/type.ts",
-    "size": 301
+    "size": 274
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-state/src/validate.ts validateStateDiagram #1",
@@ -561,13 +561,13 @@
     "key": "max-lines-per-function packages/diagram-uml-usecase/src/type.ts createUmlUseCaseType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-usecase/src/type.ts",
-    "size": 105
+    "size": 89
   },
   {
     "key": "max-lines packages/diagram-uml-usecase/src/type.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-usecase/src/type.ts",
-    "size": 272
+    "size": 260
   },
   {
     "key": "max-lines-per-function packages/editor/src/AboutDialog.tsx AboutDialog #1",

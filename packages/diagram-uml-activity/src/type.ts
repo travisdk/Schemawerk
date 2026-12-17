@@ -18,6 +18,8 @@ import {
   moveNodes,
   placementPoint,
   selectedNode,
+  autoSizeAction,
+  resizeMethods,
 } from '@schemawerk/uml-common';
 import { arrangeActivity } from './arrange';
 import {
@@ -58,9 +60,10 @@ const selectedLane = (ctx: EditorContext) => {
   const node = selectedNode(ctx);
   return node?.type === LANE_NODE ? node : undefined;
 };
-import { fromMermaidActivity, toMermaidActivity } from './mermaid';
 import { activityDrawings } from './overview';
 import { validateActivityDiagram } from './validate';
+import { activityResizable } from './resize';
+import { activityTextFormats } from './text-formats';
 
 function below(ctx: EditorContext, type: string): Point {
   const size = measureActivityNode({ id: '?', type, text: t('default.action'), data: {} });
@@ -141,6 +144,7 @@ const bulkEdits = {
 const newAction = addEffect(ACTION_NODE);
 
 const actions: readonly DiagramAction[] = [
+  autoSizeAction(activityResizable),
   {
     id: 'add-action',
     menu: 'both',
@@ -337,9 +341,12 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
     ...freeformLineStylesWith(actions, 'add-action', 'add-decision', 'add-bar', 'add-end'),
     moveNode: moveEffect,
     ...bulkEdits,
+    ...resizeMethods(activityResizable),
     resizeNode(ctx, id, bounds) {
-      const command = resizeLane(ctx.doc, id, bounds);
-      return command ? { command, select: id } : null;
+      // Baner har deres egne kanter; alt andet gemmer en valgt størrelse.
+      const lane = resizeLane(ctx.doc, id, bounds);
+      if (lane) return { command: lane, select: id };
+      return resizeMethods(activityResizable).resizeNode(ctx, id, bounds);
     },
     connectionKinds: ACTIVITY_CONNECTION_KINDS,
     connect(ctx, sourceId, targetId) {
@@ -360,24 +367,7 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
       });
       return { command, select: nodeId, edit: { nodeId, fresh: true } };
     },
-    textExports: [
-      {
-        id: 'mermaid',
-        label: 'Mermaid',
-        extension: 'mmd',
-        mimeType: 'text/plain',
-        export: toMermaidActivity,
-      },
-    ],
-    textImports: [
-      {
-        id: 'mermaid-activity',
-        label: t('import.mermaid'),
-        extensions: ['mmd', 'mermaid', 'md', 'txt'],
-        placeholder: t('import.mermaidPlaceholder'),
-        import: fromMermaidActivity,
-      },
-    ],
+    ...activityTextFormats,
     ...activityDrawings,
   };
 }

@@ -368,6 +368,23 @@ Dataflowdiagrammer (DFD) fra struktureret analyse viser, hvordan data løber gen
   proces har nummer 1.2 (`top` er det øverste niveau). `--all-levels` skriver en SVG pr. niveau ved siden af `--out`,
   og med `--format pdf` får PDF'en alle niveauer.
 
+## Elementernes størrelse
+
+Elementer får normalt størrelsen ud fra teksten. Et valgt element har håndtag i hjørner og på kanter, så det kan gøres
+større eller smallere: processer, datalagre og eksterne enheder i DFD, tilstande, use cases, aktører, systemgrænser,
+handlinger i aktivitetsdiagrammer og noter. Klasser og ER-tabeller kan gøres bredere; højden følger indholdet.
+
+- Teksten ombrydes inden for den nye størrelse, og elementet kan ikke gøres mindre end teksten kræver. Lange ord knækkes
+  ikke. Navne og medlemmer i tilstande, klasser og tabeller ombrydes ikke.
+- En proces-cirkel (Yourdon/DeMarco) forbliver rund. Hold `Shift` nede for at bevare sideforholdet for andre former.
+- Den trukne kant snapper til gitteret og til andre elementers kanter og midter (vises med en hjælpelinje). `Alt` slår
+  hjælpelinjerne fra.
+- Linjerne følger med under trækket. Ét træk er ét fortryd-trin.
+- Størrelsen gemmes i filen og følger med i SVG, PNG, PDF og udskrift. «Automatisk størrelse» i højrekliksmenuen
+  nulstiller den.
+- Sammensatte tilstande følger deres indhold, og svømmebaner skaleres i deres egne kanter. En systemgrænse kan gøres
+  større end sine use cases, men ikke mindre.
+
 ## PDF og udskrift
 
 **Eksport → PDF…** og **Eksport → Udskriv…** (`Ctrl+P`, ⌘P på Mac) åbner den samme dialog med

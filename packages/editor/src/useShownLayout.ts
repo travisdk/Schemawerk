@@ -17,8 +17,9 @@ export function useShownLayout(
   const selection = useEditor((s) => s.selection);
   const measure = useEditor((s) => s.measure);
   const scope = useEditor((s) => s.scope);
+  const resizing = useEditor((s) => s.resizing);
   return useMemo(() => {
-    const state = { type, doc, layout, selection, measure, scope };
+    const state = { type, doc, layout, selection, measure, scope, resizing };
     return previewLayout(state, dragPosition, groupDrag, assist);
-  }, [dragPosition, groupDrag, assist, type, doc, layout, selection, measure, scope]);
+  }, [dragPosition, groupDrag, assist, type, doc, layout, selection, measure, scope, resizing]);
 }

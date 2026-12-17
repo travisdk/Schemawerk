@@ -132,7 +132,7 @@ export function useDragPreview() {
     dragging,
     dropTarget,
     dragPosition,
-    guides: assist?.guides ?? [],
+    guides: useEditor((s) => s.resizing?.guides) ?? assist?.guides ?? [],
     shownLayout,
     onNodeDragStart,
     onNodeDrag,

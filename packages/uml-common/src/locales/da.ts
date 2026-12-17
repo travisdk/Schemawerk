@@ -23,6 +23,8 @@ export const da: Translation<typeof en> = {
   'key.moveFarLeft': 'Flyt langt til venstre',
   'key.moveFarRight': 'Flyt langt til højre',
   'key.moveFarUp': 'Flyt langt op',
+  'action.autoSize': 'Automatisk størrelse',
+  'command.resize': 'Skalér',
   'key.moveFarDown': 'Flyt langt ned',
   'key.next': 'Næste element',
   'key.previous': 'Forrige element',

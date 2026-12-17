@@ -120,6 +120,7 @@ export const en = {
   'text.elementLabel': 'Element text',
   'text.topicLabel': 'Topic text',
   'node.dragToConnect': 'Drag to connect',
+  'node.resize': 'Drag to resize',
   // Startsiden
   'welcome.heading': 'Welcome to Schemawerk',
   'welcome.intro':

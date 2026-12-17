@@ -13,7 +13,9 @@ import {
   type TextMeasurer,
 } from '@schemawerk/core';
 import {
+  grown,
   nodePosition,
+  wrapWidth,
   layoutWithLabels,
   routeEdges,
   routingOf,
@@ -53,7 +55,7 @@ export const SYSTEM_STYLE = {
 } as const;
 
 export type UseCaseNodeData =
-  | { readonly kind: 'actor'; readonly lines: readonly string[] }
+  | { readonly kind: 'actor'; readonly lines: readonly string[]; readonly figure: number }
   | { readonly kind: 'usecase'; readonly lines: readonly string[] }
   | { readonly kind: 'system'; readonly title: string; readonly members: number };
 
@@ -63,6 +65,24 @@ export function useCaseNodeData(layout: NodeLayout): UseCaseNodeData {
 
 export function relationData(layout: EdgeLayout): RelationGeometry {
   return layout.data as unknown as RelationGeometry;
+}
+
+/** Figurens bredde ved en given højde. */
+export const actorWidth = (height: number) =>
+  (height * ACTOR_STYLE.figureWidth) / ACTOR_STYLE.figureHeight;
+
+/** Ekstra luft en systemgrænse har på hver side (brugeren har trukket i kanten). */
+export function systemPadding(system: DiagramNode) {
+  const value = (key: string) => {
+    const v = system.data[key];
+    return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0;
+  };
+  return {
+    left: value('padLeft'),
+    right: value('padRight'),
+    top: value('padTop'),
+    bottom: value('padBottom'),
+  };
 }
 
 export function systemOf(node: DiagramNode): string | null {
@@ -78,15 +98,17 @@ export function measureUseCaseNode(
   measure: TextMeasurer = estimateTextWidth,
 ): { width: number; height: number; data: UseCaseNodeData } {
   if (node.type === ACTOR_NODE) {
-    const lines = wrapText(node.text || ' ', ACTOR_STYLE.maxTextWidth, ACTOR_STYLE.font, measure);
-    return {
-      width: Math.max(ACTOR_STYLE.minWidth, lineWidth(lines, ACTOR_STYLE.font, measure) + 8),
-      height: ACTOR_STYLE.figureHeight + ACTOR_STYLE.gap + lines.length * ACTOR_STYLE.line,
-      data: { kind: 'actor', lines },
-    };
+    return measureActor(node, measure);
   }
-  const lines = wrapText(node.text || ' ', USECASE_STYLE.maxTextWidth, USECASE_STYLE.font, measure);
-  return {
+  const max = wrapWidth(
+    node,
+    USECASE_STYLE.maxTextWidth,
+    2 * USECASE_STYLE.paddingX,
+    USECASE_STYLE.font,
+    measure,
+  );
+  const lines = wrapText(node.text || ' ', max, USECASE_STYLE.font, measure);
+  const size = grown(node, {
     width: Math.max(
       USECASE_STYLE.minWidth,
       lineWidth(lines, USECASE_STYLE.font, measure) + 2 * USECASE_STYLE.paddingX,
@@ -95,12 +117,39 @@ export function measureUseCaseNode(
       USECASE_STYLE.minHeight,
       lines.length * USECASE_STYLE.line + 2 * USECASE_STYLE.paddingY,
     ),
-    data: { kind: 'usecase', lines },
-  };
+  });
+  return { ...size, data: { kind: 'usecase', lines } };
+}
+
+/** En aktør: figuren fylder den højde og bredde, navnet ikke bruger. */
+function measureActor(node: DiagramNode, measure: TextMeasurer) {
+  const { font, figureWidth, figureHeight, gap, line, minWidth } = ACTOR_STYLE;
+  const max = wrapWidth(node, ACTOR_STYLE.maxTextWidth, 8, font, measure);
+  const lines = wrapText(node.text || ' ', max, font, measure);
+  const below = gap + lines.length * line;
+  const size = grown(node, {
+    width: Math.max(minWidth, lineWidth(lines, font, measure) + 8),
+    height: figureHeight + below,
+  });
+  const fitting = Math.min(size.height - below, (size.width * figureHeight) / figureWidth);
+  const figure = Math.max(figureHeight, fitting);
+  return { ...size, data: { kind: 'actor' as const, lines, figure } };
 }
 
 /** En systemgrænses rektangel: omslutter medlemmerne, ellers en tom ramme på sin egen plads. */
 export function systemRect(system: DiagramNode, memberRects: readonly Rect[]): Rect {
+  const content = contentRect(system, memberRects);
+  const extra = systemPadding(system);
+  return {
+    x: content.x - extra.left,
+    y: content.y - extra.top,
+    width: content.width + extra.left + extra.right,
+    height: content.height + extra.top + extra.bottom,
+  };
+}
+
+/** Rammen uden den ekstra luft. */
+function contentRect(system: DiagramNode, memberRects: readonly Rect[]): Rect {
   if (memberRects.length === 0) {
     const { x, y } = nodePosition(system);
     return { x, y, width: SYSTEM_STYLE.emptyWidth, height: SYSTEM_STYLE.emptyHeight };
@@ -140,7 +189,7 @@ export function layoutUseCaseDiagram(
     };
     nodes.set(node.id, layout);
     // Aktørens kanter klippes til selve figuren, ikke til navnets fulde bredde.
-    const figure = ACTOR_STYLE.figureWidth + 16;
+    const figure = data.kind === 'actor' ? actorWidth(data.figure) + 16 : 0;
     outlines.set(
       node.id,
       node.type === USECASE_NODE

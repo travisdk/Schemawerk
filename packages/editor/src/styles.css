@@ -9,6 +9,7 @@
 @import './styles/minimap.css';
 @import './styles/dialog.css';
 @import './styles/connectors.css';
+@import './styles/resize.css';
 @import './styles/welcome.css';
 @import './styles/marquee.css';
 @import './styles/about.css';

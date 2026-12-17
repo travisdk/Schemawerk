@@ -13,6 +13,7 @@ import {
   freeformBulk,
   moveNodeTo,
   parseEdgeLabel,
+  resizeMethods,
 } from '@schemawerk/uml-common';
 import { dfdActions } from './actions';
 import { dfdClipboard } from './clipboard';
@@ -28,6 +29,7 @@ import { t } from './messages';
 import { dfdTextExports } from './mermaid';
 import { nodeById } from './model';
 import { notationOf } from './notation';
+import { dfdResizable } from './resize';
 import { dfdDrawings } from './overview';
 import { validateDfd } from './validate';
 
@@ -88,6 +90,7 @@ export function createDfdType<TNodeComponent, TEdgeComponent = unknown>(
     canDrag: (doc, id) => Boolean(nodeById(doc, id)),
     ...dfdClipboard,
     ...dfdLineStyles,
+    ...resizeMethods(dfdResizable),
     edgeEnds: edgeEnds(),
     moveNode(ctx, id, position) {
       const command = moveNodeTo(ctx.doc, id, position);

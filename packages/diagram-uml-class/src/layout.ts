@@ -17,6 +17,8 @@ import {
   routeEdges,
   routingOf,
   type RelationGeometry,
+  grown,
+  wrapWidth,
 } from '@schemawerk/uml-common';
 import { classSpecOf, stereotypeLabelOf, type ClassSpec } from './class-text';
 import { CLASS_NODE, NOTE_NODE, relationOf, STEREOTYPES } from './constants';
@@ -87,10 +89,13 @@ export function measureClass(
     stereo ? measure(stereo, CLASS_STYLE.stereotype) : 0,
     ...[...spec.attributes, ...spec.operations].map((m) => measure(m, CLASS_STYLE.member)),
   ];
-  const width = Math.max(
-    CLASS_STYLE.minWidth,
-    Math.ceil(Math.max(...widths)) + 2 * CLASS_STYLE.paddingX + 2,
-  );
+  const { width } = grown(node, {
+    width: Math.max(
+      CLASS_STYLE.minWidth,
+      Math.ceil(Math.max(...widths)) + 2 * CLASS_STYLE.paddingX + 2,
+    ),
+    height: 0,
+  });
   const headerHeight =
     2 * CLASS_STYLE.headerPaddingY +
     CLASS_STYLE.nameLine +
@@ -116,13 +121,17 @@ export function measureNote(
   node: DiagramNode,
   measure: TextMeasurer = estimateTextWidth,
 ): { width: number; height: number; data: NoteNodeData } {
+  const pad = 2 * NOTE_STYLE.padding + NOTE_STYLE.fold;
+  const max = wrapWidth(node, NOTE_STYLE.maxTextWidth, pad, NOTE_STYLE.font, measure);
   const lines = node.text
     .split('\n')
-    .flatMap((paragraph) => wrapText(paragraph, NOTE_STYLE.maxTextWidth, NOTE_STYLE.font, measure));
+    .flatMap((paragraph) => wrapText(paragraph, max, NOTE_STYLE.font, measure));
   const textWidth = Math.max(0, ...lines.map((l) => Math.ceil(measure(l, NOTE_STYLE.font))));
   return {
-    width: Math.max(NOTE_STYLE.minWidth, textWidth + 2 * NOTE_STYLE.padding + NOTE_STYLE.fold),
-    height: Math.max(1, lines.length) * NOTE_STYLE.line + 2 * NOTE_STYLE.padding,
+    ...grown(node, {
+      width: Math.max(NOTE_STYLE.minWidth, textWidth + pad),
+      height: Math.max(1, lines.length) * NOTE_STYLE.line + 2 * NOTE_STYLE.padding,
+    }),
     data: { kind: 'note', lines },
   };
 }

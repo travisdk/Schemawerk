@@ -1,0 +1,109 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Skaleringshåndtag. Siderne kan trækkes i hele deres længde; prikkerne til forbindelser ligger ovenpå. */
+
+.dmx-resize {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dmx-resize-handle {
+  position: absolute;
+  pointer-events: all;
+  --size: calc(9px * var(--dmx-unzoom));
+}
+
+/* Firkanten der ses: i hjørnerne og en fjerdedel henne ad siderne (midten har forbindelsesprikken). */
+.dmx-resize-handle::after {
+  content: '';
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  box-sizing: border-box;
+  background: var(--dmx-surface);
+  border: calc(1.5px * var(--dmx-unzoom)) solid var(--dmx-focus);
+}
+
+.dmx-resize-nw,
+.dmx-resize-ne,
+.dmx-resize-se,
+.dmx-resize-sw {
+  width: var(--size);
+  height: var(--size);
+  z-index: 2;
+}
+
+.dmx-resize-nw::after,
+.dmx-resize-ne::after,
+.dmx-resize-se::after,
+.dmx-resize-sw::after {
+  inset: 0;
+}
+
+.dmx-resize-nw {
+  left: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  cursor: nwse-resize;
+}
+
+.dmx-resize-se {
+  right: calc(var(--size) / -2);
+  bottom: calc(var(--size) / -2);
+  cursor: nwse-resize;
+}
+
+.dmx-resize-ne {
+  right: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  cursor: nesw-resize;
+}
+
+.dmx-resize-sw {
+  left: calc(var(--size) / -2);
+  bottom: calc(var(--size) / -2);
+  cursor: nesw-resize;
+}
+
+.dmx-resize-n,
+.dmx-resize-s {
+  left: 0;
+  right: 0;
+  height: var(--size);
+  cursor: ns-resize;
+}
+
+.dmx-resize-n {
+  top: calc(var(--size) / -2);
+}
+
+.dmx-resize-s {
+  bottom: calc(var(--size) / -2);
+}
+
+.dmx-resize-e,
+.dmx-resize-w {
+  top: 0;
+  bottom: 0;
+  width: var(--size);
+  cursor: ew-resize;
+}
+
+.dmx-resize-e {
+  right: calc(var(--size) / -2);
+}
+
+.dmx-resize-w {
+  left: calc(var(--size) / -2);
+}
+
+.dmx-resize-n::after,
+.dmx-resize-s::after {
+  left: calc(25% - var(--size) / 2);
+  top: 0;
+}
+
+.dmx-resize-e::after,
+.dmx-resize-w::after {
+  top: calc(25% - var(--size) / 2);
+  left: 0;
+}
