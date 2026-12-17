@@ -79,6 +79,7 @@ function elementLayouts(doc: DiagramDocument, scope: string | null, options: Lay
       shownName,
       notation,
       options.measureText,
+      node.data,
     );
     const data: ElementData = {
       kind: KINDS[node.type] ?? 'external',

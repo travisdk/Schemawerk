@@ -14,6 +14,8 @@ import {
 } from '@schemawerk/core';
 import { add, direction, distance, unionRects } from './geometry';
 import { LabelObstacles } from './label-grid';
+import { besideAt, lengthOf } from './label-line';
+import { placeLoopName, placeName, type NameHints } from './label-name';
 import type { EndStyle } from './end-shapes';
 import type { RelationGeometry } from './relations';
 
@@ -34,7 +36,8 @@ const END_LENGTH: Record<EndStyle, number> = {
 const END_HALF = 9;
 const GAPS = [5, 10, 18, 28, 42, 60, 84, 116];
 const ALONG = [14, 22, 30, 40, 52, 66, 82, 100, 124, 152];
-const FRACTIONS = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.12, 0.88];
+const NAME_GAP = 5;
+const AIR = 3;
 
 /** Tekstens boks om dens midtpunkt. Bredden har luft til glorien og til skrifter lidt bredere end skønnet. */
 export function labelBox(
@@ -98,36 +101,14 @@ export function endBoxes(g: RelationGeometry): Rect[] {
   ];
 }
 
-/** Punktet `s` pixels henne ad linjen og linjens retning dér. */
-function along(points: readonly Point[], s: number): { at: Point; dir: Point } {
-  let left = s;
-  for (let i = 0; i < points.length - 1; i++) {
-    const a = points[i] as Point;
-    const b = points[i + 1] as Point;
-    const length = distance(a, b);
-    if (left <= length || i === points.length - 2)
-      return { at: add(a, direction(a, b), Math.min(left, length)), dir: direction(a, b) };
-    left -= length;
-  }
-  return { at: points[0] ?? { x: 0, y: 0 }, dir: { x: 1, y: 0 } };
-}
-
-const lengthOf = (points: readonly Point[]) =>
-  points.reduce((sum, p, i) => sum + (i === 0 ? 0 : distance(points[i - 1] as Point, p)), 0);
-
-/** Mulige pladser: nær linjen før fjern, på oversiden (til højre for lodrette) før undersiden. */
+/** Pladser til en endetekst: nær linjen før fjern, på oversiden før undersiden. */
 function* candidates(points: readonly Point[], steps: readonly number[], size: Rect) {
   for (const gap of GAPS)
-    for (const s of steps) {
-      const { at, dir } = along(points, s);
-      let n = { x: -dir.y, y: dir.x };
-      if (n.y > 0.01 || (Math.abs(n.y) <= 0.01 && n.x < 0)) n = { x: -n.x, y: -n.y };
-      const reach = gap + (Math.abs(n.x) * size.width) / 2 + (Math.abs(n.y) * size.height) / 2;
-      for (const side of [1, -1]) yield add(at, n, side * reach);
-    }
+    for (const s of steps)
+      for (const side of [1, -1] as const) yield besideAt(points, s, size, gap, side);
 }
 
-/** Den bedste plads blandt `steps`; `keepPreferred`: den foreslåede plads gælder, hvis den er fri. */
+/** Den bedste plads blandt `steps`; den foreslåede plads gælder, hvis den er fri. */
 function search(
   text: string,
   field: Field,
@@ -136,51 +117,69 @@ function search(
   steps: readonly number[],
   obstacles: LabelObstacles,
   measure: TextMeasurer,
-  keepPreferred: boolean,
-): { point: Point; cost: number } {
-  const total = lengthOf(points);
+): Point {
   const from = field === 'target' ? [...points].reverse() : points;
   const size = labelBox(text, preferred, field, measure);
-  const line = unionRects(points.map((q) => ({ ...q, width: 0, height: 0 })));
-  let best = {
-    point: preferred,
-    cost: keepPreferred ? obstacles.penalty(size, line) : Number.POSITIVE_INFINITY,
-  };
-  if (best.cost === 0) return best;
-  for (const point of candidates(from, steps.length > 0 ? steps : [total / 2], size)) {
+  const line = lineBounds(points);
+  let best = { point: preferred, cost: obstacles.penalty(size, line) };
+  if (best.cost === 0) return best.point;
+  for (const point of candidates(from, steps.length > 0 ? steps : [lengthOf(points) / 2], size)) {
     const cost = obstacles.penalty(labelBox(text, point, field, measure), line);
-    if (cost === 0) return { point, cost };
+    if (cost === 0) return point;
     if (cost < best.cost) best = { point, cost };
   }
-  return best;
+  return best.point;
 }
 
-/**
- * Den første frie plads; findes ingen, den der dækker mindst. Et navn på en linje med knæk
- * prøves først på linjens første stykke, tæt ved udgangspunktet, og først dernæst midt på linjen.
- */
-function choose(
+/** Den første frie plads for en endetekst; findes ingen, den der dækker mindst. */
+function chooseEnd(
   text: string,
   field: Field,
   preferred: Point,
   points: readonly Point[],
   obstacles: LabelObstacles,
   measure: TextMeasurer,
-  bent: boolean,
 ): Point {
   const total = lengthOf(points);
-  if (field === 'label' && bent && points.length > 1) {
-    const first = distance(points[0] as Point, points[1] as Point);
-    const near = ALONG.filter((s) => s < first - 4);
-    if (near.length > 0) {
-      const found = search(text, field, preferred, points, near, obstacles, measure, false);
-      if (found.cost === 0) return found.point;
-    }
-  }
-  const steps =
-    field === 'label' ? FRACTIONS.map((f) => f * total) : ALONG.filter((s) => s < total * 0.8);
-  return search(text, field, preferred, points, steps, obstacles, measure, true).point;
+  const steps = ALONG.filter((s) => s < total * 0.8);
+  return search(text, field, preferred, points, steps, obstacles, measure);
 }
+
+/** Navnet: efter brugerens valg, ellers efter reglen i `label-name.ts`. */
+function chooseName(
+  g: RelationGeometry & NameHints,
+  obstacles: LabelObstacles,
+  measure: TextMeasurer,
+): Point {
+  const points = linePoints(g);
+  const size = labelBox(g.label, g.labelPoint, 'label', measure);
+  if (g.labelAt !== undefined)
+    return besideAt(points, g.labelAt * lengthOf(points), size, NAME_GAP);
+  const line = lineBounds(points);
+  const blocked = (at: Point) =>
+    obstacles.penalty(withAir(labelBox(g.label, at, 'label', measure)), line);
+  // En løkke (kurve): «over linjen» kan være inde i løkken. Navnet bliver på løkkens egen plads, hvis den
+  // er fri, og rykkes ellers udad.
+  const loop = g.linePath.includes('C');
+  if (loop && blocked(g.labelPoint) === 0) return g.labelPoint;
+  const outside = loop
+    ? placeLoopName(g.sourcePoint, g.targetPoint, g.labelPoint, size, blocked)
+    : null;
+  if (outside) return outside;
+  return placeName({
+    points,
+    rightAngled: isBent(g),
+    nearSource: Boolean(g.labelNearSource),
+    size,
+    blocked,
+  });
+}
+
+/** Skriftens linjehøjde på skærmen er lidt større end boksen; navnet holder så meget luft over og under. */
+const withAir = (box: Rect): Rect => ({ ...box, y: box.y - AIR, height: box.height + 2 * AIR });
+
+const lineBounds = (points: readonly Point[]) =>
+  unionRects(points.map((q) => ({ ...q, width: 0, height: 0 })));
 
 /**
  * En retvinklet linje: mindst ét knæk, og hvert stykke er vandret eller lodret (ingen kurve, og
@@ -243,13 +242,22 @@ export function layoutWithLabels(
   const edges = [...routed.values()];
   const obstacles = obstaclesFor(shapes.values(), edges);
   const data = new Map(edges.map((e) => [e.id, { ...(e.data as unknown as RelationGeometry) }]));
-  // Enderne først: en multiplicitet hører til ét sted, navnet kan stå hvor som helst på linjen.
-  for (const field of ['source', 'target', 'label'] as const)
+  // Enderne først, så de navne brugeren har flyttet, og til sidst de automatiske, som viger for dem.
+  const passes = [
+    ['source', () => true],
+    ['target', () => true],
+    ['label', (g: NameHints) => g.labelAt !== undefined],
+    ['label', (g: NameHints) => g.labelAt === undefined],
+  ] as const;
+  for (const [field, applies] of passes)
     for (const edge of edges) {
-      const g = data.get(edge.id) as RelationGeometry;
+      const g = data.get(edge.id) as RelationGeometry & NameHints;
       const [text, key] = KEYS[field];
-      if (!g[text]) continue;
-      const point = choose(g[text], field, g[key], linePoints(g), obstacles, measure, isBent(g));
+      if (!g[text] || !applies(g)) continue;
+      const point =
+        field === 'label'
+          ? chooseName(g, obstacles, measure)
+          : chooseEnd(g[text], field, g[key], linePoints(g), obstacles, measure);
       data.set(edge.id, { ...g, [key]: point });
       obstacles.addMark(labelBox(g[text], point, field, measure));
     }

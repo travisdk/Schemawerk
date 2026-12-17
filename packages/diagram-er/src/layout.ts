@@ -20,6 +20,7 @@ import {
   type EdgeAppearance,
   type Outline,
   type RelationGeometry,
+  grown,
 } from '@schemawerk/uml-common';
 import { ENTITY_NODE, IDENTIFYING, isRelationship } from './constants';
 import { cardinalitiesOf } from './cardinality';
@@ -88,10 +89,13 @@ export function measureEntity(
   const header = Math.ceil(measure(node.text || ' ', ENTITY_STYLE.name));
   const indexes = indexesOf(node).map(formatIndex);
   const indexWidth = Math.ceil(Math.max(0, ...indexes.map((i) => measure(i, ENTITY_STYLE.index))));
-  const width = Math.max(
-    ENTITY_STYLE.minWidth,
-    Math.max(body, header, indexWidth) + 2 * ENTITY_STYLE.paddingX + 2,
-  );
+  const { width } = grown(node, {
+    width: Math.max(
+      ENTITY_STYLE.minWidth,
+      Math.max(body, header, indexWidth) + 2 * ENTITY_STYLE.paddingX + 2,
+    ),
+    height: 0,
+  });
   const rows = attributes.length;
   const height =
     ENTITY_STYLE.headerHeight +

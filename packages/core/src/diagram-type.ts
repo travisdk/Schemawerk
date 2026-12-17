@@ -5,7 +5,7 @@ import type { TextMeasurer } from './text';
 import type { TextExport, TextImport } from './text-formats';
 import type { ValidationIssue } from './validation';
 import type { DiagramOverview } from './overview';
-import type { DragAssist, EdgeEnds } from './drag-types';
+import type { DragAssist, DragGuide, EdgeEnds } from './drag-types';
 
 export * from './text-formats';
 
@@ -153,6 +153,33 @@ export interface ConnectionKind {
   readonly hint?: string;
 }
 
+/** Hvad en node kan skaleres i: begge retninger eller kun bredden (højden følger indholdet). */
+export interface ResizeHandles {
+  readonly axes: 'both' | 'width';
+}
+
+/** Kanterne et skaleringshåndtag flytter. */
+export interface ResizeEdges {
+  readonly left?: boolean;
+  readonly right?: boolean;
+  readonly top?: boolean;
+  readonly bottom?: boolean;
+}
+
+export interface ResizeOptions {
+  readonly edges: ResizeEdges;
+  /** Shift: bevar sideforholdet. */
+  readonly keepRatio: boolean;
+  /** Alt: ingen hjælpelinjer. */
+  readonly alt: boolean;
+  readonly measureText?: TextMeasurer;
+}
+
+export interface ResizeAssist {
+  readonly bounds: Rect;
+  readonly guides: readonly DragGuide[];
+}
+
 /** En handling diagramtypen tilbyder i værktøjslinjen. */
 export interface DiagramAction {
   readonly id: string;
@@ -242,6 +269,18 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
    * rektangel; typen bestemmer, hvad der faktisk ændres.
    */
   resizeNode?(ctx: EditorContext, nodeId: string, bounds: Rect): EditorEffect | null;
+  /** Hvilke skaleringshåndtag en valgt node skal have; null eller udeladt: ingen. */
+  resizeHandles?(doc: DiagramDocument, nodeId: string): ResizeHandles | null;
+  /**
+   * Den størrelse et træk i et håndtag giver: snappet til gitter og hjælpelinjer og aldrig mindre end
+   * indholdet kræver. Bruges til forhåndsvisningen og gives bagefter til `resizeNode`.
+   */
+  resizeAssist?(
+    ctx: EditorContext,
+    nodeId: string,
+    bounds: Rect,
+    options: ResizeOptions,
+  ): ResizeAssist;
   /** En node er sluppet oven på en anden. */
   dropNode?(ctx: EditorContext, draggedId: string, targetId: string): EditorEffect | null;
   /** En node er sluppet på tomt lærred (ikke på et andet element); går forud for `moveNode`. */

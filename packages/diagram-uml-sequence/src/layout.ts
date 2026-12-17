@@ -21,6 +21,7 @@ import {
   MESSAGES,
   REF_EDGE,
 } from './constants';
+import { labelOf, labelShare } from './message-data';
 import { computeActivations } from './activations';
 import { barDepthAt } from './lifeline';
 import { figureOf, participantKind, stereotypeOf } from './participant-figure';
@@ -135,9 +136,6 @@ export function measureHeader(
     lines,
   };
 }
-
-const labelOf = (data: Record<string, unknown>) =>
-  typeof data.label === 'string' ? data.label : '';
 
 function pathOf(points: readonly Point[]): string {
   return points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${round2(p.x)} ${round2(p.y)}`).join(' ');
@@ -380,7 +378,7 @@ export function layoutSequenceDiagram(
       const start = { x: lifelineX(m.source, y, dir) ?? sx, y };
       const tip = { x: lifelineX(m.target, y, dir === 1 ? -1 : 1, 'outer') ?? tx - dir, y };
       const end = endShape(kind.style.targetEnd, tip, { x: dir, y: 0 });
-      const mid = (sx + tx) / 2;
+      const mid = sx + (tx - sx) * labelShare(m.data);
       geometry = {
         ...kind.style,
         ...labels,

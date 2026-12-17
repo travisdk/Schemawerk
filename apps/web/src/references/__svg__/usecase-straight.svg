@@ -41,5 +41,5 @@
 <g><path d="M 452.94 166.26 L 341.6 110.01" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M 350.27 121.67 L 341.6 110.01 L 356.13 110.07" fill="none" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
 <g><path d="M 28 168 L 28 145" fill="none" stroke="#4b5565" stroke-width="1.4"/><path d="M 28 130 L 20 145 L 36 145 Z" fill="#ffffff" stroke="#4b5565" stroke-width="1.4" stroke-linejoin="round"/></g>
 <g><path d="M 52 297.12 L 274 113.2" fill="none" stroke="#4b5565" stroke-width="1.4"/></g>
-<text x="398" y="72" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">«include»</text><text x="385.77" y="160.89" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">«extend»</text>
+<text x="398" y="68" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">«include»</text><text x="401.62" y="111.78" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#18202e" paint-order="stroke" stroke="#f7f8fa" stroke-width="4" stroke-linejoin="round">«extend»</text>
 </svg>

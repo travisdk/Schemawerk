@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
-import { autoPlacementAction } from '@schemawerk/uml-common';
+import { autoPlacementAction, autoSizeAction } from '@schemawerk/uml-common';
 import { arrangeEffect } from './arrange';
 import { addForeignKeys, setCardinality } from './relations';
 import { CARDINALITIES, cardinalityLabel, type Cardinality } from './constants';
@@ -9,6 +9,7 @@ import { cardinalitiesOf } from './layout';
 import { t } from './messages';
 import { selectedEntity, selectedRelation } from './selection';
 import { resolveForeignKey } from './fk-resolve';
+import { entityResizable } from './resize';
 
 /** «Ved Customer» (den entitet kardinaliteten gælder for) eller gruppens generelle navn uden markering. */
 function entityGroupLabel(ctx: EditorContext, end: 'source' | 'target'): string {
@@ -50,6 +51,7 @@ function canAddForeignKeys(ctx: EditorContext): boolean {
 }
 
 export const erActions: readonly DiagramAction[] = [
+  autoSizeAction(entityResizable),
   autoPlacementAction,
   {
     id: 'add-entity',

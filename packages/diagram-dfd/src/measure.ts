@@ -1,5 +1,12 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { estimateTextWidth, wrapText, type FontSpec, type TextMeasurer } from '@schemawerk/core';
+import {
+  estimateTextWidth,
+  wrapText,
+  type FontSpec,
+  type JsonObject,
+  type TextMeasurer,
+} from '@schemawerk/core';
+import { grown, manualSize, wrapWidth } from '@schemawerk/uml-common';
 import { EXTERNAL_NODE, PROCESS_NODE, STORE_NODE } from './constants';
 import type { Notation } from './notation';
 
@@ -33,16 +40,20 @@ function processSize(lines: readonly string[], widest: number, notation: Notatio
   return { width: Math.max(150, widest + 30), height, lines };
 }
 
-/** Størrelsen af et element i den valgte notation. */
-export function measureElement(
+/** Luften om teksten vandret; en cirkel har brug for mest. */
+function padding(type: string, notation: Notation, width: number): number {
+  if (type === PROCESS_NODE) return notation === 'yourdon' ? Math.round(width * 0.3) : 30;
+  if (type === EXTERNAL_NODE) return 32;
+  return 30 + (notation === 'gane-sarson' ? DFD_STYLE.idWidth : 0);
+}
+
+/** Størrelsen ud fra teksten alene. */
+function naturalSize(
   type: string,
-  name: string,
+  lines: readonly string[],
+  widest: number,
   notation: Notation,
-  measure: TextMeasurer = estimateTextWidth,
 ): Measured {
-  const max = type === STORE_NODE ? 240 : DFD_STYLE.wrap;
-  const lines = wrapText(name || ' ', max, DFD_STYLE.name, measure);
-  const widest = Math.ceil(Math.max(...lines.map((l) => measure(l, DFD_STYLE.name))));
   if (type === PROCESS_NODE) return processSize(lines, widest, notation);
   const text = lines.length * DFD_STYLE.line;
   if (type === EXTERNAL_NODE)
@@ -50,4 +61,25 @@ export function measureElement(
   const id = notation === 'gane-sarson' ? DFD_STYLE.idWidth : 0;
   const height = Math.max(DFD_STYLE.storeHeight, text + 16);
   return { width: Math.max(150, widest + 30 + id), height, lines };
+}
+
+/** Størrelsen af et element i den valgte notation; `data` kan rumme en valgt størrelse. */
+export function measureElement(
+  type: string,
+  name: string,
+  notation: Notation,
+  measure: TextMeasurer = estimateTextWidth,
+  data: JsonObject = {},
+): Measured {
+  const natural = type === STORE_NODE ? 240 : DFD_STYLE.wrap;
+  const node = { text: name, data };
+  const pad = padding(type, notation, manualSize(node).width ?? 0);
+  const max = wrapWidth(node, natural, pad, DFD_STYLE.name, measure);
+  const lines = wrapText(name || ' ', max, DFD_STYLE.name, measure);
+  const widest = Math.ceil(Math.max(...lines.map((l) => measure(l, DFD_STYLE.name))));
+  const size = naturalSize(type, lines, widest, notation);
+  const wanted = grown(node, size);
+  if (type !== PROCESS_NODE || notation !== 'yourdon') return { ...wanted, lines };
+  const side = Math.max(wanted.width, wanted.height);
+  return { width: side, height: side, lines };
 }

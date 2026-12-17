@@ -112,6 +112,17 @@ function selfLoop(
   return routeLoop(node, sides.get(edge.source) ?? 'top', style, labels, loops.size + offset * 18);
 }
 
+/** Det navnets placering skal vide ud over selve linjen. */
+function nameHints(edge: DiagramEdge, source: Outline) {
+  const at = edge.data.labelAt;
+  return {
+    ...(typeof at === 'number' && Number.isFinite(at)
+      ? { labelAt: Math.min(1, Math.max(0, at)) }
+      : {}),
+    ...(source.shape === 'diamond' ? { labelNearSource: true } : {}),
+  };
+}
+
 /**
  * Lægger alle kanter: lige linjer klippet til nodernes omrids, side om side
  * når flere går mellem samme par, og løkker når kilde og mål er den samme.
@@ -167,7 +178,7 @@ export function routeEdges(
       target: edge.target,
       sourcePoint: geometry.sourcePoint,
       targetPoint: geometry.targetPoint,
-      data: geometry as unknown as Record<string, unknown>,
+      data: { ...geometry, ...nameHints(edge, source) } as unknown as Record<string, unknown>,
     });
   }
   return result;

@@ -18,6 +18,8 @@ import {
   selectedNode,
   freeformBulk,
   freeformClipboard,
+  autoSizeAction,
+  resizeMethods,
 } from '@schemawerk/uml-common';
 import {
   addClass,
@@ -39,13 +41,13 @@ import {
 } from './constants';
 import { basesCommand, basesToHide, hasHiddenBases } from './bases';
 import { layoutClassDiagram, measureClass } from './layout';
-import { fromMermaidClass, toMermaidClass } from './mermaid';
-import { fromPlantUml, toPlantUml } from './plantuml';
 import { classDrawings } from './overview';
 import { classTypeNames } from './class-types';
 import { validateClassDiagram } from './validate';
 import { classDropChoices } from './drop-choices';
 import { t } from './messages';
+import { classResizable } from './resize';
+import { classTextFormats } from './text-formats';
 
 /** Hvor et nyt element skal lægges: til højre for det valgte, ellers midt i visningen. */
 function newElementPoint(ctx: EditorContext): { x: number; y: number } {
@@ -81,6 +83,7 @@ const selectedEdge = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.edges.find((e) => e.id === ctx.selection) : undefined;
 
 const actions: readonly DiagramAction[] = [
+  autoSizeAction(classResizable),
   {
     id: 'add-class',
     menu: 'canvas',
@@ -193,6 +196,7 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
     defaultSelection: (doc) => doc.nodes[0]?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),
     ...freeformClipboard,
+    ...resizeMethods(classResizable),
     ...classDropChoices(actions),
     moveNode(ctx, id, position) {
       const command = moveNodeTo(ctx.doc, id, position);
@@ -221,38 +225,7 @@ export function createUmlClassType<TNodeComponent, TEdgeComponent = unknown>(
       });
       return { command, select: nodeId, edit: { nodeId, fresh: true } };
     },
-    textExports: [
-      {
-        id: 'plantuml',
-        label: 'PlantUML',
-        extension: 'puml',
-        mimeType: 'text/plain',
-        export: toPlantUml,
-      },
-      {
-        id: 'mermaid',
-        label: 'Mermaid',
-        extension: 'mmd',
-        mimeType: 'text/plain',
-        export: toMermaidClass,
-      },
-    ],
-    textImports: [
-      {
-        id: 'plantuml',
-        label: t('import.plantuml'),
-        extensions: ['puml', 'plantuml', 'txt'],
-        placeholder: t('import.plantumlPlaceholder'),
-        import: fromPlantUml,
-      },
-      {
-        id: 'mermaid-class',
-        label: t('import.mermaid'),
-        extensions: ['mmd', 'mermaid', 'md', 'txt'],
-        placeholder: t('import.mermaidPlaceholder'),
-        import: fromMermaidClass,
-      },
-    ],
+    ...classTextFormats,
     ...classDrawings,
     typeNamesOf: classTypeNames,
   };

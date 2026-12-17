@@ -7,6 +7,7 @@ import {
   type TextMeasurer,
 } from '@schemawerk/core';
 import { shifted } from './group';
+import type { Resizing } from './store-types';
 import type { GroupDrag } from './useDragPreview';
 import type { EditorDiagramType } from './types';
 
@@ -19,12 +20,15 @@ export function previewLayout(
     selection: string | null;
     measure: TextMeasurer;
     scope: string | null;
+    resizing: Resizing | null;
   },
   dragPosition: { id: string; x: number; y: number } | null,
   groupDrag: GroupDrag | null,
   assist: DragAssist | null,
 ): LayoutResult {
   const { type, doc, layout, selection, measure, scope } = state;
+  const { resizing } = state;
+  if (resizing) return resizedLayout(state, resizing);
   if (!dragPosition || !type.moveNode) return layout;
   const relayout = (d: DiagramDocument) => type.layout(d, { measureText: measure, scope });
   const ctx = { doc, layout, selection, scope };
@@ -42,4 +46,15 @@ export function previewLayout(
   } catch {
     return layout;
   }
+}
+
+/** Layoutet som det bliver, hvis håndtaget slippes nu: linjer og ankre følger med. */
+function resizedLayout(
+  state: Parameters<typeof previewLayout>[0],
+  { nodeId, bounds }: Resizing,
+): LayoutResult {
+  const { type, doc, layout, selection, measure, scope } = state;
+  const effect = type.resizeNode?.({ doc, layout, selection, scope }, nodeId, bounds);
+  if (!effect?.command) return layout;
+  return type.layout(effect.command.apply(doc).doc, { measureText: measure, scope });
 }
