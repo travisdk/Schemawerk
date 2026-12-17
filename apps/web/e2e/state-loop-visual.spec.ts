@@ -73,15 +73,16 @@ for (const [name, lines] of [
       box.y < label.y + label.height;
     expect(overlaps).toBe(false);
 
-    // Uden markering og håndtag, og med plads til hele teksten til højre for løkken.
+    // Uden markering og håndtag. Teksten skjules i billedet: skriftgengivelsen er forskellig fra maskine
+    // til maskine (Linux Mint, Ubuntu i CI), og den må ikke ændre referencen. Positionerne er allerede
+    // tjekket ovenfor. Udsnittet har fast størrelse omkring tilstanden, så det ikke følger teksternes bredde.
     await page.mouse.click(40, 380);
     await expect(page.locator('.react-flow__node.selected')).toHaveCount(0);
-    const clip = {
-      x: box.x - 140,
-      y: box.y - 140,
-      width: box.width + 140 + 300,
-      height: box.height + 280,
-    };
+    await page.addStyleTag({
+      content:
+        '[data-testid="diagram-node"], svg text { color: transparent !important; fill: transparent !important; }',
+    });
+    const clip = { x: box.x - 140, y: box.y - 140, width: 440, height: 320 };
     await expect(page).toHaveScreenshot(`state-loop-${name}.png`, { clip });
   });
 }
