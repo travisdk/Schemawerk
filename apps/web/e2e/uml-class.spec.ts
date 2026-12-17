@@ -181,7 +181,9 @@ test('trækker en relation, skifter type og redigerer multipliciteter', async ({
   await page.keyboard.press('Enter');
   doc = await docState(page);
   expect(doc.edges[0]?.data).toEqual({ label: 'består af', sourceLabel: '1', targetLabel: '1..*' });
-  await expect(page.locator(`[data-relation-id="${edgeId}"]`).getByText('består af')).toBeVisible();
+  await expect(
+    page.locator(`[data-relation-labels="${edgeId}"]`).getByText('består af'),
+  ).toBeVisible();
 
   // Klik væk og vælg relationen igen ved at klikke på linjen; Delete sletter kun relationen.
   await page.mouse.click(10, 300);
@@ -282,7 +284,7 @@ test('musen over en relation: værktøjslinje med redigér/slet, multipliciteter
 
   // Ét klik på en eksisterende tekst redigerer den (ingen dobbeltklik).
   await page.mouse.click(10, 300);
-  await relation.getByText('0..*').click();
+  await page.locator(`[data-relation-labels="${edgeId}"]`).getByText('0..*').click();
   const target = page.getByLabel('Multiplicity at the target');
   await expect(target).toBeFocused();
   await target.fill('1..*');

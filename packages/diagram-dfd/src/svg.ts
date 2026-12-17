@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, LayoutResult, NodeLayout, SvgRenderOptions } from '@schemawerk/core';
-import { escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@schemawerk/uml-common';
+import {
+  escapeXml,
+  relationSvg,
+  relationTextLayer,
+  round2,
+  svgOpen,
+  UML_THEME,
+} from '@schemawerk/uml-common';
 import { FRAME, type FrameData, type PortData } from './boundary';
 import { elementData, flowData } from './layout';
 import { DFD_STYLE } from './measure';
@@ -71,6 +78,7 @@ export function renderDfdSvg(
     open,
     ...[...layout.nodes.values()].map((n) => nodeSvg(n, c)),
     ...[...layout.edges.values()].map((e) => relationSvg(flowData(e), options.theme)),
+    relationTextLayer(layout.edges, flowData, options.theme),
     close,
   ].join('\n');
 }

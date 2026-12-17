@@ -729,25 +729,13 @@
     "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx RelationEdge #1",
     "rule": "max-lines-per-function",
     "path": "packages/uml-common/src/react/RelationEdge.tsx",
-    "size": 128
-  },
-  {
-    "key": "complexity packages/uml-common/src/react/RelationEdge.tsx RelationEdge #1",
-    "rule": "complexity",
-    "path": "packages/uml-common/src/react/RelationEdge.tsx",
-    "size": 18
-  },
-  {
-    "key": "max-lines packages/uml-common/src/react/RelationEdge.tsx  #1",
-    "rule": "max-lines",
-    "path": "packages/uml-common/src/react/RelationEdge.tsx",
-    "size": 278
+    "size": 116
   },
   {
     "key": "max-lines packages/uml-common/src/react/uml.css  #1",
     "rule": "max-lines",
     "path": "packages/uml-common/src/react/uml.css",
-    "size": 312
+    "size": 291
   },
   {
     "key": "max-lines packages/uml-common/src/relations.ts  #1",

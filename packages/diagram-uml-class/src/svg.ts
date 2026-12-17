@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, LayoutResult, SvgRenderOptions } from '@schemawerk/core';
-import { escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@schemawerk/uml-common';
+import {
+  escapeXml,
+  relationSvg,
+  relationTextLayer,
+  round2,
+  svgOpen,
+  UML_THEME,
+} from '@schemawerk/uml-common';
 import { CLASS_STYLE, NOTE_STYLE, relationData, umlNodeData } from './layout';
 
 /** Klassediagrammet som selvstændig SVG. */
@@ -90,6 +97,6 @@ export function renderClassDiagramSvg(
     out.push('</g>');
   }
   for (const edge of layout.edges.values()) out.push(relationSvg(relationData(edge), theme));
-  out.push(close);
+  out.push(relationTextLayer(layout.edges, relationData, theme), close);
   return out.join('\n');
 }

@@ -197,6 +197,8 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   har et håndtag; træk det til en anden side af kassen, så gemmes valget i filen og følges, også når elementer flyttes.
   «Automatic placement» i relationens højreklikmenu nulstiller valget. I ER kan en ende kun skifte mellem venstre og højre
   og sidder altid ved den koblede række. Ellipserne i use case-diagrammet bruger ikke et gemt valg.
+- **Tekster på linjer:** navne og multipliciteter lægges uden for elementerne, også uden for runde former, og tegnes
+  altid oven på dem, både på lærredet og i SVG, PNG og PDF. Det gælder også datastrømme i dataflowdiagrammer.
 - **Linjeføring** (alle UML-diagrammer og ER): et diagram uden eget valg får rette vinkler op til 150
   elementer og lige linjer i større diagrammer; så siger en lille besked til og tilbyder rette vinkler
   (én gang pr. diagram). Grænsen rører kun standarden: «Lines» i værktøjslinjen gemmer et fast valg for

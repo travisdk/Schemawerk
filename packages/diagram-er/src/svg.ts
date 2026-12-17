@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, LayoutResult, NodeLayout, SvgRenderOptions } from '@schemawerk/core';
-import { escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@schemawerk/uml-common';
+import {
+  escapeXml,
+  relationSvg,
+  relationTextLayer,
+  round2,
+  svgOpen,
+  UML_THEME,
+} from '@schemawerk/uml-common';
 import { ENTITY_STYLE, entityNodeData, keyBadge, relationData, shownName } from './layout';
 
 type Theme = (typeof UML_THEME)[keyof typeof UML_THEME];
@@ -91,6 +98,6 @@ export function renderErSvg(
   for (const node of layout.nodes.values()) out.push(...entitySvg(node, c));
   for (const edge of layout.edges.values())
     out.push(relationSvg(relationData(edge), options.theme));
-  out.push(close);
+  out.push(relationTextLayer(layout.edges, relationData, options.theme), close);
   return out.join('\n');
 }

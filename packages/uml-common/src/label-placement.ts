@@ -123,7 +123,7 @@ function* candidates(points: readonly Point[], steps: readonly number[], size: R
       let n = { x: -dir.y, y: dir.x };
       if (n.y > 0.01 || (Math.abs(n.y) <= 0.01 && n.x < 0)) n = { x: -n.x, y: -n.y };
       const reach = gap + (Math.abs(n.x) * size.width) / 2 + (Math.abs(n.y) * size.height) / 2;
-      for (const side of [1, -1]) yield { point: add(at, n, side * reach), anchor: at };
+      for (const side of [1, -1]) yield add(at, n, side * reach);
     }
 }
 
@@ -141,16 +141,16 @@ function search(
   const total = lengthOf(points);
   const from = field === 'target' ? [...points].reverse() : points;
   const size = labelBox(text, preferred, field, measure);
-  const anchor = along(from, steps[0] ?? total / 2).at;
+  const line = unionRects(points.map((q) => ({ ...q, width: 0, height: 0 })));
   let best = {
     point: preferred,
-    cost: keepPreferred ? obstacles.penalty(size, anchor) : Number.POSITIVE_INFINITY,
+    cost: keepPreferred ? obstacles.penalty(size, line) : Number.POSITIVE_INFINITY,
   };
   if (best.cost === 0) return best;
-  for (const c of candidates(from, steps.length > 0 ? steps : [total / 2], size)) {
-    const cost = obstacles.penalty(labelBox(text, c.point, field, measure), c.anchor);
-    if (cost === 0) return { point: c.point, cost };
-    if (cost < best.cost) best = { point: c.point, cost };
+  for (const point of candidates(from, steps.length > 0 ? steps : [total / 2], size)) {
+    const cost = obstacles.penalty(labelBox(text, point, field, measure), line);
+    if (cost === 0) return { point, cost };
+    if (cost < best.cost) best = { point, cost };
   }
   return best;
 }

@@ -26,6 +26,7 @@ export const SPEC_AREAS = {
   'dfd.spec.ts': ['dfd', 'mindmap', 'pdf'],
   'menus.spec.ts': ['*'],
   'edge-toolbar.spec.ts': ['*'],
+  'label-shapes.spec.ts': ['*'],
   'edge-sides.spec.ts': ['class', 'er', 'mindmap'],
   'fit-visible-area.spec.ts': ['state', 'mindmap'],
   'examples.spec.ts': ['*'],

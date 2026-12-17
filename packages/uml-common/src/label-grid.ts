@@ -13,6 +13,12 @@ export const overlapArea = (a: Rect, b: Rect) =>
   Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
 
+export const contains = (outer: Rect, inner: Rect) =>
+  inner.x >= outer.x &&
+  inner.y >= outer.y &&
+  inner.x + inner.width <= outer.x + outer.width &&
+  inner.y + inner.height <= outer.y + outer.height;
+
 /** Om linjestykket går ind i rektanglets indre (Liang–Barsky). */
 export function crosses({ a, b }: Segment, r: Rect): boolean {
   let from = 0;
@@ -96,15 +102,14 @@ export class LabelObstacles {
   }
 
   /**
-   * Hvor meget en tekst med denne boks ville dække; 0 betyder fri. Flader der indeholder `anchor`
-   * (punktet på linjen) er rammer omkring relationen og tæller ikke.
+   * Hvor meget en tekst med denne boks ville dække; 0 betyder fri. En flade der rummer hele linjen
+   * (`line`, dens omskrevne rektangel) er en ramme omkring relationen og tæller ikke. Det er ikke
+   * nok at rumme et punkt på linjen: den starter inden for det omskrevne rektangel om en cirkel.
    */
-  penalty(box: Rect, anchor: Point): number {
+  penalty(box: Rect, line: Rect): number {
     let total = 0;
     for (const r of this.rects.near(box)) {
-      const container =
-        anchor.x > r.x && anchor.x < r.x + r.width && anchor.y > r.y && anchor.y < r.y + r.height;
-      if (!container) total += overlapArea(box, r);
+      if (!contains(r, line)) total += overlapArea(box, r);
     }
     for (const r of this.marks.near(box)) total += overlapArea(box, r);
     for (const s of this.segments.near(box)) if (crosses(s, box)) total += 200;

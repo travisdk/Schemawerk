@@ -9,6 +9,7 @@ const OBSTACLES: readonly (readonly [selector: string, padding: number])[] = [
   ['.dmx-connector', 4],
   ['.react-flow__node .dmx-hit', 1],
   ['.react-flow__edges text', 1],
+  ['.uml-label-layer text', 1],
   ['.uml-mult-slot', 1],
 ];
 

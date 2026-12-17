@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, LayoutResult, SvgRenderOptions } from '@schemawerk/core';
-import { escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@schemawerk/uml-common';
+import {
+  escapeXml,
+  relationSvg,
+  relationTextLayer,
+  round2,
+  svgOpen,
+  UML_THEME,
+} from '@schemawerk/uml-common';
 import { ACTION_STYLE, activityNodeData, LANE_STYLE, relationData } from './layout';
 
 export function renderActivitySvg(
@@ -71,6 +78,6 @@ export function renderActivitySvg(
     out.push('</g>');
   }
   for (const edge of layout.edges.values()) out.push(relationSvg(relationData(edge), theme));
-  out.push(close);
+  out.push(relationTextLayer(layout.edges, relationData, theme), close);
   return out.join('\n');
 }

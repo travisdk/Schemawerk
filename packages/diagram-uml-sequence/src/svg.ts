@@ -1,6 +1,14 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { DiagramDocument, LayoutResult, SvgRenderOptions } from '@schemawerk/core';
-import { DASH, escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@schemawerk/uml-common';
+import type { DiagramDocument, LayoutResult, SvgRenderOptions, EdgeLayout } from '@schemawerk/core';
+import {
+  DASH,
+  escapeXml,
+  relationSvg,
+  relationTextLayer,
+  round2,
+  svgOpen,
+  UML_THEME,
+} from '@schemawerk/uml-common';
 import { fragmentData, messageGeometry, participantData, refGeometry, SEQ_STYLE } from './layout';
 
 /** Stregfigur for en aktør med hovedets top i (cx, top). Bruges af SVG og React. */
@@ -45,6 +53,9 @@ function headFigure(
     `<ellipse cx="${round2(cx)}" cy="${round2(y + DATABASE_RY)}" rx="${DATABASE_RX}" ry="${DATABASE_RY}" ${stroke}/>`,
   ];
 }
+
+/** `ref`-rammer har ingen relationstekster. */
+const textGeometry = (edge: EdgeLayout) => (refGeometry(edge) ? undefined : messageGeometry(edge));
 
 /** Fanen med rammens operator: et rektangel med afskåret nederste højre hjørne. */
 export function fragmentTabPath(x: number, y: number, width: number): string {
@@ -138,6 +149,6 @@ export function renderSequenceSvg(
       '</g>',
     );
   }
-  out.push(close);
+  out.push(relationTextLayer(layout.edges, textGeometry, theme), close);
   return out.join('\n');
 }
