@@ -33,6 +33,8 @@ export interface AddOptions {
   readonly type: string;
   readonly parent: string | null;
   readonly text?: string;
+  /** Ellers det næste ledige; en kopi af et datalager beholder originalens. */
+  readonly number?: number;
   /** Øverste venstre hjørne; flyttes til nærmeste ledige plads, når `occupied` er givet. */
   readonly at: Point;
   readonly size?: { readonly width: number; readonly height: number };
@@ -49,7 +51,7 @@ export function addElement(doc: DiagramDocument, options: AddOptions) {
   const { type, parent, size, occupied } = options;
   const position = size && occupied ? findFreeSpot(occupied, options.at, size) : options.at;
   const numbered: JsonObject =
-    type === EXTERNAL_NODE ? {} : { number: nextNumber(doc, type, parent) };
+    type === EXTERNAL_NODE ? {} : { number: options.number ?? nextNumber(doc, type, parent) };
   return addFreeNode({
     ...(options.id ? { id: options.id } : {}),
     type,

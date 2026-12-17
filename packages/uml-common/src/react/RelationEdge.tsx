@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { RelationLabels } from './RelationLabels';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { EdgeLabelRenderer } from '@xyflow/react';
 import { Icon, type DiagramEdgeProps } from '@schemawerk/editor';
@@ -19,45 +20,6 @@ function Shape({ shape }: { shape: EndShape }) {
 
 /** Hvilken kanttekst der redigeres/får fokus. */
 type LabelField = 'label' | 'source' | 'target';
-
-function Label({
-  text,
-  point,
-  small,
-  onClick,
-}: {
-  text: string;
-  point: Point;
-  small?: boolean;
-  /** Ét klik på teksten åbner redigering af netop den. */
-  onClick?(): void;
-}) {
-  if (!text) return null;
-  const className = [
-    'uml-label',
-    small ? 'uml-label-small' : '',
-    onClick ? 'uml-label-editable' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-  return (
-    <text
-      className={className}
-      x={point.x}
-      y={point.y}
-      onClick={
-        onClick
-          ? (e) => {
-              e.stopPropagation();
-              onClick();
-            }
-          : undefined
-      }
-    >
-      {text}
-    </text>
-  );
-}
 
 function LabelForm({
   geometry,
@@ -202,25 +164,13 @@ export function RelationEdge(props: DiagramEdgeProps) {
       <Shape shape={g.sourceShape} />
       <Shape shape={g.targetShape} />
       {!editing && (
-        <>
-          <Label
-            text={g.label}
-            point={g.labelPoint}
-            {...(editable ? { onClick: () => edit('label') } : {})}
-          />
-          <Label
-            text={g.sourceLabel}
-            point={g.sourceLabelPoint}
-            small
-            {...(all ? { onClick: () => edit('source') } : {})}
-          />
-          <Label
-            text={g.targetLabel}
-            point={g.targetLabelPoint}
-            small
-            {...(all ? { onClick: () => edit('target') } : {})}
-          />
-        </>
+        <RelationLabels
+          relation={props.edge.id}
+          geometry={g}
+          editable={editable}
+          all={all}
+          onEdit={edit}
+        />
       )}
       {editing && editable && (
         <LabelForm

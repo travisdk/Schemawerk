@@ -8,6 +8,8 @@ export interface ElementShape {
   readonly fill: string;
   /** Stregerne. */
   readonly stroke: string;
+  /** Stregen der markerer en kopi af et datalager (Gane & Sarson). */
+  readonly mark?: string;
   readonly texts: readonly {
     readonly text: string;
     readonly x: number;
@@ -64,6 +66,7 @@ function storeShape(d: ElementData, w: number, h: number): ElementShape {
     };
   const id = DFD_STYLE.idWidth;
   return {
+    ...(d.copy ? { mark: `M ${DFD_STYLE.copyInset} 0 V ${h}` } : {}),
     fill: box(w, h),
     stroke: `M ${w} 0 H 0 V ${h} H ${w} M ${id} 0 V ${h}`,
     texts: [

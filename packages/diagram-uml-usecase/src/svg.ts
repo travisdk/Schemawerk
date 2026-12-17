@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, LayoutResult, SvgRenderOptions } from '@schemawerk/core';
-import { escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@schemawerk/uml-common';
+import {
+  escapeXml,
+  relationSvg,
+  relationTextLayer,
+  round2,
+  svgOpen,
+  UML_THEME,
+} from '@schemawerk/uml-common';
 import { ACTOR_STYLE, relationData, SYSTEM_STYLE, USECASE_STYLE, useCaseNodeData } from './layout';
 
 /** Stregfiguren for en aktør, centreret over (cx, top). Bruges af både SVG og React. */
@@ -71,6 +78,6 @@ export function renderUseCaseSvg(
     out.push('</g>');
   }
   for (const edge of layout.edges.values()) out.push(relationSvg(relationData(edge), theme));
-  out.push(close);
+  out.push(relationTextLayer(layout.edges, relationData, theme), close);
   return out.join('\n');
 }

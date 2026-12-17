@@ -1,5 +1,6 @@
 /* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
 /* UML-farver: samme værdier som UML_THEME i svg.ts (tjekkes af en test). */
+@import './uml-labels.css';
 :root {
   --uml-line: #4b5565;
   --uml-border: #9aa4b2;
@@ -87,22 +88,6 @@
 
 .uml-selected .uml-end-stroke {
   fill: var(--dmx-focus);
-}
-
-.uml-label {
-  font-size: 12px;
-  fill: var(--dmx-ink);
-  text-anchor: middle;
-  dominant-baseline: central;
-  paint-order: stroke;
-  stroke: var(--dmx-bg);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.uml-label-small {
-  font-size: 11px;
 }
 
 .uml-label-form {
@@ -289,16 +274,6 @@
 /* Relationer: værktøjslinje ved musen, klikbare tekster og pladser til multipliciteter. */
 .uml-hovered .uml-line {
   stroke-width: 2px;
-}
-
-.uml-label.uml-label-editable {
-  pointer-events: all;
-  cursor: text;
-}
-
-.uml-label.uml-label-editable:hover {
-  fill: var(--dmx-accent);
-  text-decoration: underline dotted;
 }
 
 .uml-edge-tools {

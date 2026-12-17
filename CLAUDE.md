@@ -95,6 +95,8 @@ Relationstekster (navn, multipliciteter, roller) placeres samlet i `uml-common/s
 efter linjeføringen: layout skal slutte med `layoutWithLabels` (ikke bruge `routeEdges`-punkterne direkte),
 så tekster ikke dækker elementer, linjer, ender eller hinanden. `labelProblems` kontrollerer det i testene.
 Sekvensdiagrammet har sin egen placering.
+Teksterne tegnes oven på elementerne: på lærredet i `uml-common/src/react/RelationLabels.tsx` (eget lag), i eksport med
+`relationTextLayer` efter alle elementer. En flade er kun en «ramme» om en linje, når den rummer hele linjen.
 
 `packages/code` er en forbruger af diagramtyperne (`diagram-uml-class`, `diagram-er`), ikke en
 diagramtype. Editoren kender kun kontrakterne i `core/src/code.ts` (`CodeImportService` m.fl.); værterne

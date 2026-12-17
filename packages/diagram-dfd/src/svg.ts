@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, LayoutResult, NodeLayout, SvgRenderOptions } from '@schemawerk/core';
-import { escapeXml, relationSvg, round2, svgOpen, UML_THEME } from '@schemawerk/uml-common';
+import {
+  escapeXml,
+  relationSvg,
+  relationTextLayer,
+  round2,
+  svgOpen,
+  UML_THEME,
+} from '@schemawerk/uml-common';
 import { FRAME, type FrameData, type PortData } from './boundary';
 import { elementData, flowData } from './layout';
 import { DFD_STYLE } from './measure';
@@ -45,6 +52,9 @@ function elementSvg(node: NodeLayout, c: Theme): string {
     `<g data-node="${escapeXml(node.id)}" transform="translate(${round2(node.x)} ${round2(node.y)})">`,
     `<path d="${shape.fill}" fill="${c.surface}"/>`,
     `<path d="${shape.stroke}" fill="none" stroke="${c.line}" stroke-width="1.4"/>`,
+    shape.mark
+      ? `<path data-copy-mark="" d="${shape.mark}" fill="none" stroke="${c.line}" stroke-width="1.4"/>`
+      : '',
     ...texts,
     '</g>',
   ].join('');
@@ -71,6 +81,7 @@ export function renderDfdSvg(
     open,
     ...[...layout.nodes.values()].map((n) => nodeSvg(n, c)),
     ...[...layout.edges.values()].map((e) => relationSvg(flowData(e), options.theme)),
+    relationTextLayer(layout.edges, flowData, options.theme),
     close,
   ].join('\n');
 }

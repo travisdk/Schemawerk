@@ -17,6 +17,7 @@ import {
   type RelationGeometry,
 } from '@schemawerk/uml-common';
 import { boundaryLayout } from './boundary';
+import { copiedStores } from './copies';
 import { FLOW_EDGE, FRAME_ID, PROCESS_NODE, STORE_NODE, portId } from './constants';
 import { measureElement } from './measure';
 import { t } from './messages';
@@ -33,6 +34,8 @@ export interface ElementData {
   readonly lines: readonly string[];
   readonly number: string;
   readonly notation: Notation;
+  /** Datalageret står der mere end én gang på niveauet. */
+  readonly copy: boolean;
   /** Processen har et underdiagram. */
   readonly decomposed: boolean;
   readonly warnings: readonly string[];
@@ -66,10 +69,14 @@ function flowAppearance(edge: DiagramEdge): EdgeAppearance | undefined {
 function elementLayouts(doc: DiagramDocument, scope: string | null, options: LayoutOptions) {
   const notation = notationOf(doc);
   const nodes = new Map<string, NodeLayout>();
+  const copies = copiedStores(doc, scope);
   for (const node of nodesAt(doc, scope)) {
+    const copy = copies.has(node.id);
+    // Yourdon/DeMarco markerer en kopi med en stjerne ved navnet.
+    const shownName = copy && notation === 'yourdon' ? `${node.text} *` : node.text;
     const { width, height, lines } = measureElement(
       node.type,
-      node.text,
+      shownName,
       notation,
       options.measureText,
     );
@@ -79,6 +86,7 @@ function elementLayouts(doc: DiagramDocument, scope: string | null, options: Lay
       lines,
       number: numberOf(doc, node),
       notation,
+      copy,
       decomposed: isDecomposed(doc, node.id),
       warnings: processWarnings(doc, node),
     };

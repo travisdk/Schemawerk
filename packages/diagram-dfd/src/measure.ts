@@ -11,6 +11,8 @@ export const DFD_STYLE = {
   /** Gane & Sarson: nummerfeltet øverst i en proces og id-feltet til venstre i et datalager. */
   numberHeight: 22,
   idWidth: 38,
+  /** Afstanden fra venstre kant til den ekstra streg på en kopi. */
+  copyInset: 6,
   storeHeight: 44,
   radius: 14,
 } as const;

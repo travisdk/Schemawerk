@@ -19,6 +19,7 @@ export const da: Record<keyof typeof en, string> = {
   'action.openLevel': 'Åbn underdiagram',
   'action.upLevel': 'Et niveau op',
   'action.delete': 'Slet',
+  'action.copyStore': 'Indsæt kopi af datalager',
   'action.arrange': 'Arrangér',
   'group.notation': 'Notation',
   'notation.yourdon': 'Yourdon/DeMarco',

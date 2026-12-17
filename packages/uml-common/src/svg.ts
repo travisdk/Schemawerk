@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { FONT_FAMILY, type Rect, type ThemeName } from '@schemawerk/core';
+import { FONT_FAMILY, type EdgeLayout, type Rect, type ThemeName } from '@schemawerk/core';
 import { round2 } from './geometry';
 import type { EndShape, RelationGeometry } from './relations';
 
@@ -65,7 +65,7 @@ function labelSvg(text: string, x: number, y: number, theme: ThemeName, size = 1
   return `<text x="${round2(x)}" y="${round2(y)}" text-anchor="middle" dominant-baseline="central" font-size="${size}" fill="${colors.ink}" paint-order="stroke" stroke="${colors.background}" stroke-width="4" stroke-linejoin="round">${escapeXml(text)}</text>`;
 }
 
-/** En relation som SVG (linje, ender og tekster). */
+/** En relations linje og ender som SVG; teksterne skrives for sig, oven på elementerne. */
 export function relationSvg(g: RelationGeometry, theme: ThemeName): string {
   const colors = UML_THEME[theme];
   const dash = g.line === 'dashed' ? ` stroke-dasharray="${DASH}"` : '';
@@ -74,11 +74,31 @@ export function relationSvg(g: RelationGeometry, theme: ThemeName): string {
     `<path d="${g.linePath}" fill="none" stroke="${colors.line}" stroke-width="1.4"${dash}/>`,
     shapeSvg(g.sourceShape, theme),
     shapeSvg(g.targetShape, theme),
+    `</g>`,
+  ].join('');
+}
+
+/** Relationens tekster. Skrives efter alle elementer, så intet dækker dem. */
+function relationLabelsSvg(g: RelationGeometry, theme: ThemeName): string {
+  return [
     labelSvg(g.label, g.labelPoint.x, g.labelPoint.y, theme),
     labelSvg(g.sourceLabel, g.sourceLabelPoint.x, g.sourceLabelPoint.y, theme, 11),
     labelSvg(g.targetLabel, g.targetLabelPoint.x, g.targetLabelPoint.y, theme, 11),
-    `</g>`,
   ].join('');
+}
+
+/** Tekstlaget for alle relationer; `geometry` giver `undefined` for dem uden relationstekster. */
+export function relationTextLayer(
+  edges: ReadonlyMap<string, EdgeLayout>,
+  geometry: (edge: EdgeLayout) => RelationGeometry | undefined,
+  theme: ThemeName,
+): string {
+  return [...edges.values()]
+    .map((edge) => {
+      const g = geometry(edge);
+      return g ? relationLabelsSvg(g, theme) : '';
+    })
+    .join('');
 }
 
 /** Åbner et SVG-dokument med baggrund for de givne grænser. */

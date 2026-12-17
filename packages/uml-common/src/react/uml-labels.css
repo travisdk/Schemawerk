@@ -1,0 +1,36 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Relationernes tekster. */
+.uml-label-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+  font-family: var(--dmx-font);
+}
+
+.uml-label {
+  font-size: 12px;
+  fill: var(--dmx-ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--dmx-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.uml-label-small {
+  font-size: 11px;
+}
+
+.uml-label.uml-label-editable {
+  pointer-events: all;
+  cursor: text;
+}
+
+.uml-label.uml-label-editable:hover {
+  fill: var(--dmx-accent);
+  text-decoration: underline dotted;
+}

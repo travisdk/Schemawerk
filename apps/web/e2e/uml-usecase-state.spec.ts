@@ -104,7 +104,7 @@ test.describe('use case-diagram', () => {
     const include = doc.edges.at(-1);
     expect(include).toMatchObject({ type: 'uml.include', source: await idOf(page, 'Betal') });
     await expect(
-      page.locator(`[data-relation-id="${include?.id}"]`).getByText('«include»'),
+      page.locator(`[data-relation-labels="${include?.id}"]`).getByText('«include»'),
     ).toBeVisible();
   });
 
