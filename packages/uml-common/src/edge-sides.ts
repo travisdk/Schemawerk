@@ -52,6 +52,7 @@ export function clearEdgeSides(id: string): Command {
   return composite(t('action.autoPlacement'), [
     setEdgeData(id, KEYS.source, undefined),
     setEdgeData(id, KEYS.target, undefined),
+    setEdgeData(id, 'labelAt', undefined),
   ]);
 }
 
@@ -75,7 +76,7 @@ export function edgeEnds(allowed?: readonly EdgeSide[]): NonNullable<DiagramType
   };
 }
 
-/** «Automatisk placering» i højrekliksmenuen på en relation, hvor brugeren har valgt sider. */
+/** «Automatisk placering» på en relation, hvor brugeren har valgt sider eller flyttet teksten. */
 export const autoPlacementAction: DiagramAction = {
   id: 'auto-placement',
   label: t('action.autoPlacement'),
@@ -83,7 +84,7 @@ export const autoPlacementAction: DiagramAction = {
   toolbar: false,
   isEnabled(ctx) {
     const edge = selectedEdge(ctx);
-    return Boolean(edge && hasForcedSides(edge));
+    return Boolean(edge && (hasForcedSides(edge) || edge.data.labelAt !== undefined));
   },
   run(ctx) {
     const edge = selectedEdge(ctx);

@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { autoPlacementAction } from '@schemawerk/uml-common';
 import {
   composite,
   createDocument,
@@ -46,11 +47,10 @@ import {
 } from './constants';
 import { activationsOff, isFrame, layoutSequenceDiagram } from './layout';
 import { activates, canActivate, isParticipant, sequenceStructure } from './structure';
-import { fromMermaidSequence, toMermaidSequence } from './mermaid';
-import { fromPlantUmlSequence, toPlantUmlSequence } from './plantuml';
 import { sequenceDrawings } from './overview';
 import { validateSequenceDiagram } from './validate';
 import { t } from './messages';
+import { sequenceTextFormats } from './text-formats';
 
 const selectedParticipant = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.nodes.find((n) => n.id === ctx.selection && isParticipant(n)) : undefined;
@@ -412,38 +412,8 @@ export function createUmlSequenceType<TNodeComponent, TEdgeComponent = unknown>(
         ? { ...effect, command: composite(t('command.newParticipant'), [effect.command, reorder]) }
         : effect;
     },
-    textExports: [
-      {
-        id: 'plantuml',
-        label: 'PlantUML',
-        extension: 'puml',
-        mimeType: 'text/plain',
-        export: toPlantUmlSequence,
-      },
-      {
-        id: 'mermaid',
-        label: 'Mermaid',
-        extension: 'mmd',
-        mimeType: 'text/plain',
-        export: toMermaidSequence,
-      },
-    ],
-    textImports: [
-      {
-        id: 'plantuml-sequence',
-        label: t('import.plantuml'),
-        extensions: ['puml', 'plantuml', 'txt'],
-        placeholder: t('import.plantumlPlaceholder'),
-        import: fromPlantUmlSequence,
-      },
-      {
-        id: 'mermaid-sequence',
-        label: t('import.mermaid'),
-        extensions: ['mmd', 'mermaid', 'md', 'txt'],
-        placeholder: t('import.mermaidPlaceholder'),
-        import: fromMermaidSequence,
-      },
-    ],
+    ...sequenceTextFormats,
+    actionsFor: () => [autoPlacementAction],
     ...sequenceDrawings,
   };
 }

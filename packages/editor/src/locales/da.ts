@@ -111,6 +111,7 @@ export const da: Translation<typeof en> = {
   'title.welcome': 'Velkommen',
   'text.elementLabel': 'Elementtekst',
   'text.topicLabel': 'Emnetekst',
+  'command.moveLabel': 'Flyt tekst',
   'node.dragToConnect': 'Træk for at forbinde',
   'node.resize': 'Træk for at ændre størrelsen',
   'welcome.heading': 'Velkommen til Schemawerk',

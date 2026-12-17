@@ -15,6 +15,7 @@ import {
   type EdgeLayout,
   type NodeLayout,
   type Rect,
+  setEdgeData,
 } from '@schemawerk/core';
 import { useEditor, useEditorStore } from './context';
 import { NodeTextEditor } from './NodeTextEditor';
@@ -193,6 +194,20 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
 
 export const DiagramNodeView = memo(DiagramNodeViewImpl);
 
+/** Brugerens placering af en relations navn gemmes i dokumentet (ét fortryd-trin). */
+function useMoveLabel(edgeId: string | undefined) {
+  const store = useEditorStore();
+  return useCallback(
+    (fraction: number) => {
+      if (!edgeId) return;
+      const at = Math.round(fraction * 1000) / 1000;
+      const command = setEdgeData(edgeId, 'labelAt', at, t('command.moveLabel'));
+      store.getState().dispatch({ command, select: edgeId });
+    },
+    [edgeId, store],
+  );
+}
+
 function DiagramEdgeViewImpl({ data }: EdgeProps<FlowEdge>) {
   const doc = useEditor((s) => s.doc);
   const edgeType = data?.edgeType;
@@ -208,6 +223,7 @@ function DiagramEdgeViewImpl({ data }: EdgeProps<FlowEdge>) {
     store.getState().select(edgeId);
     store.getState().startEdit(edgeId);
   }, [edgeId, store]);
+  const onMoveLabel = useMoveLabel(edgeId);
   const onDelete = useCallback(() => {
     if (!edgeId) return;
     const state = store.getState();
@@ -229,6 +245,7 @@ function DiagramEdgeViewImpl({ data }: EdgeProps<FlowEdge>) {
         onCommitText={onCommitText}
         onCancelEdit={onCancelEdit}
         onEdit={onEdit}
+        onMoveLabel={onMoveLabel}
         onDelete={onDelete}
       />
     );

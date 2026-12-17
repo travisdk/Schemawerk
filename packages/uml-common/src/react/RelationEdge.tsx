@@ -164,13 +164,7 @@ export function RelationEdge(props: DiagramEdgeProps) {
       <Shape shape={g.sourceShape} />
       <Shape shape={g.targetShape} />
       {!editing && (
-        <RelationLabels
-          relation={props.edge.id}
-          geometry={g}
-          editable={editable}
-          all={all}
-          onEdit={edit}
-        />
+        <RelationLabels edge={props} geometry={g} editable={editable} all={all} onEdit={edit} />
       )}
       {editing && editable && (
         <LabelForm

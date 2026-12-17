@@ -369,7 +369,7 @@
     "key": "max-lines packages/diagram-uml-sequence/src/layout.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-sequence/src/layout.ts",
-    "size": 442
+    "size": 441
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/layout.ts (anonym) #1",
@@ -435,13 +435,13 @@
     "key": "max-lines packages/diagram-uml-sequence/src/type.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-sequence/src/type.ts",
-    "size": 424
+    "size": 394
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/type.ts createUmlSequenceType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-sequence/src/type.ts",
-    "size": 118
+    "size": 88
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/walk.ts sequenceLines #1",
@@ -729,7 +729,7 @@
     "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx RelationEdge #1",
     "rule": "max-lines-per-function",
     "path": "packages/uml-common/src/react/RelationEdge.tsx",
-    "size": 116
+    "size": 110
   },
   {
     "key": "max-lines packages/uml-common/src/react/uml.css  #1",

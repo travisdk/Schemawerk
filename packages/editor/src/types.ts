@@ -40,6 +40,8 @@ export interface DiagramEdgeProps {
   /** Markér kanten og start redigering af dens tekster. */
   onEdit(): void;
   /** Slet kanten (via diagramtypens Delete-tast, så typens egne regler gælder). */
+  /** Navnet er trukket hen ad linjen: andelen af dens længde. */
+  onMoveLabel(fraction: number): void;
   onDelete(): void;
 }
 

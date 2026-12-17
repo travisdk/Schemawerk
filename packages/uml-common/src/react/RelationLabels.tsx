@@ -1,20 +1,25 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { ViewportPortal } from '@xyflow/react';
 import type { Point } from '@schemawerk/core';
-import type { ReactNode } from 'react';
+import type { DiagramEdgeProps } from '@schemawerk/editor';
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import type { RelationGeometry } from '../relations';
+import { useLabelDrag } from './useLabelDrag';
 
 function Label({
   text,
   point,
   small,
   onClick,
+  onPointerDown,
 }: {
   text: string;
   point: Point;
   small?: boolean;
   /** Ét klik på teksten åbner redigering af netop den. */
   onClick?(): void;
+  /** Sat når teksten kan trækkes hen ad linjen. */
+  onPointerDown?: ((event: ReactPointerEvent) => void) | undefined;
 }) {
   if (!text) return null;
   const className = [
@@ -29,6 +34,7 @@ function Label({
       className={className}
       x={point.x}
       y={point.y}
+      onPointerDown={onPointerDown}
       onClick={
         onClick
           ? (e) => {
@@ -56,24 +62,26 @@ function LabelLayer({ relation, children }: { relation: string; children: ReactN
 
 /** En relations navn og endetekster. Et klik på en redigerbar tekst åbner netop dens felt. */
 export function RelationLabels({
-  relation,
+  edge,
   geometry: g,
   editable,
   all,
   onEdit,
 }: {
-  relation: string;
+  edge: Pick<DiagramEdgeProps, 'edge' | 'onMoveLabel'>;
   geometry: RelationGeometry;
   editable: boolean;
   /** Også enderne har tekster der kan redigeres. */
   all: boolean;
   onEdit(field: 'label' | 'source' | 'target'): void;
 }) {
+  const name = useLabelDrag(g, editable ? edge.onMoveLabel : undefined);
   return (
-    <LabelLayer relation={relation}>
+    <LabelLayer relation={edge.edge.id}>
       <Label
         text={g.label}
-        point={g.labelPoint}
+        point={name.point}
+        onPointerDown={name.onPointerDown}
         {...(editable ? { onClick: () => onEdit('label') } : {})}
       />
       <Label

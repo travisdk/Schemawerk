@@ -119,6 +119,7 @@ export const en = {
   'title.welcome': 'Welcome',
   'text.elementLabel': 'Element text',
   'text.topicLabel': 'Topic text',
+  'command.moveLabel': 'Move text',
   'node.dragToConnect': 'Drag to connect',
   'node.resize': 'Drag to resize',
   // Startsiden

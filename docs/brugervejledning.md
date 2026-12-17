@@ -197,8 +197,15 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   har et håndtag; træk det til en anden side af kassen, så gemmes valget i filen og følges, også når elementer flyttes.
   «Automatic placement» i relationens højreklikmenu nulstiller valget. I ER kan en ende kun skifte mellem venstre og højre
   og sidder altid ved den koblede række. Ellipserne i use case-diagrammet bruger ikke et gemt valg.
-- **Tekster på linjer:** navne og multipliciteter lægges uden for elementerne, også uden for runde former, og tegnes
-  altid oven på dem, både på lærredet og i SVG, PNG og PDF. Det gælder også datastrømme i dataflowdiagrammer.
+- **Tekster på linjer** (alle diagramtyper, også dataflowdiagrammer) følger en fast regel:
+  - Et navn står midt på linjen, ved rette vinkler midt på det længste lige stykke, over vandrette og til højre for
+    lodrette stykker.
+  - Kun hvis det dér ville ramme et element, en anden tekst eller en linje, flyttes det det mindste stykke ad linjen mod
+    en fri plads.
+  - Tekster der hører til en ende, bliver ved enden: multipliciteter, roller og vagten på en pil ud af en valg-rombe.
+  - Navnet kan trækkes med musen langs linjen. Placeringen gemmes i filen som en andel af linjens længde og følger
+    derfor med, når elementer flyttes. «Automatic placement» i relationens højrekliksmenu går tilbage til reglen.
+  - Tekster tegnes altid oven på elementerne, både på lærredet og i SVG, PNG og PDF.
 - **Linjeføring** (alle UML-diagrammer og ER): et diagram uden eget valg får rette vinkler op til 150
   elementer og lige linjer i større diagrammer; så siger en lille besked til og tilbyder rette vinkler
   (én gang pr. diagram). Grænsen rører kun standarden: «Lines» i værktøjslinjen gemmer et fast valg for
