@@ -18,6 +18,7 @@ export const en = {
   'action.openLevel': 'Open subdiagram',
   'action.upLevel': 'Up one level',
   'action.delete': 'Delete',
+  'action.copyStore': 'Insert copy of data store',
   'action.arrange': 'Arrange',
   'group.notation': 'Notation',
   'notation.yourdon': 'Yourdon/DeMarco',

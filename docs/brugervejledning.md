@@ -349,6 +349,11 @@ Dataflowdiagrammer (DFD) fra struktureret analyse viser, hvordan data løber gen
 - **Strømme på kanten:** processens ind- og udgående strømme vises på rammen om underdiagrammet. Træk fra en af dem til
   en delproces (eller omvendt) for at føre strømmen videre. Strømme, der ikke er ført videre, har stiplet kant.
   Slettes forælderens strøm, forsvinder de videreførte med den, og slettes en proces, forsvinder dens underdiagrammer.
+- **Kopi af et datalager:** samme datalager må gerne stå flere steder på et niveau, så linjerne ikke krydser. Højreklik
+  på det og vælg «Indsæt kopi af datalager»: kopien får samme id og navn og stilles ved siden af. Datalagre med samme id
+  eller navn på et niveau markeres som kopier, hos Gane & Sarson med en ekstra lodret streg i venstre side af id-feltet
+  og hos Yourdon/DeMarco med en stjerne ved navnet. Markeringen følger med i eksport og udskrift. Kopierne omdøbes
+  hver for sig.
 - **Kopiér og indsæt:** en kopi af en nedbrudt proces (`Ctrl+C`, `Ctrl+V` eller «Dupliker») tager hele dens
   underdiagram med alle niveauer. Forælderens strømme og de ydre elementer, de går til, kommer med, så kopien har de
   samme forbindelser. Det indsatte får nye numre, der passer til det sted, kopien sættes ind.

@@ -52,6 +52,9 @@ function elementSvg(node: NodeLayout, c: Theme): string {
     `<g data-node="${escapeXml(node.id)}" transform="translate(${round2(node.x)} ${round2(node.y)})">`,
     `<path d="${shape.fill}" fill="${c.surface}"/>`,
     `<path d="${shape.stroke}" fill="none" stroke="${c.line}" stroke-width="1.4"/>`,
+    shape.mark
+      ? `<path data-copy-mark="" d="${shape.mark}" fill="none" stroke="${c.line}" stroke-width="1.4"/>`
+      : '',
     ...texts,
     '</g>',
   ].join('');

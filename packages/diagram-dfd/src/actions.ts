@@ -2,6 +2,7 @@
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
 import { arrangeEffect } from './arrange';
 import { EXTERNAL_NODE, PROCESS_NODE, STORE_NODE } from './constants';
+import { copyStoreAction } from './copies';
 import { deleteEffect, newElementEffect, openLevel, selectedProcess, upLevel } from './effects';
 import { t } from './messages';
 import { nodeById } from './model';
@@ -62,6 +63,7 @@ export const dfdActions: readonly DiagramAction[] = [
   addAction('add-store', STORE_NODE, t('action.newStore'), 'database'),
   addAction('add-external', EXTERNAL_NODE, t('action.newExternal'), 'box'),
   ...levelActions,
+  copyStoreAction,
   {
     id: 'delete',
     label: t('action.delete'),

@@ -24,6 +24,7 @@ export function ElementNode(props: DiagramNodeProps) {
       <svg width={width} height={height} aria-hidden="true">
         <path className="dfd-fill" d={shape.fill} />
         <path className="dfd-stroke" d={shape.stroke} />
+        {shape.mark && <path className="dfd-stroke" data-copy-mark d={shape.mark} />}
         {shape.texts.map((line, i) =>
           editing && !line.number ? null : (
             <text
