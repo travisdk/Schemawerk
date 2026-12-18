@@ -31,6 +31,7 @@ import {
   renameElement,
   setAssociationLabel,
   systemAt,
+  systemDroppedIn,
 } from './commands';
 import {
   ACTOR_NODE,
@@ -240,6 +241,7 @@ export function createUmlUseCaseType<TNodeComponent, TEdgeComponent = unknown>(
     ...freeformLineStylesWith(actions, 'add-usecase', 'add-actor'),
     ...resizeMethods(useCaseResizable),
     moveNode: moveEffect,
+    dropContainer: (ctx, id, position) => systemDroppedIn(ctx.doc, id, position),
     ...bulkEdits,
     connectionKinds: USECASE_CONNECTION_KINDS,
     connect(ctx, sourceId, targetId, kind) {

@@ -6,6 +6,13 @@ import { disabledReason, groupDisabled, type groupActions } from './toolbar-item
 
 type ActionEntry = ReturnType<typeof groupActions>[number];
 
+/** Knappens tooltip: navnet med genvej, hjælpeteksten eller (når den er grå) hvorfor. */
+function buttonTitle(action: DiagramAction, ctx: EditorContext): string {
+  if (!action.isEnabled(ctx)) return `${action.label}: ${disabledReason(action, ctx)}`;
+  const named = action.shortcut ? `${action.label} (${action.shortcut})` : action.label;
+  return action.help ? `${named}: ${action.help}` : named;
+}
+
 /** Handlingerne for den aktuelle diagramtype: enkeltknapper, og grupper som menuer. */
 export function ToolbarActionList({
   entries,
@@ -41,13 +48,7 @@ export function ToolbarActionList({
             key={entry.action.id}
             label={entry.action.label}
             {...(entry.action.icon ? { icon: entry.action.icon } : {})}
-            title={
-              !entry.action.isEnabled(ctx)
-                ? `${entry.action.label}: ${disabledReason(entry.action, ctx)}`
-                : entry.action.shortcut
-                  ? `${entry.action.label} (${entry.action.shortcut})`
-                  : entry.action.label
-            }
+            title={buttonTitle(entry.action, ctx)}
             disabled={!entry.action.isEnabled(ctx)}
             {...(entry.action.checked ? { pressed: entry.action.checked(ctx) } : {})}
             onClick={() => runAction(entry.action)}

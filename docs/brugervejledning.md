@@ -174,7 +174,9 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
 - Relationer: association, rettet association, generalisering, realisering, afhængighed,
   aggregering og komposition. Kilde → mål følger trækretningen (underklasse → overklasse,
   helhed → del). Associationer har navn og multipliciteter i begge ender. Forbindelser til en
-  note bliver automatisk stiplede note-forbindelser.
+  note bliver automatisk stiplede note-forbindelser. I redigeringsfeltet hedder multiplicitetsfelterne efter
+  klasserne («Ved Order», «Ved OrderItem»), «+»-pladserne ved enderne gør det samme, og de to klasser for den valgte
+  relation er svagt fremhævet, så man kan se, hvilken ende der hører til hvilken klasse.
 - Eksport til SVG, PNG og **PlantUML**; import fra PlantUML (class, abstract class, interface,
   enum, noter og de almindelige pile, også de omvendte). Importerede diagrammer arrangeres
   automatisk.
@@ -206,6 +208,9 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   - Navnet kan trækkes med musen langs linjen. Placeringen gemmes i filen som en andel af linjens længde og følger
     derfor med, når elementer flyttes. «Automatic placement» i relationens højrekliksmenu går tilbage til reglen.
   - Tekster tegnes altid oven på elementerne, både på lærredet og i SVG, PNG og PDF.
+- **Menuer:** et menupunkts navn brydes aldrig midt i et ord; menuen bliver bredere (inden for vinduet), og hvis der
+  ikke er plads, flyttes mærket (genvej, endelse) ned under navnet. Et punkt, der er grået ud, har en kort forklaring
+  som undertekst og tooltip (og værktøjslinjens grå knapper i tooltip), fx «Vælg et element først».
 - **Linjeføring** (alle UML-diagrammer og ER): et diagram uden eget valg får rette vinkler op til 150
   elementer og lige linjer i større diagrammer; så siger en lille besked til og tilbyder rette vinkler
   (én gang pr. diagram). Grænsen rører kun standarden: «Lines» i værktøjslinjen gemmer et fast valg for
@@ -224,6 +229,10 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
 - En systemgrænse omslutter automatisk sine use cases. En use case bliver medlem ved at blive
   trukket ind i rammen (eller oprettet inde i den) og forlader den ved at blive trukket ud. Træk i
   rammens titel for at flytte hele systemet. Klik inde i rammen går igennem til lærredet.
+  Beholdere (systemgrænser, svømmebaner) opfører sig ens: mens et element trækkes, fremhæves den beholder, det havner
+  i ved slip. Slippes det med midtpunktet inde, bliver det medlem og ligger helt inden for kanten (beholderen vokser,
+  om nødvendigt); slippes det med midtpunktet udenfor, er det ikke medlem og lægges helt uden for kanten. Et element
+  hænger aldrig halvt ind i en beholder, og en beholder kan ikke gøres mindre end sine medlemmer.
 - Relationer: association (aktør — use case), «include», «extend» og generalisering. Typen
   tilpasses automatisk til det der forbindes (to aktører giver generalisering, aktør og use case
   giver association), og associationer kan få et navn.
@@ -260,9 +269,12 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   en handling under den valgte og forbinder dem, så forløbet kan bygges med tastaturet.
 - **Kontrolflow** trækkes mellem elementerne og kan have en vagt, fx `[på lager]`. Reglerne
   håndhæves (intet ind i start, intet ud af slut/flowslut).
-- **Svømmebaner** («Ny bane») står side om side med fælles top og bund og omslutter deres
-  elementer. Træk et element ind i en bane for at flytte det dertil; træk i banens titel for at
-  flytte hele banen.
+- **Svømmebaner** («Ny bane») viser, hvem der udfører handlingerne: én bane pr. aktør, afdeling eller
+  system, og hver handling hører til den bane, den står i. Banerne danner én sammenhængende tabel: en ny bane lægges
+  ved siden af de eksisterende, og alle baner har fælles top og bund og støder op til hinanden uden mellemrum.
+  Træk et element ind i en bane for at flytte det dertil (banen fremhæves under trækket); træk i banens titel for at
+  flytte hele banen. Slippes en bane forbi en anden, bytter de plads, så rækkefølgen kan ændres ved at trække i
+  overskriften. Banens kanter trækkes for at gøre den bredere eller smallere (ikke smallere end indholdet).
 - «Arrangér» lægger forløbet ovenfra og ned med en kolonne pr. bane.
 - Tekstformatet er **Mermaid** (flowchart med udvidede former og subgraphs som baner), som kan
   udtrykke vilkårlige forløb og vises direkte på bl.a. GitHub. Import forstår også de klassiske
@@ -280,9 +292,10 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   Pilene starter og ender på bjælkernes kanter.
 - **Kombinerede fragmenter** (`alt`, `opt`, `loop`, `par`, `break`, `critical`): vælg en
   besked og brug menuen «Ramme». Er beskeden et kald, kommer hele kaldet til og med svaret
-  med. Rammer kan ligge i hinanden; «Ny else-gren» deler en `alt`/`par` ved den valgte
+  med. Er ingen besked valgt, lægges en tom ramme nederst i diagrammet; flyt beskeder ind i den med
+  `Alt`+↑/↓. Punkter, der er grå, forklarer hvorfor (fx «Vælg en besked inde i en ramme først» ved «Ny else-gren»). Rammer kan ligge i hinanden; «Ny else-gren» deler en `alt`/`par` ved den valgte
   besked. Klik på fanen eller betingelsen for at vælge en ramme (`Enter` redigerer
-  betingelsen, «Ramme» skifter type, `Delete` pakker den ud). Tomme rammer fjernes af sig selv.
+  betingelsen, «Ramme» skifter type, `Delete` pakker den ud). En ramme, der bliver tom, fordi dens sidste besked flyttes eller slettes, fjernes af sig selv.
 - Aktiveringsbjælker følger rammerne: hver gren starter med de bjælker, der er åbne før rammen,
   og efter rammen fortsætter diagrammet med tilstanden efter første gren. Eksporten skriver hver
   `activate` én gang.

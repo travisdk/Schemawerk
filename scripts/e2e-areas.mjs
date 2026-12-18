@@ -36,6 +36,8 @@ export const SPEC_AREAS = {
     'dfd',
   ],
   'class-relation-ends.spec.ts': ['class', 'mindmap'],
+  'containers.spec.ts': ['usecase', 'activity', 'mindmap'],
+  'activity-lanes.spec.ts': ['activity', 'mindmap'],
   'menu-reasons.spec.ts': ['sequence', 'class', 'state', 'activity', 'er', 'mindmap'],
   'edge-toolbar.spec.ts': ['*'],
   'label-shapes.spec.ts': ['*'],

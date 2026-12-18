@@ -14,8 +14,11 @@ import {
   addFreeNode,
   connectNodes,
   deleteElement,
+  containerAt,
+  exactPoint,
   findFreeSpot,
   moveNodeTo,
+  pushOutside,
   snap,
 } from '@schemawerk/uml-common';
 import {
@@ -26,7 +29,7 @@ import {
   LANE_NODE,
   START_NODE,
 } from './constants';
-import { laneExtra, laneOf, layoutActivityDiagram, measureActivityNode } from './layout';
+import { laneBoxes, laneExtra, laneOf, layoutActivityDiagram, measureActivityNode } from './layout';
 import { t } from './messages';
 
 export interface AddOptions {
@@ -59,22 +62,23 @@ export function addActivityNode(doc: DiagramDocument, type: string, options: Add
   });
 }
 
-function contains(rect: Rect, p: Point): boolean {
-  return (
-    p.x >= rect.x && p.x <= rect.x + rect.width && p.y >= rect.y && p.y <= rect.y + rect.height
-  );
-}
-
 /** Den svømmebane et punkt ligger i (uden hensyn til noden `exclude`). */
 export function laneAt(doc: DiagramDocument, point: Point, exclude?: string): string | null {
-  if (!doc.nodes.some((n) => n.type === LANE_NODE)) return null;
-  const layout = layoutActivityDiagram(doc, exclude ? { exclude } : {});
-  for (const node of doc.nodes) {
-    if (node.type !== LANE_NODE) continue;
-    const rect = layout.nodes.get(node.id);
-    if (rect && contains(rect, point)) return node.id;
-  }
-  return null;
+  return containerAt({ ...point, width: 0, height: 0 }, laneBoxes(doc, exclude));
+}
+
+/** Banen et element med sit øverste venstre hjørne i `at` ville havne i. */
+export function laneDroppedIn(doc: DiagramDocument, id: string, at: Point): string | null {
+  const node = doc.nodes.find((n) => n.id === id);
+  if (!node || node.type === LANE_NODE) return null;
+  const { width, height } = measureActivityNode(node);
+  return containerAt({ ...at, width, height }, laneBoxes(doc, id));
+}
+
+/** Udenfor en bane betyder helt udenfor: et element hænger aldrig halvt ind i den. */
+function placeOutsideLanes(doc: DiagramDocument, id: string, at: Point, size: Rect): Point {
+  const rect = { ...at, width: size.width, height: size.height };
+  return exactPoint(pushOutside(rect, [...laneBoxes(doc, id).values()]));
 }
 
 /**
@@ -108,11 +112,12 @@ export function moveActivityElement(
     return composite(t('command.moveLane'), [...(self ? [self] : []), ...moves]);
   }
   const commands: Command[] = [];
-  const moved = moveNodeTo(doc, id, to);
+  const snapped = { x: snap(to.x), y: snap(to.y) };
+  const after = laneDroppedIn(doc, id, snapped);
+  const place = after === null ? placeOutsideLanes(doc, id, snapped, current) : to;
+  const moved = moveNodeTo(doc, id, place);
   if (moved) commands.push(moved);
-  const center = { x: snap(to.x) + current.width / 2, y: snap(to.y) + current.height / 2 };
   const before = laneOf(node);
-  const after = laneAt(doc, center, id);
   if (before !== after) {
     const oldRect = before ? layout.nodes.get(before) : undefined;
     const oldLane = before ? doc.nodes.find((n) => n.id === before) : undefined;

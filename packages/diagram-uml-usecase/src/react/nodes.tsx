@@ -74,11 +74,16 @@ export function UseCaseNode(props: DiagramNodeProps) {
 
 /** Systemgrænsen: kun titlen og kanten kan klikkes; resten lader klik gå igennem. */
 export function SystemNode(props: DiagramNodeProps) {
-  const { layout, selected } = props;
+  const { layout, selected, dropTarget } = props;
   const d = useCaseNodeData(layout);
   if (d.kind !== 'system') return null;
   return (
-    <div className={selected ? 'uc-system uc-system-selected' : 'uc-system'} data-kind="system">
+    <div
+      className={['uc-system', selected && 'uc-system-selected', dropTarget && 'uc-system-drop']
+        .filter(Boolean)
+        .join(' ')}
+      data-kind="system"
+    >
       <div
         className="uc-system-title dmx-hit"
         title={t('node.dragSystem')}

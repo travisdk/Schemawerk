@@ -25,6 +25,10 @@ export const en = {
   'action.arrange': 'Arrange',
   'key.newAction': 'New action',
   'hint.dragDot': 'Drag from a dot: new flow',
+  'help.lane':
+    'Lane: shows who performs the actions. Drag a lane by its title to change the order.',
+  'hint.lane': 'Lanes: who performs the actions (drag the title to reorder)',
+  'command.arrangeLanes': 'Arrange lanes',
   'hint.dragIntoLane': 'Drag into a lane: move to the lane',
   'hint.edit': 'Enter/F2: edit',
   'relation.controlFlow': 'Control flow',

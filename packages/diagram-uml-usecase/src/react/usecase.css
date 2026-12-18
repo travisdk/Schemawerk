@@ -129,3 +129,9 @@
   z-index: 5;
   pointer-events: auto;
 }
+
+/* Mens et element trækkes: den systemgrænse, det havner i ved slip. */
+.uc-system-drop {
+  background: color-mix(in srgb, var(--dmx-accent) 8%, transparent);
+  border-color: var(--dmx-accent);
+}

@@ -27,11 +27,13 @@ import {
   connectFlow,
   deleteActivityElement,
   laneAt,
+  laneDroppedIn,
   resizeLane,
   moveActivityElement,
   setActivityText,
   setGuard,
 } from './commands';
+import { newLaneEffect, withTidyLanes } from './lanes';
 import {
   ACTION_NODE,
   ACTIVITY_CONNECTION_KINDS,
@@ -102,43 +104,32 @@ function addEffect(type: string) {
   };
 }
 
-function newLaneEffect(ctx: EditorContext): EditorEffect {
-  const lanes = ctx.doc.nodes.filter((n) => n.type === LANE_NODE);
-  const rects = lanes.map((l) => ctx.layout.nodes.get(l.id)).filter((r) => r !== undefined);
-  const right = rects.length > 0 ? Math.max(...rects.map((r) => r.x + r.width)) : null;
-  const top = rects.length > 0 ? Math.min(...rects.map((r) => r.y)) : null;
-  const at =
-    right !== null && top !== null
-      ? { x: right, y: top }
-      : placementPoint(ctx, { width: LANE_STYLE.emptyWidth, height: LANE_STYLE.emptyHeight });
-  const { command, nodeId } = addActivityNode(ctx.doc, LANE_NODE, {
-    at,
-    text: t('default.laneNumbered', { number: lanes.length + 1 }),
-  });
-  return { command, select: nodeId, edit: { nodeId, fresh: true } };
-}
-
 function removeEffect(ctx: EditorContext): EditorEffect | null {
   if (!ctx.selection) return null;
-  const command = deleteActivityElement(ctx.doc, ctx.selection);
+  const command = withTidyLanes(ctx.doc, deleteActivityElement(ctx.doc, ctx.selection));
   return command ? { command, select: null } : null;
 }
 
 function moveEffect(ctx: EditorContext, id: string, to: Point): EditorEffect | null {
-  const command = moveActivityElement(ctx.doc, id, to);
+  const command = withTidyLanes(ctx.doc, moveActivityElement(ctx.doc, id, to));
   return command ? { command, select: id } : { select: id };
 }
 
 /** Flyt og slet mange: svømmebaner først (de flytter deres medlemmer med), resten mod ét layout. */
 const bulkEdits = {
-  moveElements: bulkMove((doc, layout, id, to) => moveActivityElement(doc, id, to, layout), {
-    layout: (doc) => layoutActivityDiagram(doc),
-    contents: (doc, id) =>
-      doc.nodes.some((n) => n.id === id && n.type === LANE_NODE)
-        ? doc.nodes.filter((n) => laneOf(n) === id).map((n) => n.id)
-        : null,
-  }),
-  deleteElements: bulkDelete((doc, _layout, id) => deleteActivityElement(doc, id)),
+  moveElements: bulkMove(
+    (doc, layout, id, to) => withTidyLanes(doc, moveActivityElement(doc, id, to, layout)),
+    {
+      layout: (doc) => layoutActivityDiagram(doc),
+      contents: (doc, id) =>
+        doc.nodes.some((n) => n.id === id && n.type === LANE_NODE)
+          ? doc.nodes.filter((n) => laneOf(n) === id).map((n) => n.id)
+          : null,
+    },
+  ),
+  deleteElements: bulkDelete((doc, _layout, id) =>
+    withTidyLanes(doc, deleteActivityElement(doc, id)),
+  ),
 };
 
 const newAction = addEffect(ACTION_NODE);
@@ -209,6 +200,7 @@ const actions: readonly DiagramAction[] = [
     id: 'add-lane',
     menu: 'canvas',
     label: t('action.newLane'),
+    help: t('help.lane'),
     icon: 'columns',
     isEnabled: () => true,
     run: newLaneEffect,
@@ -324,7 +316,7 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
       { key: 'Insert', description: t('key.newAction'), run: newAction },
     ],
     actions,
-    hints: [t('hint.dragDot'), t('hint.dragIntoLane'), t('hint.edit')],
+    hints: [t('hint.dragDot'), t('hint.dragIntoLane'), t('hint.lane'), t('hint.edit')],
     editText(ctx, id, text) {
       if (ctx.doc.nodes.some((n) => n.id === id)) return setActivityText(ctx.doc, id, text);
       return setGuard(ctx.doc, id, text);
@@ -340,11 +332,12 @@ export function createUmlActivityType<TNodeComponent, TEdgeComponent = unknown>(
     ...freeformClipboard,
     ...freeformLineStylesWith(actions, 'add-action', 'add-decision', 'add-bar', 'add-end'),
     moveNode: moveEffect,
+    dropContainer: (ctx, id, position) => laneDroppedIn(ctx.doc, id, position),
     ...bulkEdits,
     ...resizeMethods(activityResizable),
     resizeNode(ctx, id, bounds) {
       // Baner har deres egne kanter; alt andet gemmer en valgt størrelse.
-      const lane = resizeLane(ctx.doc, id, bounds);
+      const lane = withTidyLanes(ctx.doc, resizeLane(ctx.doc, id, bounds));
       if (lane) return { command: lane, select: id };
       return resizeMethods(activityResizable).resizeNode(ctx, id, bounds);
     },

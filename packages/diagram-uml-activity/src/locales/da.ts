@@ -27,6 +27,10 @@ export const da: Translation<typeof en> = {
   'action.arrange': 'Arrangér',
   'key.newAction': 'Ny handling',
   'hint.dragDot': 'Træk fra en prik: nyt flow',
+  'help.lane':
+    'Bane: viser, hvem der udfører handlingerne. Træk i banens overskrift for at ændre rækkefølgen.',
+  'hint.lane': 'Baner: hvem der udfører handlingerne (træk i overskriften for at omarrangere)',
+  'command.arrangeLanes': 'Saml baner',
   'hint.dragIntoLane': 'Træk ind i en bane: flyt til banen',
   'hint.edit': 'Enter/F2: redigér',
   'relation.controlFlow': 'Kontrolflow',
