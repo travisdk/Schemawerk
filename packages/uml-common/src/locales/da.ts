@@ -36,6 +36,8 @@ export const da: Translation<typeof en> = {
   'form.helpNewLine': 'ny linje / gem',
   'form.helpSwitchField': 'skift felt',
   'form.helpCancel': 'fortryd',
+  'relation.at': 'Ved {name}',
+  'relation.multiplicityAt': 'Multiplicitet ved {name}',
   'relation.from': 'Fra',
   'relation.to': 'Til',
   'relation.name': 'Navn',

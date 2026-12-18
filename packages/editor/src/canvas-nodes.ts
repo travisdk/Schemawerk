@@ -18,6 +18,7 @@ export function buildNodes(
   canDrag: (id: string) => boolean,
   connectable: boolean,
   connectTarget: ConnectTarget | null,
+  related: readonly string[] = [],
 ): FlowNode[] {
   const nodesById = new Map(doc.nodes.map((n) => [n.id, n]));
   const result: FlowNode[] = [];
@@ -43,6 +44,7 @@ export function buildNodes(
         editing: editingFor(item.id, editing),
         dropTarget: dropTarget === item.id,
         connectable: nodeConnectable,
+        related: related.includes(item.id),
         connectTarget: connectTarget?.nodeId === item.id ? connectTarget.side : null,
       },
     });
@@ -61,4 +63,13 @@ export function clientPoint(event: MouseEvent | TouchEvent): { clientX: number; 
 
 export function contains(rect: Rect, x: number, y: number): boolean {
   return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
+}
+
+/** De to ender af den markerede relation som «a|b» (en streng, så abonnenten kun tegner ved ændring). */
+export function relatedEnds(state: {
+  readonly doc: DiagramDocument;
+  readonly selection: string | null;
+}): string {
+  const edge = state.selection ? state.doc.edges.find((e) => e.id === state.selection) : undefined;
+  return edge ? `${edge.source}|${edge.target}` : '';
 }

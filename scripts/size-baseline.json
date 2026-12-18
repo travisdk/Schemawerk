@@ -585,7 +585,7 @@
     "key": "max-lines-per-function packages/editor/src/Canvas.tsx Canvas #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/Canvas.tsx",
-    "size": 203
+    "size": 195
   },
   {
     "key": "max-lines-per-function packages/editor/src/CodeExportDialog.tsx CodeExportDialog #1",
@@ -723,13 +723,13 @@
     "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx LabelForm #1",
     "rule": "max-lines-per-function",
     "path": "packages/uml-common/src/react/RelationEdge.tsx",
-    "size": 94
+    "size": 88
   },
   {
     "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx RelationEdge #1",
     "rule": "max-lines-per-function",
     "path": "packages/uml-common/src/react/RelationEdge.tsx",
-    "size": 110
+    "size": 97
   },
   {
     "key": "max-lines packages/uml-common/src/react/uml.css  #1",

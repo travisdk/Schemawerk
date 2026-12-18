@@ -12,7 +12,8 @@ import { useEditor, useEditorStore } from './context';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './flow-elements';
 import { isMac } from './platform-keys';
 import { usePreferences } from './preferences';
-import { buildNodes, editingFor } from './canvas-nodes';
+import { editingFor } from './canvas-nodes';
+import { useBuiltNodes } from './useBuiltNodes';
 import { CanvasOverlay } from './CanvasOverlay';
 import { MarqueeBox } from './Marquee';
 import type { CanvasHandle, CanvasProps, ContextTarget } from './canvas-types';
@@ -45,20 +46,12 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
   const edgesSelectable = Boolean(type.connectionKinds);
   useImperativeHandle(ref, () => viewport.handle, [viewport.handle]);
 
-  const canDrag = useCallback((id: string) => type.canDrag?.(doc, id) ?? false, [type, doc]);
-  const built = useMemo(
-    () =>
-      buildNodes(
-        drag.shownLayout,
-        doc,
-        editing,
-        drag.dropTarget,
-        canDrag,
-        connectable,
-        connect.connectTarget,
-      ),
-    [drag.shownLayout, doc, editing, drag.dropTarget, canDrag, connectable, connect.connectTarget],
-  );
+  const built = useBuiltNodes({
+    layout: drag.shownLayout,
+    dropTarget: drag.dropTarget,
+    connectable,
+    connectTarget: connect.connectTarget,
+  });
 
   // React Flows noder afledes direkte af layoutet under render (ingen ekstra effekt-runde, så et
   // tekstfelt der åbnes er klar med det samme). Kun målte størrelser holdes som lokal tilstand.
