@@ -357,7 +357,7 @@
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/layout.ts layoutSequenceDiagram #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-sequence/src/layout.ts",
-    "size": 292
+    "size": 295
   },
   {
     "key": "complexity packages/diagram-uml-sequence/src/layout.ts layoutSequenceDiagram #1",
@@ -369,7 +369,7 @@
     "key": "max-lines packages/diagram-uml-sequence/src/layout.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-sequence/src/layout.ts",
-    "size": 441
+    "size": 427
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/layout.ts (anonym) #1",
@@ -435,7 +435,7 @@
     "key": "max-lines packages/diagram-uml-sequence/src/type.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-sequence/src/type.ts",
-    "size": 394
+    "size": 339
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/type.ts createUmlSequenceType #1",

@@ -203,6 +203,8 @@ export interface DiagramAction {
   /** En til/fra-handling: om den er slået til (vises med flueben i menuer). */
   checked?(ctx: EditorContext): boolean;
   isEnabled(ctx: EditorContext): boolean;
+  /** Kort forklaring af, hvorfor handlingen er grå nu (fx «Vælg en besked først»); ellers en fælles tekst. */
+  disabledReason?(ctx: EditorContext): string | undefined;
   run(ctx: EditorContext): EditorEffect | null;
 }
 

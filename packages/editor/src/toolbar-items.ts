@@ -41,6 +41,11 @@ export function groupDisabled(actions: readonly DiagramAction[], ctx: EditorCont
   return !actions.some((action) => action.isEnabled(ctx));
 }
 
+/** Hvorfor en handling er grå: typens egen forklaring, ellers en fælles ud fra markeringen. */
+export function disabledReason(action: DiagramAction, ctx: EditorContext): string {
+  return action.disabledReason?.(ctx) ?? (ctx.selection ? t('menu.notNow') : t('menu.selectFirst'));
+}
+
 export function colorValue(choices: readonly ColorChoice[], id: string | null): string {
   const choice = choices.find((c) => c.id === id);
   return choice ? `light-dark(${choice.light}, ${choice.dark})` : 'var(--dmx-muted)';

@@ -16,10 +16,10 @@ function rule(selector: string): string {
 }
 
 describe('lange tekster i menuer', () => {
-  it('etiketter brydes i stedet for at gå ud over menuen', () => {
-    const label = rule('.dmx-menu-label');
-    expect(label).not.toMatch(/white-space:\s*nowrap/);
-    expect(label).toMatch(/overflow-wrap:\s*anywhere/);
+  it('etiketter brydes kun mellem ord, og mærket flyttes ned i stedet for at klemme navnet', () => {
+    expect(rule('.dmx-menu-label')).not.toMatch(/white-space:\s*nowrap|overflow-wrap:\s*anywhere/);
+    expect(rule('.dmx-menu-item')).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule('.dmx-menu-item > .dmx-menu-text')).toMatch(/min-width:\s*min-content/);
   });
 
   it('menupanelet har en største bredde og rækker ikke ud over skærmen', () => {

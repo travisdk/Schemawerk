@@ -25,17 +25,11 @@ import {
   shiftMessage,
   shiftParticipant,
 } from './commands';
-import {
-  addElse,
-  deleteSequenceElement,
-  insertionPoint,
-  setFragmentOperator,
-  setGuard,
-  wrapInFragment,
-} from './fragments';
+import { addElse, deleteSequenceElement, setGuard } from './fragments';
+import { insertionPoint } from './insertion';
+import { frameAction, newElse, selectedRow } from './frame-actions';
 import {
   ELSE_NODE,
-  FRAGMENT_NODE,
   FRAGMENT_OPERATORS,
   MESSAGES,
   PARTICIPANT_NODE,
@@ -56,67 +50,12 @@ const selectedParticipant = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.nodes.find((n) => n.id === ctx.selection && isParticipant(n)) : undefined;
 const selectedMessage = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.edges.find((e) => e.id === ctx.selection && MESSAGES[e.type]) : undefined;
-/** En række i tiden: en besked eller en ref-ramme. */
-const selectedRow = (ctx: EditorContext) =>
-  ctx.selection
-    ? ctx.doc.edges.find(
-        (e) => e.id === ctx.selection && (MESSAGES[e.type] !== undefined || e.type === REF_EDGE),
-      )
-    : undefined;
 const selectedFrame = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.nodes.find((n) => n.id === ctx.selection && isFrame(n)) : undefined;
-const selectedFragment = (ctx: EditorContext) =>
-  ctx.selection
-    ? ctx.doc.nodes.find((n) => n.id === ctx.selection && n.type === FRAGMENT_NODE)
-    : undefined;
-
 function deleteSelected(ctx: EditorContext): EditorEffect | null {
   if (!ctx.selection) return null;
   const command = deleteSequenceElement(ctx.doc, ctx.selection);
   return command ? { command, select: null } : null;
-}
-
-/** Rammer den valgte besked ind, eller skifter typen på den valgte ramme. */
-function frameAction(operator: string): DiagramAction {
-  const info = FRAGMENT_OPERATORS[operator];
-  return {
-    id: `frame-${operator}`,
-    label: info?.label ?? operator,
-    icon: 'frame',
-    group: t('action.frameGroup'),
-    isEnabled: (ctx) => {
-      const fragment = selectedFragment(ctx);
-      if (fragment) return setFragmentOperator(ctx.doc, fragment.id, operator) !== null;
-      return Boolean(selectedRow(ctx));
-    },
-    run(ctx) {
-      const fragment = selectedFragment(ctx);
-      if (fragment) {
-        const command = setFragmentOperator(ctx.doc, fragment.id, operator);
-        return command ? { command } : null;
-      }
-      const message = selectedRow(ctx);
-      const result = message ? wrapInFragment(ctx.doc, message.id, operator) : null;
-      if (!result) return null;
-      return {
-        command: result.command,
-        select: result.fragmentId,
-        ...(info?.guard ? { edit: { nodeId: result.fragmentId } } : {}),
-      };
-    },
-  };
-}
-
-function newElse(ctx: EditorContext): EditorEffect | null {
-  const message = selectedRow(ctx);
-  const result = message ? addElse(ctx.doc, message.id) : null;
-  return result
-    ? {
-        command: result.command,
-        select: result.elseId,
-        edit: { nodeId: result.elseId, fresh: true },
-      }
-    : null;
 }
 
 /**
@@ -290,6 +229,7 @@ const actions: readonly DiagramAction[] = [
       const m = selectedRow(ctx);
       return Boolean(m && addElse(ctx.doc, m.id));
     },
+    disabledReason: (ctx) => t(selectedRow(ctx) ? 'reason.elseFirst' : 'reason.elseSelect'),
     run: newElse,
   },
   {

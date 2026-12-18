@@ -87,6 +87,8 @@ export interface MenuItem {
   /** Forklarende linje under navnet (indgår ikke i det tilgængelige navn). */
   readonly description?: string;
   readonly disabled?: boolean;
+  /** Hvorfor punktet er grått; vises som undertekst og tooltip. */
+  readonly disabledReason?: string;
   /** Afkrydsning: valg (menuitemradio) eller, uden for radiomenuer, til/fra (menuitemcheckbox). */
   readonly checked?: boolean;
   /** Overskrift over punktet, der starter en ny sektion. */
@@ -132,6 +134,11 @@ function EntryIcon({
   );
 }
 
+function entryRole(item: MenuItem, radio: boolean | undefined) {
+  if (radio) return 'menuitemradio';
+  return item.checked !== undefined ? 'menuitemcheckbox' : 'menuitem';
+}
+
 /** Ét punkt i en menu: ikon, navn (+ beskrivelse) og genvej/endelse. */
 export function MenuEntry(props: {
   readonly item: MenuItem;
@@ -141,6 +148,8 @@ export function MenuEntry(props: {
   const { item, radio } = props;
   const toggle = !radio && item.checked !== undefined;
   const [image] = useState(() => item.image?.() ?? null);
+  const reason = item.disabled ? item.disabledReason : undefined;
+  const description = reason ?? item.description;
   return (
     <>
       {item.separator && !item.section && <div className="dmx-menu-separator" role="separator" />}
@@ -151,9 +160,10 @@ export function MenuEntry(props: {
       )}
       <button
         type="button"
-        role={radio ? 'menuitemradio' : toggle ? 'menuitemcheckbox' : 'menuitem'}
+        role={entryRole(item, radio)}
         aria-checked={radio || toggle ? Boolean(item.checked) : undefined}
-        aria-label={item.description ? item.label : undefined}
+        aria-label={description ? item.label : undefined}
+        title={reason}
         className={image ? 'dmx-menu-item dmx-menu-item-pictured' : 'dmx-menu-item'}
         disabled={item.disabled}
         onClick={props.onClick}
@@ -161,7 +171,7 @@ export function MenuEntry(props: {
         <EntryIcon item={item} image={image} marked={radio || toggle} />
         <span className="dmx-menu-text">
           <span className="dmx-menu-label">{item.label}</span>
-          {item.description && <span className="dmx-menu-description">{item.description}</span>}
+          {description && <span className="dmx-menu-description">{description}</span>}
         </span>
         {item.hint && <kbd className="dmx-menu-hint">{item.hint}</kbd>}
       </button>
