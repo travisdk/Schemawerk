@@ -34,12 +34,12 @@ for (const locale of ['en-US', 'da-DK']) {
   test.describe(`menupunkter (${locale})`, () => {
     test.use({ locale });
 
-    test('intet menupunkts navn brydes midt i et ord', async ({ page }) => {
-      page.on('dialog', (dialog) => void dialog.accept());
-      await page.goto('/');
-      await page.locator('main button, [role="region"] button').first().click();
-      await expect(page.locator('[data-testid="diagram-node"]').first()).toBeVisible();
-      for (let k = 0; k <= TYPES.length; k++) {
+    for (let k = 0; k <= TYPES.length; k++) {
+      test(`intet menupunkts navn brydes midt i et ord (diagramtype ${k})`, async ({ page }) => {
+        page.on('dialog', (dialog) => void dialog.accept());
+        await page.goto('/');
+        await page.locator('main button, [role="region"] button').first().click();
+        await expect(page.locator('[data-testid="diagram-node"]').first()).toBeVisible();
         if (k > 0) {
           await page
             .getByRole('button', { name: locale === 'en-US' ? 'New' : 'Ny', exact: true })
@@ -55,7 +55,7 @@ for (const locale of ['en-US', 'da-DK']) {
           await page.keyboard.press('Escape');
           await expect(page.locator('.dmx-menu-list')).toHaveCount(0);
         }
-      }
-    });
+      });
+    }
   });
 }
