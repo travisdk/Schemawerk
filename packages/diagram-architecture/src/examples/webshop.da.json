@@ -1,0 +1,107 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 5,
+  "id": "example-webshop",
+  "diagramType": "architecture",
+  "metadata": {
+    "title": "Webshop",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "arch.person",
+      "text": "Kunde",
+      "data": {
+        "icon": "lucide:user",
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "arch.component",
+      "text": "Webshop",
+      "data": {
+        "description": "Varer og bestillinger",
+        "icon": "lucide:shopping-cart",
+        "color": "blue",
+        "x": 240,
+        "y": 184
+      }
+    },
+    {
+      "id": "n3",
+      "type": "arch.component",
+      "text": "Betaling",
+      "data": {
+        "icon": "lucide:credit-card",
+        "color": "green",
+        "x": 0,
+        "y": 384
+      }
+    },
+    {
+      "id": "n4",
+      "type": "arch.component",
+      "text": "Lager",
+      "data": {
+        "icon": "lucide:package",
+        "color": "amber",
+        "x": 240,
+        "y": 384
+      }
+    },
+    {
+      "id": "n5",
+      "type": "arch.component",
+      "text": "E-mail",
+      "data": {
+        "icon": "lucide:mail",
+        "color": "purple",
+        "x": 480,
+        "y": 384
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "arch.arrow",
+      "source": "n1",
+      "target": "n2",
+      "data": {
+        "label": "Bestiller"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "arch.arrow",
+      "source": "n2",
+      "target": "n3",
+      "data": {
+        "label": "Betaler"
+      }
+    },
+    {
+      "id": "e3",
+      "type": "arch.arrow",
+      "source": "n2",
+      "target": "n4",
+      "data": {
+        "label": "Reserverer"
+      }
+    },
+    {
+      "id": "e4",
+      "type": "arch.arrow",
+      "source": "n2",
+      "target": "n5",
+      "data": {
+        "label": "Kvittering"
+      }
+    }
+  ],
+  "styles": {}
+}

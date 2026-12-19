@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import './locale';
 import { createRegistry, type DiagramType, type DiagramTypeRegistry } from '@schemawerk/core';
+import { createArchitectureType } from '@schemawerk/diagram-architecture';
 import { createDfdType } from '@schemawerk/diagram-dfd';
 import { createErType } from '@schemawerk/diagram-er';
 import { createMindMapType } from '@schemawerk/diagram-mindmap';
@@ -22,6 +23,7 @@ export const registry: DiagramTypeRegistry = createRegistry<unknown>([
   createUmlSequenceType({}),
   createErType({}),
   createDfdType({}),
+  createArchitectureType({}),
 ]);
 
 export class UserError extends Error {

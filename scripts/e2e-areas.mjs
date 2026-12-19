@@ -5,6 +5,8 @@
  * her, eller hvis filen bruger en diagramtype, der ikke står ud for den.
  */
 export const SPEC_AREAS = {
+  'architecture.spec.ts': ['architecture', 'pdf'],
+  'architecture-visual.spec.ts': ['architecture'],
   'about.spec.ts': ['mindmap'],
   'class-type-help.spec.ts': ['class', 'code', 'mindmap'],
   'code-focus.spec.ts': ['code', 'class', 'mindmap'],
@@ -85,6 +87,7 @@ export const AREA_PACKAGES = {
   'packages/diagram-uml-sequence': 'sequence',
   'packages/diagram-er': 'er',
   'packages/diagram-dfd': 'dfd',
+  'packages/diagram-architecture': 'architecture',
   'packages/code': 'code',
   'packages/pdf': 'pdf',
 };

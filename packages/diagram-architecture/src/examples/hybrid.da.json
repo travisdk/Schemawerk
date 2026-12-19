@@ -1,0 +1,153 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 5,
+  "id": "example-hybrid",
+  "diagramType": "architecture",
+  "metadata": {
+    "title": "Sky og hos kunden",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "arch.zone",
+      "text": "I skyen",
+      "data": {
+        "color": "blue",
+        "x": 0,
+        "y": 184
+      }
+    },
+    {
+      "id": "n2",
+      "type": "arch.zone",
+      "text": "Hos kunden",
+      "data": {
+        "x": 88,
+        "y": 648
+      }
+    },
+    {
+      "id": "n3",
+      "type": "arch.zone",
+      "text": "Internt netværk",
+      "data": {
+        "zone": "n2",
+        "color": "teal",
+        "x": 112,
+        "y": 888
+      }
+    },
+    {
+      "id": "n4",
+      "type": "arch.person",
+      "text": "Kunde",
+      "data": {
+        "icon": "lucide:user",
+        "x": 168,
+        "y": 0
+      }
+    },
+    {
+      "id": "n5",
+      "type": "arch.component",
+      "text": "Webshop",
+      "data": {
+        "zone": "n1",
+        "icon": "lucide:globe",
+        "x": 32,
+        "y": 240
+      }
+    },
+    {
+      "id": "n6",
+      "type": "arch.component",
+      "text": "Database",
+      "data": {
+        "zone": "n1",
+        "icon": "lucide:database",
+        "x": 312,
+        "y": 424
+      }
+    },
+    {
+      "id": "n7",
+      "type": "arch.component",
+      "text": "Ordreservice",
+      "data": {
+        "zone": "n1",
+        "description": "Modtager ordrer",
+        "icon": "lucide:server",
+        "x": 24,
+        "y": 424
+      }
+    },
+    {
+      "id": "n8",
+      "type": "arch.component",
+      "text": "Lagersystem",
+      "data": {
+        "zone": "n3",
+        "icon": "lucide:warehouse",
+        "x": 168,
+        "y": 944
+      }
+    },
+    {
+      "id": "n9",
+      "type": "arch.person",
+      "text": "Medarbejder",
+      "data": {
+        "zone": "n2",
+        "icon": "lucide:user",
+        "x": 168,
+        "y": 704
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "arch.arrow",
+      "source": "n4",
+      "target": "n5",
+      "data": {
+        "label": "Bestiller"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "arch.arrow",
+      "source": "n5",
+      "target": "n7",
+      "data": {}
+    },
+    {
+      "id": "e3",
+      "type": "arch.both",
+      "source": "n7",
+      "target": "n6",
+      "data": {}
+    },
+    {
+      "id": "e4",
+      "type": "arch.arrow",
+      "source": "n7",
+      "target": "n8",
+      "data": {
+        "label": "Ordrer"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "arch.arrow",
+      "source": "n9",
+      "target": "n8",
+      "data": {
+        "label": "Pakker"
+      }
+    }
+  ],
+  "styles": {}
+}

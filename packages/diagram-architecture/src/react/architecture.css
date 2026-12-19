@@ -1,0 +1,148 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+.arch-node,
+.arch-zone,
+.arch-junction {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  color: var(--dmx-ink);
+  --arch-fill: var(--arch-light-fill, var(--uml-surface));
+  --arch-line: var(--arch-light-line, var(--uml-line));
+}
+
+:root[data-theme='dark'] :is(.arch-node, .arch-zone) {
+  --arch-fill: var(--arch-dark-fill, var(--uml-surface));
+  --arch-line: var(--arch-dark-line, var(--uml-line));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.arch-node, .arch-zone) {
+    --arch-fill: var(--arch-dark-fill, var(--uml-surface));
+    --arch-line: var(--arch-dark-line, var(--uml-line));
+  }
+}
+
+.arch-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--arch-fill);
+  border: 1.5px solid var(--arch-line);
+  border-radius: 10px;
+}
+
+.arch-person {
+  border-radius: 28px;
+}
+
+.arch-icon {
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.arch-name,
+.arch-note {
+  white-space: pre;
+}
+
+.arch-note {
+  margin-top: 4px;
+  opacity: 0.85;
+}
+
+.arch-junction {
+  border-radius: 50%;
+  background: var(--uml-line);
+}
+
+.arch-node.arch-selected,
+.arch-junction.arch-selected {
+  box-shadow: 0 0 0 2px var(--dmx-focus);
+}
+
+.arch-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: calc(100% - 12px);
+}
+
+.arch-editor .dmx-text-input {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  resize: none;
+}
+
+.arch-zone {
+  border: 1.4px solid var(--arch-line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--arch-fill) 55%, transparent);
+}
+
+.arch-zone-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.arch-zone-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: grab;
+}
+
+.arch-zone-edge-left {
+  left: 0;
+}
+
+.arch-zone-edge-right {
+  right: 0;
+}
+
+.arch-zone-edge-bottom {
+  top: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 8px;
+}
+
+.arch-zone-empty {
+  position: absolute;
+  inset: 32px 8px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--dmx-muted);
+  font-size: 13px;
+}
+
+.arch-zone-editor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  display: flex;
+  padding: 0 8px;
+}
+
+.arch-zone.arch-selected {
+  box-shadow: 0 0 0 2px var(--dmx-focus);
+}
+
+.arch-zone-drop {
+  box-shadow: 0 0 0 3px var(--dmx-focus);
+}

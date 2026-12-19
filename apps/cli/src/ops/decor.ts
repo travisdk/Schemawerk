@@ -11,8 +11,8 @@ import {
   type DiagramDocument,
   type MarkerCategory,
 } from '@schemawerk/core';
-import { UserError } from '../types';
-import { applyCommand } from './context';
+import { typeById, UserError } from '../types';
+import { applyCommand, applyEffect, contextOf } from './context';
 import { resolveNode } from './resolve';
 
 /** Diagramtyper der kan have ikoner og markører (samme liste som i værterne). */
@@ -69,16 +69,34 @@ function commandFor(doc: DiagramDocument, ids: readonly string[], change: DecorC
   }
 }
 
+/** Typer med ét ikon pr. element (arkitekturoversigten): `icons` erstatter ikonet. */
+function setSlotIcon(doc: DiagramDocument, ids: readonly string[], refs: readonly string[]) {
+  const type = typeById(doc.diagramType);
+  const [ref, ...more] = refs;
+  if (more.length > 0 || (ref !== undefined && !ref.startsWith('lucide:')))
+    throw new UserError(`Elements in ${type.id} have one icon each, given as a Lucide name.`);
+  let next = doc;
+  for (const id of ids) {
+    const effect = type.iconSlot?.set(contextOf({ type, doc: next }, id), id, ref ?? null);
+    if (effect?.command) next = applyEffect(next, effect, 'Icon');
+  }
+  return { doc: next, changed: next !== doc };
+}
+
 /** Ændrer ikoner eller markører på elementerne (én handling, som kan fortrydes i appen). Uændret når intet ændrer sig. */
 export function setDecor(
   doc: DiagramDocument,
   nodeRefs: readonly string[],
   change: DecorChange,
 ): { readonly doc: DiagramDocument; readonly changed: boolean } {
-  if (!DECOR_TYPES.includes(doc.diagramType))
+  const slot =
+    typeById(doc.diagramType).iconSlot !== undefined &&
+    (change.kind === 'icons' || change.kind === 'clearIcons');
+  if (!slot && !DECOR_TYPES.includes(doc.diagramType))
     throw new UserError(`Diagram type "${doc.diagramType}" cannot have icons or markers.`);
   if (nodeRefs.length === 0) throw new UserError('Give at least one element (id or exact text).');
   const ids = nodeRefs.map((ref) => resolveNode(doc, ref));
+  if (slot) return setSlotIcon(doc, ids, change.kind === 'icons' ? change.refs : []);
   const command = commandFor(doc, ids, change);
   if (!command) return { doc, changed: false };
   return { doc: applyCommand(doc, command, 'Icons and markers'), changed: true };
