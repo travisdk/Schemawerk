@@ -179,7 +179,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
           if (multiEnabled && (e.shiftKey || e.ctrlKey || e.metaKey)) state.toggleSelect(node.id);
           else state.select(node.id);
         }}
-        onNodeDoubleClick={(_e, node) => doubleClickNode(store, node.id)}
+        onNodeDoubleClick={(e, node) => doubleClickNode(store, node.id, e)}
         onEdgeClick={
           edgesSelectable
             ? (e, edge) => {

@@ -7,6 +7,8 @@
 export const SPEC_AREAS = {
   'architecture.spec.ts': ['architecture', 'pdf'],
   'architecture-visual.spec.ts': ['architecture'],
+  'c4.spec.ts': ['c4', 'pdf'],
+  'c4-visual.spec.ts': ['c4'],
   'about.spec.ts': ['mindmap'],
   'class-type-help.spec.ts': ['class', 'code', 'mindmap'],
   'code-focus.spec.ts': ['code', 'class', 'mindmap'],
@@ -88,6 +90,7 @@ export const AREA_PACKAGES = {
   'packages/diagram-er': 'er',
   'packages/diagram-dfd': 'dfd',
   'packages/diagram-architecture': 'architecture',
+  'packages/diagram-c4': 'c4',
   'packages/code': 'code',
   'packages/pdf': 'pdf',
 };

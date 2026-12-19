@@ -82,6 +82,7 @@ describe('områdetabellen', () => {
     [/'UML sequence diagram'/, 'sequence'],
     [/'ER diagram'/, 'er'],
     [/'Architecture overview'/, 'architecture'],
+    [/'C4 model'/, 'c4'],
     [/C#/, 'code'],
     [/\bPDF\b/, 'pdf'],
   ];
