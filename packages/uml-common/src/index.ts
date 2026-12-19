@@ -21,6 +21,7 @@ export {
   type OrthoRouteCache,
 } from './ortho-router';
 export * from './edge-label';
+export * from './palette';
 export * from './overview';
 export * from './label-placement';
 export { crosses, overlapArea } from './label-grid';
