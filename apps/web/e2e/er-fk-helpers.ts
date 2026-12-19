@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { expect, type Page } from '@playwright/test';
-import { connect, node, openApp } from './helpers';
+import { connect, expectViewportSettled, node, openApp } from './helpers';
 
 export const entityForm = (page: Page) => page.getByRole('group', { name: 'Entity' });
 
@@ -8,6 +8,8 @@ export const entityForm = (page: Page) => page.getByRole('group', { name: 'Entit
 export async function fillEntity(page: Page, name: string, attributes: readonly string[]) {
   const form = entityForm(page);
   await form.getByRole('textbox', { name: 'Entity name' }).fill(name);
+  // Lærredet panorerer hen til en ny entitet; et klik undervejs rammer ved siden af knappen.
+  await expectViewportSettled(page);
   for (const [i, line] of attributes.entries()) {
     if (i === 0) await form.getByRole('button', { name: 'Add attribute' }).click();
     else await page.keyboard.press('Enter');
