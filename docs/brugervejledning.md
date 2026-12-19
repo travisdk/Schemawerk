@@ -4,7 +4,7 @@ Oversigten på engelsk står i [README](../README.md).
 
 Schemawerk er et diagramværktøj, der kører både som webapp og som desktop-app ud fra den samme
 kodebase. Diagramtyperne er **mind map**, UML-diagrammerne **klasse**, **use case**,
-**tilstand**, **aktivitet** og **sekvens**, og **ER-diagrammer** til databaser. Arkitekturen er lavet, så nye diagramtyper kan
+**tilstand**, **aktivitet** og **sekvens**, **ER-diagrammer** til databaser og **arkitekturoversigter**. Arkitekturen er lavet, så nye diagramtyper kan
 tilføjes uden at ændre kernen eller editoren.
 
 ## Funktioner i mind map
@@ -400,6 +400,45 @@ Dataflowdiagrammer (DFD) fra struktureret analyse viser, hvordan data løber gen
 - **Kommandolinjen:** `schemawerk export fil.swerk --format svg --level 1.2 --out fil.svg` tegner det niveau, hvis
   proces har nummer 1.2 (`top` er det øverste niveau). `--all-levels` skriver en SVG pr. niveau ved siden af `--out`,
   og med `--format pdf` får PDF'en alle niveauer.
+
+## Funktioner i arkitekturoversigt
+
+En arkitekturoversigt viser, hvilke systemer og personer der er med, hvor de ligger, og hvem der taler med hvem. Den er
+lavet til læsere uden teknisk baggrund: få slags elementer, ingen regler.
+
+- **Komponent:** en boks med et ikon (valgfrit), et kort navn og en beskrivelse på højst to linjer. Dobbeltklik på
+  lærredet (eller `Insert`) giver en ny komponent. **Person** har person-ikonet fra start.
+- **Tekst:** dobbeltklik eller `F2` redigerer navn og beskrivelse direkte i boksen. `Enter` gemmer, `Shift+Enter` giver
+  ny linje i beskrivelsen, og `Escape` fortryder.
+- **Zoner:** «Ny zone» laver en ramme med navn, fx «I skyen» eller «Hos kunden». Træk elementer og andre zoner ind og ud;
+  et element ligger helt inde eller helt ude. Zonen flytter sit indhold med og vokser efter det. Slettes en zone, bliver
+  indholdet liggende.
+- **Forbindelser:** træk fra en prik til et andet element. Menuen «Relation» vælger pil, pile i begge ender eller streg.
+  Dobbeltklik på linjen for at skrive på den. Linjerne har rette vinkler eller er lige, som i de andre diagramtyper.
+- **Knudepunkt:** et lille punkt, hvor flere linjer kan mødes.
+- **Farve:** seks rolige farver til komponenter, personer og zoner.
+- Skalering, kopiér og indsæt, flervalg, fortryd, «Arrangér», minikort og eksport (SVG, PNG, PDF og udskrift) virker
+  som i de andre diagramtyper.
+- **Mermaid (`architecture-beta`):** Eksport → Mermaid og Import → Mermaid (architecture-beta). Zoner bliver til
+  `group`, komponenter og personer til `service` og knudepunkter til `junction`. Mermaids ikoner `cloud`, `database`,
+  `disk`, `internet` og `server` svarer til Lucide-ikonerne `cloud`, `database`, `hard-drive`, `globe` og `server`;
+  beslægtede ikoner får det nærmeste og resten intet, med en advarsel. Tekst på linjer, beskrivelser, farver og
+  personer kan formatet ikke vise, og det siges ved eksporten. Zoner har intet ikon.
+- **Kommandolinjen og MCP:** typen hedder `architecture`. Teksten «Navn» efterfulgt af linjeskift og mere tekst sætter
+  også beskrivelsen. `schemawerk set-icon fil.swerk database Kunder` sætter elementets ikon.
+
+### Ikonvælgeren
+
+Vælg et element, og tryk `Alt+I`, højreklik → «Vælg ikon…» eller brug knappen i værktøjslinjen. «Ny komponent med
+ikon…» opretter og vælger i ét.
+
+- Søg på ikonets navn eller på et søgeord, også på dansk: «database», «sky», «bruger», «server», «mobil», «betaling»,
+  «lager». `Enter` vælger det første match.
+- Ikonerne kan også findes efter kategori. `Pil ned` går fra søgefeltet til gitteret, piletasterne flytter rundt,
+  `Enter` vælger, og `Escape` lukker.
+- «Fjern ikon» tager ikonet væk. Senest brugte ikoner står øverst.
+- Filen gemmer kun ikonets navn (fx `lucide:database`). Et ukendt navn vises som en stiplet firkant.
+- Ikonerne er fra [Lucide](https://lucide.dev) (ISC).
 
 ## Elementernes størrelse
 

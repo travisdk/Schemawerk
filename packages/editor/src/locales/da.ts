@@ -347,6 +347,8 @@ export const da: Translation<typeof en> = {
   'icons.category': 'Kategori',
   'icons.allCategories': 'Alle',
   'icons.removeIcons': 'Fjern ikoner',
+  'icons.pickTitle': 'Vælg ikon',
+  'icons.removeIcon': 'Fjern ikon',
   'icons.noSelection': 'Vælg først et emne',
   'icons.noResults': 'Ingen ikoner matcher',
   'icons.moreResults': 'Viser de første {count} af {total}; indsnævr søgningen',

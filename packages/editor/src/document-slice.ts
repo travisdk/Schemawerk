@@ -21,7 +21,7 @@ import { openScope } from './level-scope';
 import { nextSelection, validSelection } from './selection';
 import type { EditorActions, EditorState } from './store-types';
 import type { EditorDiagramType } from './types';
-import { editingOf } from './editing-state';
+import { followUpOf } from './editing-state';
 
 export type StoreSet = (partial: Partial<EditorState & EditorActions>) => void;
 export type StoreGet = () => EditorState & EditorActions;
@@ -139,7 +139,7 @@ export function documentActions(
             : layoutOf(state.type, doc, scope),
         selection: next.selection,
         multi: next.multi,
-        editing: effect.edit ? editingOf(effect.edit) : null,
+        ...followUpOf(effect),
       });
       return true;
     },
@@ -195,7 +195,7 @@ export function documentActions(
         history: createHistory(),
         selection: type.defaultSelection(doc),
         multi: [],
-        editing: null,
+        ...followUpOf({}),
         savedDoc: file?.dirty ? null : doc,
         fileName: file?.name ?? null,
         fileRef: file?.ref ?? null,

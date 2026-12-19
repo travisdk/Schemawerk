@@ -61,7 +61,7 @@ export const setIconsTool = defineTool({
   name: 'set_icons',
   title: 'Add icons',
   description:
-    'Add icons to mind map nodes, after the icons they already have. An icon is a Lucide icon name in kebab-case (for example "rocket" or "shield-check") or an emoji.',
+    'Add icons to mind map nodes, after the icons they already have. An icon is a Lucide icon name in kebab-case (for example "rocket" or "shield-check") or an emoji. In architecture overviews an element has one Lucide icon, which is replaced.',
   schema: { path: pathArg, nodes: nodesArg, icons: z.array(z.string().min(1)).min(1) },
   readOnly: false,
   run: ({ path, nodes, icons }) =>
@@ -71,7 +71,7 @@ export const setIconsTool = defineTool({
 export const clearIconsTool = defineTool({
   name: 'clear_icons',
   title: 'Clear icons',
-  description: 'Remove all icons from mind map nodes. Markers stay.',
+  description: 'Remove all icons from mind map nodes or architecture elements. Markers stay.',
   schema: { path: pathArg, nodes: nodesArg },
   readOnly: false,
   run: ({ path, nodes }) => runDecor(path, nodes, { kind: 'clearIcons' }, 'clear icons'),

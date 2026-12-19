@@ -1,0 +1,107 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 5,
+  "id": "example-webshop",
+  "diagramType": "architecture",
+  "metadata": {
+    "title": "Online shop",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "arch.person",
+      "text": "Customer",
+      "data": {
+        "icon": "lucide:user",
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "arch.component",
+      "text": "Online shop",
+      "data": {
+        "description": "Products and orders",
+        "icon": "lucide:shopping-cart",
+        "color": "blue",
+        "x": 240,
+        "y": 184
+      }
+    },
+    {
+      "id": "n3",
+      "type": "arch.component",
+      "text": "Payment",
+      "data": {
+        "icon": "lucide:credit-card",
+        "color": "green",
+        "x": 0,
+        "y": 384
+      }
+    },
+    {
+      "id": "n4",
+      "type": "arch.component",
+      "text": "Stock",
+      "data": {
+        "icon": "lucide:package",
+        "color": "amber",
+        "x": 240,
+        "y": 384
+      }
+    },
+    {
+      "id": "n5",
+      "type": "arch.component",
+      "text": "Email",
+      "data": {
+        "icon": "lucide:mail",
+        "color": "purple",
+        "x": 480,
+        "y": 384
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "arch.arrow",
+      "source": "n1",
+      "target": "n2",
+      "data": {
+        "label": "Orders"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "arch.arrow",
+      "source": "n2",
+      "target": "n3",
+      "data": {
+        "label": "Charges"
+      }
+    },
+    {
+      "id": "e3",
+      "type": "arch.arrow",
+      "source": "n2",
+      "target": "n4",
+      "data": {
+        "label": "Reserves"
+      }
+    },
+    {
+      "id": "e4",
+      "type": "arch.arrow",
+      "source": "n2",
+      "target": "n5",
+      "data": {
+        "label": "Receipt"
+      }
+    }
+  ],
+  "styles": {}
+}

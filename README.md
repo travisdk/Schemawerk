@@ -40,7 +40,8 @@ The pictures show the built-in examples and are made by `scripts/readme-media.mj
 ## Features
 
 **Diagram types:** mind map; UML class, use case, state, activity and sequence diagrams; ER diagrams in crow's foot
-notation; data flow diagrams (Yourdon/DeMarco or Gane & Sarson) with decomposition into levels. The user interface is available in English and Danish, in a light and a dark theme.
+notation; data flow diagrams (Yourdon/DeMarco or Gane & Sarson) with decomposition into levels; architecture overviews with
+components, people, zones and icons. The user interface is available in English and Danish, in a light and a dark theme.
 
 **Import and export.** Diagrams are saved as `.swerk` files (JSON). Every type exports to SVG, PNG and PDF. Text
 formats:
@@ -55,6 +56,7 @@ formats:
 | Sequence | PlantUML, Mermaid                                                    | PlantUML, Mermaid                                             |
 | ER       | Mermaid, PlantUML, SQL (SQL Server, PostgreSQL, SQLite)              | Mermaid, PlantUML, SQL (same three dialects)                  |
 | DFD      | none                                                                 | Mermaid                                                       |
+| Overview | Mermaid (`architecture-beta`)                                        | Mermaid (`architecture-beta`)                                 |
 
 **Code to diagram.** C# and TypeScript become UML class diagrams. A focus setting keeps the domain or data model and
 leaves out handlers, DTOs and infrastructure. The code is parsed, not compiled.

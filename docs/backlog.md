@@ -2,6 +2,14 @@
 
 Åbne punkter fra samtalen om import og kodediagrammer. Nyeste først. Ingen prioritering endnu.
 
+## Nye diagramtyper (1.1)
+
+- **C4-diagrammer** (kontekst, container, komponent): faste elementtyper person, softwaresystem, container, komponent og
+  database; navn, teknologi og beskrivelse på hver boks; import og eksport af C4-PlantUML og Mermaid C4. Deler bokse,
+  zoner, pile og ikoner med Arkitekturoversigt.
+- **C4-containerdiagram genereret fra en .NET-solution** (senere): projekter og referencer, opdateret fra koden uden at
+  miste layoutet.
+
 ## Import
 
 - **XMind: HTML-noter i det nye format.** `notes.html` læses ikke (kun i XMind 8). Springes over med advarsel.

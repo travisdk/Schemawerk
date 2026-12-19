@@ -363,6 +363,8 @@ export const en = {
   'icons.category': 'Category',
   'icons.allCategories': 'All',
   'icons.removeIcons': 'Remove icons',
+  'icons.pickTitle': 'Choose icon',
+  'icons.removeIcon': 'Remove icon',
   'icons.noSelection': 'Select an item first',
   'icons.noResults': 'No icons match',
   'icons.moreResults': 'Showing the first {count} of {total}; narrow the search',

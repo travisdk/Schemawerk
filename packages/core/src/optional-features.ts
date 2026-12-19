@@ -1,0 +1,21 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+/** Valgfrie evner en diagramtype kan have; se `DiagramType`. */
+import type { DiagramDocument } from './model';
+import type { EditorContext, EditorEffect, LevelStep } from './diagram-type';
+
+export interface IconSlot {
+  /** Elementets ikon-id, fx `lucide:database`; null uden ikon. */
+  current(doc: DiagramDocument, nodeId: string): string | null;
+  /** Sætter (eller med null fjerner) ikonet. */
+  set(ctx: EditorContext, nodeId: string, ref: string | null): EditorEffect | null;
+}
+
+/** Diagrammer i flere niveauer: ét dokument, hvor et element kan åbnes som underdiagram. */
+export interface DiagramLevels {
+  /** Niveauet et element står på; undefined når det ikke findes i dokumentet. */
+  scopeOf(doc: DiagramDocument, elementId: string): string | null | undefined;
+  /** Stien fra det øverste niveau til `scope`. */
+  path(doc: DiagramDocument, scope: string | null): readonly LevelStep[];
+  /** Alle niveauer i læserækkefølge: det øverste først, derefter hvert underdiagram (1, 1.1, 1.2, 2 …). */
+  scopes(doc: DiagramDocument): readonly (string | null)[];
+}

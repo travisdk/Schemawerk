@@ -53,6 +53,7 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
     viewport: null,
     connectionKind: initialType.connectionKinds?.[0]?.id ?? null,
     highlightMarker: null,
+    iconTarget: null,
     minimapShown: false,
     welcome: options.welcome ?? false,
     ...documentActions(set, get, { measure, resolveType }),
