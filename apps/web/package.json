@@ -38,7 +38,7 @@
     "web-tree-sitter": "0.27.2"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.1",
+    "@playwright/test": "1.65.1",
     "@schemawerk/uml-common": "workspace:*",
     "@types/node": "24.10.13",
     "@types/react": "19.3.3",
