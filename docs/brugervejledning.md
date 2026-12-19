@@ -27,7 +27,7 @@ tilføjes uden at ændre kernen eller editoren.
 | Zoom, panorér, tilpas til skærm | Musehjul, træk i baggrunden, knapperne nederst                     |
 | Minikort til/fra                | `Alt+M` eller knappen med kortet nederst til højre                 |
 
-En foldet gren har en lille afrundet mærkat «+N» ved enden (N er antal direkte underemner, uden fyld, så den ikke ligner en prioritet). Tooltip og skærmlæser siger fx «3 underemner skjult (12 i alt)». Et klik på mærkaten folder grenen ud. Mærkaten er også med i SVG-, PNG- og PDF-eksport.
+En foldet gren har en lille afrundet mærkat «+N» ved enden (N er antal direkte underemner, uden fyld, så den ikke ligner en prioritet). Tooltip og skærmlæser siger fx «3 underemner skjult (12 i alt)». Et klik på mærkaten folder grenen ud. Mærkaten er også med i SVG-, PNG- og PDF-eksport (testet i alle tre).
 
 «Tilpas til skærm» og visningen efter import og åbning holder diagrammet fri af tastaturtippet og knapperne nederst.
 
@@ -186,6 +186,10 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   i navnet eller med «Reference by id» i højreklikmenuen på relationen. Kodeimporten har to valg: hvordan
   id-referencer uden navigation vises (association, eller association med «by id»), og om fremmednøgle-felter, der
   hører til en navigation, skjules (standard: ja). Gamle filer konverteres ved åbning. Se `docs/code-import.md`.
+  Med en association valgt har værktøjslinjen og højreklikmenuen to menuer navngivet efter klasserne («Ved Order»,
+  «Ved OrderItem») med multiplicitet (1, 0..1, 0.._, 1.._) og «Rolle…», som åbner redigeringsfeltet ved den ende.
+  Kommandolinjen har `--id-references association|by-id` og `--show-foreign-keys` (MCP: `idReferences`,
+  `hideForeignKeys`).
 - Eksport til SVG, PNG og **PlantUML**; import fra PlantUML (class, abstract class, interface,
   enum, noter og de almindelige pile, også de omvendte). Importerede diagrammer arrangeres
   automatisk.
@@ -413,6 +417,9 @@ handlinger i aktivitetsdiagrammer og noter. Klasser og ER-tabeller kan gøres br
   nulstiller den.
 - Sammensatte tilstande følger deres indhold, og svømmebaner skaleres i deres egne kanter. En systemgrænse kan gøres
   større end sine use cases, men ikke mindre.
+- Beholdere (systemgrænser, svømmebaner og sammensatte tilstande) følger samme regler: den fremhæves, mens man trækker
+  et element hen over den; medlemskab afgøres af elementets midte; et element ligger helt inde eller helt ude (et
+  ikke-medlem skubbes helt uden for kanten); og beholderen følger med, når den flyttes.
 
 ## PDF og udskrift
 

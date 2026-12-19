@@ -47,6 +47,7 @@ import { classDrawings } from './overview';
 import { classTypeNames } from './class-types';
 import { validateClassDiagram } from './validate';
 import { classDropChoices } from './drop-choices';
+import { endActionList } from './end-actions';
 import { t } from './messages';
 import { classResizable } from './resize';
 import { classTextFormats } from './text-formats';
@@ -98,6 +99,7 @@ const isById = (label: unknown) => typeof label === 'string' && label.startsWith
 
 const actions: readonly DiagramAction[] = [
   autoSizeAction(classResizable),
+  ...endActionList,
   {
     id: 'by-id',
     menu: 'element',

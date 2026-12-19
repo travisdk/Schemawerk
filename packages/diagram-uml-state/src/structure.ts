@@ -20,6 +20,7 @@ import {
 } from '@schemawerk/uml-common';
 import { STATE_NODE } from './constants';
 import { descendantsOf, hasChildren, PARENT_KEY, stateTree } from './hierarchy';
+import { shiftOutOfFrames } from './frames';
 import { COMPOSITE_STYLE, compositeHeader, layoutStateDiagram, measureStateNode } from './layout';
 import { t } from './messages';
 
@@ -114,6 +115,15 @@ export function moveStateElement(
     commands.push(setNodeData(id, PARENT_KEY, after ?? undefined, t('command.move')));
   }
   if (dx !== 0 || dy !== 0) {
+    // Hænger elementet halvt ind i en ramme, det ikke er medlem af, lægges det helt udenfor.
+    const shift = shiftOutOfFrames(layout, tree, id, after, {
+      x: snap(current.x) + dx,
+      y: snap(current.y) + dy,
+      width: current.width,
+      height: current.height,
+    });
+    dx += shift.x;
+    dy += shift.y;
     const inner = descendantsOf(tree, id);
     // Rammens egen position følger med (den bruges, hvis den senere bliver tom).
     const self = moveNodeTo(doc, id, {

@@ -12,7 +12,13 @@ import { classChoicesOf, readSourceFiles, tryReadSources, updateFromCode } from 
 import { forgetSource, sourcesFor, withRememberedSource } from '../source-memory';
 import { UserError } from '../types';
 import { parse, type Command } from './commands-doc';
-import { FOCUS_FLAGS, FOCUS_USAGE, focusFilter, type FocusValues } from './focus-args';
+import {
+  FOCUS_FLAGS,
+  FOCUS_USAGE,
+  focusFilter,
+  relationOptions,
+  type FocusValues,
+} from './focus-args';
 import { line, type Io } from './io';
 
 const describe = (c: CodeChange) =>
@@ -37,6 +43,7 @@ function chosenChoices(current: DiagramDocument, values: SyncValues): CodeClassC
     includePrivate: values.private === true,
     foldInherited: values['fold-inherited'] === true,
     hideBases: values['hide-bases'] === true,
+    ...relationOptions(values),
     filter: focusFilter(values),
   };
 }

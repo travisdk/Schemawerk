@@ -55,6 +55,45 @@ describe('alle diagramtyper', () => {
   });
 });
 
+describe('foldede grene i mind map', () => {
+  it('har mærkaten «+N» med i PDF’en (antal direkte underemner) og en kontur uden fyld', async () => {
+    const parent = must(
+      doc.nodes.find(
+        (n) => doc.edges.filter((e) => e.source === n.id).length >= 2 && n.id !== doc.nodes[0]?.id,
+      ) ?? doc.nodes.find((n) => doc.edges.some((e) => e.source === n.id)),
+    );
+    const direct = doc.edges.filter((e) => e.source === parent.id).length;
+    const folded = {
+      ...doc,
+      nodes: doc.nodes.map((n) =>
+        n.id === parent.id ? { ...n, data: { ...n.data, collapsed: true } } : n,
+      ),
+    };
+    const open = await make(mind, doc);
+    const closed = await make(mind, folded);
+    const text = must((await readPdf(closed))[0]).text;
+    expect(text).toContain(`+${direct}`);
+    expect(must((await readPdf(open))[0]).text).not.toContain(`+${direct}`);
+    // Konturen tegnes som en sti: samme diagram uden underemner og uden fold har præcis én sti mindre.
+    const below = new Set<string>();
+    const walk = (id: string) =>
+      doc.edges
+        .filter((e) => e.source === id)
+        .forEach((e) => {
+          below.add(e.target);
+          walk(e.target);
+        });
+    walk(parent.id);
+    const bare = {
+      ...doc,
+      nodes: doc.nodes.filter((n) => !below.has(n.id)),
+      edges: doc.edges.filter((e) => !below.has(e.source) && !below.has(e.target)),
+    };
+    const base = (await drawnOps(await make(mind, bare))).paths;
+    expect((await drawnOps(closed)).paths).toBe(base + 1);
+  });
+});
+
 describe('billeder, ikoner og tegn', () => {
   it('har billeder i alle formater med (svg som vektorer)', async () => {
     const plain = await drawnOps(await make(mind, doc));

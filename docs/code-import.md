@@ -221,6 +221,8 @@ schemawerk import csharp <mappe> --out m.swerk --role dto --exclude Shop.Domain/
 schemawerk import csharp <mappe> --out m.swerk --around Order --depth 2
 schemawerk import csharp <mappe> --out m.swerk --fold-inherited
 schemawerk import csharp <mappe> --out m.swerk --hide-bases
+schemawerk import csharp <mappe> --out m.swerk --id-references by-id      # id-referencer med «by id»
+schemawerk import csharp <mappe> --out m.swerk --show-foreign-keys        # behold CustomerId ved navigationen
 schemawerk import csharp <mappe> --out m.swerk --diagram er              # databasen
 schemawerk sync m.swerk <mappe>                                          # diagrammets egne valg
 schemawerk sync m.swerk                                                  # fra den huskede placering
@@ -233,4 +235,4 @@ angives, får standardværdien, som ved import), undtagen sprogene og fokus, som
 `--check` skriver intet. ER-diagrammer afviser mulighederne.
 
 MCP-værktøjet `import_code` har de samme valg (`focus`, `projects`, `roles`, `include`, `exclude`, `around`,
-`depth`, `foldInherited`, `hideBases`) og svarer med, hvad der blev udeladt.
+`depth`, `foldInherited`, `hideBases`, `idReferences`, `hideForeignKeys`) og svarer med, hvad der blev udeladt.

@@ -13,6 +13,13 @@ export function relationGeometry(props: DiagramEdgeProps): RelationGeometry {
   return props.edge.data as unknown as RelationGeometry;
 }
 
+/** Feltet en handling beder om at få fokus (`source`, `target` eller `label`). */
+const editFocus = (focus: string | undefined): LabelField | undefined =>
+  focus === 'source' || focus === 'target' || focus === 'label' ? focus : undefined;
+
+const focusFor = (editing: { readonly focus?: string } | null, fallback: LabelField): LabelField =>
+  editFocus(editing?.focus) ?? fallback;
+
 function Shape({ shape }: { shape: EndShape }) {
   if (!shape.path) return null;
   return <path className={`uml-end uml-end-${shape.fill}`} d={shape.path} />;
@@ -157,7 +164,7 @@ export function RelationEdge(props: DiagramEdgeProps) {
         <LabelForm
           geometry={g}
           names={names}
-          focus={focusField.current}
+          focus={focusFor(props.editing, focusField.current)}
           onCommit={props.onCommitText}
           onCancel={props.onCancelEdit}
         />

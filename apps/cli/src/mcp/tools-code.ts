@@ -44,6 +44,18 @@ export const importCodeTool = defineTool({
       .describe(
         'Class diagrams: hide base classes that at least three others inherit from; the arrows go with them and the derived classes show the base name as stereotype',
       ),
+    idReferences: z
+      .enum(['association', 'by-id'])
+      .optional()
+      .describe(
+        'Class diagrams: id references without a navigation are shown as a plain association (default) or an association with the stereotype «by id»',
+      ),
+    hideForeignKeys: z
+      .boolean()
+      .optional()
+      .describe(
+        'Class diagrams: hide foreign key fields that belong to a navigation (default true; pass false to show them)',
+      ),
     overwrite: z.boolean().optional(),
   },
   readOnly: false,
@@ -59,6 +71,8 @@ export const importCodeTool = defineTool({
       includePrivate: includePrivate === true,
       foldInherited: foldInherited === true,
       hideBases: hideBases === true,
+      idReferences: input.idReferences ?? 'association',
+      hideForeignKeys: input.hideForeignKeys !== false,
       target: diagram ?? 'class',
       filter: codeFilter(filter),
     });
