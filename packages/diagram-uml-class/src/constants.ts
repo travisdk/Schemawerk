@@ -72,17 +72,6 @@ export const RELATIONS = {
     plantuml: '..>',
     arrange: 'none',
   },
-  'uml.id-reference': {
-    label: t('relation.idReference'),
-    hint: t('relation.idReferenceHint'),
-    line: 'dashed',
-    sourceEnd: 'none',
-    targetEnd: 'arrow',
-    labels: 'all',
-    // Samme pil som afhængighed; importen kender den på «id» i etiketten.
-    plantuml: '..>',
-    arrange: 'none',
-  },
   'uml.aggregation': {
     label: t('relation.aggregation'),
     hint: t('relation.compositionHint'),

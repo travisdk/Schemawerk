@@ -69,6 +69,8 @@ export function importClasses(
     {
       includePrivate: options.includePrivate,
       foldInherited: options.foldInherited === true,
+      idReferences: options.idReferences ?? 'association',
+      hideForeignKeys: options.hideForeignKeys !== false,
       model: model.types,
       title,
     },
@@ -78,6 +80,8 @@ export function importClasses(
     includePrivate: options.includePrivate,
     foldInherited: options.foldInherited === true,
     hideBases: options.hideBases === true,
+    idReferences: options.idReferences ?? 'association',
+    hideForeignKeys: options.hideForeignKeys !== false,
     // Det brugte fokus huskes, så en senere ændring af standarden ikke flytter diagrammet.
     filter: { ...options.filter, focus },
   });

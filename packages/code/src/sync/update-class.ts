@@ -12,7 +12,7 @@ import { applyBases, hasHiddenBases } from '@schemawerk/diagram-uml-class';
 import { displayName } from '../class-diagram';
 import { importClasses } from '../diagram-import';
 import type { CodeModel } from '../model';
-import { sameChoices } from './choices';
+import { relationChoices, sameChoices } from './choices';
 import { classChoicesOf } from './mark-class';
 import { mergeClass } from './merge-class';
 
@@ -44,6 +44,7 @@ export function updateClasses(
       languages: options.languages,
       includePrivate: options.includePrivate,
       foldInherited: options.foldInherited === true,
+      ...relationChoices(options),
       filter: options.filter ?? { focus: 'domain' },
     }),
     hideBases: hasHiddenBases(current),

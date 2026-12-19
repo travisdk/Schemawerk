@@ -17,7 +17,7 @@ tilføjes uden at ændre kernen eller editoren.
 | Redigér tekst                   | `F2`, dobbeltklik eller bare begynd at skrive                      |
 | Bekræft / afbryd redigering     | `Enter` / `Escape`                                                 |
 | Slet emne med undertræ          | `Delete` eller `Backspace` (roden kan ikke slettes)                |
-| Fold gren ind/ud                | `Mellemrum` – foldede grene viser antal skjulte                    |
+| Fold gren ind/ud                | `Mellemrum` – knappen hedder «Fold ind»/«Fold ud» efter tilstanden |
 | Gå til centrum                  | `Home`                                                             |
 | Flyt gren                       | Træk emnet hen på et andet emne                                    |
 | Frit emne                       | «Free topic» (eller højreklik på lærredet) – lægges hvor som helst |
@@ -26,6 +26,8 @@ tilføjes uden at ændre kernen eller editoren.
 | Indsæt indrykket liste          | `Ctrl+V` indsætter listen under det valgte emne                    |
 | Zoom, panorér, tilpas til skærm | Musehjul, træk i baggrunden, knapperne nederst                     |
 | Minikort til/fra                | `Alt+M` eller knappen med kortet nederst til højre                 |
+
+En foldet gren har en lille afrundet mærkat «+N» ved enden (N er antal direkte underemner, uden fyld, så den ikke ligner en prioritet). Tooltip og skærmlæser siger fx «3 underemner skjult (12 i alt)». Et klik på mærkaten folder grenen ud. Mærkaten er også med i SVG-, PNG- og PDF-eksport.
 
 «Tilpas til skærm» og visningen efter import og åbning holder diagrammet fri af tastaturtippet og knapperne nederst.
 
@@ -177,6 +179,13 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   note bliver automatisk stiplede note-forbindelser. I redigeringsfeltet hedder multiplicitetsfelterne efter
   klasserne («Ved Order», «Ved OrderItem»), «+»-pladserne ved enderne gør det samme, og de to klasser for den valgte
   relation er svagt fremhævet, så man kan se, hvilken ende der hører til hvilken klasse.
+  Redigeringsfeltet placeres ved siden af linjen, hvor det ikke dækker de to klasser eller andre tekster, også når
+  klasserne står så tæt, at linjen er kortere end feltet.
+  En klasse, der peger på en anden via et id-felt (`CustomerId`, med eller uden en navigation `Customer`), er en
+  almindelig association, aldrig to streger. «Reference by id» findes ikke som egen type; stereotypen `«by id»` sættes
+  i navnet eller med «Reference by id» i højreklikmenuen på relationen. Kodeimporten har to valg: hvordan
+  id-referencer uden navigation vises (association, eller association med «by id»), og om fremmednøgle-felter, der
+  hører til en navigation, skjules (standard: ja). Gamle filer konverteres ved åbning. Se `docs/code-import.md`.
 - Eksport til SVG, PNG og **PlantUML**; import fra PlantUML (class, abstract class, interface,
   enum, noter og de almindelige pile, også de omvendte). Importerede diagrammer arrangeres
   automatisk.

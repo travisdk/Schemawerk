@@ -88,17 +88,27 @@
     0 0 0 9px var(--dmx-accent-soft) !important;
 }
 
+/* Mærkaten «+N» ved en foldet gren: dæmpet kontur uden fyld, så den ikke ligner en prioritet. */
 .mm-badge {
   position: absolute;
   top: 50%;
-  width: 20px;
-  height: 20px;
-  margin-top: -10px;
-  border-radius: 50%;
-  background: var(--branch);
-  color: var(--dmx-bg);
-  font: 700 10px/20px var(--dmx-font);
+  min-width: 26px;
+  height: 18px;
+  margin-top: -9px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 1px solid var(--dmx-muted);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--dmx-muted);
+  font: 600 10px/16px var(--dmx-font);
   text-align: center;
+  cursor: pointer;
+}
+
+.mm-badge:hover {
+  border-color: var(--dmx-accent);
+  color: var(--dmx-accent);
 }
 
 .mm-side-right .mm-badge,

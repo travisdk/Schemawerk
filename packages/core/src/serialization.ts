@@ -2,6 +2,7 @@
 import { relativeSourceList } from './source-location';
 import { withCodeSource } from './source-location-command';
 import { FILE_FORMAT, migrations, type RawDocument } from './migrations';
+import { upgradeLegacyEdges } from './legacy-edges';
 import type { DiagramTypeRegistry } from './registry';
 import {
   CURRENT_SCHEMA_VERSION,
@@ -183,7 +184,7 @@ export function parseDocument(
       ],
     };
   }
-  let migrated: RawDocument = raw;
+  let migrated: RawDocument = upgradeLegacyEdges(raw);
   for (let v = version; v < CURRENT_SCHEMA_VERSION; v++) {
     const migrate = migrations[v];
     if (!migrate) {

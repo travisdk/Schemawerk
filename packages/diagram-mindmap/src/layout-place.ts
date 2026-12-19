@@ -14,7 +14,7 @@ export const LAYOUT_GAPS = {
   sibling: 10,
   /** Lodret afstand mellem hovedgrene og mellem noder med forskellige forældre. */
   group: 22,
-  badge: 28,
+  badge: 36,
   /** Organisationsdiagram: vandret mellem søskende og mellem grene, og lodret mellem rækker. */
   orgSibling: 18,
   orgGroup: 32,

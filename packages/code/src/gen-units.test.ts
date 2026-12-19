@@ -115,6 +115,37 @@ describe('C#-klasser', () => {
     expect(child).toContain('public override void Run()');
   });
 
+  it('«by id» giver kun id-egenskaben, en almindelig association giver navigationen', () => {
+    const d = classDoc(
+      [
+        ['o', 'Order', {}],
+        ['c', 'Customer', { attributes: ['+ Id: Guid'] }],
+      ],
+      [
+        {
+          id: 'x',
+          type: 'uml.directed-association',
+          source: 'o',
+          target: 'c',
+          data: { label: '«by id» CustomerId', targetLabel: '1' },
+        },
+        {
+          id: 'y',
+          type: 'uml.directed-association',
+          source: 'o',
+          target: 'c',
+          data: { label: 'Customer', targetLabel: '1' },
+        },
+      ],
+    );
+    const order = text(
+      gen('uml-class', 'csharp-classes').generate(d, { namespace: '', pascalMembers: false }).files,
+      'Order.cs',
+    );
+    expect(order).toContain('public Guid CustomerId { get; set; }');
+    expect(order).toContain('public Customer Customer { get; set; }');
+  });
+
   it('multiplicitet: 0..1 er nullable, 0..* er List, og 1..* får MinLength', () => {
     const d = classDoc(
       [

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
+  BY_ID,
   createId,
   type DiagramDocument,
   type DiagramEdge,
@@ -8,7 +9,7 @@ import {
 import { buildClassDocument, CLASS_NODE } from '@schemawerk/diagram-uml-class';
 import { associationOf, type Association } from './associations';
 import { typesByName } from './by-name';
-import { idReferenceOf, withoutNavigated, type IdReference } from './class-ids';
+import { foreignKeys, idReferenceOf, withoutNavigated, type IdReference } from './class-ids';
 import { foldedView, plainView, type ClassView } from './class-view';
 import { formatMember } from './member-lines';
 import { isPrivate, type CodeMember, type CodeType } from './model';
@@ -22,6 +23,10 @@ export interface ClassDiagramOptions {
   readonly foldInherited?: boolean;
   /** Alle indlæste typer, når kun nogle vises; id-typer og baseklasser slås op her. */
   readonly model?: readonly CodeType[];
+  /** Id-referencer uden navigation: en almindelig association (standard) eller med stereotypen «by id». */
+  readonly idReferences?: 'association' | 'by-id';
+  /** Skjul felter, der kun er fremmednøglen til en navigation (standard: ja). */
+  readonly hideForeignKeys?: boolean;
 }
 
 const STEREOTYPES = {
@@ -126,9 +131,9 @@ export interface ClassDiagram {
   readonly warnings: string[];
 }
 
-const idEdge = (r: IdReference, ids: Map<CodeType, string>) =>
-  edge('uml.id-reference', ids.get(r.owner) ?? '', ids.get(r.target) ?? '', {
-    label: `«id» ${r.member.name}`,
+const idEdge = (r: IdReference, ids: Map<CodeType, string>, mode: 'association' | 'by-id') =>
+  edge('uml.directed-association', ids.get(r.owner) ?? '', ids.get(r.target) ?? '', {
+    label: mode === 'by-id' ? `${BY_ID} ${r.member.name}` : r.member.name,
     targetLabel: r.multiplicity,
   });
 
@@ -155,6 +160,7 @@ function relate(
   { view, byName, ids, index }: ReturnType<typeof viewOf>,
   shown: ReadonlySet<CodeType>,
   includePrivate: boolean,
+  hideKeys: boolean,
 ) {
   const members: CodeMember[] = [];
   const associations: Association[] = [];
@@ -167,7 +173,8 @@ function relate(
     if (association) associations.push(association);
     else members.push(member);
   }
-  return { members, associations, references };
+  const hidden = hideKeys ? foreignKeys(members, associations) : new Set<CodeMember>();
+  return { members: members.filter((m) => !hidden.has(m)), associations, references };
 }
 
 /** Bygger et klassediagram af de indlæste typer: klasser, arv, implementering og associationer. */
@@ -184,7 +191,13 @@ export function buildClassDiagram(
   const associations: Association[] = [];
   const references: IdReference[] = [];
   for (const type of view.types) {
-    const related = relate(type, context, shown, options.includePrivate);
+    const related = relate(
+      type,
+      context,
+      shown,
+      options.includePrivate,
+      options.hideForeignKeys !== false,
+    );
     associations.push(...related.associations);
     references.push(...related.references);
     nodes.push(node(type, ids.get(type) ?? '', related.members));
@@ -195,7 +208,11 @@ export function buildClassDiagram(
     }
   }
   edges.push(...associationEdges(associations, ids));
-  edges.push(...withoutNavigated(references, associations).map((r) => idEdge(r, ids)));
+  edges.push(
+    ...withoutNavigated(references, associations).map((r) =>
+      idEdge(r, ids, options.idReferences ?? 'association'),
+    ),
+  );
   const warnings = [...new Set(view.types.map((t) => t.name))]
     .filter((name) => index.isAmbiguous(name))
     .map((name) => `Several types are named ${name}; relations may point to the wrong one.`);

@@ -2,14 +2,15 @@
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
 import { Menu } from './Menu';
 import { ToolButton } from './ToolButton';
-import { disabledReason, groupDisabled, type groupActions } from './toolbar-items';
+import { actionLabel, disabledReason, groupDisabled, type groupActions } from './toolbar-items';
 
 type ActionEntry = ReturnType<typeof groupActions>[number];
 
 /** Knappens tooltip: navnet med genvej, hjælpeteksten eller (når den er grå) hvorfor. */
 function buttonTitle(action: DiagramAction, ctx: EditorContext): string {
-  if (!action.isEnabled(ctx)) return `${action.label}: ${disabledReason(action, ctx)}`;
-  const named = action.shortcut ? `${action.label} (${action.shortcut})` : action.label;
+  const label = actionLabel(action, ctx);
+  if (!action.isEnabled(ctx)) return `${label}: ${disabledReason(action, ctx)}`;
+  const named = action.shortcut ? `${label} (${action.shortcut})` : label;
   return action.help ? `${named}: ${action.help}` : named;
 }
 
@@ -34,7 +35,7 @@ export function ToolbarActionList({
             {...(entry.actions[0]?.icon ? { icon: entry.actions[0].icon } : {})}
             items={entry.actions.map((action) => ({
               id: action.id,
-              label: action.label,
+              label: actionLabel(action, ctx),
               ...(action.icon ? { icon: action.icon } : {}),
               ...(action.shortcut ? { hint: action.shortcut } : {}),
               ...(action.checked ? { checked: action.checked(ctx) } : {}),
@@ -46,7 +47,7 @@ export function ToolbarActionList({
         ) : (
           <ToolButton
             key={entry.action.id}
-            label={entry.action.label}
+            label={actionLabel(entry.action, ctx)}
             {...(entry.action.icon ? { icon: entry.action.icon } : {})}
             title={buttonTitle(entry.action, ctx)}
             disabled={!entry.action.isEnabled(ctx)}

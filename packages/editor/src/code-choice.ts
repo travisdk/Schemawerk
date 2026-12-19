@@ -18,6 +18,8 @@ export const NO_CHOICE: CodeChoice = {
   includePrivate: false,
   foldInherited: false,
   hideBases: false,
+  idReferences: 'association',
+  hideForeignKeys: true,
   target: 'class',
   efSource: 'context',
   // Uden et fokus vælger importen: datamodellen når der er en, ellers domænemodellen.

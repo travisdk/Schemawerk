@@ -2,6 +2,30 @@
 import type { CodeChoice } from './CodeImportOptions';
 import { t } from './messages';
 
+/** Hvordan id-referencer uden navigation vises i klassediagrammet. */
+function IdReferenceSelect({
+  choice,
+  onChange,
+}: {
+  readonly choice: CodeChoice;
+  onChange(choice: CodeChoice): void;
+}) {
+  return (
+    <label>
+      {t('code.idReferences')}{' '}
+      <select
+        value={choice.idReferences}
+        onChange={(e) =>
+          onChange({ ...choice, idReferences: e.target.value as CodeChoice['idReferences'] })
+        }
+      >
+        <option value="association">{t('code.idReferences.association')}</option>
+        <option value="by-id">{t('code.idReferences.byId')}</option>
+      </select>
+    </label>
+  );
+}
+
 /** Hvilke medlemmer klasserne viser. */
 export function CodeMemberOptions({
   choice,
@@ -30,6 +54,17 @@ export function CodeMemberOptions({
             onChange={(e) => onChange({ ...choice, foldInherited: e.target.checked })}
           />
           {t('code.foldInherited')}
+        </label>
+      )}
+      {target === 'class' && <IdReferenceSelect choice={choice} onChange={onChange} />}
+      {target === 'class' && (
+        <label>
+          <input
+            type="checkbox"
+            checked={choice.hideForeignKeys}
+            onChange={(e) => onChange({ ...choice, hideForeignKeys: e.target.checked })}
+          />
+          {t('code.hideForeignKeys')}
         </label>
       )}
       {target === 'class' && (

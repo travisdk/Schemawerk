@@ -82,24 +82,33 @@ async function imported(options: Partial<CodeImportOptions>, files: readonly Sou
 }
 
 const ID_EDGES = [
-  'Gig id-reference Artist «id» ArtistId',
-  'Gig id-reference Venue «id» VenueId',
-  'Gig id-reference Tag «id» TagIds',
-  'Venue id-reference Artist «id» HouseArtistId',
-  'Tag id-reference Tag «id» ParentId',
+  'Gig directed-association Artist ArtistId',
+  'Gig directed-association Venue VenueId',
+  'Gig directed-association Tag TagIds',
+  'Venue directed-association Artist HouseArtistId',
+  'Tag directed-association Tag ParentId',
 ];
+const BY_ID_EDGES = ID_EDGES.map((e) => e.replace(/ (\w+)$/, ' «by id» $1'));
+const idEdges = (edges: readonly string[]) =>
+  edges.filter((e) => /^(Gig|Venue|Tag) directed-association (Artist|Venue|Tag) /.test(e));
 
 describe('stærkt typede id’er i klassediagrammet', () => {
   it('bliver referencer til entiteten uden navigationer, for records og structs', async () => {
     const d = await imported({}, [MODEL]);
-    expect(d.edges.filter((e) => e.includes('id-reference')).sort()).toEqual([...ID_EDGES].sort());
+    expect(idEdges(d.edges).sort()).toEqual([...ID_EDGES].sort());
     expect(d.names).not.toContain('ArtistId');
     expect(d.names).not.toContain('VenueId');
     expect(d.names).not.toContain('TagId');
     expect(d.attributes('Gig')).toContain('+ ArtistId: ArtistId');
-    expect(d.edgeData('«id» ArtistId')?.targetLabel).toBe('1');
-    expect(d.edgeData('«id» HouseArtistId')?.targetLabel).toBe('0..1');
-    expect(d.edgeData('«id» TagIds')?.targetLabel).toBe('0..*');
+    expect(d.edgeData('ArtistId')?.targetLabel).toBe('1');
+    expect(d.edgeData('HouseArtistId')?.targetLabel).toBe('0..1');
+    expect(d.edgeData('TagIds')?.targetLabel).toBe('0..*');
+  });
+
+  it('kan vises som association med «by id», uden at andet ændres', async () => {
+    const d = await imported({ idReferences: 'by-id' }, [MODEL]);
+    expect(idEdges(d.edges).sort()).toEqual([...BY_ID_EDGES].sort());
+    expect(d.edgeData('«by id» TagIds')?.targetLabel).toBe('0..*');
   });
 
   it('en omsluttet værdi der ikke er nogen entitets id, er stadig en almindelig type', async () => {
@@ -126,7 +135,11 @@ describe('stærkt typede id’er i klassediagrammet', () => {
       [uml.toMermaidClass, uml.fromMermaidClass],
     ] as const) {
       const round = back(out(document));
-      expect(round.edges.filter((e) => e.type === 'uml.id-reference')).toHaveLength(5);
+      const idLabelled = round.edges.filter((e) => e.type === 'uml.directed-association');
+      expect(idLabelled.map((e) => e.data.label)).toEqual(
+        expect.arrayContaining(['ArtistId', 'TagIds']),
+      );
+      expect(round.edges.some((e) => e.type === 'uml.id-reference')).toBe(false);
     }
   });
 });
@@ -208,5 +221,33 @@ describe('stærkt typede id’er i ER-diagrammet', () => {
       expect.arrayContaining(['Id int', 'ArtistId uuid', 'VenueId int', 'TagIds text']),
     );
     expect(er.columns('Venues')).toContain('HouseArtistId uuid?');
+  });
+});
+
+describe('id-felter og navigationer (EF Core)', () => {
+  const CODE = [
+    file(
+      'Order',
+      domain(`public class Order {
+      public int Id { get; set; }
+      public int CustomerId { get; set; }
+      public Customer Customer { get; set; } = null!;
+    }`),
+    ),
+    file('Customer', domain('public class Customer { public int Id { get; set; } }')),
+  ];
+
+  it('giver kun én streg, og fremmednøglen er skjult som standard', async () => {
+    const d = await imported({}, CODE);
+    expect(d.edges.filter((e) => e.startsWith('Order'))).toEqual([
+      'Order directed-association Customer Customer',
+    ]);
+    expect(d.attributes('Order').join(' ')).not.toContain('CustomerId');
+  });
+
+  it('kan vise fremmednøglen, stadig med én streg', async () => {
+    const d = await imported({ hideForeignKeys: false }, CODE);
+    expect(d.attributes('Order').join(' ')).toContain('CustomerId');
+    expect(d.edges.filter((e) => e.startsWith('Order'))).toHaveLength(1);
   });
 });

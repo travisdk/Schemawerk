@@ -23,7 +23,9 @@ export interface MindMapNodeData {
   readonly lineHeight: number;
   readonly hasChildren: boolean;
   readonly collapsed: boolean;
+  /** Alle skjulte efterkommere, og kun de direkte underemner (tallet «+N» på mærkaten). */
   readonly hiddenCount: number;
+  readonly hiddenDirect: number;
   /** Bredden der er reserveret til fold-indikatoren (0 hvis ikke foldet). */
   readonly badgeWidth: number;
   /** Billedet over teksten, hvis noden har et. */

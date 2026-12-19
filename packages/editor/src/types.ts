@@ -27,6 +27,8 @@ export interface DiagramNodeProps {
   onTabFromEdit(text: string): void;
   /** Ny størrelse efter træk i en kant (diagramkoordinater); se DiagramType.resizeNode. */
   onResize(bounds: Rect): void;
+  /** Kører en af typens handlinger på dette element (fx at folde en gren ud fra en mærkat). */
+  onAction(actionId: string): void;
 }
 
 export interface DiagramEdgeProps {

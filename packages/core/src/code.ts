@@ -93,6 +93,10 @@ export interface CodeClassChoices {
   readonly foldInherited: boolean;
   /** Fælles basisklasser er skjult (se `DiagramDocument.hidden`). Udeladt: ikke skjult. */
   readonly hideBases?: boolean;
+  /** Id-referencer uden navigation: association (standard) eller association med «by id». */
+  readonly idReferences?: 'association' | 'by-id';
+  /** Skjul fremmednøgle-felter, der hører til en navigation. Udeladt: skjult. */
+  readonly hideForeignKeys?: boolean;
   readonly filter: CodeFilter;
 }
 
@@ -106,6 +110,10 @@ export interface CodeImportOptions {
   readonly foldInherited?: boolean;
   /** Klassediagram: skjul fælles basisklasser, der arves af mindst tre andre klasser (arvepilene følger med). */
   readonly hideBases?: boolean;
+  /** Klassediagram: id-referencer uden navigation som association (standard) eller med «by id». */
+  readonly idReferences?: 'association' | 'by-id';
+  /** Klassediagram: skjul fremmednøgle-felter, der hører til en navigation (standard: ja). */
+  readonly hideForeignKeys?: boolean;
   /** Klassediagram, eller ER-diagram af EF Core-modellen (kun C# med en DbContext). */
   readonly target: CodeImportTarget;
   /**

@@ -37,6 +37,8 @@ export function useUpdateChoices(
       includePrivate: false,
       foldInherited: false,
       hideBases: false,
+      idReferences: 'association' as const,
+      hideForeignKeys: true,
       filter: { focus: 'domain' as const },
     };
     code.setChoice({ ...code.choice, ...preset(imported) });

@@ -139,10 +139,10 @@ test('folder en gren ind og ud med indikator for skjulte emner', async ({ page }
   await node(page, 'A').click();
   await page.keyboard.press(' ');
   await expect(node(page, 'A1')).toHaveCount(0);
-  await expect(node(page, 'A').getByLabel('2 hidden topics')).toBeVisible();
+  await expect(node(page, 'A').getByLabel('2 subtopics hidden (2 in total)')).toBeVisible();
   await page.keyboard.press(' ');
   await expect(node(page, 'A1')).toBeVisible();
-  await expect(node(page, 'A').getByLabel('2 hidden topics')).toHaveCount(0);
+  await expect(node(page, 'A').getByLabel('2 subtopics hidden (2 in total)')).toHaveCount(0);
 });
 
 test('fortryd og gentag dækker tekst, oprettelse, sletning og fold', async ({ page }) => {
