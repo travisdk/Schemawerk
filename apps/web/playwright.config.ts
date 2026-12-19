@@ -15,7 +15,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   // Ingen genforsøg, heller ikke i CI: en ustabil test har en årsag, der skal findes (CLAUDE.md).
   retries: 0,
-  reporter: [['list']],
+  // I CI: GitHub-annotationer (fejlene vises på kørslen), listen i loggen og en HTML-rapport, der uploades ved fejl.
+  reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',

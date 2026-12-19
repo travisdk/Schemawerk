@@ -83,6 +83,9 @@ for (const [name, lines] of [
         '[data-testid="diagram-node"], svg text { color: transparent !important; fill: transparent !important; }',
     });
     const clip = { x: box.x - 140, y: box.y - 140, width: 440, height: 320 };
-    await expect(page).toHaveScreenshot(`state-loop-${name}.png`, { clip });
+    // CI (Ubuntu 22.04) gengiver skrifterne og tekstmålene lidt anderledes end Linux Mint, så CI har egne
+    // referencer (`-ci`). De er lavet i samme Ubuntu-billede som CI, med CI's skrifter.
+    const snapshot = `state-loop-${name}${process.env.CI ? '-ci' : ''}.png`;
+    await expect(page).toHaveScreenshot(snapshot, { clip });
   });
 }
