@@ -77,6 +77,9 @@ importers:
       '@schemawerk/diagram-architecture':
         specifier: workspace:*
         version: link:../../packages/diagram-architecture
+      '@schemawerk/diagram-c4':
+        specifier: workspace:*
+        version: link:../../packages/diagram-c4
       '@schemawerk/diagram-dfd':
         specifier: workspace:*
         version: link:../../packages/diagram-dfd
@@ -165,6 +168,9 @@ importers:
       '@schemawerk/diagram-architecture':
         specifier: workspace:*
         version: link:../../packages/diagram-architecture
+      '@schemawerk/diagram-c4':
+        specifier: workspace:*
+        version: link:../../packages/diagram-c4
       '@schemawerk/diagram-dfd':
         specifier: workspace:*
         version: link:../../packages/diagram-dfd
@@ -268,6 +274,9 @@ importers:
       '@schemawerk/diagram-architecture':
         specifier: workspace:*
         version: link:../../packages/diagram-architecture
+      '@schemawerk/diagram-c4':
+        specifier: workspace:*
+        version: link:../../packages/diagram-c4
       '@schemawerk/diagram-dfd':
         specifier: workspace:*
         version: link:../../packages/diagram-dfd

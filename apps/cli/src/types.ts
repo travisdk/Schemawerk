@@ -2,6 +2,7 @@
 import './locale';
 import { createRegistry, type DiagramType, type DiagramTypeRegistry } from '@schemawerk/core';
 import { createArchitectureType } from '@schemawerk/diagram-architecture';
+import { createC4Type } from '@schemawerk/diagram-c4';
 import { createDfdType } from '@schemawerk/diagram-dfd';
 import { createErType } from '@schemawerk/diagram-er';
 import { createMindMapType } from '@schemawerk/diagram-mindmap';
@@ -24,6 +25,7 @@ export const registry: DiagramTypeRegistry = createRegistry<unknown>([
   createErType({}),
   createDfdType({}),
   createArchitectureType({}),
+  createC4Type({}),
 ]);
 
 export class UserError extends Error {

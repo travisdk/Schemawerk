@@ -89,6 +89,7 @@ fn build_menu<R: Runtime>(
         .item(&item(app, "new-uml-sequence", tx.new_uml_sequence, None)?)
         .item(&item(app, "new-er", tx.new_er, None)?)
         .item(&item(app, "new-architecture", tx.new_architecture, None)?)
+        .item(&item(app, "new-c4", tx.new_c4, None)?)
         .item(&item(app, "open", tx.open, Some("CmdOrCtrl+O"))?)
         .separator()
         .item(&item(app, "save", tx.save, Some("CmdOrCtrl+S"))?)

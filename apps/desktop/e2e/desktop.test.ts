@@ -888,4 +888,40 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
       session.execute<boolean>('return window.schemawerk.store.getState().welcome'),
     );
   });
+  it('C4-modellen: webshop-eksemplet åbnes, og Ctrl+ned går ned til containerniveauet', async () => {
+    // Uafhængig af rækkefølgen: et ændret dokument fra en anden test markeres som gemt, og testen
+    // lukker selv sit eksempel igen.
+    await session.execute(
+      'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
+    );
+    await start("openExample('c4:webshop')");
+    await waitFor('eksemplet', () =>
+      session.execute<boolean>(
+        "return window.schemawerk.store.getState().doc.nodes.some((n) => n.type === 'c4.container');",
+      ),
+    );
+    // Systemkonteksten: systemet markeres med musen og går ned med tastaturet.
+    await session.click(
+      await session.find('[data-testid="diagram-node"][data-node-text="Webshop"]'),
+    );
+    x11.activate(main);
+    x11.key('ctrl+Down');
+    await waitFor('containerniveauet', () =>
+      session.execute<boolean>(
+        `const s = window.schemawerk.store.getState();
+         const system = s.doc.nodes.find((n) => n.type === 'c4.system' && n.text === 'Webshop');
+         return system !== undefined && s.scope === system.id
+           && document.querySelector('nav[aria-label="Levels"]')?.textContent?.includes('Webshop') === true;`,
+      ),
+    );
+    await waitFor('containerne vises', () =>
+      session.execute<boolean>(
+        `return [...document.querySelectorAll('[data-testid="diagram-node"]')].some((el) => el.getAttribute('data-node-text') === 'API');`,
+      ),
+    );
+    await start('goHome()');
+    await waitFor('velkomstskærmen', () =>
+      session.execute<boolean>('return window.schemawerk.store.getState().welcome'),
+    );
+  });
 });
