@@ -69,6 +69,8 @@ export interface EditorState {
   readonly scope: string | null;
   /** Den relationstype nye forbindelser får (frit placerede diagrammer). */
   readonly connectionKind: string | null;
+  /** Elementet ikonvælgeren er åben for (typer med `iconSlot`); ellers null. */
+  readonly iconTarget: string | null;
   /** Markøren hvis emner fremhæves (de andre dæmpes); null når fremhævningen er slået fra. */
   readonly highlightMarker: string | null;
   /** Om minikortet vises nu (følger indstillingen og udsnittet; sættes af lærredet). */

@@ -57,7 +57,7 @@ export function lucideNamesIn(
 ): string[] {
   const names = new Set<string>();
   for (const node of nodes)
-    for (const ref of normalizeIcons(node.data.icons)) {
+    for (const ref of [...normalizeIcons(node.data.icons), node.data.icon]) {
       const icon = parseIcon(ref);
       if (icon?.kind === 'lucide') names.add(icon.name);
     }

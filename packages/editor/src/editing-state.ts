@@ -11,3 +11,11 @@ export function editingOf(edit: NonNullable<EditorEffect['edit']>): EditingState
     ...(edit.focus !== undefined ? { focus: edit.focus } : {}),
   };
 }
+
+/** Hvad en effekt åbner bagefter: tekstredigering eller ikonvælgeren. */
+export function followUpOf(effect: EditorEffect) {
+  return {
+    editing: effect.edit ? editingOf(effect.edit) : null,
+    iconTarget: effect.pickIcon ?? null,
+  };
+}

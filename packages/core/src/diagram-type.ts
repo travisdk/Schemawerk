@@ -9,6 +9,8 @@ import type { DiagramOverview } from './overview';
 import type { DragAssist, DragGuide, EdgeEnds } from './drag-types';
 
 export * from './text-formats';
+export * from './optional-features';
+import type { DiagramLevels, IconSlot } from './optional-features';
 
 export interface Point {
   readonly x: number;
@@ -85,6 +87,8 @@ export interface EditorContext {
 export interface EditorEffect {
   readonly command?: Command;
   readonly select?: string | null;
+  /** Åbn ikonvælgeren for et element (typer med `iconSlot`). */
+  readonly pickIcon?: string;
   /** Åbn et underdiagram (null: det øverste niveau). Ændrer ikke dokumentet. */
   readonly scope?: string | null;
   /** Yderligere elementer der markeres sammen med `select` (fx alt der lige er indsat). */
@@ -219,16 +223,6 @@ export interface LevelStep {
   readonly label: string;
 }
 
-/** Diagrammer i flere niveauer: ét dokument, hvor et element kan åbnes som underdiagram. */
-export interface DiagramLevels {
-  /** Niveauet et element står på; undefined når det ikke findes i dokumentet. */
-  scopeOf(doc: DiagramDocument, elementId: string): string | null | undefined;
-  /** Stien fra det øverste niveau til `scope`. */
-  path(doc: DiagramDocument, scope: string | null): readonly LevelStep[];
-  /** Alle niveauer i læserækkefølge: det øverste først, derefter hvert underdiagram (1, 1.1, 1.2, 2 …). */
-  scopes(doc: DiagramDocument): readonly (string | null)[];
-}
-
 /**
  * Kontrakten mellem editoren og en diagramtype. Editoren taler kun med
  * diagramtyper gennem dette interface, så nye typer kan tilføjes uden at
@@ -328,6 +322,8 @@ export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
    * ikonvælgeren, menupunkter og Alt-genveje for dem.
    */
   readonly decor?: boolean;
+  /** Elementerne har ét ikon (`data.icon`); ikonvælgeren vælger det (se `EditorEffect.pickIcon`). */
+  readonly iconSlot?: IconSlot;
   /** Kopiér elementerne (og forbindelserne mellem dem) til udklipsholderen. */
   copy?(doc: DiagramDocument, ids: readonly string[]): DiagramFragment | null;
   /** Indsæt et kopieret udsnit, forskudt med `offset`; nye elementer markeres. */

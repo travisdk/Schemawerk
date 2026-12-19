@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { IconCategory } from './icon-categories';
+import type { IconCategory } from './categories';
 
-/** Ordene i Lucide-navnene der hører til hver kategori (en ren datatabel; se icon-categories.ts). */
+/** Ordene i Lucide-navnene der hører til hver kategori (en ren datatabel; se categories.ts). */
 /** Ordlisten skrives som tekst pr. kategori (ét ord pr. mellemrum), så tabellen forbliver kort. */
 const words = (list: string): readonly string[] => list.split(' ');
 

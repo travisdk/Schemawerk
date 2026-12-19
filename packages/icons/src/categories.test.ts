@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
-import { ICON_CATEGORIES, iconCategoryOf } from './icon-categories';
+import { ICON_CATEGORIES, iconCategoryOf } from './categories';
 
 describe('ikonkategorier', () => {
   it('finder kategorien ud fra et af navnets dele', () => {

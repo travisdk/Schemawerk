@@ -26,6 +26,6 @@ export { createEditorStore } from './store';
 export { canvasMenuItems, elementMenuItems } from './context-menu-items';
 // Til diagramtypernes ikoner og markører på skærmen: de samme komponenter og opslag som ikonvælgeren bruger.
 export { useEditor } from './context';
-export { LucideIcon } from './LucideIcon';
+export { LucideIcon, PlaceholderIcon } from './LucideIcon';
 export { MarkerGlyph } from './MarkerGlyph';
 export { lucideMarkupFor, preloadLucide } from './lucide-library';

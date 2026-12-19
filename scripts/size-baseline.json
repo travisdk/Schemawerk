@@ -153,7 +153,7 @@
     "key": "max-lines packages/core/src/diagram-type.ts  #1",
     "rule": "max-lines",
     "path": "packages/core/src/diagram-type.ts",
-    "size": 252
+    "size": 251
   },
   {
     "key": "complexity packages/core/src/images-parse.ts parseAsset #1",

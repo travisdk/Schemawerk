@@ -4,7 +4,7 @@
  * (et ikon hører til den første kategori der har en af dets navnedele). Ukendte ikoner hører til "other".
  */
 
-import { CATEGORY_WORDS } from './icon-category-words';
+import { CATEGORY_WORDS } from './category-words';
 
 export const ICON_CATEGORIES = [
   'arrows',

@@ -21,6 +21,7 @@ export interface LucideModule {
 type Loader = () => Promise<unknown>;
 
 const loaded = new Map<string, LucideModule>();
+const unknown = new Set<string>();
 const listeners = new Set<() => void>();
 let names: Promise<Readonly<Record<string, Loader>>> | null = null;
 
@@ -39,11 +40,18 @@ export function cachedLucide(name: string): LucideModule | null {
   return loaded.get(name) ?? null;
 }
 
+/** Navnet findes ikke i biblioteket (fx et ikon fra en nyere version). */
+export const isUnknownLucide = (name: string): boolean => unknown.has(name);
+
 export async function loadLucide(name: string): Promise<LucideModule | null> {
   const hit = loaded.get(name);
   if (hit) return hit;
   const loader = (await library())[name];
-  if (!loader) return null;
+  if (!loader) {
+    unknown.add(name);
+    for (const listener of listeners) listener();
+    return null;
+  }
   const mod = (await loader()) as LucideModule;
   loaded.set(name, mod);
   for (const listener of listeners) listener();

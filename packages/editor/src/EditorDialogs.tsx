@@ -4,6 +4,7 @@ import type { AboutInfo } from './AboutDialog';
 import { CodeDialogs } from './CodeDialogs';
 import { ImportDialogs } from './ImportDialogs';
 import { InfoDialogs } from './InfoDialogs';
+import { NodeIconDialog } from './NodeIconDialog';
 import type { PlatformServices } from './platform';
 import { ExportLevelsDialog } from './ExportLevelsDialog';
 import { PrintDialog } from './PrintDialog';
@@ -43,6 +44,7 @@ export function EditorDialogs(props: EditorDialogsProps) {
         examples={props.examples}
       />
       <InfoDialogs store={store} about={about} state={state} set={set} refocus={refocus} />
+      <NodeIconDialog refocus={refocus} />
       {state.exportKind && (
         <ExportLevelsDialog
           kind={state.exportKind}

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
-import { searchIcons } from './icon-search';
+import { searchIcons } from './search';
 
 const NAMES = ['rocket', 'arrow-left', 'arrow-right-circle', 'user-check', 'star'];
 
