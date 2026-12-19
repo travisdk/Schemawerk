@@ -24,6 +24,7 @@ import { descendantsOf, isZone } from './model';
 import { architectureOverview } from './overview';
 import { architectureResizable } from './resize';
 import { renderArchitectureSvg } from './svg';
+import { architectureTextFormats } from './text-formats';
 import { validateArchitecture } from './validate';
 
 function moveEffect(ctx: EditorContext, id: string, to: Point): EditorEffect | null {
@@ -82,6 +83,7 @@ export function createArchitectureType<TNodeComponent, TEdgeComponent = unknown>
     ...connectionMethods,
     createAt,
     ...decorationMethods,
+    ...architectureTextFormats,
     renderSvg: renderArchitectureSvg,
     overview: architectureOverview,
   };

@@ -5,6 +5,7 @@ import {
   connect,
   docState,
   expectViewportSettled,
+  importOutline,
   node,
   openApp,
   useFallbackFileApi as fallbackFileApi,
@@ -185,4 +186,32 @@ test('kopiér og indsæt flere markerede, og slet dem igen', async ({ page }) =>
   await expect(page.locator('[data-testid="diagram-node"]')).toHaveCount(4);
   await page.keyboard.press('Delete');
   await expect(page.locator('[data-testid="diagram-node"]')).toHaveCount(2);
+});
+
+test('importér Mermaid architecture-beta og eksportér igen med advarsler', async ({ page }) => {
+  await start(page);
+  const source = [
+    'architecture-beta',
+    '    group sky(cloud)[Sky]',
+    '    service db(database)[Kunder] in sky',
+    '    service web(server)[Butik]',
+    '    web:R --> L:db',
+  ].join('\n');
+  await importOutline(page, source, 'Mermaid (architecture-beta)');
+  await expect(node(page, 'Kunder').locator('[data-icon="lucide:database"] svg')).toBeVisible();
+  await expect.poll(() => zoneOfText(page, 'Kunder')).toBeTruthy();
+  await expectViewportSettled(page);
+
+  // Tekst på en pil kan architecture-beta ikke vise; det siges ved eksporten.
+  await page.locator('[data-relation-id] .uml-line').first().dblclick({ force: true });
+  await page.keyboard.type('Henter');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Henter', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  const pending = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: /Mermaid/ }).click();
+  const text = await readFile(await (await pending).path(), 'utf8');
+  expect(text).toContain('architecture-beta');
+  expect(text).toContain('service s1(database)[Kunder] in g1');
+  await expect(page.getByText(/has no edge text/)).toBeVisible();
 });

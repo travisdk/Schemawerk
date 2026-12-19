@@ -155,6 +155,12 @@ fn build_menu<R: Runtime>(
             tx.import_mermaid_sequence,
             None,
         )?)
+        .item(&item(
+            app,
+            "import-mermaid-architecture",
+            tx.import_mermaid_architecture,
+            None,
+        )?)
         .item(&item(app, "import-sql", tx.import_sql, None)?)
         .item(&item(app, "import-mermaid-er", tx.import_mermaid_er, None)?)
         .item(&item(
