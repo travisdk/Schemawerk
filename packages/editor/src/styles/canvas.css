@@ -147,3 +147,15 @@
   opacity: 0.6;
   pointer-events: none;
 }
+
+/* Ender af den markerede relation: svagt fremhævet, så man kan se hvilke elementer den forbinder. */
+.dmx-node-shell[data-related='true']::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dmx-accent) 10%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dmx-accent) 38%, transparent);
+  pointer-events: none;
+  z-index: -1;
+}

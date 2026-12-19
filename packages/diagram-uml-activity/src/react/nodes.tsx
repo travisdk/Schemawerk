@@ -86,6 +86,11 @@ export function ControlNode(props: DiagramNodeProps) {
  * Svømmebane: titlen flytter banen; kanterne trækkes for at gøre den bredere
  * (eller smallere igen, ned til indholdets bredde).
  */
+function laneClass(props: DiagramNodeProps): string {
+  const flags = [props.selected && 'act-lane-selected', props.dropTarget && 'act-lane-drop'];
+  return ['act-lane', ...flags].filter(Boolean).join(' ');
+}
+
 export function LaneNode(props: DiagramNodeProps) {
   const d = activityNodeData(props.layout);
   const zoom = useStore((s) => s.transform[2]);
@@ -137,7 +142,7 @@ export function LaneNode(props: DiagramNodeProps) {
   });
   return (
     <div
-      className={props.selected ? 'act-lane act-lane-selected' : 'act-lane'}
+      className={laneClass(props)}
       data-kind="lane"
       style={drag ? { left: drag.left, right: -drag.right } : undefined}
     >

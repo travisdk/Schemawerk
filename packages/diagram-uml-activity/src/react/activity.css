@@ -125,3 +125,9 @@
   stroke: var(--uml-border);
   stroke-width: 1.2px;
 }
+
+/* Mens et element trækkes: den bane, det havner i ved slip. */
+.act-lane-drop {
+  background: color-mix(in srgb, var(--dmx-accent) 8%, transparent);
+  border-color: var(--dmx-accent);
+}

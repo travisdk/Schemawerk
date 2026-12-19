@@ -3,11 +3,11 @@ import { RelationLabels } from './RelationLabels';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { EdgeLabelRenderer } from '@xyflow/react';
 import { Icon, type DiagramEdgeProps } from '@schemawerk/editor';
-import type { Point } from '@schemawerk/core';
 import { DASH } from '../svg';
 import type { EndShape, RelationGeometry } from '../relations';
 import { t } from '../messages';
 import { useEdgeHover, useToolbarSpot } from './useEdgeTools';
+import { endNames, MultField, MultSlots, type EndNames, type LabelField } from './RelationEnds';
 
 export function relationGeometry(props: DiagramEdgeProps): RelationGeometry {
   return props.edge.data as unknown as RelationGeometry;
@@ -18,16 +18,15 @@ function Shape({ shape }: { shape: EndShape }) {
   return <path className={`uml-end uml-end-${shape.fill}`} d={shape.path} />;
 }
 
-/** Hvilken kanttekst der redigeres/får fokus. */
-type LabelField = 'label' | 'source' | 'target';
-
 function LabelForm({
   geometry,
+  names,
   focus,
   onCommit,
   onCancel,
 }: {
   geometry: RelationGeometry;
+  names: EndNames;
   focus: LabelField;
   onCommit(text: string): void;
   onCancel(): void;
@@ -82,17 +81,13 @@ function LabelForm({
         onPointerDown={(e) => e.stopPropagation()}
       >
         {all && (
-          <label>
-            <span>{t('relation.from')}</span>
-            <input
-              data-field="source"
-              aria-label={t('relation.sourceMultiplicity')}
-              value={sourceLabel}
-              size={5}
-              placeholder="1"
-              onChange={(e) => setSourceLabel(e.target.value)}
-            />
-          </label>
+          <MultField
+            end="source"
+            names={names}
+            value={sourceLabel}
+            placeholder="1"
+            onChange={setSourceLabel}
+          />
         )}
         <label>
           <span>{geometry.labelCaption ?? t('relation.name')}</span>
@@ -105,26 +100,18 @@ function LabelForm({
           />
         </label>
         {all && (
-          <label>
-            <span>{t('relation.to')}</span>
-            <input
-              data-field="target"
-              aria-label={t('relation.targetMultiplicity')}
-              value={targetLabel}
-              size={5}
-              placeholder="0..*"
-              onChange={(e) => setTargetLabel(e.target.value)}
-            />
-          </label>
+          <MultField
+            end="target"
+            names={names}
+            value={targetLabel}
+            placeholder="0..*"
+            onChange={setTargetLabel}
+          />
         )}
       </div>
     </EdgeLabelRenderer>
   );
 }
-
-const at = (p: Point) => ({
-  transform: `translate(-50%, -50%) translate(${p.x}px, ${p.y}px)`,
-});
 
 /**
  * Generisk UML-relation: lige linje, ender efter relationstypen og tekster.
@@ -133,6 +120,7 @@ const at = (p: Point) => ({
  */
 export function RelationEdge(props: DiagramEdgeProps) {
   const g = relationGeometry(props);
+  const names = endNames(props);
   const { editing, selected, onEdit, onDelete } = props;
   const { hovered, setHovered, hover } = useEdgeHover();
   const focusField = useRef<LabelField>('label');
@@ -169,6 +157,7 @@ export function RelationEdge(props: DiagramEdgeProps) {
       {editing && editable && (
         <LabelForm
           geometry={g}
+          names={names}
           focus={focusField.current}
           onCommit={props.onCommitText}
           onCancel={props.onCancelEdit}
@@ -213,30 +202,15 @@ export function RelationEdge(props: DiagramEdgeProps) {
               <Icon name="trash" size={15} />
             </button>
           </div>
-          {all &&
-            (
-              [
-                ['source', g.sourceLabel, g.sourceLabelPoint, t('relation.sourceMultiplicity')],
-                ['target', g.targetLabel, g.targetLabelPoint, t('relation.targetMultiplicity')],
-              ] as const
-            )
-              .filter(([, text]) => !text)
-              .map(([field, , point, label]) => (
-                <button
-                  key={field}
-                  type="button"
-                  className="uml-mult-slot nodrag nopan"
-                  aria-label={t('relation.addLabel', { label: label.toLowerCase() })}
-                  title={label}
-                  style={at(point)}
-                  {...hover}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onMouseDown={keepFocus}
-                  onClick={() => edit(field)}
-                >
-                  <Icon name="plus" size={11} />
-                </button>
-              ))}
+          {all && (
+            <MultSlots
+              geometry={g}
+              names={names}
+              hover={hover}
+              onEdit={edit}
+              keepFocus={keepFocus}
+            />
+          )}
         </EdgeLabelRenderer>
       )}
     </g>

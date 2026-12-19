@@ -150,6 +150,12 @@
     "size": 268
   },
   {
+    "key": "max-lines packages/core/src/diagram-type.ts  #1",
+    "rule": "max-lines",
+    "path": "packages/core/src/diagram-type.ts",
+    "size": 251
+  },
+  {
     "key": "complexity packages/core/src/images-parse.ts parseAsset #1",
     "rule": "complexity",
     "path": "packages/core/src/images-parse.ts",
@@ -249,7 +255,7 @@
     "key": "complexity packages/diagram-uml-activity/src/commands.ts moveActivityElement #1",
     "rule": "complexity",
     "path": "packages/diagram-uml-activity/src/commands.ts",
-    "size": 18
+    "size": 19
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-activity/src/mermaid.ts fromMermaidActivity #1",
@@ -285,13 +291,13 @@
     "key": "max-lines packages/diagram-uml-activity/src/type.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-activity/src/type.ts",
-    "size": 353
+    "size": 347
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-activity/src/type.ts createUmlActivityType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-activity/src/type.ts",
-    "size": 78
+    "size": 79
   },
   {
     "key": "complexity packages/diagram-uml-class/src/mermaid.ts toMermaidClass #1",
@@ -357,7 +363,7 @@
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/layout.ts layoutSequenceDiagram #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-sequence/src/layout.ts",
-    "size": 292
+    "size": 295
   },
   {
     "key": "complexity packages/diagram-uml-sequence/src/layout.ts layoutSequenceDiagram #1",
@@ -369,7 +375,7 @@
     "key": "max-lines packages/diagram-uml-sequence/src/layout.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-sequence/src/layout.ts",
-    "size": 441
+    "size": 427
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/layout.ts (anonym) #1",
@@ -435,7 +441,7 @@
     "key": "max-lines packages/diagram-uml-sequence/src/type.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-sequence/src/type.ts",
-    "size": 394
+    "size": 339
   },
   {
     "key": "max-lines-per-function packages/diagram-uml-sequence/src/type.ts createUmlSequenceType #1",
@@ -537,7 +543,7 @@
     "key": "complexity packages/diagram-uml-usecase/src/commands.ts moveElement #1",
     "rule": "complexity",
     "path": "packages/diagram-uml-usecase/src/commands.ts",
-    "size": 17
+    "size": 19
   },
   {
     "key": "complexity packages/diagram-uml-usecase/src/plantuml.ts toPlantUmlUseCase #1",
@@ -561,13 +567,13 @@
     "key": "max-lines-per-function packages/diagram-uml-usecase/src/type.ts createUmlUseCaseType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-usecase/src/type.ts",
-    "size": 89
+    "size": 90
   },
   {
     "key": "max-lines packages/diagram-uml-usecase/src/type.ts  #1",
     "rule": "max-lines",
     "path": "packages/diagram-uml-usecase/src/type.ts",
-    "size": 260
+    "size": 262
   },
   {
     "key": "max-lines-per-function packages/editor/src/AboutDialog.tsx AboutDialog #1",
@@ -585,7 +591,7 @@
     "key": "max-lines-per-function packages/editor/src/Canvas.tsx Canvas #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/Canvas.tsx",
-    "size": 203
+    "size": 195
   },
   {
     "key": "max-lines-per-function packages/editor/src/CodeExportDialog.tsx CodeExportDialog #1",
@@ -723,13 +729,13 @@
     "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx LabelForm #1",
     "rule": "max-lines-per-function",
     "path": "packages/uml-common/src/react/RelationEdge.tsx",
-    "size": 94
+    "size": 88
   },
   {
     "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx RelationEdge #1",
     "rule": "max-lines-per-function",
     "path": "packages/uml-common/src/react/RelationEdge.tsx",
-    "size": 110
+    "size": 97
   },
   {
     "key": "max-lines packages/uml-common/src/react/uml.css  #1",

@@ -22,6 +22,7 @@ import {
   type SequenceStructure,
 } from './structure';
 import { t } from './messages';
+import { emptyFrames } from './fragments-empty';
 
 const removeWithStyle = (doc: DiagramDocument, id: string): Command[] => [
   ...(doc.styles[id] ? [setStyle(id, undefined)] : []),
@@ -187,10 +188,11 @@ export function removeElse(doc: DiagramDocument, elseId: string): Command | null
  * Rydder op efter sletning og flytning: tomme rammer og grene fjernes, og er
  * en rammes første gren blevet tom, rykker den næste gren op i stedet.
  */
-export function cleanupFragments(doc: DiagramDocument): Command[] {
+export function cleanupFragments(doc: DiagramDocument, keep: readonly string[] = []): Command[] {
   const s = sequenceStructure(doc);
   const commands: Command[] = [];
   for (const f of s.fragments) {
+    if (keep.includes(f.id)) continue;
     const operands = s.operands.get(f.id) ?? [f.id];
     const filled = operands.filter((o) => (s.containerRows.get(o)?.length ?? 0) > 0);
     if (filled.length === 0) {
@@ -220,7 +222,8 @@ export function cleanupFragments(doc: DiagramDocument): Command[] {
 
 function withCleanup(doc: DiagramDocument, label: string, command: Command | null): Command | null {
   if (!command) return null;
-  const cleanup = cleanupFragments(command.apply(doc).doc);
+  // Rammer, der var tomme i forvejen (indsat bevidst), ryddes ikke væk.
+  const cleanup = cleanupFragments(command.apply(doc).doc, emptyFrames(sequenceStructure(doc)));
   return cleanup.length ? composite(label, [command, ...cleanup]) : command;
 }
 
@@ -230,6 +233,29 @@ export function deleteSequenceElement(doc: DiagramDocument, id: string): Command
   if (node?.type === FRAGMENT_NODE) return removeFragment(doc, id);
   if (node?.type === ELSE_NODE) return removeElse(doc, id);
   return withCleanup(doc, t('command.delete'), deleteElement(doc, id));
+}
+
+/** Ind i nabofragmentet: sidst i dets sidste gren eller først i dets første. */
+function intoFragment(
+  s: SequenceStructure,
+  fragment: string,
+  delta: -1 | 1,
+  into: (target: string | null) => Command | null,
+): Command | null {
+  const operands = (s.operands.get(fragment) ?? []).filter(
+    (o) => (s.containerRows.get(o)?.length ?? 0) > 0,
+  );
+  const target = delta < 0 ? operands.at(-1) : operands[0];
+  return target ? into(target) : null;
+}
+
+/** Sidste besked på øverste niveau rykker ned i en tom ramme nederst, hvis der er en. */
+function intoEmptyFrame(
+  s: SequenceStructure,
+  into: (target: string | null) => Command | null,
+): Command | null {
+  const empty = emptyFrames(s)[0];
+  return empty ? into(empty) : null;
 }
 
 /**
@@ -251,40 +277,10 @@ export function moveMessage(doc: DiagramDocument, id: string, delta: -1 | 1): Co
     const index = doc.edges.findIndex((e) => e.id === neighbour.id);
     return withCleanup(doc, label, reorderEdge(doc, id, index, label));
   }
-  if (neighbour?.kind === 'fragment') {
-    // Ind i nabofragmentet: sidst i dets sidste gren eller først i dets første.
-    const operands = (s.operands.get(neighbour.id) ?? []).filter(
-      (o) => (s.containerRows.get(o)?.length ?? 0) > 0,
-    );
-    const target = delta < 0 ? operands.at(-1) : operands[0];
-    return target ? into(target) : null;
-  }
-  if (container === null) return null;
+  if (neighbour?.kind === 'fragment') return intoFragment(s, neighbour.id, delta, into);
+  if (container === null) return delta > 0 ? intoEmptyFrame(s, into) : null;
   const owner = s.fragmentOf.get(container) as string;
   const operands = s.operands.get(owner) ?? [owner];
   const sibling = operands[operands.indexOf(container) + delta];
   return into(sibling ?? s.parentOf.get(owner) ?? null);
-}
-
-/** Hvor en ny besked skal ind, når en besked eller ramme er valgt. */
-export function insertionPoint(
-  doc: DiagramDocument,
-  selection: string | null,
-): { after: string | null; container: string | null } {
-  const s = sequenceStructure(doc);
-  if (!selection) return { after: null, container: null };
-  if (s.rowOf.has(selection))
-    return { after: selection, container: s.containerOf.get(selection) ?? null };
-  if (s.fragmentOf.has(selection)) {
-    // En valgt ramme: sidst i dens sidste gren; en valgt gren: sidst i grenen.
-    const container =
-      s.fragmentOf.get(selection) === selection
-        ? ((s.operands.get(selection) ?? []).at(-1) ?? selection)
-        : selection;
-    const owner = s.fragmentOf.get(container) as string;
-    const rows = s.containerRows.get(container) ?? s.fragmentRows.get(owner) ?? [];
-    const last = rows.at(-1);
-    return { after: last !== undefined ? (s.messages[last]?.id ?? null) : null, container };
-  }
-  return { after: null, container: null };
 }

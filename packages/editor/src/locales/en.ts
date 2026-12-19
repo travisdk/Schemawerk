@@ -61,6 +61,8 @@ export const en = {
   'export.textSection': 'Text',
   // Højreklikmenuen
   'menu.canvas': 'Canvas',
+  'menu.selectFirst': 'Select an element first',
+  'menu.notNow': 'Not available for the selection',
   'menu.drop': 'New and connect',
   'levels.label': 'Levels',
   'levels.exportLegend': 'Levels',

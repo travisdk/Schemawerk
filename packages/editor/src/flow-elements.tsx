@@ -27,6 +27,8 @@ export interface FlowNodeData extends Record<string, unknown> {
   readonly layout: NodeLayout;
   readonly editing: { readonly initialText?: string; readonly focus?: string } | null;
   readonly dropTarget: boolean;
+  /** Noden er den ene ende af den markerede relation. */
+  readonly related: boolean;
   /** Diagramtypen tillader at trække forbindelser fra noden. */
   readonly connectable: boolean;
   /** Noden er mål for forbindelsen der trækkes; siden hvis forbindelsespunkt lyser op. */
@@ -123,6 +125,12 @@ function useResize(id: string) {
 const useIsSelected = (id: string | undefined) =>
   useEditor((s) => id !== undefined && (s.selection === id || s.multi.includes(id)));
 
+/** data-attributter for de tilstande, stilen reagerer på. */
+const flags = (data: FlowNodeData) => ({
+  'data-drop-target': data.dropTarget ? 'true' : undefined,
+  'data-related': data.related ? 'true' : undefined,
+});
+
 function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
   const Component = useEditor((s) => s.type.nodeComponents[data.node.type]) ?? FallbackNode;
   const isSelected = useIsSelected(id);
@@ -137,7 +145,7 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
       data-node-type={data.node.type}
       data-selected={isSelected ? 'true' : undefined}
       data-editing={data.editing ? 'true' : undefined}
-      data-drop-target={data.dropTarget ? 'true' : undefined}
+      {...flags(data)}
       data-connect-target={data.connectTarget ?? undefined}
       style={{ width: data.layout.width, height: data.layout.height }}
     >

@@ -16,7 +16,10 @@ import {
   connectNodes,
   deleteElement,
   findFreeSpot,
+  containerAt,
+  exactPoint,
   moveNodeTo,
+  pushOutside,
   snap,
 } from '@schemawerk/uml-common';
 import {
@@ -27,7 +30,7 @@ import {
   USECASE_NODE,
   USECASE_RELATIONS,
 } from './constants';
-import { layoutUseCaseDiagram, measureUseCaseNode, systemOf } from './layout';
+import { layoutUseCaseDiagram, measureUseCaseNode, systemOf, systemRects } from './layout';
 import { t } from './messages';
 
 export function normalizeName(text: string): string {
@@ -89,25 +92,23 @@ export function addSystem(_doc: DiagramDocument, options: AddOptions) {
   });
 }
 
-function contains(rect: Rect, p: Point): boolean {
-  return (
-    p.x >= rect.x && p.x <= rect.x + rect.width && p.y >= rect.y && p.y <= rect.y + rect.height
-  );
-}
-
 /** Den mindste systemgrænse der indeholder punktet (uden hensyn til noden `exclude`). */
 export function systemAt(doc: DiagramDocument, point: Point, exclude?: string): string | null {
-  if (!doc.nodes.some((n) => n.type === SYSTEM_NODE)) return null;
-  const layout = layoutUseCaseDiagram(doc, exclude ? { exclude } : {});
-  let best: { id: string; area: number } | null = null;
-  for (const node of doc.nodes) {
-    if (node.type !== SYSTEM_NODE) continue;
-    const rect = layout.nodes.get(node.id);
-    if (!rect || !contains(rect, point)) continue;
-    const area = rect.width * rect.height;
-    if (!best || area < best.area) best = { id: node.id, area };
-  }
-  return best?.id ?? null;
+  return containerAt({ ...point, width: 0, height: 0 }, systemRects(doc, exclude));
+}
+
+/** Systemgrænsen et element med sin øverste venstre hjørne i `at` ville havne i (kun use cases kan være medlemmer). */
+export function systemDroppedIn(doc: DiagramDocument, id: string, at: Point): string | null {
+  const node = doc.nodes.find((n) => n.id === id);
+  if (node?.type !== USECASE_NODE) return null;
+  const { width, height } = measureUseCaseNode(node);
+  return containerAt({ ...at, width, height }, systemRects(doc, id));
+}
+
+/** Udenfor en systemgrænse betyder helt udenfor: et element hænger aldrig halvt ind i den. */
+function placeOutsideSystems(doc: DiagramDocument, id: string, at: Point, size: Rect): Point {
+  const rect = { ...at, width: size.width, height: size.height };
+  return exactPoint(pushOutside(rect, [...systemRects(doc, id).values()]));
 }
 
 /**
@@ -141,12 +142,16 @@ export function moveElement(
   }
 
   const commands: Command[] = [];
-  const moved = moveNodeTo(doc, id, to);
+  const snapped = { x: snap(to.x), y: snap(to.y) };
+  const after = systemDroppedIn(doc, id, snapped);
+  const place =
+    after === null && node.type !== SYSTEM_NODE
+      ? placeOutsideSystems(doc, id, snapped, current)
+      : to;
+  const moved = moveNodeTo(doc, id, place);
   if (moved) commands.push(moved);
   if (node.type === USECASE_NODE) {
-    const center = { x: snap(to.x) + current.width / 2, y: snap(to.y) + current.height / 2 };
     const before = systemOf(node);
-    const after = systemAt(doc, center, id);
     if (before !== after) {
       // Husk den gamle rammes plads, så den bliver stående hvis den nu er tom.
       const oldRect = before ? layout.nodes.get(before) : undefined;

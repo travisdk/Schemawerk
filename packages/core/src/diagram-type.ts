@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+// Over grænsen med vilje: kontrakten for en diagramtype er én samlet fil, så alt en type kan levere står samlet.
 import type { Command } from './commands';
 import type { DiagramDocument, DiagramEdge, DiagramNode, ElementStyle } from './model';
 import type { TextMeasurer } from './text';
@@ -187,6 +188,8 @@ export interface DiagramAction {
   readonly shortcut?: string;
   /** Ikonnavn (fx "plus", "trash"); editoren oversætter det til et ikon. */
   readonly icon?: string;
+  /** Kort hjælpetekst, der vises som tooltip på værktøjslinjens knap (efter navnet). */
+  readonly help?: string;
   /** Handlinger med samme gruppe vises samlet i en menu med gruppens navn. */
   readonly group?: string;
   /** Gruppens navn ud fra den aktuelle markering (fx «Ved Customer»); ellers `group`. */
@@ -203,6 +206,8 @@ export interface DiagramAction {
   /** En til/fra-handling: om den er slået til (vises med flueben i menuer). */
   checked?(ctx: EditorContext): boolean;
   isEnabled(ctx: EditorContext): boolean;
+  /** Kort forklaring af, hvorfor handlingen er grå nu (fx «Vælg en besked først»); ellers en fælles tekst. */
+  disabledReason?(ctx: EditorContext): string | undefined;
   run(ctx: EditorContext): EditorEffect | null;
 }
 

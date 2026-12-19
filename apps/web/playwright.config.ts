@@ -29,6 +29,7 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 900 } },
     },
     // Samme browsermotor som Tauri bruger på Linux (WebKitGTK) og macOS.
+    // Køres serielt (--workers=1 i test:e2e): WebKit (WPE MiniBrowser) segfaulter ved parallelle workers på Linux.
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'], viewport: { width: 1400, height: 900 } },

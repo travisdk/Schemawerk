@@ -23,9 +23,11 @@ import {
 } from './constants';
 import { labelOf, labelShare } from './message-data';
 import { computeActivations } from './activations';
+import { frameEvents } from './layout-frame-events';
+import { layoutEmptyFrames } from './layout-empty';
 import { barDepthAt } from './lifeline';
 import { figureOf, participantKind, stereotypeOf } from './participant-figure';
-import { operatorOf, sequenceStructure, type SequenceStructure } from './structure';
+import { operatorOf, sequenceStructure } from './structure';
 
 export const SEQ_STYLE = {
   participantFont: { size: 14, weight: 600 } satisfies FontSpec,
@@ -148,27 +150,6 @@ interface Bar {
   readonly depth: number;
 }
 
-/** Rammer der begynder ved hver række (yderst først) og slutter ved hver række (inderst først). */
-function frameEvents(s: SequenceStructure) {
-  const opening = new Map<number, string[]>();
-  const closing = new Map<number, string[]>();
-  const depth = (container: string) => s.depthOf.get(s.fragmentOf.get(container) ?? '') ?? 0;
-  const add = (map: Map<number, string[]>, row: number | undefined, id: string) => {
-    if (row !== undefined) map.set(row, [...(map.get(row) ?? []), id]);
-  };
-  for (const f of s.fragments) {
-    const rows = s.fragmentRows.get(f.id);
-    if (!rows?.length) continue;
-    add(opening, rows[0], f.id);
-    add(closing, rows.at(-1), f.id);
-    for (const o of (s.operands.get(f.id) ?? []).slice(1))
-      add(opening, s.containerRows.get(o)?.[0], o);
-  }
-  for (const list of opening.values()) list.sort((a, b) => depth(a) - depth(b));
-  for (const list of closing.values()) list.sort((a, b) => depth(b) - depth(a));
-  return { opening, closing };
-}
-
 /**
  * Sekvensdiagrammer har fast layout: deltagerne står på række i dokumentets
  * rækkefølge med livslinjer ned til bunden, og hver besked har sin egen
@@ -276,6 +257,8 @@ export function layoutSequenceDiagram(
     (messages.length > 0 ? SEQ_STYLE.selfHeight : 0);
   for (const b of bars) bottom = Math.max(bottom, b.bottom + 16);
   for (const b of frameBottom.values()) bottom = Math.max(bottom, b + 20);
+  const empty = layoutEmptyFrames({ s, top: bottom - SEQ_STYLE.bottom, centers, textWidth });
+  bottom = empty.bottom + SEQ_STYLE.bottom;
 
   const nodes = new Map<string, NodeLayout>();
   participants.forEach((p, i) => {
@@ -304,6 +287,8 @@ export function layoutSequenceDiagram(
       } satisfies ParticipantData as unknown as Record<string, unknown>,
     });
   });
+
+  empty.nodes.forEach((frame) => nodes.set(frame.id, frame));
 
   const edges = new Map<string, EdgeLayout>();
   const spans: { lo: number; hi: number }[] = [];

@@ -34,6 +34,8 @@ export const en = {
   'form.helpNewLine': 'new line / save',
   'form.helpSwitchField': 'switch field',
   'form.helpCancel': 'cancel',
+  'relation.at': 'At {name}',
+  'relation.multiplicityAt': 'Multiplicity at {name}',
   'relation.from': 'From',
   'relation.to': 'To',
   'relation.name': 'Name',

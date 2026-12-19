@@ -175,9 +175,9 @@ test('trækker en relation, skifter type og redigerer multipliciteter', async ({
 
   // Redigér tekster: Enter på den valgte relation åbner formularen.
   await page.keyboard.press('Enter');
-  await page.getByLabel('Multiplicity at the source').fill('1');
+  await page.getByLabel('Multiplicity at Kunde').fill('1');
   await page.getByLabel('Relation name').fill('består af');
-  await page.getByLabel('Multiplicity at the target').fill('1..*');
+  await page.getByLabel('Multiplicity at Ordre').fill('1..*');
   await page.keyboard.press('Enter');
   doc = await docState(page);
   expect(doc.edges[0]?.data).toEqual({ label: 'består af', sourceLabel: '1', targetLabel: '1..*' });
@@ -264,7 +264,7 @@ test('musen over en relation: værktøjslinje med redigér/slet, multipliciteter
   if (!hit) throw new Error('mangler linje');
   await page.mouse.move(hit.x + hit.width / 2, hit.y + hit.height / 2);
   await expect(tools).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Add multiplicity at the source' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add multiplicity at Kunde' })).toBeVisible();
 
   // Musen kan flyttes hen til værktøjslinjen uden at den forsvinder.
   await tools.getByRole('button', { name: 'Edit name and multiplicities' }).hover();
@@ -276,8 +276,8 @@ test('musen over en relation: værktøjslinje med redigér/slet, multipliciteter
 
   // "+"-pladsen ved målet åbner formularen med fokus i netop det felt.
   await page.mouse.move(hit.x + hit.width / 2, hit.y + hit.height / 2);
-  await page.getByRole('button', { name: 'Add multiplicity at the target' }).click();
-  await expect(page.getByLabel('Multiplicity at the target')).toBeFocused();
+  await page.getByRole('button', { name: 'Add multiplicity at Ordre' }).click();
+  await expect(page.getByLabel('Multiplicity at Ordre')).toBeFocused();
   await page.keyboard.type('0..*');
   await page.keyboard.press('Enter');
   expect(await data()).toMatchObject({ label: 'har', targetLabel: '0..*' });
@@ -285,7 +285,7 @@ test('musen over en relation: værktøjslinje med redigér/slet, multipliciteter
   // Ét klik på en eksisterende tekst redigerer den (ingen dobbeltklik).
   await page.mouse.click(10, 300);
   await page.locator(`[data-relation-labels="${edgeId}"]`).getByText('0..*').click();
-  const target = page.getByLabel('Multiplicity at the target');
+  const target = page.getByLabel('Multiplicity at Ordre');
   await expect(target).toBeFocused();
   await target.fill('1..*');
   await page.keyboard.press('Enter');

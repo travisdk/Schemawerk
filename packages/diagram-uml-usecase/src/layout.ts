@@ -164,6 +164,23 @@ function contentRect(system: DiagramNode, memberRects: readonly Rect[]): Rect {
   };
 }
 
+/** Systemgrænsernes rektangler (uden `exclude`s bidrag), uden at beregne relationer og tekster. */
+export function systemRects(doc: DiagramDocument, exclude?: string): Map<string, Rect> {
+  const members = new Map<string, Rect[]>();
+  for (const node of doc.nodes) {
+    const system = systemOf(node);
+    if (node.type !== USECASE_NODE || !system || node.id === exclude) continue;
+    const { width, height } = measureUseCaseNode(node);
+    const { x, y } = nodePosition(node);
+    members.set(system, [...(members.get(system) ?? []), { x, y, width, height }]);
+  }
+  const rects = new Map<string, Rect>();
+  for (const node of doc.nodes) {
+    if (node.type === SYSTEM_NODE) rects.set(node.id, systemRect(node, members.get(node.id) ?? []));
+  }
+  return rects;
+}
+
 /**
  * Aktører og use cases placeres frit; systemgrænser beregnes som ramme om
  * deres use cases (de tegnes bagved, og klik går igennem rammen).

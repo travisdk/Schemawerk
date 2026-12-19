@@ -15,6 +15,10 @@ færdig. Seneste gennemgang: `docs/review-2026-11.md`.
 4. `pnpm bench` kun ved ændringer der kan påvirke ydelsen (layout, linjeføring, rendering, store,
    lærred), før og efter. `pnpm check` siger til, når en ændret fil ser sådan ud.
 
+**WebKit kører serielt:** WebKit (WPE MiniBrowser) segfaulter ved parallelle workers på Linux (nedbrud i `libgobject`
+og `libWPEWebKit`, også på `main`). `test:e2e` kører derfor Chromium parallelt og derefter WebKit med `--workers=1`;
+`pnpm check:commit` kører kun Chromium.
+
 **Ustabile tests må aldrig løses med genforsøg eller længere ventetider.** Find årsagen. Vent på en
 tilstand (fx `expectViewportSettled`), aldrig på et tidsrum.
 

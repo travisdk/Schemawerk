@@ -319,7 +319,9 @@ describe('handlinger og tastatur', () => {
     const doc = sample();
     const c = ctx(doc, 'm2');
     expect(action('frame-loop').isEnabled(c)).toBe(true);
-    expect(action('frame-loop').isEnabled(ctx(doc, 'shop'))).toBe(false);
+    // Uden en besked valgt lægges en tom ramme nederst.
+    expect(action('frame-loop').isEnabled(ctx(doc, 'shop'))).toBe(true);
+    expect(action('frame-loop').run(ctx(doc, 'shop'))?.select).toBeTruthy();
     const effect = action('frame-loop').run(c);
     expect(effect?.edit?.nodeId).toBe(effect?.select);
     const next = applyEffect(c, effect).doc;

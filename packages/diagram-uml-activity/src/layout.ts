@@ -185,6 +185,18 @@ function laneRects(
   return result;
 }
 
+/** Banernes rektangler (uden `exclude`s bidrag), uden at beregne relationer og tekster. */
+export function laneBoxes(doc: DiagramDocument, exclude?: string): Map<string, Rect> {
+  const rects = new Map<string, Rect>();
+  for (const node of doc.nodes) {
+    if (node.type === LANE_NODE || !(node.type in KIND || node.type === ACTION_NODE)) continue;
+    const { width, height } = measureActivityNode(node);
+    const { x, y } = nodePosition(node);
+    rects.set(node.id, { x, y, width, height });
+  }
+  return laneRects(doc, rects, exclude);
+}
+
 export function layoutActivityDiagram(
   doc: DiagramDocument,
   options: LayoutOptions & { readonly exclude?: string } = {},

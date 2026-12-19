@@ -8,7 +8,8 @@
   position: absolute;
   top: calc(100% + 6px);
   min-width: 232px;
-  max-width: min(420px, calc(100vw - 24px));
+  max-width: min(560px, calc(100vw - 24px));
+  width: max-content;
   background: var(--dmx-surface);
   border: 1px solid var(--dmx-line);
   border-radius: 12px;
@@ -83,11 +84,27 @@
   min-height: 34px;
   padding: 6px 10px 6px 8px;
   border-radius: 8px;
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   column-gap: 10px;
+  row-gap: 2px;
   cursor: pointer;
+}
+
+/* Navnet brydes kun mellem ord; mærket flyttes ned under navnet, når der ikke er plads ved siden af. */
+.dmx-menu-item > .dmx-menu-icon {
+  flex: 0 0 22px;
+}
+
+.dmx-menu-item > .dmx-menu-text {
+  flex: 1 1 auto;
+  min-width: min-content;
+}
+
+.dmx-menu-item > .dmx-menu-hint {
+  flex: 0 0 auto;
+  margin-left: 32px;
 }
 
 .dmx-menu-item:hover:not(:disabled) {
@@ -119,11 +136,10 @@
 
 .dmx-menu-label {
   font-weight: 500;
-  overflow-wrap: anywhere;
 }
 
 .dmx-menu-description {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   color: var(--dmx-muted);
   font-size: 12px;
   line-height: 1.35;
@@ -142,13 +158,13 @@
   background: var(--dmx-surface-2);
 }
 
-.dmx-menu-wide .dmx-menu-item {
-  grid-template-columns: 30px 1fr auto;
+.dmx-menu-wide .dmx-menu-item > .dmx-menu-icon {
+  flex-basis: 30px;
 }
 
 /* Punkter med et billede af resultatet (eksemplerne). */
-.dmx-menu-wide .dmx-menu-item.dmx-menu-item-pictured {
-  grid-template-columns: 76px 1fr auto;
+.dmx-menu-wide .dmx-menu-item.dmx-menu-item-pictured > .dmx-menu-icon {
+  flex-basis: 76px;
 }
 
 .dmx-menu-wide .dmx-menu-item-pictured .dmx-menu-icon {
