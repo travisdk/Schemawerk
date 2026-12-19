@@ -1,0 +1,171 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 5,
+  "id": "example-booking",
+  "diagramType": "c4",
+  "metadata": {
+    "title": "Bookingsystem (C4)",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "c4.person",
+      "text": "Gæst",
+      "data": {
+        "zone": "n9",
+        "description": "Booker et værelse",
+        "icon": "lucide:user",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "c4.person",
+      "text": "Receptionist",
+      "data": {
+        "zone": "n9",
+        "description": "Administrerer bookinger",
+        "icon": "lucide:user",
+        "x": 296,
+        "y": 0
+      }
+    },
+    {
+      "id": "n3",
+      "type": "c4.system",
+      "text": "Bookingsystem",
+      "data": {
+        "description": "Værelser og reservationer",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "n4",
+      "type": "c4.system",
+      "text": "Betalingsudbyder",
+      "data": {
+        "description": "Tager imod betalinger",
+        "external": true,
+        "x": 640,
+        "y": 0
+      }
+    },
+    {
+      "id": "n5",
+      "type": "c4.container",
+      "text": "Webbooking",
+      "data": {
+        "owner": "n3",
+        "zone": "n8",
+        "description": "Bookingsiden for gæster",
+        "tech": "React",
+        "shape": "browser",
+        "x": 88,
+        "y": 216
+      }
+    },
+    {
+      "id": "n6",
+      "type": "c4.container",
+      "text": "Booking-API",
+      "data": {
+        "owner": "n3",
+        "zone": "n8",
+        "description": "Reservationer og tilgængelighed",
+        "tech": "Node.js",
+        "x": 160,
+        "y": 408
+      }
+    },
+    {
+      "id": "n7",
+      "type": "c4.container",
+      "text": "Database",
+      "data": {
+        "owner": "n3",
+        "zone": "n8",
+        "description": "Værelser og bookinger",
+        "tech": "PostgreSQL",
+        "shape": "database",
+        "x": 344,
+        "y": 408
+      }
+    },
+    {
+      "id": "n8",
+      "type": "c4.boundary",
+      "text": "Bookingsystem",
+      "data": {
+        "owner": "n3",
+        "kind": "system",
+        "x": 88,
+        "y": 24
+      }
+    },
+    {
+      "id": "n9",
+      "type": "c4.boundary",
+      "text": "Hotellet",
+      "data": {
+        "kind": "enterprise",
+        "x": -40,
+        "y": -56
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "c4.arrow",
+      "source": "n1",
+      "target": "n5",
+      "data": {
+        "label": "Booker"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "c4.arrow",
+      "source": "n2",
+      "target": "n6",
+      "data": {
+        "label": "Ser bookinger"
+      }
+    },
+    {
+      "id": "e3",
+      "type": "c4.arrow",
+      "source": "n5",
+      "target": "n6",
+      "data": {
+        "label": "Kalder [JSON/HTTPS]",
+        "technology": "JSON/HTTPS"
+      }
+    },
+    {
+      "id": "e4",
+      "type": "c4.arrow",
+      "source": "n6",
+      "target": "n7",
+      "data": {
+        "label": "Læser og skriver [SQL/TCP]",
+        "technology": "SQL/TCP"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "c4.arrow",
+      "source": "n3",
+      "target": "n4",
+      "data": {
+        "label": "Opkræver [HTTPS]",
+        "technology": "HTTPS"
+      }
+    }
+  ],
+  "styles": {}
+}

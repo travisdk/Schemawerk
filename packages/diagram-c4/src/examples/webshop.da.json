@@ -1,0 +1,317 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 5,
+  "id": "example-webshop",
+  "diagramType": "c4",
+  "metadata": {
+    "title": "Webshop (C4)",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "c4.person",
+      "text": "Kunde",
+      "data": {
+        "description": "Køber varer på nettet",
+        "icon": "lucide:user",
+        "x": 152,
+        "y": 0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "c4.person",
+      "text": "Medarbejder",
+      "data": {
+        "description": "Pakker og sender ordrer",
+        "icon": "lucide:user",
+        "x": 448,
+        "y": 0
+      }
+    },
+    {
+      "id": "n3",
+      "type": "c4.system",
+      "text": "Webshop",
+      "data": {
+        "description": "Salg af varer og ordrer",
+        "x": 0,
+        "y": 216
+      }
+    },
+    {
+      "id": "n4",
+      "type": "c4.system",
+      "text": "Betaling",
+      "data": {
+        "description": "Tager imod kortbetalinger",
+        "external": true,
+        "icon": "lucide:credit-card",
+        "x": 296,
+        "y": 600
+      }
+    },
+    {
+      "id": "n5",
+      "type": "c4.system",
+      "text": "E-mail",
+      "data": {
+        "description": "Sender kvitteringer",
+        "external": true,
+        "icon": "lucide:mail",
+        "x": 592,
+        "y": 600
+      }
+    },
+    {
+      "id": "n6",
+      "type": "c4.container",
+      "text": "Webapp",
+      "data": {
+        "owner": "n3",
+        "zone": "n10",
+        "description": "Viser webshoppen i browseren",
+        "tech": "React",
+        "shape": "browser",
+        "x": 296,
+        "y": 216
+      }
+    },
+    {
+      "id": "n7",
+      "type": "c4.container",
+      "text": "API",
+      "data": {
+        "owner": "n3",
+        "zone": "n10",
+        "description": "Håndterer produkter og ordrer",
+        "tech": "ASP.NET Core",
+        "x": 296,
+        "y": 408
+      }
+    },
+    {
+      "id": "n8",
+      "type": "c4.container",
+      "text": "Database",
+      "data": {
+        "owner": "n3",
+        "zone": "n10",
+        "description": "Varer, kunder og ordrer",
+        "tech": "PostgreSQL",
+        "shape": "database",
+        "x": 0,
+        "y": 600
+      }
+    },
+    {
+      "id": "n9",
+      "type": "c4.container",
+      "text": "Ordrekø",
+      "data": {
+        "owner": "n3",
+        "zone": "n10",
+        "description": "Ordrer til afsendelse",
+        "tech": "RabbitMQ",
+        "shape": "queue",
+        "x": 0,
+        "y": 600
+      }
+    },
+    {
+      "id": "n10",
+      "type": "c4.boundary",
+      "text": "Webshop",
+      "data": {
+        "owner": "n3",
+        "kind": "system",
+        "x": 88,
+        "y": 24
+      }
+    },
+    {
+      "id": "n11",
+      "type": "c4.component",
+      "text": "OrderController",
+      "data": {
+        "owner": "n7",
+        "zone": "n15",
+        "description": "Modtager HTTP-kald om ordrer",
+        "tech": "ASP.NET Core MVC",
+        "x": 392,
+        "y": 216
+      }
+    },
+    {
+      "id": "n12",
+      "type": "c4.component",
+      "text": "ProductController",
+      "data": {
+        "owner": "n7",
+        "zone": "n15",
+        "description": "Modtager HTTP-kald om varer",
+        "tech": "ASP.NET Core MVC",
+        "x": 344,
+        "y": 992
+      }
+    },
+    {
+      "id": "n13",
+      "type": "c4.component",
+      "text": "OrderService",
+      "data": {
+        "owner": "n7",
+        "zone": "n15",
+        "description": "Forretningsregler for ordrer",
+        "tech": "C#",
+        "x": 400,
+        "y": 408
+      }
+    },
+    {
+      "id": "n14",
+      "type": "c4.component",
+      "text": "OrderRepository",
+      "data": {
+        "owner": "n7",
+        "zone": "n15",
+        "description": "Læser og gemmer ordrer",
+        "tech": "Entity Framework Core",
+        "x": 240,
+        "y": 600
+      }
+    },
+    {
+      "id": "n15",
+      "type": "c4.boundary",
+      "text": "API",
+      "data": {
+        "owner": "n7",
+        "kind": "container",
+        "x": 32,
+        "y": 24
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "c4.arrow",
+      "source": "n1",
+      "target": "n6",
+      "data": {
+        "label": "Bruger webshoppen"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "c4.arrow",
+      "source": "n2",
+      "target": "n6",
+      "data": {
+        "label": "Ser og pakker ordrer"
+      }
+    },
+    {
+      "id": "e3",
+      "type": "c4.arrow",
+      "source": "n6",
+      "target": "n7",
+      "data": {
+        "label": "Kalder [JSON/HTTPS]",
+        "technology": "JSON/HTTPS"
+      }
+    },
+    {
+      "id": "e4",
+      "type": "c4.arrow",
+      "source": "n7",
+      "target": "n8",
+      "data": {
+        "label": "Læser og skriver [SQL/TCP]",
+        "technology": "SQL/TCP"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "c4.arrow",
+      "source": "n7",
+      "target": "n9",
+      "data": {
+        "label": "Sender ordrer [AMQP]",
+        "technology": "AMQP"
+      }
+    },
+    {
+      "id": "e6",
+      "type": "c4.arrow",
+      "source": "n7",
+      "target": "n4",
+      "data": {
+        "label": "Tager betaling [HTTPS]",
+        "technology": "HTTPS"
+      }
+    },
+    {
+      "id": "e7",
+      "type": "c4.arrow",
+      "source": "n7",
+      "target": "n5",
+      "data": {
+        "label": "Sender ordrebekræftelse [SMTP]",
+        "technology": "SMTP"
+      }
+    },
+    {
+      "id": "e8",
+      "type": "c4.arrow",
+      "source": "n11",
+      "target": "n13",
+      "data": {
+        "label": "Kalder"
+      }
+    },
+    {
+      "id": "e9",
+      "type": "c4.arrow",
+      "source": "n13",
+      "target": "n14",
+      "data": {
+        "label": "Bruger"
+      }
+    },
+    {
+      "id": "e10",
+      "type": "c4.arrow",
+      "source": "n14",
+      "target": "n8",
+      "data": {
+        "label": "Læser og skriver [SQL/TCP]",
+        "technology": "SQL/TCP"
+      }
+    },
+    {
+      "id": "e11",
+      "type": "c4.arrow",
+      "source": "n13",
+      "target": "n9",
+      "data": {
+        "label": "Sender ordre [AMQP]",
+        "technology": "AMQP"
+      }
+    },
+    {
+      "id": "e12",
+      "type": "c4.arrow",
+      "source": "n1",
+      "target": "n11",
+      "data": {
+        "label": "Bestiller [HTTPS]",
+        "technology": "HTTPS"
+      }
+    }
+  ],
+  "styles": {}
+}

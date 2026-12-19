@@ -1,0 +1,180 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+.c4-box,
+.c4-boundary,
+.c4-legend {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  color: var(--c4-ink, var(--dmx-ink));
+  --c4-fill: var(--c4-light-fill, var(--uml-surface));
+  --c4-line: var(--c4-light-line, var(--uml-line));
+  --c4-ink: var(--c4-light-ink, var(--dmx-ink));
+}
+
+:root[data-theme='dark'] :is(.c4-box) {
+  --c4-fill: var(--c4-dark-fill, var(--uml-surface));
+  --c4-line: var(--c4-dark-line, var(--uml-line));
+  --c4-ink: var(--c4-dark-ink, var(--dmx-ink));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .c4-box {
+    --c4-fill: var(--c4-dark-fill, var(--uml-surface));
+    --c4-line: var(--c4-dark-line, var(--uml-line));
+    --c4-ink: var(--c4-dark-ink, var(--dmx-ink));
+  }
+}
+
+.c4-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px;
+  background: var(--c4-fill);
+  border: 1.5px solid var(--c4-line);
+  border-radius: 10px;
+  color: var(--c4-ink);
+}
+
+.c4-person {
+  border-radius: 28px;
+}
+
+.c4-shape-database {
+  border-radius: 50% / 12px;
+}
+
+.c4-shape-queue {
+  border-radius: 999px;
+}
+
+.c4-shape-browser {
+  border-top-width: 22px;
+}
+
+.c4-shape-mobile {
+  border-radius: 18px;
+}
+
+.c4-external {
+  opacity: 0.95;
+}
+
+.c4-icon {
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.c4-name,
+.c4-meta,
+.c4-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.c4-meta {
+  opacity: 0.9;
+  font-style: italic;
+}
+
+.c4-note {
+  margin-top: 6px;
+  opacity: 0.85;
+}
+
+.c4-box.c4-selected {
+  outline: 2px solid var(--uml-select, #2f6fb0);
+  outline-offset: 3px;
+}
+
+.c4-boundary {
+  border: 1.4px dashed var(--uml-border, #9aa4b2);
+  border-radius: 12px;
+  background: transparent;
+  pointer-events: none;
+}
+
+.c4-boundary.c4-selected {
+  outline: 2px solid var(--uml-select, #2f6fb0);
+  outline-offset: 3px;
+}
+
+.c4-boundary-drop {
+  background: rgba(47, 111, 176, 0.08);
+}
+
+.c4-boundary-title {
+  position: absolute;
+  left: 14px;
+  top: 8px;
+  font-weight: 700;
+  pointer-events: auto;
+  white-space: pre;
+}
+
+.c4-boundary-edge {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.c4-boundary-edge-left,
+.c4-boundary-edge-right {
+  top: 0;
+  bottom: 0;
+  width: 6px;
+}
+
+.c4-boundary-edge-left {
+  left: -3px;
+}
+
+.c4-boundary-edge-right {
+  right: -3px;
+}
+
+.c4-boundary-edge-bottom {
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 6px;
+}
+
+.c4-boundary-editor {
+  position: absolute;
+  left: 10px;
+  top: 4px;
+  pointer-events: auto;
+}
+
+.c4-legend {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  background: var(--uml-surface);
+  border: 1px solid var(--uml-border, #9aa4b2);
+  border-radius: 10px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.c4-legend-title {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.c4-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+}
+
+.c4-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid;
+  border-radius: 3px;
+}

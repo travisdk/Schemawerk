@@ -21,6 +21,7 @@ import { useConnectDrag } from './useConnectDrag';
 import { useDragPreview } from './useDragPreview';
 import { useMarquee } from './useMarquee';
 import { MAX_ZOOM, MIN_ZOOM, useViewport } from './useViewport';
+import { doubleClickNode } from './node-double-click';
 
 export type { CanvasHandle, CanvasProps, ContextTarget } from './canvas-types';
 
@@ -178,7 +179,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
           if (multiEnabled && (e.shiftKey || e.ctrlKey || e.metaKey)) state.toggleSelect(node.id);
           else state.select(node.id);
         }}
-        onNodeDoubleClick={(_e, node) => store.getState().startEdit(node.id)}
+        onNodeDoubleClick={(e, node) => doubleClickNode(store, node.id, e)}
         onEdgeClick={
           edgesSelectable
             ? (e, edge) => {

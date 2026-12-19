@@ -5,6 +5,11 @@
 - New diagram type: architecture overview, with components, people, zones inside zones, labelled connections, a small
   set of colours and two examples. It imports and exports Mermaid `architecture-beta`, and works from the command line
   and the MCP server.
+- New diagram type: C4 model, on three levels (system context, container and component). People, software systems,
+  containers (plain, database, queue, web browser or mobile app), components and boundaries, with labelled relations that
+  carry a technology. Double-click or Ctrl+↓/↑ moves between the levels, a legend can be shown, and two examples (a webshop
+  and a booking system) are included. It imports and exports C4-PlantUML and Mermaid C4, and works from the command line
+  and the MCP server.
 - Icon library: Lucide icons with one search by name and keyword (also Danish), categories and full keyboard control.
   Mind map search finds keywords too, and unknown icons are shown with a neutral placeholder.
 

@@ -77,6 +77,9 @@ importers:
       '@schemawerk/diagram-architecture':
         specifier: workspace:*
         version: link:../../packages/diagram-architecture
+      '@schemawerk/diagram-c4':
+        specifier: workspace:*
+        version: link:../../packages/diagram-c4
       '@schemawerk/diagram-dfd':
         specifier: workspace:*
         version: link:../../packages/diagram-dfd
@@ -165,6 +168,9 @@ importers:
       '@schemawerk/diagram-architecture':
         specifier: workspace:*
         version: link:../../packages/diagram-architecture
+      '@schemawerk/diagram-c4':
+        specifier: workspace:*
+        version: link:../../packages/diagram-c4
       '@schemawerk/diagram-dfd':
         specifier: workspace:*
         version: link:../../packages/diagram-dfd
@@ -268,6 +274,9 @@ importers:
       '@schemawerk/diagram-architecture':
         specifier: workspace:*
         version: link:../../packages/diagram-architecture
+      '@schemawerk/diagram-c4':
+        specifier: workspace:*
+        version: link:../../packages/diagram-c4
       '@schemawerk/diagram-dfd':
         specifier: workspace:*
         version: link:../../packages/diagram-dfd
@@ -442,6 +451,37 @@ importers:
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
   packages/diagram-architecture:
+    dependencies:
+      '@schemawerk/core':
+        specifier: workspace:*
+        version: link:../core
+      '@schemawerk/icons':
+        specifier: workspace:*
+        version: link:../icons
+      '@schemawerk/uml-common':
+        specifier: workspace:*
+        version: link:../uml-common
+    devDependencies:
+      '@schemawerk/editor':
+        specifier: workspace:*
+        version: link:../editor
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@xyflow/react':
+        specifier: 12.12.1
+        version: 12.12.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
+
+  packages/diagram-c4:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*

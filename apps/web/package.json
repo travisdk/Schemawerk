@@ -23,6 +23,7 @@
     "@schemawerk/code": "workspace:*",
     "@schemawerk/core": "workspace:*",
     "@schemawerk/diagram-architecture": "workspace:*",
+    "@schemawerk/diagram-c4": "workspace:*",
     "@schemawerk/diagram-dfd": "workspace:*",
     "@schemawerk/diagram-er": "workspace:*",
     "@schemawerk/diagram-mindmap": "workspace:*",

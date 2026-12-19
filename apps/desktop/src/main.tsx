@@ -7,6 +7,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { ask } from '@tauri-apps/plugin-dialog';
 import { createExampleRegistry, createRegistry } from '@schemawerk/core';
 import { architectureExamples } from '@schemawerk/diagram-architecture';
+import { c4Examples } from '@schemawerk/diagram-c4';
 import { dfdExamples } from '@schemawerk/diagram-dfd';
 import { erExamples } from '@schemawerk/diagram-er';
 import { mindMapExamples } from '@schemawerk/diagram-mindmap';
@@ -16,6 +17,7 @@ import { sequenceExamples } from '@schemawerk/diagram-uml-sequence';
 import { stateExamples } from '@schemawerk/diagram-uml-state';
 import { useCaseExamples } from '@schemawerk/diagram-uml-usecase';
 import { architectureDiagramType } from '@schemawerk/diagram-architecture/react';
+import { c4DiagramType } from '@schemawerk/diagram-c4/react';
 import { dfdDiagramType } from '@schemawerk/diagram-dfd/react';
 import { erDiagramType } from '@schemawerk/diagram-er/react';
 import { mindMapDiagramType } from '@schemawerk/diagram-mindmap/react';
@@ -68,6 +70,7 @@ const registry = createRegistry([
   erDiagramType,
   dfdDiagramType,
   architectureDiagramType,
+  c4DiagramType,
 ]);
 /** De indbyggede eksempler; hver diagramtype leverer sine egne. */
 const examples = createExampleRegistry([
@@ -80,6 +83,7 @@ const examples = createExampleRegistry([
   ...erExamples,
   ...dfdExamples,
   ...architectureExamples,
+  ...c4Examples,
 ]);
 
 const platform = { ...createTauriPlatform(), ...createTauriPrinting() };
