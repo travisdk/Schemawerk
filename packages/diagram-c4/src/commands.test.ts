@@ -10,7 +10,7 @@ import {
   setElementShape,
   setLinkText,
 } from './commands';
-import { BOUNDARY, CONTAINER, COMPONENT, PERSON, SYSTEM } from './constants';
+import { ARROW, BOUNDARY, CONTAINER, COMPONENT, PERSON, SYSTEM } from './constants';
 import { setLegend } from './legend';
 
 const empty = (): DiagramDocument =>
@@ -182,5 +182,22 @@ describe('C4-kommandoer: sletning, form og forklaring', () => {
     expect(setLegend(on, true)).toBeNull();
     const off = apply(on, setLegend(on, false));
     expect(off.styles['@document']?.legend).toBeUndefined();
+  });
+});
+
+describe('relationens tekst', () => {
+  it('deler "beskrivelse [teknologi]" i en ren tekst op', () => {
+    let doc = empty();
+    doc = apply(doc, addElement(doc, PERSON, { id: 'a', at: { x: 0, y: 0 }, exact: true }).command);
+    doc = apply(
+      doc,
+      addElement(doc, PERSON, { id: 'b', at: { x: 300, y: 0 }, exact: true }).command,
+    );
+    const made = connect(doc, 'a', 'b', ARROW);
+    doc = apply(doc, made?.command ?? null);
+    doc = apply(doc, setLinkText(doc, made?.edgeId ?? '', 'Bruger [HTTPS]'));
+    const edge = doc.edges[0];
+    expect(edge?.data.label).toBe('Bruger [HTTPS]');
+    expect(edge?.data.technology).toBe('HTTPS');
   });
 });

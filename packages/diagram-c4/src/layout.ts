@@ -4,6 +4,7 @@ import {
   type DiagramDocument,
   type DiagramNode,
   type EdgeLayout,
+  type FontSpec,
   type LayoutOptions,
   type LayoutResult,
   type NodeLayout,
@@ -25,6 +26,7 @@ import { isBoundary, zoneOf, edgesAt, visibleAt } from './model';
 import { t } from './messages';
 
 export const BOUNDARY_STYLE = {
+  font: { size: 14, weight: 700 } satisfies FontSpec,
   padding: 24,
   title: 32,
   emptyWidth: 240,
@@ -68,7 +70,7 @@ function frameOf(
   measure: NonNullable<LayoutOptions['measureText']>,
 ): Rect {
   const s = BOUNDARY_STYLE;
-  const titleWidth = Math.ceil(measure(title, { size: 14, weight: 700 })) + s.titleGap;
+  const titleWidth = Math.ceil(measure(title, s.font)) + s.titleGap;
   if (content.length === 0) {
     return { ...own, width: Math.max(s.emptyWidth, titleWidth), height: s.emptyHeight };
   }

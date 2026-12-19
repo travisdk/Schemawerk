@@ -1,0 +1,317 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 5,
+  "id": "example-webshop",
+  "diagramType": "c4",
+  "metadata": {
+    "title": "Webshop (C4)",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "c4.person",
+      "text": "Customer",
+      "data": {
+        "description": "Buys products online",
+        "icon": "lucide:user",
+        "x": 152,
+        "y": 0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "c4.person",
+      "text": "Employee",
+      "data": {
+        "description": "Packs and ships orders",
+        "icon": "lucide:user",
+        "x": 448,
+        "y": 0
+      }
+    },
+    {
+      "id": "n3",
+      "type": "c4.system",
+      "text": "Webshop",
+      "data": {
+        "description": "Sells products and orders",
+        "x": 0,
+        "y": 216
+      }
+    },
+    {
+      "id": "n4",
+      "type": "c4.system",
+      "text": "Payment",
+      "data": {
+        "description": "Takes card payments",
+        "external": true,
+        "icon": "lucide:credit-card",
+        "x": 304,
+        "y": 600
+      }
+    },
+    {
+      "id": "n5",
+      "type": "c4.system",
+      "text": "Email",
+      "data": {
+        "description": "Sends receipts",
+        "external": true,
+        "icon": "lucide:mail",
+        "x": 600,
+        "y": 600
+      }
+    },
+    {
+      "id": "n6",
+      "type": "c4.container",
+      "text": "Web app",
+      "data": {
+        "owner": "n3",
+        "zone": "n10",
+        "description": "Shows the shop in the browser",
+        "tech": "React",
+        "shape": "browser",
+        "x": 304,
+        "y": 216
+      }
+    },
+    {
+      "id": "n7",
+      "type": "c4.container",
+      "text": "API",
+      "data": {
+        "owner": "n3",
+        "zone": "n10",
+        "description": "Handles products and orders",
+        "tech": "ASP.NET Core",
+        "x": 304,
+        "y": 408
+      }
+    },
+    {
+      "id": "n8",
+      "type": "c4.container",
+      "text": "Database",
+      "data": {
+        "owner": "n3",
+        "zone": "n10",
+        "description": "Products, customers and orders",
+        "tech": "PostgreSQL",
+        "shape": "database",
+        "x": 0,
+        "y": 600
+      }
+    },
+    {
+      "id": "n9",
+      "type": "c4.container",
+      "text": "Order queue",
+      "data": {
+        "owner": "n3",
+        "zone": "n10",
+        "description": "Orders waiting to ship",
+        "tech": "RabbitMQ",
+        "shape": "queue",
+        "x": 0,
+        "y": 600
+      }
+    },
+    {
+      "id": "n10",
+      "type": "c4.boundary",
+      "text": "Webshop",
+      "data": {
+        "owner": "n3",
+        "kind": "system",
+        "x": 88,
+        "y": 24
+      }
+    },
+    {
+      "id": "n11",
+      "type": "c4.component",
+      "text": "OrderController",
+      "data": {
+        "owner": "n7",
+        "zone": "n15",
+        "description": "Receives HTTP calls about orders",
+        "tech": "ASP.NET Core MVC",
+        "x": 392,
+        "y": 216
+      }
+    },
+    {
+      "id": "n12",
+      "type": "c4.component",
+      "text": "ProductController",
+      "data": {
+        "owner": "n7",
+        "zone": "n15",
+        "description": "Receives HTTP calls about products",
+        "tech": "ASP.NET Core MVC",
+        "x": 344,
+        "y": 992
+      }
+    },
+    {
+      "id": "n13",
+      "type": "c4.component",
+      "text": "OrderService",
+      "data": {
+        "owner": "n7",
+        "zone": "n15",
+        "description": "Business rules for orders",
+        "tech": "C#",
+        "x": 400,
+        "y": 408
+      }
+    },
+    {
+      "id": "n14",
+      "type": "c4.component",
+      "text": "OrderRepository",
+      "data": {
+        "owner": "n7",
+        "zone": "n15",
+        "description": "Reads and saves orders",
+        "tech": "Entity Framework Core",
+        "x": 240,
+        "y": 600
+      }
+    },
+    {
+      "id": "n15",
+      "type": "c4.boundary",
+      "text": "API",
+      "data": {
+        "owner": "n7",
+        "kind": "container",
+        "x": 32,
+        "y": 24
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "c4.arrow",
+      "source": "n1",
+      "target": "n6",
+      "data": {
+        "label": "Uses the shop"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "c4.arrow",
+      "source": "n2",
+      "target": "n6",
+      "data": {
+        "label": "Views and packs orders"
+      }
+    },
+    {
+      "id": "e3",
+      "type": "c4.arrow",
+      "source": "n6",
+      "target": "n7",
+      "data": {
+        "label": "Calls [JSON/HTTPS]",
+        "technology": "JSON/HTTPS"
+      }
+    },
+    {
+      "id": "e4",
+      "type": "c4.arrow",
+      "source": "n7",
+      "target": "n8",
+      "data": {
+        "label": "Reads and writes [SQL/TCP]",
+        "technology": "SQL/TCP"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "c4.arrow",
+      "source": "n7",
+      "target": "n9",
+      "data": {
+        "label": "Sends orders [AMQP]",
+        "technology": "AMQP"
+      }
+    },
+    {
+      "id": "e6",
+      "type": "c4.arrow",
+      "source": "n7",
+      "target": "n4",
+      "data": {
+        "label": "Takes payment [HTTPS]",
+        "technology": "HTTPS"
+      }
+    },
+    {
+      "id": "e7",
+      "type": "c4.arrow",
+      "source": "n7",
+      "target": "n5",
+      "data": {
+        "label": "Sends order confirmation [SMTP]",
+        "technology": "SMTP"
+      }
+    },
+    {
+      "id": "e8",
+      "type": "c4.arrow",
+      "source": "n11",
+      "target": "n13",
+      "data": {
+        "label": "Calls"
+      }
+    },
+    {
+      "id": "e9",
+      "type": "c4.arrow",
+      "source": "n13",
+      "target": "n14",
+      "data": {
+        "label": "Uses"
+      }
+    },
+    {
+      "id": "e10",
+      "type": "c4.arrow",
+      "source": "n14",
+      "target": "n8",
+      "data": {
+        "label": "Reads and writes [SQL/TCP]",
+        "technology": "SQL/TCP"
+      }
+    },
+    {
+      "id": "e11",
+      "type": "c4.arrow",
+      "source": "n13",
+      "target": "n9",
+      "data": {
+        "label": "Sends order [AMQP]",
+        "technology": "AMQP"
+      }
+    },
+    {
+      "id": "e12",
+      "type": "c4.arrow",
+      "source": "n1",
+      "target": "n11",
+      "data": {
+        "label": "Orders [HTTPS]",
+        "technology": "HTTPS"
+      }
+    }
+  ],
+  "styles": {}
+}

@@ -7,7 +7,14 @@ import {
   freeformKeyboard,
   freeformLineStylesWith,
 } from '@schemawerk/uml-common';
-import { c4Actions, newElementEffect, openLevel, removeEffect, upLevel } from './actions';
+import {
+  c4Actions,
+  newElementEffect,
+  openLevel,
+  pickIconEffect,
+  removeEffect,
+  upLevel,
+} from './actions';
 import { deleteC4Element, editElementText, setLinkText } from './commands';
 import { C4_TYPE_ID } from './constants';
 import { c4Levels } from './levels';
@@ -56,8 +63,17 @@ const levelKeys: readonly KeyBinding[] = [
   { key: 'ArrowUp', mod: true, description: t('key.levelUp'), run: upLevel },
 ];
 
+/** Alt+I: ikonvælgeren for det markerede element (samme genvej som i Arkitekturoversigten). */
+const iconKey: KeyBinding = {
+  key: 'i',
+  alt: true,
+  description: t('key.pickIcon'),
+  run: pickIconEffect,
+};
+
 const keyboard: readonly KeyBinding[] = [
   ...levelKeys,
+  iconKey,
   insertKey,
   ...freeformKeyboard({ remove: removeEffect, move: moveEffect }),
 ];
@@ -85,7 +101,8 @@ export function createC4Type<TNodeComponent, TEdgeComponent = unknown>(
     },
     canEditText: (doc, id) => {
       const node = doc.nodes.find((n) => n.id === id);
-      return isElement(node) || isBoundary(node);
+      if (node) return isElement(node) || isBoundary(node);
+      return doc.edges.some((e) => e.id === id);
     },
     defaultSelection: (doc) => doc.nodes.find((n) => isElement(n))?.id ?? null,
     canDrag: (doc, id) => doc.nodes.some((n) => n.id === id),

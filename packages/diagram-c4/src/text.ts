@@ -58,5 +58,9 @@ function lines(value: unknown): string {
 export function splitRelation(value: string): { label: string; technology: string } {
   const object = parseObject(value);
   if (object) return { label: field(object.label), technology: field(object.technology) };
+  // Ren tekst: "beskrivelse [teknologi]" er samme form som linjens gemte tekst.
+  const bracketed = /^(.*?)\s*\[([^[\]]+)\]$/.exec(value.trim());
+  if (bracketed)
+    return { label: (bracketed[1] ?? '').trim(), technology: (bracketed[2] ?? '').trim() };
   return { label: value.trim(), technology: '' };
 }

@@ -74,8 +74,12 @@ export function upLevel(ctx: EditorContext): EditorEffect | null {
   return { scope: node ? ownerOf(node) : null, select: scope };
 }
 
-const notHere = (types: readonly string[], type: string) =>
-  types.includes(type) ? undefined : t('level.notHere');
+/** Grunden til at en type ikke kan oprettes her; personer og systemer kan altid oprettes. */
+const notHere = (types: readonly string[], type: string) => {
+  if (types.includes(type)) return undefined;
+  if (type === COMPONENT) return t('level.onlyComponents');
+  return t('level.onlyContainers');
+};
 
 /** Oprettelse: kun hvis typen hører til niveauet (de andre er grå med en forklaring). */
 const creation = (
@@ -91,8 +95,10 @@ const creation = (
   icon,
   menu: 'canvas',
   placeable: true,
+  group: t('action.add'),
   ...(shortcut ? { shortcut } : {}),
-  isEnabled: (ctx) => typesAt(kindOf(ctx)).includes(type),
+  // En grænse hører til alle niveauer (enterprise, system eller container), så den er altid tilladt.
+  isEnabled: (ctx) => type === BOUNDARY || typesAt(kindOf(ctx)).includes(type),
   disabledReason: (ctx) => notHere(typesAt(kindOf(ctx)), type),
   run,
 });
