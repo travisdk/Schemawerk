@@ -1,5 +1,13 @@
 # Changelog
 
+## Next version
+
+- New diagram type: architecture overview, with components, people, zones inside zones, labelled connections, a small
+  set of colours and two examples. It imports and exports Mermaid `architecture-beta`, and works from the command line
+  and the MCP server.
+- Icon library: Lucide icons with one search by name and keyword (also Danish), categories and full keyboard control.
+  Mind map search finds keywords too, and unknown icons are shown with a neutral placeholder.
+
 ## 1.0.0-beta.4 (2026-12-19)
 
 - Data flow diagrams: a copy of a data store can be inserted, copies on a level are marked, and a process that has been

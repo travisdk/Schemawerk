@@ -68,6 +68,7 @@ test('alle diagramtyper, kodeimport, PDF og licenser uden et eneste kald udad', 
     'UML sequence diagram',
     'ER diagram',
     'Data flow diagram',
+    'Architecture overview',
   ];
   for (const type of types) {
     await welcome(page).getByRole('button', { name: type, exact: true }).click();
