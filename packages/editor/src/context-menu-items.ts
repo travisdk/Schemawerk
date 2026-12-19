@@ -52,7 +52,7 @@ function actionItems(
     lastGroup = action.group;
     items.push({
       id: `action:${action.id}`,
-      label: action.label,
+      label: action.labelFor?.(ctx) ?? action.label,
       ...(action.icon ? { icon: action.icon } : {}),
       ...(action.shortcut && !place ? { hint: action.shortcut } : {}),
       ...(action.checked ? { checked: action.checked(ctx) } : {}),

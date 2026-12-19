@@ -95,22 +95,19 @@ function nodeSvg(
       `<text x="${r(x)}" y="${r(y)}" dominant-baseline="central" text-anchor="${lineAnchor}" font-size="${data.font.size}" font-weight="${data.font.weight}" fill="${fill}">${escapeXml(line)}</text>`,
     );
   });
-  if (data.collapsed) out.push(foldMarkSvg(node, data, color, theme.background));
+  if (data.collapsed) out.push(foldMarkSvg(node, data, theme.muted));
   out.push('</g>');
   return out.join('\n');
 }
 
-/** Tallet på en foldet gren (cirklen i den side noden åbner mod). */
-function foldMarkSvg(
-  node: NodeLayout,
-  data: MindMapNodeData,
-  color: string,
-  paper: string,
-): string {
-  const cx = data.side === 'left' ? node.x + 12 : node.x + node.width - 12;
+/** Mærkaten «+N» på en foldet gren (kontur uden fyld, i den side noden åbner mod). */
+function foldMarkSvg(node: NodeLayout, data: MindMapNodeData, muted: string): string {
+  const label = `+${data.hiddenDirect}`;
+  const width = Math.max(26, label.length * 6 + 10);
+  const x = data.side === 'left' ? node.x + 2 : node.x + node.width - 2 - width;
   const cy = node.y + node.height / 2;
   return [
-    `<circle cx="${r(cx)}" cy="${r(cy)}" r="10" fill="${color}"/>`,
-    `<text x="${r(cx)}" y="${r(cy)}" dominant-baseline="central" text-anchor="middle" font-size="10" font-weight="700" fill="${paper}">${data.hiddenCount}</text>`,
+    `<rect x="${r(x)}" y="${r(cy - 9)}" width="${r(width)}" height="18" rx="9" fill="none" stroke="${muted}" stroke-width="1"/>`,
+    `<text x="${r(x + width / 2)}" y="${r(cy)}" dominant-baseline="central" text-anchor="middle" font-size="10" font-weight="600" fill="${muted}">${label}</text>`,
   ].join('\n');
 }

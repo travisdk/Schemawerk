@@ -76,14 +76,15 @@ describe('SVG-eksport', () => {
     expect(svg.match(/data-node=/g)).toHaveLength(4);
   });
 
-  it('viser fold-indikator med antal og bruger temaets farver', () => {
+  it('viser foldet gren som en «+N»-mærkat uden fyld i temaets dæmpede farve', () => {
     let doc = base();
     doc = (toggleCollapse(doc, 'r.0') as NonNullable<ReturnType<typeof toggleCollapse>>).apply(
       doc,
     ).doc;
     const dark = renderMindMapSvg(doc, layoutMindMap(doc), { theme: 'dark' });
-    expect(dark).toContain('<circle');
-    expect(dark).toMatch(/>1<\/text>/);
+    expect(dark).not.toContain('<circle');
+    expect(dark).toMatch(/<rect [^>]*rx="9" fill="none" stroke="#9a9ea7"/);
+    expect(dark).toMatch(/>\+1<\/text>/);
     expect(dark).toContain('#16181c');
   });
 });

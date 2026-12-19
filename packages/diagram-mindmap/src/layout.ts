@@ -151,6 +151,7 @@ function sizeNode(id: string, node: DiagramNode, ctx: SizeContext): Sized {
       hasChildren: kids.length > 0,
       collapsed,
       hiddenCount: collapsed ? descendants(tree, id).length : 0,
+      hiddenDirect: collapsed ? kids.length : 0,
       badgeWidth,
       image,
       note: typeof node.data.note === 'string' && node.data.note !== '' ? node.data.note : null,

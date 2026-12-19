@@ -4,6 +4,7 @@ import { normalizeMarkers, type DiagramNode } from '@schemawerk/core';
 import { NodeTextEditor, useAssetUrl, type DiagramNodeProps } from '@schemawerk/editor';
 import { paletteColor } from '../constants';
 import { mindMapNodeData } from '../layout';
+import type { MindMapNodeData } from '../layout-types';
 import { ImageHandle } from './ImageHandle';
 import { NodeText } from './NodeText';
 import { nodeClassName } from './node-class';
@@ -27,6 +28,11 @@ function NodeImage({ id, width, height }: { id: string; width: number; height: n
 /** Markørerne på noden som tilgængelig tekst (til skærmlæsere og tests). */
 function markersOf(node: DiagramNode): string {
   return normalizeMarkers(node.data.markers).join(' ');
+}
+
+/** «3 underemner skjult (12 i alt)»: til tooltip og skærmlæser. */
+function hiddenText(d: MindMapNodeData): string {
+  return t('node.hiddenTopics', { count: d.hiddenDirect, total: d.hiddenCount });
 }
 
 export function MindMapNode(props: DiagramNodeProps) {
@@ -55,13 +61,19 @@ export function MindMapNode(props: DiagramNodeProps) {
       <NodeText d={d} side={side} />
       {d.note && <span className="mm-note" title={d.note} aria-label={t('node.note')} />}
       {d.collapsed && (
-        <span
+        <button
+          type="button"
           className="mm-badge"
-          title={t('node.hiddenTopics', { count: d.hiddenCount })}
-          aria-label={t('node.hiddenTopics', { count: d.hiddenCount })}
+          title={hiddenText(d)}
+          aria-label={hiddenText(d)}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            props.onAction('toggle-fold');
+          }}
         >
-          {d.hiddenCount}
-        </span>
+          +{d.hiddenDirect}
+        </button>
       )}
       {editing && (
         <div

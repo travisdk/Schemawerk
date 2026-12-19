@@ -185,6 +185,8 @@ export interface ResizeAssist {
 export interface DiagramAction {
   readonly id: string;
   readonly label: string;
+  /** Navn der afhænger af tilstanden (fx «Fold ind» / «Fold ud»); erstatter `label` i menuer og tooltips. */
+  labelFor?(ctx: EditorContext): string;
   readonly shortcut?: string;
   /** Ikonnavn (fx "plus", "trash"); editoren oversætter det til et ikon. */
   readonly icon?: string;

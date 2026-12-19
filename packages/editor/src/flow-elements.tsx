@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { ResizeHandles } from './ResizeHandles';
+import { useNodeHandles } from './useNodeActions';
 import { memo, useCallback, useMemo } from 'react';
 import {
   Handle,
@@ -14,7 +15,6 @@ import {
   type DiagramNode,
   type EdgeLayout,
   type NodeLayout,
-  type Rect,
   setEdgeData,
 } from '@schemawerk/core';
 import { useEditor, useEditorStore } from './context';
@@ -106,18 +106,6 @@ function useKnownTypes(editing: boolean): readonly string[] | undefined {
   return useMemo(() => (doc && type.typeNamesOf ? type.typeNamesOf(doc) : undefined), [doc, type]);
 }
 
-function useResize(id: string) {
-  const store = useEditorStore();
-  return useCallback(
-    (bounds: Rect) => {
-      const state = store.getState();
-      if (!state.type.resizeNode) return;
-      state.dispatch(state.type.resizeNode({ ...state.context(), selection: id }, id, bounds));
-    },
-    [id, store],
-  );
-}
-
 /**
  * Er elementet markeret? Hvert element abonnerer selv, så et markeringsskift
  * kun tegner de elementer der skifter, ikke hele listen af noder og kanter.
@@ -193,7 +181,7 @@ function DiagramNodeViewImpl({ id, data }: NodeProps<FlowNode>) {
         editing={data.editing}
         dropTarget={data.dropTarget}
         {...callbacks}
-        onResize={useResize(id)}
+        {...useNodeHandles(id)}
       />
       {isSelected && <ResizeHandles id={id} />}
     </div>

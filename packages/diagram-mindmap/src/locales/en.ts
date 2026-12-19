@@ -26,7 +26,11 @@ export const en = {
   'shortcut.space': 'Space',
   'format.markdownOutline': 'Markdown outline',
   'import.placeholder': '# Topic\n- First branch\n  - Detail\n- Second branch',
-  'node.hiddenTopics': { one: '{count} hidden topic', other: '{count} hidden topics' },
+  'node.hiddenTopics': {
+    one: '{count} subtopic hidden ({total} in total)',
+    other: '{count} subtopics hidden ({total} in total)',
+  },
+  'action.unfold': 'Expand',
   'color.sage': 'Sage',
   'color.clay': 'Clay',
   'color.ocean': 'Ocean',

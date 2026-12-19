@@ -16,7 +16,7 @@ import { clampImageWidth, nodeImage } from './image';
 import { layoutMindMap, mindMapNodeData } from './layout';
 import { parseOutline } from './markdown';
 import { mindMapDrawings } from './overview';
-import { findRootId } from './tree';
+import { findRootId, isCollapsed } from './tree';
 import {
   createChildEffect,
   createSiblingEffect,
@@ -88,6 +88,12 @@ const actions: readonly DiagramAction[] = [
     id: 'toggle-fold',
     menu: 'element',
     label: t('action.fold'),
+    labelFor: (ctx) => {
+      const node = target(ctx);
+      return node && isCollapsed(ctx.doc.nodes.find((n) => n.id === node))
+        ? t('action.unfold')
+        : t('action.fold');
+    },
     icon: 'fold',
     shortcut: t('shortcut.space'),
     isEnabled: (ctx) => {
