@@ -10,7 +10,7 @@
 Schemawerk is a diagram editor for mind maps, UML and database diagrams that runs in the browser and as a desktop app,
 and can turn C# and TypeScript code into diagrams and back again.
 
-> **Schemawerk 1.0 beta 3 is work in progress.** More features are being added over time.
+> **Schemawerk 1.0 beta 4 is work in progress.** More features are being added over time.
 
 ![C# code with an EF Core model imported as an ER diagram, a column added, and EF Core code exported again](docs/images/readme-efcore.gif)
 
@@ -201,11 +201,11 @@ build workflow ([build.yml](.github/workflows/build.yml), started by hand) makes
 
 | File                                    | For                                                |
 | --------------------------------------- | -------------------------------------------------- |
-| `Schemawerk_1.0.0-beta.3_amd64.deb`     | Debian and Ubuntu: `sudo apt install ./<file>`     |
-| `Schemawerk-1.0.0-beta.3-1.x86_64.rpm`  | Fedora and relatives: `sudo dnf install ./<file>`  |
-| `Schemawerk_1.0.0-beta.3_x64-setup.exe` | Windows installer                                  |
-| `schemawerk-cli-1.0.0-beta.3.tar.gz`    | Command line on Linux; needs Node.js 20 or newer   |
-| `schemawerk-cli-1.0.0-beta.3.zip`       | Command line on Windows; needs Node.js 20 or newer |
+| `Schemawerk_1.0.0-beta.4_amd64.deb`     | Debian and Ubuntu: `sudo apt install ./<file>`     |
+| `Schemawerk-1.0.0-beta.4-1.x86_64.rpm`  | Fedora and relatives: `sudo dnf install ./<file>`  |
+| `Schemawerk_1.0.0-beta.4_x64-setup.exe` | Windows installer                                  |
+| `schemawerk-cli-1.0.0-beta.4.tar.gz`    | Command line on Linux; needs Node.js 20 or newer   |
+| `schemawerk-cli-1.0.0-beta.4.zip`       | Command line on Windows; needs Node.js 20 or newer |
 
 The Linux packages are built on Ubuntu 22.04. The program needs glibc 2.34 or newer and uses the system's GTK and
 WebKitGTK 4.1. The deb has been installed and started in clean Ubuntu 22.04 and 24.04 containers and the rpm in a

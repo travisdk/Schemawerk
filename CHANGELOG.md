@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.0-beta.4 (2026-12-19)
+
+- Data flow diagrams: a copy of a data store can be inserted, copies on a level are marked, and a process that has been
+  broken down can be copied. Export includes all levels.
+- Relation labels (names, multiplicities, roles) stay out of the way of shapes and lines. A label can be dragged and
+  reset with «Automatic placement».
+- Elements can be resized with handles.
+- Class diagrams: the fields and ends of a relation are named after the classes, and the ends are highlighted. «Reference
+  by id» is an association with «by id».
+- Mind map: the fold action is named after the current state, and a folded branch shows how many items it hides. Free
+  items and layouts (balanced, right side only, organisation chart) are available.
+- Containers: the drop target is highlighted while dragging, and swimlanes are drawn as one table.
+- Menus: disabled items say why, and names are never broken in the middle of a word.
+- Relation lines in ER diagrams meet the middle of the row at both ends, and rows snap while moving.
+- Desktop app: line style can be chosen from the Lines menu.
+
 ## 1.0.0-beta.3 (2026-12-14)
 
 - The start page shows the version in small text under the logo (it replaces the «Beta» mark).
