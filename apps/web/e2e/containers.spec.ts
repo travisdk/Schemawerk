@@ -54,6 +54,10 @@ interface Setup {
   readonly container: string;
   readonly moving: string;
   readonly containerType: string;
+  /** Containere af samme type som andre elementer (tilstande) findes på teksten. */
+  readonly containerText?: string;
+  /** Der hvor beholderen tages fat i for at flytte den. */
+  readonly handle?: string;
 }
 
 const SETUPS: readonly Setup[] = [
@@ -73,6 +77,16 @@ const SETUPS: readonly Setup[] = [
     moving: 'Frit',
     containerType: 'uml.lane',
   },
+  {
+    type: 'UML state diagram',
+    format: 'PlantUML (state)',
+    text: '@startuml\nstate Betaling {\n  state Godkend\n  state Afvis\n  Godkend --> Afvis\n}\nstate Frit\n@enduml',
+    container: 'Betaling',
+    moving: 'Frit',
+    containerType: 'uml.state',
+    containerText: 'Betaling',
+    handle: '.st-composite-header',
+  },
 ];
 
 for (const setup of SETUPS) {
@@ -84,7 +98,10 @@ for (const setup of SETUPS) {
       await expectViewportSettled(page);
     });
 
-    const container = (page: Page) => page.locator(`[data-node-type="${setup.containerType}"]`);
+    const container = (page: Page) =>
+      setup.containerText
+        ? byText(page, setup.containerText)
+        : page.locator(`[data-node-type="${setup.containerType}"]`);
 
     test('et element slippet halvt over kanten med midtpunktet udenfor, lægges helt udenfor', async ({
       page,
@@ -101,7 +118,7 @@ for (const setup of SETUPS) {
       expect(overlaps(after, await box(container(page)))).toBe(false);
       const doc = await docState(page);
       const data = doc.nodes.find((n) => n.text === setup.moving)?.data;
-      expect(data?.system ?? data?.lane).toBeUndefined();
+      expect(data?.system ?? data?.lane ?? data?.parent).toBeUndefined();
     });
 
     test('beholderen fremhæves under trækket; slip med midtpunktet inde gør elementet til medlem', async ({
@@ -113,9 +130,11 @@ for (const setup of SETUPS) {
         await expect(container(page)).toHaveAttribute('data-drop-target', 'true');
       });
       const doc = await docState(page);
-      const id = doc.nodes.find((n) => n.type === setup.containerType)?.id;
+      const id = doc.nodes.find((n) =>
+        setup.containerText ? n.text === setup.containerText : n.type === setup.containerType,
+      )?.id;
       const data = doc.nodes.find((n) => n.text === setup.moving)?.data;
-      expect(data?.system ?? data?.lane).toBe(id);
+      expect(data?.system ?? data?.lane ?? data?.parent).toBe(id);
       // Helt inden for kanten, med luft rundt om.
       expect(inside(await box(moving), await box(container(page)), 8)).toBe(true);
       await expect(container(page)).not.toHaveAttribute('data-drop-target', 'true');
@@ -134,7 +153,7 @@ for (const setup of SETUPS) {
       });
       const doc = await docState(page);
       const data = doc.nodes.find((n) => n.text === setup.moving)?.data;
-      expect(data?.system ?? data?.lane).toBeUndefined();
+      expect(data?.system ?? data?.lane ?? data?.parent).toBeUndefined();
       expect(overlaps(await box(member), await box(container(page)))).toBe(false);
     });
 
@@ -142,9 +161,13 @@ for (const setup of SETUPS) {
       page,
     }) => {
       const doc = await docState(page);
-      const members = doc.nodes.filter((n) => (n.data.system ?? n.data.lane) !== undefined);
+      const members = doc.nodes.filter(
+        (n) => (n.data.system ?? n.data.lane ?? n.data.parent) !== undefined,
+      );
       expect(members.length).toBeGreaterThan(0);
-      const title = container(page).locator('[class*="-title"]').first();
+      const title = container(page)
+        .locator(setup.handle ?? '[class*="-title"]')
+        .first();
       const before = await box(container(page));
       const t = await box(title);
       await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2);

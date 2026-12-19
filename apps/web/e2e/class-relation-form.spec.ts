@@ -93,3 +93,45 @@ test('multiplicitetstekster ved enderne på en kort linje dækker hverken hinand
     for (const a of boxes) expect(overlaps(a, n), `${a.text} dækker ${name}`).toBe(false);
   }
 });
+
+test('Product og OrderItem side om side med 200 px imellem: dobbeltklik giver et felt uden om begge', async ({
+  page,
+}) => {
+  await openApp(page);
+  await newDocument(page, 'UML class diagram');
+  await importOutline(
+    page,
+    '@startuml\nclass Product {\n+name: string\n+unit_price: money\n}\nclass OrderItem {\n+quantity: int\n}\n@enduml',
+    'PlantUML (class)',
+  );
+  await expectViewportSettled(page);
+  await connect(page, 'Product', 'OrderItem');
+  const product = await stableBox(node(page, 'Product'));
+  const item = await stableBox(node(page, 'OrderItem'));
+  await page.mouse.move(item.x + item.width / 2, item.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(product.x + product.width + 200 + item.width / 2, product.y + 12, {
+    steps: 10,
+  });
+  await page.mouse.up();
+  await expectViewportSettled(page);
+  const id = await page.evaluate(() => window.schemawerk?.store.getState().doc.edges[0]?.id ?? '');
+  const middle = await page
+    .locator(`[data-relation-id="${id}"] .uml-line`)
+    .evaluate((el: SVGPathElement) => {
+      const m = el.getScreenCTM();
+      const p = el.getPointAtLength(el.getTotalLength() / 2);
+      if (!m) throw new Error('mangler matrix');
+      return { x: p.x * m.a + p.y * m.c + m.e, y: p.x * m.b + p.y * m.d + m.f };
+    });
+  await page.mouse.dblclick(middle.x, middle.y);
+  const form = page.locator('.uml-label-form');
+  await expect(form).toBeVisible();
+  await expectViewportSettled(page);
+  const f = await boxOf(form);
+  for (const name of ['Product', 'OrderItem']) {
+    const n = await stableBox(node(page, name));
+    expect(overlaps(f, n), `formularen dækker ${name}`).toBe(false);
+  }
+  await page.keyboard.press('Escape');
+});

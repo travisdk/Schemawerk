@@ -12,6 +12,16 @@
   position: absolute;
   inset: 0;
   outline: none;
+  /* WebKitGTK markerer ellers alt fra prikken til musen under et linjetræk (et stort trappeformet område). */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.dmx-canvas input,
+.dmx-canvas textarea,
+.dmx-canvas [contenteditable] {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 .dmx-canvas .react-flow {

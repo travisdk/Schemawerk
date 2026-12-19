@@ -35,7 +35,11 @@ const graphics: Record<string, string> = existsSync(MESA)
   ? { __EGL_VENDOR_LIBRARY_FILENAMES: MESA, LIBGL_ALWAYS_SOFTWARE: '1' }
   : {};
 
-const files = ['desktop.test.ts', 'pdf.test.ts', 'source.test.ts'].map((name) => join(here, name));
+// Et argument vælger kun de filer, hvis navn indeholder det (fx `connect-drag`).
+const only = process.argv[2] ?? '';
+const files = ['desktop.test.ts', 'pdf.test.ts', 'source.test.ts', 'connect-drag.test.ts']
+  .filter((name) => name.includes(only))
+  .map((name) => join(here, name));
 // Én fil ad gangen: de deler driverens port og skærmen.
 const result = spawnSync(process.execPath, ['--test', '--test-concurrency=1', ...files], {
   stdio: 'inherit',

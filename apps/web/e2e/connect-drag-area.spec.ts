@@ -33,6 +33,13 @@ async function strayAreas(page: Page): Promise<string[]> {
   });
 }
 
+/** WebKit markerer ellers tekst og elementer fra prikken til musen: det grå (blå) trappeformede område. */
+const selectionCollapsed = (page: Page) =>
+  page.evaluate(() => {
+    const selection = window.getSelection();
+    return !selection || selection.isCollapsed;
+  });
+
 async function dragFromBottomDot(page: Page, text: string, dy: number) {
   const target = node(page, text);
   await target.hover();
@@ -61,6 +68,7 @@ test('aktivitetsdiagram: en strøm trukket ud af banen efterlader ingen grå fla
 
   await dragFromBottomDot(page, 'Action', 220);
   expect(await strayAreas(page)).toEqual([]);
+  expect(await selectionCollapsed(page), 'intet markeret under trækket').toBe(true);
   await page.mouse.up();
   await page.keyboard.press('Escape');
 });
@@ -80,6 +88,7 @@ test('DFD niveau 1: en strøm trukket ud mod tom plads efterlader ingen grå fla
 
   await dragFromBottomDot(page, 'Take order', 160);
   expect(await strayAreas(page)).toEqual([]);
+  expect(await selectionCollapsed(page), 'intet markeret under trækket').toBe(true);
   await page.mouse.up();
   await page.keyboard.press('Escape');
 });

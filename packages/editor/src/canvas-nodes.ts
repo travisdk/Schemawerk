@@ -6,7 +6,10 @@ import type { FlowNode } from './flow-elements';
 
 export function editingFor(id: string, editing: EditingState | null) {
   if (editing?.nodeId !== id) return null;
-  return editing.initialText !== undefined ? { initialText: editing.initialText } : {};
+  return {
+    ...(editing.initialText !== undefined ? { initialText: editing.initialText } : {}),
+    ...(editing.focus !== undefined ? { focus: editing.focus } : {}),
+  };
 }
 
 /** React Flows noder for layoutet: én pr. node, med redigering, slip-mål og forbindelsespunkt. */

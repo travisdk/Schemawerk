@@ -19,7 +19,13 @@ import { PDF_FLAGS, PDF_USAGE, pdfOptions } from './pdf-args';
 import { UserError } from '../types';
 import { importFocused, readSourceFiles } from '../code-import';
 import { withRememberedSource } from '../source-memory';
-import { FOCUS_FLAGS, FOCUS_USAGE, focusFilter, type FocusValues } from './focus-args';
+import {
+  FOCUS_FLAGS,
+  FOCUS_USAGE,
+  focusFilter,
+  relationOptions,
+  type FocusValues,
+} from './focus-args';
 import { parse, type Command } from './commands-doc';
 import { exportCode } from './code-export';
 import { line, readInput, type Io } from './io';
@@ -51,6 +57,7 @@ async function importFromCode(
     includePrivate: values.private === true,
     foldInherited: values['fold-inherited'] === true,
     hideBases: values['hide-bases'] === true,
+    ...relationOptions(values),
     target: values.diagram === 'er' ? 'er' : 'class',
     ...(source ? { efSource: source } : {}),
     filter: focusFilter(values),
