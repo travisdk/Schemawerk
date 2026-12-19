@@ -56,13 +56,25 @@ genkendes.
 
 En egenskab af id-typen et andet sted er en **reference via id**, også uden navigation:
 
-- Klassediagrammet: en stiplet pil til entiteten med teksten `«id» ArtistId` og multipliciteten `1`, `0..1`
-  (nullable) eller `0..*` (samling). Egenskaben står stadig i klassen. Selve id-typen vises ikke som klasse, når
-  dens entitet er med. Har klassen også en navigation (`Artist` ved siden af `ArtistId`), vises kun den.
+- Klassediagrammet: en almindelig association (pil) til entiteten med egenskabens navn (`ArtistId`) og
+  multipliciteten `1`, `0..1` (nullable) eller `0..*` (samling). Egenskaben står stadig i klassen. Selve id-typen
+  vises ikke som klasse, når dens entitet er med. Er der også en navigation (`Artist` ved siden af `ArtistId`),
+  tegnes kun én streg: navigationen.
 - ER-diagrammet: se [efcore.md](efcore.md).
 
-PlantUML og Mermaid har ingen egen pil til det; referencen eksporteres som en afhængighed og genkendes på
-`«id»` i teksten ved import.
+«Reference by id» er ikke en egen relationstype. To valg i importen (og i «Opdater fra kode»):
+
+- **Id-referencer uden navigation vises som** `association` (standard) eller `association med «by id»`; i det sidste
+  står `«by id»` foran navnet. Stereotypen kan også sættes i hånden på en association: skriv `«by id»` i navnet,
+  eller brug «Reference by id» i højreklikmenuen på relationen.
+- **Skjul fremmednøgle-felter, der hører til en navigation** (standard: til): `CustomerId` skjules i klassen, når den
+  har `Customer Customer` (EF Core-mønsteret), så feltet ikke står to gange. Slås valget fra, vises feltet, stadig
+  med én streg.
+
+Gamle filer med relationstypen «Reference by id» konverteres ved åbning til en association med `«by id»`.
+Kodeeksport: en association giver en navigation; en association med `«by id»` giver kun id-egenskaben (typen tages fra
+målets `Id`, ellers `int`), og findes feltet allerede, tilføjes intet. PlantUML og Mermaid skriver `«by id»` som en
+del af navnet.
 
 ## Arv fra egne baseklasser
 

@@ -35,5 +35,5 @@ export function importedRelation(
   );
   if (noteInvolved) return NOTE_LINK;
   if (kind === NOTE_LINK) return 'uml.dependency';
-  return kind === 'uml.dependency' && label.startsWith('«id»') ? 'uml.id-reference' : kind;
+  return kind === 'uml.dependency' && /^«(by )?id»/.test(label) ? 'uml.directed-association' : kind;
 }

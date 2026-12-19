@@ -86,6 +86,8 @@ function choicesFrom(value: unknown): CodeClassChoices | null {
     includePrivate: found.includePrivate === true,
     foldInherited: found.foldInherited === true,
     hideBases: found.hideBases === true,
+    idReferences: found.idReferences === 'by-id' ? 'by-id' : 'association',
+    hideForeignKeys: found.hideForeignKeys !== false,
     // Diagrammer uden et husket fokus er lavet, da domænemodellen var standard.
     filter: { focus: 'domain', ...(object(found.filter) as CodeFilter | null) },
   };

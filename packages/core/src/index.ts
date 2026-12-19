@@ -5,6 +5,7 @@ export * from './commands';
 export * from './history';
 export * from './validation';
 export * from './serialization';
+export { BY_ID } from './legacy-edges';
 export * from './text';
 export * from './diagram-type';
 export * from './drag-types';

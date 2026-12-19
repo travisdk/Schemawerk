@@ -34,7 +34,8 @@ function LabelForm({
   const [label, setLabel] = useState(geometry.label);
   const [sourceLabel, setSourceLabel] = useState(geometry.sourceLabel);
   const [targetLabel, setTargetLabel] = useState(geometry.targetLabel);
-  const form = useRef<HTMLDivElement>(null);
+  // Formularen får den nærmeste plads, der ikke dækker klasserne eller andre tekster.
+  const { ref: form, style: place } = useToolbarSpot(geometry, true);
   const done = useRef(false);
   const all = geometry.labels === 'all';
 
@@ -71,9 +72,7 @@ function LabelForm({
       <div
         ref={form}
         className="uml-label-form nodrag nopan"
-        style={{
-          transform: `translate(-50%, -50%) translate(${geometry.labelPoint.x}px, ${geometry.labelPoint.y}px)`,
-        }}
+        style={place}
         onKeyDown={onKeyDown}
         onBlur={(e) => {
           if (!form.current?.contains(e.relatedTarget as Node | null)) finish(true);

@@ -30,17 +30,20 @@ export function addEdge(
   ctx: Ctx,
 ): void {
   if (GENERALIZATION.has(edge.type)) return inheritanceEdge(edge, source, target, ctx);
-  if (ASSOCIATION.has(edge.type)) return associationEdge(edge, source, target, ctx);
-  // Referencen står allerede som egenskab med id-typen i klassen.
-  if (edge.type === 'uml.id-reference' && declares(source, edge.data.label)) return;
+  if (ASSOCIATION.has(edge.type)) {
+    if (isClassNode(source) && isClassNode(target) && idReference(edge, source, target, ctx))
+      return;
+    return associationEdge(edge, source, target, ctx);
+  }
   ctx.warnings.push(
     g('view.edgeType', { type: edge.type, source: source.text, target: target.text }),
   );
 }
 
-/** Har klassen en egenskab med navnet fra etiketten `«id» navn`? */
-function declares(node: DiagramNode, label: unknown): boolean {
-  const name = typeof label === 'string' ? label.replace(/^«id»\s*/, '') : '';
+const BY_ID = /^«(by )?id»\s*/;
+
+/** Har klassen en egenskab med dette navn? */
+function declares(node: DiagramNode, name: string): boolean {
   const attributes = Array.isArray(node.data.attributes) ? node.data.attributes : [];
   return attributes.some(
     (a) => typeof a === 'string' && parseMember(a)?.name.toLowerCase() === name.toLowerCase(),
@@ -106,6 +109,39 @@ function associationEdge(
   ctx.members.set(source.id, [
     ...owned,
     associationMember(target, label('label') ?? lowerFirst(target.text), multiplicity, tag),
+  ]);
+}
+
+/** En reference ved id: «by id» giver id-egenskaben, og et navn der allerede er et felt i klassen tilføjes ikke igen. */
+function idReference(
+  edge: DiagramEdge,
+  source: DiagramNode,
+  target: DiagramNode,
+  ctx: Ctx,
+): boolean {
+  const named = typeof edge.data.label === 'string' ? edge.data.label : '';
+  if (BY_ID.test(named)) {
+    idProperty(edge, source, target, ctx);
+    return true;
+  }
+  return named !== '' && declares(source, named);
+}
+
+/** «by id»: klassen holder kun målets id (ikke en navigation); står feltet allerede der, sker intet. */
+function idProperty(edge: DiagramEdge, source: DiagramNode, target: DiagramNode, ctx: Ctx): void {
+  const written = (typeof edge.data.label === 'string' ? edge.data.label : '').replace(BY_ID, '');
+  const name = written.trim() || `${nameAndParams(target.text).name}Id`;
+  if (declares(source, name)) return;
+  const targetId = (Array.isArray(target.data.attributes) ? target.data.attributes : [])
+    .map((a) => (typeof a === 'string' ? parseMember(a) : null))
+    .find((m) => m?.name === 'Id');
+  const multiplicity = multiplicityOf(
+    typeof edge.data.targetLabel === 'string' ? edge.data.targetLabel : undefined,
+  );
+  const field = associationMember(target, name, multiplicity ?? '1', null);
+  ctx.members.set(source.id, [
+    ...(ctx.members.get(source.id) ?? []),
+    { ...field, type: targetId?.type ?? 'int' },
   ]);
 }
 

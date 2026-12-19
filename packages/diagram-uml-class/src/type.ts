@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
+  BY_ID,
   createDocument,
   createId,
+  setEdgeData,
   type DiagramAction,
   type DiagramDocument,
   type DiagramType,
@@ -82,8 +84,36 @@ export function arrangeEffect(ctx: EditorContext): EditorEffect | null {
 const selectedEdge = (ctx: EditorContext) =>
   ctx.selection ? ctx.doc.edges.find((e) => e.id === ctx.selection) : undefined;
 
+const ASSOCIATIONS = new Set([
+  'uml.association',
+  'uml.directed-association',
+  'uml.composition',
+  'uml.aggregation',
+]);
+const byIdEdge = (ctx: EditorContext) => {
+  const edge = selectedEdge(ctx);
+  return edge && ASSOCIATIONS.has(edge.type) ? edge : undefined;
+};
+const isById = (label: unknown) => typeof label === 'string' && label.startsWith(BY_ID);
+
 const actions: readonly DiagramAction[] = [
   autoSizeAction(classResizable),
+  {
+    id: 'by-id',
+    menu: 'element',
+    toolbar: false,
+    label: t('action.byId'),
+    checked: (ctx) => isById(byIdEdge(ctx)?.data.label),
+    isEnabled: (ctx) => byIdEdge(ctx) !== undefined,
+    run: (ctx) => {
+      const edge = byIdEdge(ctx);
+      if (!edge) return null;
+      const label = typeof edge.data.label === 'string' ? edge.data.label : '';
+      const plain = label.replace(BY_ID, '').trim();
+      const next = isById(label) ? plain : `${BY_ID} ${plain}`.trim();
+      return { command: setEdgeData(edge.id, 'label', next, t('action.byId')) };
+    },
+  },
   {
     id: 'add-class',
     menu: 'canvas',

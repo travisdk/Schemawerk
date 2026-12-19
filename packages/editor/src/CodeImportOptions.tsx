@@ -19,6 +19,10 @@ export interface CodeChoice {
   readonly foldInherited: boolean;
   /** Klassediagram: fælles basisklasser skjules, og de afledte klasser viser basisklassens navn. */
   readonly hideBases: boolean;
+  /** Klassediagram: id-referencer uden navigation vises som association eller med «by id». */
+  readonly idReferences: 'association' | 'by-id';
+  /** Klassediagram: fremmednøgle-felter, der hører til en navigation, skjules. */
+  readonly hideForeignKeys: boolean;
   readonly target: 'class' | 'er';
   /** ER-diagram: DbContext og entitetsklasser, eller ModelSnapshot fra migrationerne. */
   readonly efSource: 'context' | 'snapshot';

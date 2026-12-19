@@ -729,7 +729,7 @@
     "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx LabelForm #1",
     "rule": "max-lines-per-function",
     "path": "packages/uml-common/src/react/RelationEdge.tsx",
-    "size": 88
+    "size": 86
   },
   {
     "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx RelationEdge #1",

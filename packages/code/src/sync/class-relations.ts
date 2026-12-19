@@ -10,7 +10,6 @@ const ASSOCIATION = new Set([
   'uml.directed-association',
   'uml.composition',
   'uml.aggregation',
-  'uml.id-reference',
 ]);
 const family = (type: string) =>
   INHERITANCE.has(type) ? 'inheritance' : ASSOCIATION.has(type) ? 'association' : type;

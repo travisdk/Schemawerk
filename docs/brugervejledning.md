@@ -179,6 +179,13 @@ officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet
   note bliver automatisk stiplede note-forbindelser. I redigeringsfeltet hedder multiplicitetsfelterne efter
   klasserne («Ved Order», «Ved OrderItem»), «+»-pladserne ved enderne gør det samme, og de to klasser for den valgte
   relation er svagt fremhævet, så man kan se, hvilken ende der hører til hvilken klasse.
+  Redigeringsfeltet placeres ved siden af linjen, hvor det ikke dækker de to klasser eller andre tekster, også når
+  klasserne står så tæt, at linjen er kortere end feltet.
+  En klasse, der peger på en anden via et id-felt (`CustomerId`, med eller uden en navigation `Customer`), er en
+  almindelig association, aldrig to streger. «Reference by id» findes ikke som egen type; stereotypen `«by id»` sættes
+  i navnet eller med «Reference by id» i højreklikmenuen på relationen. Kodeimporten har to valg: hvordan
+  id-referencer uden navigation vises (association, eller association med «by id»), og om fremmednøgle-felter, der
+  hører til en navigation, skjules (standard: ja). Gamle filer konverteres ved åbning. Se `docs/code-import.md`.
 - Eksport til SVG, PNG og **PlantUML**; import fra PlantUML (class, abstract class, interface,
   enum, noter og de almindelige pile, også de omvendte). Importerede diagrammer arrangeres
   automatisk.

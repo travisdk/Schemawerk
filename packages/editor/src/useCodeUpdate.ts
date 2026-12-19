@@ -26,13 +26,24 @@ export function useCodeUpdate(
     try {
       const { doc, type } = store.getState();
       const { includePrivate, foldInherited, hideBases, filter, efSource } = choice;
+      const { idReferences, hideForeignKeys } = choice;
       const languages = [...choice.languages];
       const er = type.id === 'er';
       const next = await service.update(
         doc,
         files,
         { languages, includePrivate: false, target: er ? 'er' : 'class', efSource },
-        er ? undefined : { languages, includePrivate, foldInherited, hideBases, filter },
+        er
+          ? undefined
+          : {
+              languages,
+              includePrivate,
+              foldInherited,
+              hideBases,
+              idReferences,
+              hideForeignKeys,
+              filter,
+            },
       );
       setResult(next);
       return next;

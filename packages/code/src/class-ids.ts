@@ -44,3 +44,23 @@ export function withoutNavigated(
       ),
   );
 }
+
+/** Felterne der kun er fremmednøglen til en navigation (`CustomerId` ved siden af `Customer Customer`). */
+export function foreignKeys(
+  members: readonly CodeMember[],
+  associations: readonly Association[],
+): ReadonlySet<CodeMember> {
+  const names = new Set(
+    associations.flatMap((a) =>
+      [`${a.member.name}Id`, `${a.target.name}Id`].map((n) => n.toLowerCase()),
+    ),
+  );
+  return new Set(
+    members.filter(
+      (m) =>
+        (m.kind === 'property' || m.kind === 'field') &&
+        names.has(m.name.toLowerCase()) &&
+        !associations.some((a) => a.member === m),
+    ),
+  );
+}
