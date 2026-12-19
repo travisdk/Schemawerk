@@ -4,11 +4,12 @@
 
 ## Nye diagramtyper (1.1)
 
-- **C4-diagrammer** (kontekst, container, komponent): faste elementtyper person, softwaresystem, container, komponent og
-  database; navn, teknologi og beskrivelse på hver boks; import og eksport af C4-PlantUML og Mermaid C4. Deler bokse,
-  zoner, pile og ikoner med Arkitekturoversigt.
 - **C4-containerdiagram genereret fra en .NET-solution** (senere): projekter og referencer, opdateret fra koden uden at
   miste layoutet.
+- **Structurizr DSL som import og eksport.** C4-modellen eksporteres i dag til C4-PlantUML og Mermaid C4; Structurizr
+  DSL er et tredje format med egen model (workspace, views og stilarter), og det skal oversættes begge veje.
+- **Test alle Mermaid- og PlantUML-eksporter mod de rigtige parsere** (kræver nye dev-afhængigheder, så det afgøres
+  senere). I dag tester vi eksporten mod vores egne importører og mod læsbarheden, ikke mod Mermaid- og PlantUML-programmerne.
 
 ## Import
 

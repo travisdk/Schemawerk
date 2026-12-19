@@ -440,6 +440,37 @@ ikon…» opretter og vælger i ét.
 - Filen gemmer kun ikonets navn (fx `lucide:database`). Et ukendt navn vises som en stiplet firkant.
 - Ikonerne er fra [Lucide](https://lucide.dev) (ISC).
 
+## Funktioner i C4-model
+
+C4-modellen beskriver et system i tre niveauer: **systemkonteksten** (personer og systemer), **containere** (programmer
+og databaser inde i et system) og **komponenter** (dele inde i en container). Hvert niveau er et underdiagram, og
+navigationen står øverst på lærredet som brødsmuler: `System context › Webshop › API`.
+
+- **Elementer:** personer, softwaresystemer, containere og komponenter. En container kan være en almindelig boks, en
+  database, en kø, en webbrowser eller en mobilapp. Eksterne elementer er grå. Et element kan have et ikon og en farve
+  fra det faste sæt (samme som i arkitekturoversigten).
+- **Grænser:** en stiplet ramme, der samler elementer. Der er tre slags: virksomhed (på systemkonteksten), system
+  (samler containere) og container (samler komponenter). Træk et element ind i en grænse for at lægge det der; en grænse
+  flytter sit indhold med sig.
+- **Relationer:** træk fra en prik til et andet element. Teksten skrives på linjen som `beskrivelse [teknologi]`, fx
+  `Bruger webshoppen [HTTPS]`; teknologien står i firkantede parenteser efter beskrivelsen.
+- **Niveauer:** dobbeltklik på et system eller en container (eller `Ctrl+↓`) går ned i det. `Ctrl+↑` går op igen. På
+  et niveau vises de elementer, der hører dertil, og personer og systemer vises altid. Et navn ændres ét sted og vises
+  derfor på alle niveauer.
+- **Hvad der kan oprettes:** menuerne viser kun det, der hører til niveauet. Er et punkt ikke tilladt, er det grå med
+  en forklaring, fx «Komponenter kan kun tilføjes i en container».
+- **Forklaring:** «Forklaring» i værktøjslinjen viser de elementtyper, der er på niveauet. Den gemmes med diagrammet.
+- **Eksempler:** «Webshop (C4)» viser kunde, medarbejder, webshoppen med fire containere og API'ets komponenter, samt
+  betaling og e-mail. «Bookingsystem (C4)» er et mindre eksempel med to niveauer.
+- **Eksport:** SVG, PNG og PDF eksporterer det niveau, der vises, eller alle niveauer (PDF: én side pr. niveau).
+- **Tekstformater:** C4-PlantUML (`C4_Context`, `C4_Container`, `C4_Component`) og Mermaid C4 (`C4Context`,
+  `C4Container`, `C4Component`) kan importeres og eksporteres. Makroer, som programmet ikke kender, og `!include`-linjer
+  springes over med en advarsel. Ved eksport siges det, hvad formatet ikke kan vise: ikoner, farver, browser- og
+  mobilformer (eksporteres som almindelige containere), linjer uden pil (eksporteres som pile), flerlinjede
+  beskrivelser (samles på én linje) og forklaringen (kun i Mermaid).
+- **Kommandolinjen og MCP:** typen hedder `c4`. Elementer oprettes med `add-person`, `add-system`, `add-container`,
+  `add-component` og `add-boundary`, og et niveau angives med forælderen (systemet eller containeren).
+
 ## Elementernes størrelse
 
 Elementer får normalt størrelsen ud fra teksten. Et valgt element har håndtag i hjørner og på kanter, så det kan gøres
