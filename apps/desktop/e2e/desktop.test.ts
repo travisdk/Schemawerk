@@ -358,23 +358,6 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     assert.notEqual(saved.id, 'example-login');
     await waitFor('filnavn', async () => (await state()).fileName === 'login.swerk');
   });
-  it('arkitekturoversigt: et eksempel med zoner åbnes, og ikonerne tegnes', async () => {
-    await start("openExample('architecture:hybrid')");
-    const doc = await waitFor('eksemplet', async () => {
-      const s = await state();
-      return s.nodes.some((n) => n.type === 'arch.zone') ? s : null;
-    });
-    assert.equal(doc.fileName, null);
-    assert.equal(doc.nodes.filter((n) => n.type === 'arch.zone').length, 3);
-    // Ikonbiblioteket indlæses dovent i webview'et; alle komponenters ikoner skal blive til <svg>.
-    for (const icon of ['globe', 'server', 'database', 'warehouse', 'user'])
-      await waitFor(`ikonet ${icon}`, () =>
-        session.execute<boolean>(
-          `return Boolean(document.querySelector('[data-icon="lucide:${icon}"] svg'));`,
-        ),
-      );
-  });
-
   it('en ændring af den åbne fil udefra (fx en AI) indlæses på lærredet som ét undo-trin', async () => {
     // Det forrige eksempel er gemt som login.swerk og er stadig åbent.
     const path = join(DIR, 'login.swerk');
@@ -878,5 +861,31 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
     assert.equal(await minimapCount(), 1);
     assert.match(svg, /<text/);
     assert.doesNotMatch(svg, /minimap/i);
+  });
+
+  it('arkitekturoversigt: et eksempel med zoner åbnes, og ikonerne tegnes', async () => {
+    // Uafhængig af rækkefølgen: et ændret dokument fra en anden test markeres som gemt, så der ikke
+    // spørges, og testen lukker selv sit eksempel igen.
+    await session.execute(
+      'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
+    );
+    await start("openExample('architecture:hybrid')");
+    const doc = await waitFor('eksemplet', async () => {
+      const s = await state();
+      return s.nodes.some((n) => n.type === 'arch.zone') ? s : null;
+    });
+    assert.equal(doc.fileName, null);
+    assert.equal(doc.nodes.filter((n) => n.type === 'arch.zone').length, 3);
+    // Ikonbiblioteket indlæses dovent i webview'et; alle komponenters ikoner skal blive til <svg>.
+    for (const icon of ['globe', 'server', 'database', 'warehouse', 'user'])
+      await waitFor(`ikonet ${icon}`, () =>
+        session.execute<boolean>(
+          `return Boolean(document.querySelector('[data-icon="lucide:${icon}"] svg'));`,
+        ),
+      );
+    await start('goHome()');
+    await waitFor('velkomstskærmen', () =>
+      session.execute<boolean>('return window.schemawerk.store.getState().welcome'),
+    );
   });
 });
