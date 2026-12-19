@@ -10,7 +10,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test:e2e": "pnpm build && node ../../scripts/build-demo.mjs && playwright test --project=chromium && playwright test --project=webkit --workers=1",
+    "test:e2e:chromium": "pnpm build && node ../../scripts/build-demo.mjs && playwright test --project=chromium",
+    "test:e2e": "pnpm test:e2e:chromium && playwright test --project=webkit --workers=1",
     "test": "vitest run"
   },
   "dependencies": {

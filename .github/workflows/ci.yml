@@ -78,9 +78,29 @@ jobs:
       # er sat til, og Windows-appen bruger alligevel Chromium (WebView2). WebKit køres lokalt af
       # pnpm verify før hvert merge.
       - name: E2e-tests
+        id: e2e
         if: runner.os == 'Linux'
-        run: pnpm test:e2e --project=chromium
+        run: pnpm test:e2e:chromium
+      - name: Upload e2e-rapport ved fejl (Linux)
+        if: failure() && steps.e2e.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-rapport-${{ matrix.os }}
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          if-no-files-found: ignore
       # Referencebillederne findes kun for Linux; på Windows køres testene uden billedsammenligning.
       - name: E2e-tests uden billedsammenligning
+        id: e2e-windows
         if: runner.os == 'Windows'
-        run: pnpm test:e2e --project=chromium --ignore-snapshots
+        run: pnpm test:e2e:chromium --ignore-snapshots
+      - name: Upload e2e-rapport ved fejl (Windows)
+        if: failure() && steps.e2e-windows.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-rapport-${{ matrix.os }}
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          if-no-files-found: ignore
