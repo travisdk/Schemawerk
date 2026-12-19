@@ -818,6 +818,8 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
   flytning over rammekanter, oprydning), PlantUML og Mermaid (sekvens); Mermaid-titler og escaping (uml-common); store og
   filhandlinger mod en falsk platform og en minimal testdiagramtype (editor).
 - **End-to-end (Playwright)** mod produktionsbuildet af webappen i Chromium og WebKit:
+  WebKit (WPE MiniBrowser) segfaulter ved parallelle workers på Linux, så `pnpm test:e2e` kører Chromium parallelt og
+  derefter WebKit serielt (`--workers=1`).
   oprettelse med Tab/Enter, piletaster, redigering, sletning, fold, undo/redo, træk-og-slip,
   farver, zoom, gem/åbn (både File System Access API og fallback), eksport til Markdown, SVG
   og PNG, autosave og indsæt fra udklipsholderen. For klassediagrammer: oprettelse (knap og
