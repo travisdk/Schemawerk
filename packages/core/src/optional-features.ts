@@ -18,4 +18,6 @@ export interface DiagramLevels {
   path(doc: DiagramDocument, scope: string | null): readonly LevelStep[];
   /** Alle niveauer i læserækkefølge: det øverste først, derefter hvert underdiagram (1, 1.1, 1.2, 2 …). */
   scopes(doc: DiagramDocument): readonly (string | null)[];
+  /** Om et dobbeltklik på elementet åbner dets underdiagram (ellers redigeres teksten). */
+  opensOnDoubleClick?(doc: DiagramDocument, elementId: string): boolean;
 }
