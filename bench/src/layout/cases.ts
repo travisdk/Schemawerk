@@ -2,6 +2,7 @@
 import type { DiagramDocument, DiagramExample, DiagramType } from '@schemawerk/core';
 import { createCodeImportService } from '@schemawerk/code';
 import { documentRouting } from '@schemawerk/uml-common';
+import { createFlowchartType, flowchartExamples } from '@schemawerk/diagram-flowchart';
 import { createErType, erExamples } from '@schemawerk/diagram-er';
 import { activityExamples, createUmlActivityType } from '@schemawerk/diagram-uml-activity';
 import { classExamples, createUmlClassType } from '@schemawerk/diagram-uml-class';
@@ -34,6 +35,7 @@ export const TYPES = {
   'uml-state': createUmlStateType({}),
   'uml-activity': createUmlActivityType({}),
   'uml-usecase': createUmlUseCaseType({}),
+  flowchart: createFlowchartType({}),
 } as const;
 
 const typeOf = (id: string): DiagramType => {
@@ -57,6 +59,7 @@ export function exampleCases(): LayoutCase[] {
     ...stateExamples,
     ...activityExamples,
     ...useCaseExamples,
+    ...flowchartExamples,
   ];
   return all.map((example) => ({
     name: example.id,
