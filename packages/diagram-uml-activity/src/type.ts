@@ -20,6 +20,7 @@ import {
   selectedNode,
   autoSizeAction,
   resizeMethods,
+  laneSizeActions,
 } from '@schemawerk/uml-common';
 import { arrangeActivity } from './arrange';
 import {
@@ -47,21 +48,14 @@ import {
   UML_ACTIVITY_TYPE_ID,
 } from './constants';
 import {
+  activityLanes,
   LANE_STYLE,
-  laneExtra,
   laneOf,
   layoutActivityDiagram,
   measureActivityNode,
 } from './layout';
 import { t } from './messages';
 
-/** Hvor meget Bredere/Smallere ændrer en bane. */
-const LANE_STEP = 40;
-
-const selectedLane = (ctx: EditorContext) => {
-  const node = selectedNode(ctx);
-  return node?.type === LANE_NODE ? node : undefined;
-};
 import { activityDrawings } from './overview';
 import { validateActivityDiagram } from './validate';
 import { activityResizable } from './resize';
@@ -205,61 +199,16 @@ const actions: readonly DiagramAction[] = [
     isEnabled: () => true,
     run: newLaneEffect,
   },
-  ...(
-    [
-      ['lane-wider', t('action.laneWider'), 'wider', 1],
-      ['lane-narrower', t('action.laneNarrower'), 'narrower', -1],
-    ] as const
-  ).map(([id, label, icon, sign]): DiagramAction => ({
-    id,
-    menu: 'element',
-    label,
-    icon,
-    group: t('action.laneGroup'),
-    isEnabled: (ctx) => {
-      const lane = selectedLane(ctx);
-      return Boolean(lane && (sign > 0 || laneExtra(lane).right + laneExtra(lane).left > 0));
+  ...laneSizeActions({
+    lanes: activityLanes,
+    laneType: LANE_NODE,
+    labels: {
+      wider: t('action.laneWider'),
+      narrower: t('action.laneNarrower'),
+      fit: t('action.laneFit'),
+      group: t('action.laneGroup'),
     },
-    run: (ctx) => {
-      const lane = selectedLane(ctx);
-      const rect = lane ? ctx.layout.nodes.get(lane.id) : undefined;
-      if (!lane || !rect) return null;
-      // Smallere: først luften til højre, så til venstre.
-      const step = LANE_STEP * sign;
-      const extra = laneExtra(lane);
-      const fromRight = sign > 0 ? step : -Math.min(LANE_STEP, extra.right);
-      const fromLeft = sign > 0 ? 0 : Math.min(LANE_STEP + fromRight, extra.left);
-      const command = resizeLane(ctx.doc, lane.id, {
-        ...rect,
-        x: rect.x + fromLeft,
-        width: rect.width + fromRight - fromLeft,
-      });
-      return command ? { command } : null;
-    },
-  })),
-  {
-    id: 'lane-fit',
-    menu: 'element',
-    label: t('action.laneFit'),
-    icon: 'columns',
-    group: t('action.laneGroup'),
-    isEnabled: (ctx) => {
-      const lane = selectedLane(ctx);
-      return Boolean(lane && laneExtra(lane).left + laneExtra(lane).right > 0);
-    },
-    run: (ctx) => {
-      const lane = selectedLane(ctx);
-      const rect = lane ? ctx.layout.nodes.get(lane.id) : undefined;
-      if (!lane || !rect) return null;
-      const extra = laneExtra(lane);
-      const command = resizeLane(ctx.doc, lane.id, {
-        ...rect,
-        x: rect.x + extra.left,
-        width: rect.width - extra.left - extra.right,
-      });
-      return command ? { command } : null;
-    },
-  },
+  }),
   {
     id: 'delete',
     label: t('action.delete'),

@@ -6,3 +6,4 @@ export { RelationEdge, relationGeometry } from './RelationEdge';
 export { FieldForm } from './FieldForm';
 export { parseFocus, useClickedField } from './focus';
 export type { FieldFormProps, FormField, FormList, FormFocus, FormValues } from './FieldForm';
+export { LaneShell, type LaneShellProps } from './LaneNode';

@@ -893,6 +893,39 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
       session.execute<boolean>('return window.schemawerk.store.getState().welcome'),
     );
   });
+  it('Flowchart: login-eksemplet åbnes, og Insert indsætter et nyt trin', async () => {
+    // Uafhængig af rækkefølgen: et ændret dokument fra en anden test markeres som gemt, og testen
+    // går selv tilbage til velkomstskærmen igen.
+    await session.execute(
+      'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
+    );
+    await start("openExample('flowchart:login')");
+    await waitFor('eksemplet', () =>
+      session.execute<boolean>(
+        `return document.querySelector('[data-testid="diagram-node"][data-node-text="Check password"]') !== null;`,
+      ),
+    );
+    const shapes = () =>
+      session.execute<number>(
+        `return window.schemawerk.store.getState().doc.nodes.filter((n) => n.type === 'flowchart.shape').length;`,
+      );
+    const before = await shapes();
+    // Et trin markeres med musen; det nye får en pil derfra.
+    await session.click(
+      await session.find('[data-testid="diagram-node"][data-node-text="Check password"]'),
+    );
+    x11.activate(main);
+    x11.key('Insert');
+    await waitFor('det nye trin', async () => (await shapes()) === before + 1);
+    x11.key('Return');
+    await session.execute(
+      'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
+    );
+    await start('goHome()');
+    await waitFor('velkomstskærmen', () =>
+      session.execute<boolean>('return window.schemawerk.store.getState().welcome'),
+    );
+  });
   it('C4-modellen: webshop-eksemplet åbnes, og Ctrl+ned går ned til containerniveauet', async () => {
     // Uafhængig af rækkefølgen: et ændret dokument fra en anden test markeres som gemt, og testen
     // lukker selv sit eksempel igen.

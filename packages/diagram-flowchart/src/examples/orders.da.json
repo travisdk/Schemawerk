@@ -1,0 +1,229 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 5,
+  "id": "example-orders",
+  "diagramType": "flowchart",
+  "metadata": {
+    "title": "Fra ordre til pakke",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "flowchart.lane",
+      "text": "Kunde",
+      "data": {
+        "x": 0,
+        "y": -64
+      }
+    },
+    {
+      "id": "n2",
+      "type": "flowchart.lane",
+      "text": "Webshop",
+      "data": {
+        "x": 204,
+        "y": -64
+      }
+    },
+    {
+      "id": "n3",
+      "type": "flowchart.lane",
+      "text": "Lager",
+      "data": {
+        "x": 450,
+        "y": -64
+      }
+    },
+    {
+      "id": "n4",
+      "type": "flowchart.shape",
+      "text": "Start",
+      "data": {
+        "x": 56,
+        "y": 0,
+        "shape": "terminator",
+        "role": "start",
+        "lane": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "flowchart.shape",
+      "text": "Afgiv ordre",
+      "data": {
+        "x": 56,
+        "y": 128,
+        "shape": "process",
+        "lane": "n1"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "flowchart.shape",
+      "text": "Modtag pakke",
+      "data": {
+        "x": 56,
+        "y": 952,
+        "shape": "process",
+        "lane": "n1"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "flowchart.shape",
+      "text": "Slut",
+      "data": {
+        "x": 56,
+        "y": 1064,
+        "shape": "terminator",
+        "role": "end",
+        "lane": "n1"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "flowchart.shape",
+      "text": "Tjek lager",
+      "data": {
+        "x": 268,
+        "y": 240,
+        "shape": "process",
+        "lane": "n2"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "flowchart.shape",
+      "text": "På lager?",
+      "data": {
+        "x": 236,
+        "y": 352,
+        "shape": "decision",
+        "lane": "n2"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "flowchart.shape",
+      "text": "Send faktura",
+      "data": {
+        "x": 268,
+        "y": 832,
+        "shape": "document",
+        "lane": "n2"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "flowchart.shape",
+      "text": "Bestil hos leverandør",
+      "data": {
+        "x": 482,
+        "y": 496,
+        "shape": "process",
+        "lane": "n3"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "flowchart.shape",
+      "text": "Pak varer",
+      "data": {
+        "x": 514,
+        "y": 608,
+        "shape": "process",
+        "lane": "n3"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "flowchart.shape",
+      "text": "Send pakke",
+      "data": {
+        "x": 514,
+        "y": 720,
+        "shape": "process",
+        "lane": "n3"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "flowchart.flow",
+      "source": "n4",
+      "target": "n5",
+      "data": {}
+    },
+    {
+      "id": "e2",
+      "type": "flowchart.flow",
+      "source": "n5",
+      "target": "n8",
+      "data": {}
+    },
+    {
+      "id": "e3",
+      "type": "flowchart.flow",
+      "source": "n8",
+      "target": "n9",
+      "data": {}
+    },
+    {
+      "id": "e4",
+      "type": "flowchart.flow",
+      "source": "n9",
+      "target": "n12",
+      "data": {
+        "label": "ja"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "flowchart.flow",
+      "source": "n9",
+      "target": "n11",
+      "data": {
+        "label": "nej"
+      }
+    },
+    {
+      "id": "e6",
+      "type": "flowchart.flow",
+      "source": "n11",
+      "target": "n12",
+      "data": {}
+    },
+    {
+      "id": "e7",
+      "type": "flowchart.flow",
+      "source": "n12",
+      "target": "n13",
+      "data": {}
+    },
+    {
+      "id": "e8",
+      "type": "flowchart.flow",
+      "source": "n13",
+      "target": "n10",
+      "data": {}
+    },
+    {
+      "id": "e9",
+      "type": "flowchart.flow",
+      "source": "n10",
+      "target": "n6",
+      "data": {}
+    },
+    {
+      "id": "e10",
+      "type": "flowchart.flow",
+      "source": "n6",
+      "target": "n7",
+      "data": {}
+    }
+  ],
+  "styles": {}
+}

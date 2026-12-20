@@ -1,0 +1,169 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 5,
+  "id": "example-login",
+  "diagramType": "flowchart",
+  "metadata": {
+    "title": "Login",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "flowchart.shape",
+      "text": "Start",
+      "data": {
+        "x": 208,
+        "y": 0,
+        "shape": "terminator",
+        "role": "start"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "flowchart.shape",
+      "text": "Indtast adgangskode",
+      "data": {
+        "x": 152,
+        "y": 160,
+        "shape": "io"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "flowchart.shape",
+      "text": "Kontrollér kode",
+      "data": {
+        "x": 128,
+        "y": 304,
+        "shape": "process"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "flowchart.shape",
+      "text": "Korrekt?",
+      "data": {
+        "x": 112,
+        "y": 448,
+        "shape": "decision"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "flowchart.shape",
+      "text": "Flere forsøg?",
+      "data": {
+        "x": 208,
+        "y": 624,
+        "shape": "decision"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "flowchart.shape",
+      "text": "Åbn session",
+      "data": {
+        "x": 0,
+        "y": 624,
+        "shape": "process"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "flowchart.shape",
+      "text": "Lås kontoen",
+      "data": {
+        "x": 184,
+        "y": 808,
+        "shape": "process"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "flowchart.shape",
+      "text": "Slut",
+      "data": {
+        "x": 120,
+        "y": 952,
+        "shape": "terminator",
+        "role": "end"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "flowchart.flow",
+      "source": "n1",
+      "target": "n2",
+      "data": {}
+    },
+    {
+      "id": "e2",
+      "type": "flowchart.flow",
+      "source": "n2",
+      "target": "n3",
+      "data": {}
+    },
+    {
+      "id": "e3",
+      "type": "flowchart.flow",
+      "source": "n3",
+      "target": "n4",
+      "data": {}
+    },
+    {
+      "id": "e4",
+      "type": "flowchart.flow",
+      "source": "n4",
+      "target": "n6",
+      "data": {
+        "label": "ja"
+      }
+    },
+    {
+      "id": "e5",
+      "type": "flowchart.flow",
+      "source": "n4",
+      "target": "n5",
+      "data": {
+        "label": "nej"
+      }
+    },
+    {
+      "id": "e6",
+      "type": "flowchart.flow",
+      "source": "n5",
+      "target": "n2",
+      "data": {
+        "label": "ja"
+      }
+    },
+    {
+      "id": "e7",
+      "type": "flowchart.flow",
+      "source": "n5",
+      "target": "n7",
+      "data": {
+        "label": "nej"
+      }
+    },
+    {
+      "id": "e8",
+      "type": "flowchart.flow",
+      "source": "n6",
+      "target": "n8",
+      "data": {}
+    },
+    {
+      "id": "e9",
+      "type": "flowchart.flow",
+      "source": "n7",
+      "target": "n8",
+      "data": {}
+    }
+  ],
+  "styles": {}
+}

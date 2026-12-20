@@ -5,7 +5,7 @@
   "license": "UNLICENSED",
   "author": "Henrik Juhl",
   "type": "module",
-  "description": "Ydelsesm\u00e5linger (pnpm bench) og regressionstests for ydelse med syntetiske dokumenter.",
+  "description": "Ydelsesmålinger (pnpm bench) og regressionstests for ydelse med syntetiske dokumenter.",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
@@ -14,6 +14,7 @@
     "@schemawerk/code": "workspace:*",
     "@schemawerk/core": "workspace:*",
     "@schemawerk/diagram-er": "workspace:*",
+    "@schemawerk/diagram-flowchart": "workspace:*",
     "@schemawerk/diagram-mindmap": "workspace:*",
     "@schemawerk/diagram-uml-activity": "workspace:*",
     "@schemawerk/diagram-uml-class": "workspace:*",

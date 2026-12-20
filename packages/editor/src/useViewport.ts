@@ -5,6 +5,7 @@ import type { CanvasHandle } from './canvas-types';
 import { useEditor, useEditorStore } from './context';
 import { bottomOverlaysOf, fitInto } from './fit-area';
 import type { FlowEdge, FlowNode } from './flow-elements';
+import { useKeepSelectionVisible } from './useKeepSelectionVisible';
 
 export const MIN_ZOOM = 0.2;
 export const MAX_ZOOM = 2.5;
@@ -44,8 +45,6 @@ export function useViewport(dragging: RefObject<string | null>) {
   const store = useEditorStore();
   const flow = useReactFlow<FlowNode, FlowEdge>();
   const wrapper = useRef<HTMLDivElement>(null);
-  const layout = useEditor((s) => s.layout);
-  const selection = useEditor((s) => s.selection);
   const view = useEditor((s) => `${s.loadCount}/${s.scope ?? ''}`);
 
   const updateViewport = useCallback(
@@ -120,26 +119,7 @@ export function useViewport(dragging: RefObject<string | null>) {
     return () => cancelAnimationFrame(id);
   }, [view, fit]);
 
-  // Hold den valgte node synlig, når der navigeres med tastaturet.
-  useEffect(() => {
-    const el = wrapper.current;
-    const item = selection ? layout.nodes.get(selection) : undefined;
-    if (!el || !item || dragging.current) return;
-    const { x, y, zoom } = flow.getViewport();
-    const margin = 40;
-    const left = item.x * zoom + x;
-    const top = item.y * zoom + y;
-    const right = left + item.width * zoom;
-    const bottom = top + item.height * zoom;
-    if (
-      left >= margin &&
-      top >= margin &&
-      right <= el.clientWidth - margin &&
-      bottom <= el.clientHeight - margin
-    )
-      return;
-    void flow.setCenter(item.x + item.width / 2, item.y + item.height / 2, { zoom, duration: 200 });
-  }, [selection, layout, flow, dragging]);
+  useKeepSelectionVisible(wrapper, dragging);
 
   /** Efter panorering og zoom: læg lærredet på hele pixel, så teksten er skarp, men kun hvis det står stille. */
   const onMoveEnd = useCallback(

@@ -2,6 +2,9 @@
 
 ## Next version
 
+- New diagram type: flowchart, with ISO 5807 symbols, labelled arrows (Yes/No suggested on decisions), colours, icons
+  and vertical or horizontal swimlanes that automatic layout respects. It imports and exports Mermaid flowchart and
+  PlantUML activity, has two examples, and works from the command line and the MCP server.
 - New diagram type: architecture overview, with components, people, zones inside zones, labelled connections, a small
   set of colours and two examples. It imports and exports Mermaid `architecture-beta`, and works from the command line
   and the MCP server.

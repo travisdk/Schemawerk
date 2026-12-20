@@ -90,6 +90,7 @@ fn build_menu<R: Runtime>(
         .item(&item(app, "new-er", tx.new_er, None)?)
         .item(&item(app, "new-architecture", tx.new_architecture, None)?)
         .item(&item(app, "new-c4", tx.new_c4, None)?)
+        .item(&item(app, "new-flowchart", tx.new_flowchart, None)?)
         .item(&item(app, "open", tx.open, Some("CmdOrCtrl+O"))?)
         .separator()
         .item(&item(app, "save", tx.save, Some("CmdOrCtrl+S"))?)
@@ -160,6 +161,18 @@ fn build_menu<R: Runtime>(
             app,
             "import-mermaid-architecture",
             tx.import_mermaid_architecture,
+            None,
+        )?)
+        .item(&item(
+            app,
+            "import-mermaid-flowchart",
+            tx.import_mermaid_flowchart,
+            None,
+        )?)
+        .item(&item(
+            app,
+            "import-plantuml-flowchart",
+            tx.import_plantuml_flowchart,
             None,
         )?)
         .item(&item(app, "import-sql", tx.import_sql, None)?)

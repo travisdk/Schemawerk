@@ -240,24 +240,6 @@
     "size": 63
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-activity/src/arrange.ts arrangeActivity #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-activity/src/arrange.ts",
-    "size": 69
-  },
-  {
-    "key": "complexity packages/diagram-uml-activity/src/arrange.ts arrangeActivity #1",
-    "rule": "complexity",
-    "path": "packages/diagram-uml-activity/src/arrange.ts",
-    "size": 23
-  },
-  {
-    "key": "complexity packages/diagram-uml-activity/src/commands.ts moveActivityElement #1",
-    "rule": "complexity",
-    "path": "packages/diagram-uml-activity/src/commands.ts",
-    "size": 19
-  },
-  {
     "key": "max-lines-per-function packages/diagram-uml-activity/src/mermaid.ts fromMermaidActivity #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-activity/src/mermaid.ts",
@@ -276,28 +258,22 @@
     "size": 17
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-activity/src/react/nodes.tsx LaneNode #1",
-    "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-activity/src/react/nodes.tsx",
-    "size": 76
-  },
-  {
     "key": "max-lines-per-function packages/diagram-uml-activity/src/svg.ts renderActivitySvg #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-activity/src/svg.ts",
     "size": 71
   },
   {
-    "key": "max-lines packages/diagram-uml-activity/src/type.ts  #1",
-    "rule": "max-lines",
-    "path": "packages/diagram-uml-activity/src/type.ts",
-    "size": 347
-  },
-  {
     "key": "max-lines-per-function packages/diagram-uml-activity/src/type.ts createUmlActivityType #1",
     "rule": "max-lines-per-function",
     "path": "packages/diagram-uml-activity/src/type.ts",
     "size": 79
+  },
+  {
+    "key": "max-lines packages/diagram-uml-activity/src/type.ts  #1",
+    "rule": "max-lines",
+    "path": "packages/diagram-uml-activity/src/type.ts",
+    "size": 299
   },
   {
     "key": "complexity packages/diagram-uml-class/src/mermaid.ts toMermaidClass #1",
@@ -705,7 +681,7 @@
     "key": "max-lines-per-function packages/editor/src/useViewport.ts useViewport #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/useViewport.ts",
-    "size": 106
+    "size": 86
   },
   {
     "key": "complexity packages/uml-common/src/mermaid.ts readMermaid #1",

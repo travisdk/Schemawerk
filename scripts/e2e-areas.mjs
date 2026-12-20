@@ -10,6 +10,8 @@ export const SPEC_AREAS = {
   'architecture-tabler.spec.ts': ['architecture'],
   'c4.spec.ts': ['c4', 'pdf'],
   'c4-visual.spec.ts': ['c4'],
+  'flowchart.spec.ts': ['flowchart', 'pdf'],
+  'flowchart-visual.spec.ts': ['flowchart'],
   'about.spec.ts': ['mindmap'],
   'class-type-help.spec.ts': ['class', 'code', 'mindmap'],
   'code-focus.spec.ts': ['code', 'class', 'mindmap'],
@@ -92,6 +94,7 @@ export const AREA_PACKAGES = {
   'packages/diagram-dfd': 'dfd',
   'packages/diagram-architecture': 'architecture',
   'packages/diagram-c4': 'c4',
+  'packages/diagram-flowchart': 'flowchart',
   'packages/code': 'code',
   'packages/pdf': 'pdf',
 };

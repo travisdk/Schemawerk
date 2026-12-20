@@ -1,26 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
-  composite,
   setEdgeData,
-  setNodeData,
   setNodeText,
   type Command,
   type DiagramDocument,
   type LayoutResult,
   type Point,
-  type Rect,
 } from '@schemawerk/core';
-import {
-  addFreeNode,
-  connectNodes,
-  deleteElement,
-  containerAt,
-  exactPoint,
-  findFreeSpot,
-  moveNodeTo,
-  pushOutside,
-  snap,
-} from '@schemawerk/uml-common';
+import { addFreeNode, connectNodes, findFreeSpot } from '@schemawerk/uml-common';
 import {
   ACTION_NODE,
   CONTROL_FLOW,
@@ -29,7 +16,7 @@ import {
   LANE_NODE,
   START_NODE,
 } from './constants';
-import { laneBoxes, laneExtra, laneOf, layoutActivityDiagram, measureActivityNode } from './layout';
+import { activityLanes, layoutActivityDiagram, measureActivityNode } from './layout';
 import { t } from './messages';
 
 export interface AddOptions {
@@ -63,85 +50,22 @@ export function addActivityNode(doc: DiagramDocument, type: string, options: Add
 }
 
 /** Den svømmebane et punkt ligger i (uden hensyn til noden `exclude`). */
-export function laneAt(doc: DiagramDocument, point: Point, exclude?: string): string | null {
-  return containerAt({ ...point, width: 0, height: 0 }, laneBoxes(doc, exclude));
-}
+export const laneAt = activityLanes.at;
 
 /** Banen et element med sit øverste venstre hjørne i `at` ville havne i. */
-export function laneDroppedIn(doc: DiagramDocument, id: string, at: Point): string | null {
-  const node = doc.nodes.find((n) => n.id === id);
-  if (!node || node.type === LANE_NODE) return null;
-  const { width, height } = measureActivityNode(node);
-  return containerAt({ ...at, width, height }, laneBoxes(doc, id));
-}
+export const laneDroppedIn = activityLanes.droppedIn;
 
-/** Udenfor en bane betyder helt udenfor: et element hænger aldrig halvt ind i den. */
-function placeOutsideLanes(doc: DiagramDocument, id: string, at: Point, size: Rect): Point {
-  const rect = { ...at, width: size.width, height: size.height };
-  return exactPoint(pushOutside(rect, [...laneBoxes(doc, id).values()]));
-}
-
-/**
- * Flytter et element. En svømmebane flytter sine medlemmer med; andre
- * elementer skifter bane efter hvor de slippes.
- */
+/** Flytter et element; en svømmebane flytter sine medlemmer, andre skifter bane efter placeringen. */
 export function moveActivityElement(
   doc: DiagramDocument,
   id: string,
   to: Point,
   layout: LayoutResult = layoutActivityDiagram(doc),
 ): Command | null {
-  const node = doc.nodes.find((n) => n.id === id);
-  if (!node) return null;
-  const current = layout.nodes.get(id);
-  if (!current) return null;
-  if (node.type === LANE_NODE) {
-    const dx = snap(to.x) - snap(current.x);
-    const dy = snap(to.y) - snap(current.y);
-    if (dx === 0 && dy === 0) return null;
-    const moves = doc.nodes
-      .filter((n) => laneOf(n) === id)
-      .map((n) => {
-        const r = layout.nodes.get(n.id);
-        return r ? moveNodeTo(doc, n.id, { x: r.x + dx, y: r.y + dy }) : null;
-      })
-      .filter((c): c is Command => c !== null);
-    // Den gemte position er banens venstre kant uden den ekstra bredde.
-    const stored = { x: current.x + laneExtra(node).left, y: current.y };
-    const self = moveNodeTo(doc, id, { x: stored.x + dx, y: stored.y + dy });
-    return composite(t('command.moveLane'), [...(self ? [self] : []), ...moves]);
-  }
-  const commands: Command[] = [];
-  const snapped = { x: snap(to.x), y: snap(to.y) };
-  const after = laneDroppedIn(doc, id, snapped);
-  const place = after === null ? placeOutsideLanes(doc, id, snapped, current) : to;
-  const moved = moveNodeTo(doc, id, place);
-  if (moved) commands.push(moved);
-  const before = laneOf(node);
-  if (before !== after) {
-    const oldRect = before ? layout.nodes.get(before) : undefined;
-    const oldLane = before ? doc.nodes.find((n) => n.id === before) : undefined;
-    if (before && oldRect && oldLane) {
-      const keep = moveNodeTo(doc, before, {
-        x: oldRect.x + laneExtra(oldLane).left,
-        y: oldRect.y,
-      });
-      if (keep) commands.push(keep);
-    }
-    commands.push(setNodeData(id, 'lane', after ?? undefined, t('command.move')));
-  }
-  return commands.length > 0 ? composite(t('command.move'), commands) : null;
+  return activityLanes.move(doc, id, to, layout.nodes);
 }
 
-export function deleteActivityElement(doc: DiagramDocument, id: string): Command | null {
-  const node = doc.nodes.find((n) => n.id === id);
-  if (node?.type !== LANE_NODE) return deleteElement(doc, id);
-  const release = doc.nodes
-    .filter((n) => laneOf(n) === id)
-    .map((n) => setNodeData(n.id, 'lane', undefined, t('command.deleteLane')));
-  const remove = deleteElement(doc, id);
-  return remove ? composite(t('command.deleteLane'), [...release, remove]) : null;
-}
+export const deleteActivityElement = activityLanes.remove;
 
 export function canFlow(doc: DiagramDocument, sourceId: string, targetId: string): boolean {
   if (sourceId === targetId) return false;
@@ -201,24 +125,5 @@ export function setGuard(doc: DiagramDocument, edgeId: string, text: string): Co
     : setEdgeData(edgeId, 'label', wanted || undefined, t('command.editGuard'));
 }
 
-/**
- * Ændrer en banes bredde: den ønskede venstre og højre kant (fra `bounds`)
- * gemmes som ekstra luft ud over indholdet. Banen kan ikke blive smallere
- * end sit indhold; luften rundes til gitteret.
- */
-export function resizeLane(doc: DiagramDocument, id: string, bounds: Rect): Command | null {
-  const lane = doc.nodes.find((n) => n.id === id && n.type === LANE_NODE);
-  const rect = lane ? layoutActivityDiagram(doc).nodes.get(id) : undefined;
-  if (!lane || !rect) return null;
-  const extra = laneExtra(lane);
-  const contentLeft = rect.x + extra.left;
-  const contentRight = rect.x + rect.width - extra.right;
-  const left = Math.max(0, snap(contentLeft - bounds.x));
-  const right = Math.max(0, snap(bounds.x + bounds.width - contentRight));
-  const commands: Command[] = [];
-  if (left !== extra.left)
-    commands.push(setNodeData(id, 'padLeft', left || undefined, t('command.laneWidth')));
-  if (right !== extra.right)
-    commands.push(setNodeData(id, 'padRight', right || undefined, t('command.laneWidth')));
-  return commands.length > 0 ? composite(t('command.laneWidth'), commands) : null;
-}
+/** Ændrer en banes bredde; banen kan ikke blive smallere end sit indhold. */
+export const resizeLane = activityLanes.resize;
