@@ -681,7 +681,7 @@
     "key": "max-lines-per-function packages/editor/src/useViewport.ts useViewport #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/useViewport.ts",
-    "size": 106
+    "size": 86
   },
   {
     "key": "complexity packages/uml-common/src/mermaid.ts readMermaid #1",
