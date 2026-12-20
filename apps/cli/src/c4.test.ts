@@ -43,7 +43,13 @@ describe('C4-modellen fra kommandolinjen og MCP', () => {
     // Systemkonteksten, systemet og containeren (hver container kan åbnes til komponenter).
     expect(levels.map((l) => l.title)).toEqual(['System context', 'Software system', 'Webapp']);
     expect(levelScope(doc, 'top')).toBeNull();
-    expect(exportSvg(doc, 'light', levelScope(doc, 'Software')).includes('Webapp')).toBe(true);
+    expect(levels.map((l) => l.key)).toEqual(['top', 'software-system', 'software-system/webapp']);
+    expect(exportSvg(doc, 'light', levelScope(doc, 'software-system')).includes('Webapp')).toBe(
+      true,
+    );
+    expect(exportSvg(doc, 'light', levelScope(doc, 'Software system')).includes('Webapp')).toBe(
+      true,
+    );
   });
 
   it('eksporterer C4-PlantUML med niveauets include, og læser teksten tilbage', () => {

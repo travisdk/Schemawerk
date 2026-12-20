@@ -219,7 +219,7 @@ const exportCommand: Command = {
   summary: 'Export a document as text (Mermaid, PlantUML, SQL, Markdown), SVG or PDF',
   usage:
     'schemawerk export <file.swerk> --format <id|svg> [--out <file>] [--theme light|dark]\n' +
-    '  levels (diagrams with subdiagrams): --level <number|top> (e.g. 1.2) or --all-levels;\n' +
+    '  levels (diagrams with subdiagrams): --level <key|top> (e.g. 1.2 or online-shop/api) or --all-levels;\n' +
     '       with --all-levels, SVG writes one file per level next to --out; PDF gets one set of pages per level\n' +
     PDF_USAGE +
     '  code: --format csharp-classes|typescript-classes|csharp-efcore --out <folder> [--set key=value] [--force]\n' +

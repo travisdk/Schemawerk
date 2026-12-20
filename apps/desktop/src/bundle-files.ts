@@ -60,11 +60,12 @@ export async function saveBundleToDisk(
     });
     if (!replace) return false;
   }
-  await writeTextFile(path, request.text);
+  // Filerne skrives først: en færdig tekstfil (fx .mm) har så altid sine billeder ved siden af sig.
   for (const { f, full } of targets) {
     if (!full) continue;
     await mkdir(dirOf(full), { recursive: true });
     await writeFile(full, f.bytes);
   }
+  await writeTextFile(path, request.text);
   return true;
 }

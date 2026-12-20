@@ -228,3 +228,37 @@ test('PDF med alle niveauer: én side pr. niveau', async ({ page }) => {
   const pages = await readDownload(await savePdf(page));
   expect(pages[0]?.text).toContain('Webshop');
 });
+
+/** Elementets rektangel på skærmen (i sidens koordinater). */
+async function rectOf(locator: ReturnType<Page['locator']>) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error('elementet har ingen position på skærmen');
+  return box;
+}
+
+const overlaps = (
+  a: { x: number; y: number; width: number; height: number },
+  b: { x: number; y: number; width: number; height: number },
+) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+test('webshoppen: Betaling ligger uden for webshop-grænsen, både på systemniveauet og containerniveauet', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await welcome(page)
+    .getByRole('region', { name: 'Examples' })
+    .getByRole('group', { name: 'C4 model' })
+    .getByRole('button', { name: 'Webshop (C4)', exact: true })
+    .click();
+  await expect(node(page, 'Webshop')).toBeVisible();
+  await expectViewportSettled(page);
+
+  const payment = node(page, 'Payment');
+  expect(overlaps(await rectOf(payment), await rectOf(node(page, 'Webshop')))).toBe(false);
+
+  await node(page, 'Webshop').dblclick();
+  await expectViewportSettled(page);
+  const frame = page.locator('[data-boundary="system"]');
+  await expect(frame).toBeVisible();
+  expect(overlaps(await rectOf(payment), await rectOf(frame))).toBe(false);
+});

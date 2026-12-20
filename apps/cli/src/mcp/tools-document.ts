@@ -10,6 +10,7 @@ import {
   exportText,
   importText,
   listExporters,
+  levelScope,
   listImporters,
   readDocumentFile,
   removeElements,
@@ -180,13 +181,25 @@ export const exportTextTool = defineTool({
   },
 });
 
+const levelArg = z
+  .string()
+  .optional()
+  .describe(
+    'Level of a diagram with levels: its key (e.g. "1.2" or "online-shop/api"), "top", or its full title',
+  );
+
 export const exportSvgTool = defineTool({
   name: 'export_svg',
   title: 'Export SVG',
-  description: 'Render the diagram as an SVG image (returned as text).',
-  schema: { path: pathArg, theme: z.enum(['light', 'dark']).optional() },
+  description:
+    'Render the diagram as an SVG image (returned as text). For a diagram with levels, `level` picks one: its key (e.g. "1.2" or "online-shop/api"), "top", or its full title. Without it the top level is used.',
+  schema: { path: pathArg, theme: z.enum(['light', 'dark']).optional(), level: levelArg },
   readOnly: true,
-  run: ({ path, theme }) => exportSvg(readDocumentFile(path), theme ?? 'light'),
+  run: ({ path, theme, level }) => {
+    const doc = readDocumentFile(path);
+    const scope = level === undefined ? undefined : levelScope(doc, level);
+    return exportSvg(doc, theme ?? 'light', scope);
+  },
 });
 
 const mm = z.number().describe('Millimetres');
@@ -211,6 +224,11 @@ export const exportPdfTool = defineTool({
     footer: z.array(z.enum(['name', 'date', 'page'])).optional(),
     theme: z.enum(['light', 'dark']).optional(),
     select: z.array(z.string()).optional().describe('Element ids; only these are included'),
+    level: levelArg,
+    allLevels: z
+      .boolean()
+      .optional()
+      .describe('For a diagram with levels: one set of pages per level, top level first'),
   },
   readOnly: false,
   run({ path, out, overwrite, ...options }) {

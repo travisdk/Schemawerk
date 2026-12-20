@@ -691,8 +691,13 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
       () => existsSync(mm) && readFileSync(mm, 'utf8'),
     );
     assert.match(mmText, /NAME="ExternalObject"/);
-    const [image] = readdirSync(join(DIR, 'Images'));
-    assert.match(image ?? '', /\.svg$/);
+    // Billederne skrives før .mm-filen, så mappen og billedet er der, når .mm-filen er der.
+    const imagesDir = join(DIR, 'Images');
+    const image = await waitFor('Images-mappen med billedet', () => {
+      if (!existsSync(imagesDir)) return null;
+      return readdirSync(imagesDir).find((name) => name.endsWith('.svg')) ?? null;
+    });
+    assert.match(image, /\.svg$/);
   });
 
   it('ikoner og markører: Alt+tal, ikonvælgeren, fortryd, gem, åbn og SVG med vektorikon', async () => {

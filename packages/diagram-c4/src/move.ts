@@ -2,6 +2,7 @@
 import { composite, type Command, type EditorContext, type Point } from '@schemawerk/core';
 import { containerAt, moveNodeTo, type Outline } from '@schemawerk/uml-common';
 import { setZone } from './commands';
+import { settleFrames } from './frames';
 import { t } from './messages';
 import { boundariesOf } from './model';
 
@@ -29,7 +30,11 @@ const isFrame = (data: Readonly<Record<string, unknown>>) => data.kind === 'boun
 export function moveElement(ctx: EditorContext, id: string, to: Point): Command | null {
   const move = moveNodeTo(ctx.doc, id, to);
   const zone = setZone(ctx.doc, id, boundaryUnder(ctx, id, to));
-  return combine([move, zone]);
+  const moved = combine([move, zone]);
+  if (!moved) return null;
+  // Et medlem kan gøre grænsen større, og så må ikke-medlemmer ikke ligge i den.
+  const cleared = settleFrames(moved.apply(ctx.doc).doc);
+  return cleared ? combine([moved, cleared]) : moved;
 }
 
 function combine(commands: readonly (Command | null)[]): Command | null {

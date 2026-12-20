@@ -10,6 +10,12 @@
   carry a technology. Double-click or Ctrl+↓/↑ moves between the levels, a legend can be shown, and two examples (a webshop
   and a booking system) are included. It imports and exports C4-PlantUML and Mermaid C4, and works from the command line
   and the MCP server.
+- Fixed: a C4 element that is not a member of a boundary no longer sits inside it. Arrange, import, moving and the
+  examples push such elements outside the boundary, and each level keeps the positions of the people and systems it shares
+  with the other levels.
+- Command line and MCP: a level is chosen by a unique key (`1.2` for data flow, `online-shop/api` for C4) or by its full
+  title, without regard to case. Names with spaces and systems that start with the same word can be chosen, and an
+  unknown or ambiguous level lists the keys. `export_svg` and `export_pdf` accept `level` (and `allLevels` for PDF).
 - Icon library: Lucide icons with one search by name and keyword (also Danish), categories and full keyboard control.
   Mind map search finds keywords too, and unknown icons are shown with a neutral placeholder.
 

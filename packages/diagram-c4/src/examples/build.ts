@@ -8,6 +8,8 @@ import {
   type DiagramDocument,
 } from '@schemawerk/core';
 import { arrangeC4 } from '../arrange';
+import { settleFrames } from '../frames';
+import { moveNodes } from '@schemawerk/uml-common';
 import { addElement, connect, setLinkText } from '../commands';
 import {
   ARROW,
@@ -20,7 +22,6 @@ import {
   SYSTEM,
 } from '../constants';
 import { c4Levels } from '../levels';
-import { moveNodes } from '@schemawerk/uml-common';
 import type { C4Example, ExampleNode } from './sources';
 
 const TYPE_OF = {
@@ -60,6 +61,8 @@ export function buildC4Example(example: C4Example, locale: string): DiagramDocum
     const moved = moveNodes(doc, arrangeC4(doc, scope));
     if (moved) apply(moved);
   }
+  const settled = settleFrames(doc);
+  if (settled) apply(settled);
   const metadata = {
     title: text(example.title),
     createdAt: EXAMPLE_TIMESTAMP,
