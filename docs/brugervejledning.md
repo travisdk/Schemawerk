@@ -475,6 +475,25 @@ navigationen står øverst på lærredet som brødsmuler: `System context › We
 - **Kommandolinjen og MCP:** typen hedder `c4`. Elementer oprettes med `add-person`, `add-system`, `add-container`,
   `add-component` og `add-boundary`, og et niveau angives med forælderen (systemet eller containeren).
 
+## Funktioner i Flowchart
+
+- **Figurer** efter ISO 5807 (proces, beslutning, start/slut, input/output, foruddefineret proces, dokument,
+  flere dokumenter, manuel indtastning og handling, forberedelse, datalager, database, forbindelsespunkter,
+  forsinkelse og kommentar) samt enkelte basisfigurer. Figurerne vælges under «Figurer»; `Insert` laver et trin
+  under det valgte og forbinder dem, så forløbet kan bygges med tastaturet. «Skift figur» står i højreklikmenuen.
+- **Pile** trækkes fra figurens prikker og kan have tekst (dobbeltklik). De to første pile ud fra en beslutning
+  får «Ja» og «Nej». Diagrammet advarer om en beslutning med kun én udgang, pile ind i en start og ud af en slut.
+- **Udseende:** tekst redigeres direkte i figuren, farven vælges under «Farve», et ikon sættes med `Alt+I`, og
+  størrelsen ændres med håndtagene. Kopiér, sæt ind, flervalg, fortryd og gentag virker som i de andre typer.
+- **Svømmebaner** kan være lodrette eller vandrette, med navn. Træk en figur ind i en bane, og træk i banens titel
+  for at flytte banen. Alle baner i et diagram går samme vej. Automatisk placering holder hver figur i sin bane.
+- **Retning:** «Arrangér oppefra og ned» eller «Arrangér fra venstre mod højre».
+- **Import** fra Mermaid (`flowchart` og `graph`; `subgraph` bliver til baner) og PlantUML activity med den nye
+  syntaks (`start`, `stop`, `:handling;`, `if`, `while`, `repeat` og `|bane|`).
+- **Eksport** til Mermaid, PlantUML, SVG, PNG og PDF. Det, et format ikke kan vise, giver en advarsel: ikoner og
+  visse figurer i begge tekstformater; i PlantUML også pile, der ikke passer i `if`/`while`/`repeat`, og retningen
+  fra venstre mod højre uden baner. Mermaids `BT` og `RL` vises som oppefra og ned og fra venstre mod højre.
+
 ## Elementernes størrelse
 
 Elementer får normalt størrelsen ud fra teksten. Et valgt element har håndtag i hjørner og på kanter, så det kan gøres
@@ -585,7 +604,7 @@ packages/
                     src/react/ indeholder nodekomponenter og den færdige editor-diagramtype.
   uml-common/       Fælles grundlag for alle UML-typer: geometri (kanter klippet til omrids),
                     relationsender (pile, trekanter, romber), fri placering på gitter,
-                    lagdelt auto-arrangering, standardtaster og SVG-hjælpere.
+                    lagdelt auto-arrangering, svømmebaner, standardtaster og SVG-hjælpere.
                     src/react/ har den fælles relationskomponent med tekstformular.
   diagram-uml-class/ UML-klassediagrammet: klasser, noter, relationer, tekstformat for
                     klasser, PlantUML og Mermaid (import/eksport) og SVG. src/react/ har komponenterne.
@@ -599,6 +618,8 @@ packages/
                     beskeder i tidsorden, aktiveringsbjælker, rammer (fragmenter),
                     PlantUML, Mermaid og SVG.
   diagram-dfd/      dataflowdiagrammet: processer, datalagre, eksterne enheder og datastrømme i niveauer
+  diagram-flowchart/ Flowchart: figurer, beslutninger, svømmebaner, Mermaid, PlantUML og SVG.
+  shapes/           Figurbiblioteket (ISO 5807 og basisfigurer): konturer, tekstfelt og ombrydning som ren logik.
   diagram-er/       ER-diagrammet: entiteter med attributter, crow's foot-relationer og
                     fremmednøgler; Mermaid, PlantUML og SQL (egen lexer/parser, tre dialekter).
                     Følger fase 4-skabelonen: selection, actions, keyboard, type, arrange.

@@ -8,6 +8,8 @@
   miste layoutet.
 - **Structurizr DSL som import og eksport.** C4-modellen eksporteres i dag til C4-PlantUML og Mermaid C4; Structurizr
   DSL er et tredje format med egen model (workspace, views og stilarter), og det skal oversættes begge veje.
+- **C4: systemlandskab, dynamisk diagram og deployment-diagram**.
+- **Flowchart: import og eksport af draw.io**.
 - **Test alle Mermaid- og PlantUML-eksporter mod de rigtige parsere** (kræver nye dev-afhængigheder, så det afgøres
   senere). I dag tester vi eksporten mod vores egne importører og mod læsbarheden, ikke mod Mermaid- og PlantUML-programmerne.
 
