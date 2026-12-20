@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { KeyboardEvent } from 'react';
 import { parseIcon } from '@schemawerk/core';
-import { LucideIcon } from './LucideIcon';
+import { setName } from '@schemawerk/icons';
+import { IconGlyph } from './IconGlyph';
 
 /** Antal kolonner i ikongitteret (også for piletasterne). */
 export const GRID_COLUMNS = 8;
@@ -50,7 +51,7 @@ export function IconGrid({
   );
 }
 
-/** Én ikonknap: Lucide-ikon med navnet som tekst, eller en emoji. */
+/** Én ikonknap: et Lucide- eller Tabler-ikon med navnet som tekst (og sættet i hovertippet), eller en emoji. */
 export function IconButton({
   reference,
   disabled,
@@ -61,20 +62,21 @@ export function IconButton({
   onPick(ref: string): void;
 }) {
   const icon = parseIcon(reference);
-  const label = icon?.kind === 'lucide' ? icon.name : reference;
+  const label = icon?.kind === 'emoji' ? reference : (icon?.name ?? reference);
+  const title = icon && icon.kind !== 'emoji' ? `${label} · ${setName(icon.kind)}` : label;
   return (
     <button
       type="button"
       className="dmx-icon-button"
       aria-label={label}
-      title={label}
+      title={title}
       disabled={disabled}
       onClick={() => onPick(reference)}
     >
-      {icon?.kind === 'lucide' ? (
-        <LucideIcon name={icon.name} size={20} />
+      {icon?.kind === 'emoji' ? (
+        <span aria-hidden="true">{icon.text}</span>
       ) : (
-        <span aria-hidden="true">{icon?.kind === 'emoji' ? icon.text : ''}</span>
+        <IconGlyph icon={reference} size={20} />
       )}
     </button>
   );

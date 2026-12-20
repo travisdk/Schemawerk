@@ -6,6 +6,7 @@ import {
   emojiRef,
   isMarkerId,
   lucideRef,
+  parseIcon,
   MARKER_CATEGORY_IDS,
   setMarkerCommand,
   type DiagramDocument,
@@ -26,17 +27,21 @@ export type DecorChange =
   | { readonly kind: 'clearIcons' };
 
 const LUCIDE_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const TABLER_ID = /^tabler:[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** En emoji: et piktogram, et flag, en tast-emoji eller en sekvens af dem (ikke bare tekst). */
 const EMOJI =
   /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[0-9#*]\uFE0F?\u20E3)(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|\uFE0F|\u200D|\u20E3)*$/u;
 
-/** Et ikon fra kommandolinjen eller MCP: et Lucide-navn (fx "rocket") eller en emoji. */
+/** Et ikon fra kommandolinjen eller MCP: et Lucide-navn (fx "rocket"), et Tabler-id ("tabler:cloud") eller en emoji. */
 export function iconArg(text: string): string {
   const value = text.trim();
   if (LUCIDE_NAME.test(value)) return lucideRef(value);
+  if (TABLER_ID.test(value)) return value;
   if (EMOJI.test(value) && [...value].length <= 16) return emojiRef(value);
-  throw new UserError(`"${text}" is not a Lucide name (kebab-case, e.g. "rocket") or an emoji.`);
+  throw new UserError(
+    `"${text}" is not a Lucide name (kebab-case, e.g. "rocket"), a tabler:name (e.g. "tabler:cloud") or an emoji.`,
+  );
 }
 
 /** Et markør-id som "priority:3" eller "status:yes". Ukendte id'er får en besked med gyldige eksempler. */
@@ -73,8 +78,11 @@ function commandFor(doc: DiagramDocument, ids: readonly string[], change: DecorC
 function setSlotIcon(doc: DiagramDocument, ids: readonly string[], refs: readonly string[]) {
   const type = typeById(doc.diagramType);
   const [ref, ...more] = refs;
-  if (more.length > 0 || (ref !== undefined && !ref.startsWith('lucide:')))
-    throw new UserError(`Elements in ${type.id} have one icon each, given as a Lucide name.`);
+  const icon = ref === undefined ? null : parseIcon(ref);
+  if (more.length > 0 || (ref !== undefined && (icon === null || icon.kind === 'emoji')))
+    throw new UserError(
+      `Elements in ${type.id} have one icon each, given as a Lucide or Tabler icon.`,
+    );
   let next = doc;
   for (const id of ids) {
     const effect = type.iconSlot?.set(contextOf({ type, doc: next }, id), id, ref ?? null);

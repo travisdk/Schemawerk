@@ -32,7 +32,7 @@ const text = (
 /** Ikonet som vektorer i et indlejret <svg>; ukendte ikoner bliver det neutrale tegn. */
 function iconSvg(ref: string, at: { x: number; y: number }, color: string, icons: Icons): string {
   const id = parseIconId(ref);
-  const markup = (id?.set === 'lucide' && icons?.get(id.name)) || PLACEHOLDER_MARKUP;
+  const markup = (id && icons?.get(ref)) || PLACEHOLDER_MARKUP;
   const size = BOX_STYLE.icon;
   return `<svg x="${round2(at.x)}" y="${round2(at.y)}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${markup}</svg>`;
 }

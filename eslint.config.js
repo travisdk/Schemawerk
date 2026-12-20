@@ -62,6 +62,8 @@ export default tseslint.config(
       '**/e2e/**',
       '**/gen/**',
       '**/locales/**',
+      // Søgeordene til ikonerne: en ren datatabel, som locales.
+      'packages/icons/src/keywords.ts',
     ],
     rules: { 'max-lines': 'off', 'max-lines-per-function': 'off', complexity: 'off' },
   },

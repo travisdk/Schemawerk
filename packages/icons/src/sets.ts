@@ -23,7 +23,24 @@ export const LUCIDE_SET: IconSet = {
   homepage: 'https://lucide.dev',
 };
 
-export const ICON_SETS: readonly IconSet[] = [LUCIDE_SET];
+/** Tabler, kun outline-varianten (ikke de udfyldte). Geometrien kommer fra `@tabler/icons` (MIT). */
+export const TABLER_SET: IconSet = {
+  id: 'tabler',
+  name: 'Tabler',
+  license: 'MIT',
+  homepage: 'https://tabler.io/icons',
+};
+
+/** Lucide først: ved et navn i begge sæt vises Lucide-udgaven. */
+export const ICON_SETS: readonly IconSet[] = [LUCIDE_SET, TABLER_SET];
+
+/** Id på et ikonsæt, som det står før kolonet i et ikon-id. */
+export type IconSetId = 'lucide' | 'tabler';
+
+/** Sættets visningsnavn, fx «Tabler» (ukendte id'er giver id'et selv). */
+export function setName(id: string): string {
+  return ICON_SETS.find((set) => set.id === id)?.name ?? id;
+}
 
 /** Sættet kontrolleres, så en kilde med forkert licens ikke kan komme ind ved en fejl. */
 export function assertAllowed(set: { readonly id: string; readonly license: string }): void {

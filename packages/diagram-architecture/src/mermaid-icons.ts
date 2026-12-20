@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { parseIcon } from '@schemawerk/core';
 /** Mermaids indbyggede ikoner i architecture-beta og de Lucide-ikoner, de svarer til. */
 export const MERMAID_ICONS: Readonly<Record<string, string>> = {
   cloud: 'lucide:cloud',
@@ -8,7 +9,7 @@ export const MERMAID_ICONS: Readonly<Record<string, string>> = {
   server: 'lucide:server',
 };
 
-/** Lucide-navne der ligger tæt på et indbygget ikon. */
+/** Navne (Lucide eller Tabler) der ligger tæt på et indbygget ikon. */
 const NEAR: readonly (readonly [RegExp, string])[] = [
   [/^cloud(-|$)/, 'cloud'],
   [/^database(-|$)/, 'database'],
@@ -22,7 +23,8 @@ export function mermaidIcon(ref: string | null): { icon: string | null; exact: b
   if (!ref) return { icon: null, exact: true };
   const exact = Object.entries(MERMAID_ICONS).find(([, id]) => id === ref);
   if (exact) return { icon: exact[0], exact: true };
-  const name = ref.startsWith('lucide:') ? ref.slice('lucide:'.length) : '';
+  const icon = parseIcon(ref);
+  const name = icon && icon.kind !== 'emoji' ? icon.name : '';
   const near = NEAR.find(([pattern]) => pattern.test(name));
   return { icon: near?.[1] ?? null, exact: false };
 }

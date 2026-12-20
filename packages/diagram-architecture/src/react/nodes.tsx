@@ -1,8 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CSSProperties } from 'react';
 import { cssFont } from '@schemawerk/core';
-import { LucideIcon, PlaceholderIcon, type DiagramNodeProps } from '@schemawerk/editor';
-import { parseIconId } from '@schemawerk/icons';
+import { IconGlyph, type DiagramNodeProps } from '@schemawerk/editor';
 import { colorOf, colorPaint } from '../colors';
 import { archNodeData } from '../layout';
 import { COMPONENT_STYLE } from '../measure';
@@ -25,14 +24,9 @@ function paintStyle(color: string | null): CSSProperties {
 }
 
 function NodeIcon({ icon }: { readonly icon: string }) {
-  const id = parseIconId(icon);
   return (
     <div className="arch-icon" data-icon={icon}>
-      {id?.set === 'lucide' ? (
-        <LucideIcon name={id.name} size={COMPONENT_STYLE.icon} />
-      ) : (
-        <PlaceholderIcon size={COMPONENT_STYLE.icon} />
-      )}
+      <IconGlyph icon={icon} size={COMPONENT_STYLE.icon} />
     </div>
   );
 }

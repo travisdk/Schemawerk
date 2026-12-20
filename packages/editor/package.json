@@ -17,6 +17,7 @@
   "dependencies": {
     "@schemawerk/core": "workspace:*",
     "@schemawerk/icons": "workspace:*",
+    "@tabler/icons": "3.60.0",
     "@xyflow/react": "12.12.1",
     "@xyflow/system": "0.0.84",
     "lucide-react": "1.84.0",

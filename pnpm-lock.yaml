@@ -110,6 +110,9 @@ importers:
       '@schemawerk/uml-common':
         specifier: workspace:*
         version: link:../../packages/uml-common
+      '@tabler/icons':
+        specifier: 3.60.0
+        version: 3.60.0
       lucide:
         specifier: 1.84.0
         version: 1.84.0
@@ -750,6 +753,9 @@ importers:
       '@schemawerk/icons':
         specifier: workspace:*
         version: link:../icons
+      '@tabler/icons':
+        specifier: 3.60.0
+        version: 3.60.0
       '@xyflow/react':
         specifier: 12.12.1
         version: 12.12.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -784,6 +790,9 @@ importers:
 
   packages/icons:
     devDependencies:
+      '@tabler/icons':
+        specifier: 3.60.0
+        version: 3.60.0
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1495,6 +1504,9 @@ packages:
     resolution: {integrity: sha512-7xXs09Zvhwb0aaVJQ+t+NZYp/G7SMKxt+0BVsoNVP1ckLsTxazNBeqL8b91STBOOPj0o/6NEGLXnFaICm9Yi5Q==}
     cpu: [x64]
     os: [win32]
+
+  '@tabler/icons@3.60.0':
+    resolution: {integrity: sha512-2oeGU2JMCYa8H4jBDmXYRywgKJokKq649wlYFK4M0u0yCYciPKNTujL8O+ENF/wIqviI3nECRvv9s5Yy7nrjhQ==}
 
   '@tauri-apps/api@2.12.5':
     resolution: {integrity: sha512-G9QIMt5fzED+aS4QhVK3w1HWLKpLIwH/MnpCr9z1ugGEHnS2ORmqrLkc0uALOjRK4qXJy+4Yiw8LDl/KicC1Hg==}
@@ -3672,6 +3684,8 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.68.9':
     optional: true
+
+  '@tabler/icons@3.60.0': {}
 
   '@tauri-apps/api@2.12.5': {}
 

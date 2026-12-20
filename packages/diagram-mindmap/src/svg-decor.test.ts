@@ -23,7 +23,7 @@ describe('ikoner og markører i SVG', () => {
     const doc = decorated();
     const svg = renderMindMapSvg(doc, layoutMindMap(doc), {
       theme: 'light',
-      icons: new Map([['rocket', ROCKET]]),
+      icons: new Map([['lucide:rocket', ROCKET]]),
     });
     expect(svg).toContain(ROCKET);
     expect(svg).toContain('🍕');

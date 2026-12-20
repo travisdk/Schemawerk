@@ -18,6 +18,10 @@
   unknown or ambiguous level lists the keys. `export_svg` and `export_pdf` accept `level` (and `allLevels` for PDF).
 - Icon library: Lucide icons with one search by name and keyword (also Danish), categories and full keyboard control.
   Mind map search finds keywords too, and unknown icons are shown with a neutral placeholder.
+- Icon library: Tabler (outline style, MIT) is added as a second icon set, with its own categories. The picker searches
+  both sets at once, shows a name that exists in both only once (Lucide), and can be filtered to «All sets», Lucide or
+  Tabler; the set is shown when hovering an icon. Danish search words now cover 286 icons (e.g. «lås», «kalender»,
+  «pil op», «stopur»). Existing `lucide:` icons are shown unchanged; command line and MCP accept `tabler:name`.
 
 ## 1.0.0-beta.4 (2026-12-19)
 

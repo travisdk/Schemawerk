@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { parseIcon } from '@schemawerk/core';
-import { LucideIcon, MarkerGlyph } from '@schemawerk/editor';
+import { IconGlyph, MarkerGlyph } from '@schemawerk/editor';
 import { DECOR_SIZE, type DecorItem } from '../decor';
 
 /** Ikoner og markører foran et emnes tekst (på samme linje som den første tekstlinje). */
@@ -16,7 +16,7 @@ export function DecorRow({ items }: { readonly items: readonly DecorItem[] }) {
 
 function DecorGlyph({ item }: { readonly item: DecorItem }) {
   if (item.kind === 'marker') return <MarkerGlyph id={item.id} size={DECOR_SIZE} />;
-  if (item.name) return <LucideIcon name={item.name} size={DECOR_SIZE} />;
+  if (item.name) return <IconGlyph icon={item.ref} size={DECOR_SIZE} />;
   const icon = parseIcon(item.ref);
   return (
     <span className="mm-emoji" aria-hidden="true">

@@ -41,7 +41,7 @@ function iconSvg(
   icons: SvgRenderOptions['icons'],
 ): string {
   const id = parseIconId(ref);
-  const markup = (id?.set === 'lucide' && icons?.get(id.name)) || PLACEHOLDER_MARKUP;
+  const markup = (id && icons?.get(ref)) || PLACEHOLDER_MARKUP;
   const size = COMPONENT_STYLE.icon;
   return `<svg x="${round2(at.x)}" y="${round2(at.y)}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${markup}</svg>`;
 }

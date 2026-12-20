@@ -1,8 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CSSProperties } from 'react';
 import { cssFont } from '@schemawerk/core';
-import { LucideIcon, PlaceholderIcon, type DiagramNodeProps } from '@schemawerk/editor';
-import { parseIconId } from '@schemawerk/icons';
+import { IconGlyph, type DiagramNodeProps } from '@schemawerk/editor';
 import { BOX_STYLE, type BoxData } from '../measure';
 import { c4NodeData, type BoundaryData, type LegendData } from '../layout';
 import { paintFor } from '../paint';
@@ -24,14 +23,9 @@ function paintStyle(d: BoxData): CSSProperties {
 }
 
 function NodeIcon({ icon }: { readonly icon: string }) {
-  const id = parseIconId(icon);
   return (
     <div className="c4-icon" data-icon={icon}>
-      {id?.set === 'lucide' ? (
-        <LucideIcon name={id.name} size={BOX_STYLE.icon} />
-      ) : (
-        <PlaceholderIcon size={BOX_STYLE.icon} />
-      )}
+      <IconGlyph icon={icon} size={BOX_STYLE.icon} />
     </div>
   );
 }

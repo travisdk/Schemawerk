@@ -27,6 +27,19 @@ describe('arkitekturoversigt fra kommandolinjen og MCP', () => {
     expect(exportSvg(doc, 'light', null)).toContain('viewBox="0 0 24 24"');
   });
 
+  it('Tabler-ikoner sættes med tabler:navn, vises med navnet og tegnes i SVG-eksporten', () => {
+    const doc0 = empty();
+    const id = doc0.nodes[0]?.id ?? '';
+    const doc = setDecor(doc0, [id], { kind: 'icons', refs: [iconArg('tabler:stopwatch')] }).doc;
+    expect(describeDocument(doc).elements[0]).toMatchObject({
+      properties: { icon: 'tabler:stopwatch' },
+    });
+    const svg = exportSvg(doc, 'light', null);
+    expect(svg).toContain('<path');
+    expect(svg).not.toContain('stroke-dasharray');
+    expect(() => iconArg('tabler:Stopwatch')).toThrow(/tabler:name/);
+  });
+
   it('fjerner ikonet igen og afviser flere ikoner på ét element', () => {
     const doc = empty();
     const id = doc.nodes[0]?.id ?? '';

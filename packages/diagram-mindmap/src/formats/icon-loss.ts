@@ -5,7 +5,7 @@ import { iconsPerNode, markerNameIn, type IconFormat } from './icon-table';
 import { specOf, type TopicSpec } from './spec';
 
 /**
- * Advarsel om ikoner der ikke kan skrives i et format: markører uden navn i formatet, og Lucide-ikoner
+ * Advarsel om ikoner der ikke kan skrives i et format: markører uden navn i formatet, og Lucide- og Tabler-ikoner
  * (eller emojis, hvis formatet ikke kan vise dem). Tom liste når intet mistes.
  */
 export function iconsLeftOutWarning(
