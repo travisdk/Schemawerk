@@ -5,6 +5,7 @@ import {
   connect,
   docState,
   expectViewportSettled,
+  importOutline,
   node,
   openApp,
   useFallbackFileApi as fallbackFiles,
@@ -47,6 +48,24 @@ async function emptyFlowchart(page: Page) {
   await page.keyboard.press('Control+a');
   await page.keyboard.press('Delete');
   await expect(shapes(page)).toHaveCount(0);
+}
+
+type Box = { x: number; y: number; width: number; height: number };
+
+/** Trækker fra midten af `from` til punktet `to` med musen. */
+async function drag(page: Page, from: Box, to: { x: number; y: number }) {
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 12 });
+  await page.mouse.up();
+  await expectViewportSettled(page);
+}
+
+async function dragInto(page: Page, text: string, lane: string) {
+  const from = await node(page, text).boundingBox();
+  const to = await node(page, lane).boundingBox();
+  if (!from || !to) throw new Error('mangler positioner');
+  await drag(page, from, { x: to.x + to.width / 2, y: to.y + to.height / 2 });
 }
 
 /** Er elementet helt inden for banen på skærmen? */
@@ -105,9 +124,16 @@ test('figur, farve, ikon, størrelse, kopier og slet flere', async ({ page }) =>
 
   await page.keyboard.press('Alt+i');
   const picker = page.getByRole('dialog', { name: 'Choose icon' });
-  await page.keyboard.type('user');
-  await picker.getByRole('button', { name: 'user', exact: true }).click();
-  await expect(node(page, 'Orders').locator('[data-icon="lucide:user"] svg')).toBeVisible();
+  // Et dansk søgeord: «kurv» finder indkøbskurven.
+  await expect(picker.getByRole('searchbox')).toBeFocused();
+  await page.keyboard.type('kurv');
+  await picker.getByRole('button', { name: 'shopping-cart', exact: true }).click();
+  const icon = node(page, 'Orders').locator('[data-icon="lucide:shopping-cart"] svg');
+  await expect(icon).toBeVisible();
+  await page.keyboard.press('Control+z');
+  await expect(icon).toHaveCount(0);
+  await page.keyboard.press('Control+y');
+  await expect(icon).toBeVisible();
 
   const before = await node(page, 'Orders').boundingBox();
   const handle = await page.locator('[data-resize="se"]').boundingBox();
@@ -132,7 +158,7 @@ test('figur, farve, ikon, størrelse, kopier og slet flere', async ({ page }) =>
   await expect(shapes(page)).toHaveCount(2);
 });
 
-test('svømmebaner: træk en figur ind, arrangér, og skift retning', async ({ page }) => {
+test('svømmebaner: træk en figur ind og ud, arrangér, og skift retning', async ({ page }) => {
   await emptyFlowchart(page);
   for (const name of ['Sales', 'Stock']) {
     await page.getByRole('button', { name: 'New vertical lane' }).click();
@@ -147,15 +173,18 @@ test('svømmebaner: træk en figur ind, arrangér, og skift retning', async ({ p
   await shapeMenu(page, /^Process/);
   await type(page, 'Pack');
 
-  const figure = await node(page, 'Pack').boundingBox();
-  const target = await node(page, 'Stock').boundingBox();
-  if (!figure || !target) throw new Error('mangler positioner');
-  await page.mouse.move(figure.x + figure.width / 2, figure.y + figure.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 12 });
-  await page.mouse.up();
-  await expectViewportSettled(page);
   const stock = (await docState(page)).nodes.find((n) => n.text === 'Stock')?.id;
+  await dragInto(page, 'Pack', 'Stock');
+  expect((await dataOf(page, 'Pack')).lane).toBe(stock);
+
+  // Ud igen: slippes figuren til højre for banerne, hører den ikke til nogen bane.
+  const figure = await node(page, 'Pack').boundingBox();
+  const lane = await node(page, 'Stock').boundingBox();
+  if (!figure || !lane) throw new Error('mangler positioner');
+  await drag(page, figure, { x: lane.x + lane.width + figure.width, y: figure.y });
+  expect((await dataOf(page, 'Pack')).lane).toBeUndefined();
+  await expect.poll(() => inside(page, 'Pack', 'Stock')).toBe(false);
+  await dragInto(page, 'Pack', 'Stock');
   expect((await dataOf(page, 'Pack')).lane).toBe(stock);
 
   for (const action of ['Arrange', 'Arrange left to right']) {
@@ -199,4 +228,65 @@ test('gem, åbn igen, PNG og PDF', async ({ page }) => {
   const pages = await readDownload(await savePdf(page));
   const text = pages.map((p) => p.text).join(' ');
   for (const word of ['Warehouse', 'Pack items', 'In stock?']) expect(text).toContain(word);
+});
+
+test('en importeret Mermaid-tekst med subgraph viser figurer og svømmebane', async ({ page }) => {
+  await openApp(page, 'Flowchart');
+  await expectViewportSettled(page);
+  await importOutline(
+    page,
+    'flowchart TD\n  subgraph S ["Support"]\n    a["Answer call"] --> b{"Solved?"}\n  end',
+    'Mermaid (flowchart)',
+  );
+  await expect(lanes(page)).toHaveCount(1);
+  await expect(node(page, 'Support')).toContainText('Support');
+  await expect(node(page, 'Answer call')).toBeVisible();
+  await expect(node(page, 'Solved?')).toBeVisible();
+  await expect.poll(() => inside(page, 'Answer call', 'Support')).toBe(true);
+  await expect.poll(() => inside(page, 'Solved?', 'Support')).toBe(true);
+});
+
+test('et nyt trin uden for udsnittet beholder sit tekstfelt, mens der skrives', async ({
+  page,
+}) => {
+  await emptyFlowchart(page);
+  await shapeMenu(page, 'Start');
+  await type(page, 'Begin');
+  // Panorér, så «Begin» står lige over nederste kant: det nye trin ligger så helt uden for udsnittet.
+  const canvas = page.getByTestId('canvas');
+  const edge = async () => {
+    const [a, b] = [await node(page, 'Begin').boundingBox(), await canvas.boundingBox()];
+    if (!a || !b) throw new Error('mangler positioner');
+    return b.y + b.height - 44 - (a.y + a.height);
+  };
+  const dy = await edge();
+  await page.mouse.move(300, 300);
+  await page.mouse.down({ button: 'middle' });
+  await page.mouse.move(300, 300 + dy, { steps: 8 });
+  await page.mouse.up({ button: 'middle' });
+  await expectViewportSettled(page);
+  expect(Math.abs(await edge())).toBeLessThan(6);
+  // Lærredet tegner kun det synlige; et felt, der fjernes og oprettes igen, mister det indtastede.
+  await page.evaluate(() => {
+    const w = window as unknown as { removedInputs: number };
+    w.removedInputs = 0;
+    new MutationObserver((records) => {
+      for (const r of records)
+        for (const n of r.removedNodes)
+          if (n instanceof Element && (n.matches('input') || n.querySelector('input')))
+            w.removedInputs += 1;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await page.keyboard.press('Insert');
+  await expect(textbox(page)).toBeFocused();
+  await expectViewportSettled(page);
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('Next');
+  await page.keyboard.press('Enter');
+  await expect(textbox(page)).toHaveCount(0);
+  await expect(node(page, 'Next')).toBeVisible();
+  const removed = await page.evaluate(
+    () => (window as unknown as { removedInputs: number }).removedInputs,
+  );
+  expect(removed).toBe(1);
 });

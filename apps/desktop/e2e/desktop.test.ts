@@ -893,16 +893,16 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
       session.execute<boolean>('return window.schemawerk.store.getState().welcome'),
     );
   });
-  it('Flowchart: ordreeksemplet åbnes med baner, og Insert indsætter et nyt trin', async () => {
+  it('Flowchart: login-eksemplet åbnes, og Insert indsætter et nyt trin', async () => {
     // Uafhængig af rækkefølgen: et ændret dokument fra en anden test markeres som gemt, og testen
     // går selv tilbage til velkomstskærmen igen.
     await session.execute(
       'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
     );
-    await start("openExample('flowchart:orders')");
+    await start("openExample('flowchart:login')");
     await waitFor('eksemplet', () =>
       session.execute<boolean>(
-        `return document.querySelectorAll('[data-node-type="flowchart.lane"]').length === 3;`,
+        `return document.querySelector('[data-testid="diagram-node"][data-node-text="Check password"]') !== null;`,
       ),
     );
     const shapes = () =>
@@ -910,9 +910,9 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
         `return window.schemawerk.store.getState().doc.nodes.filter((n) => n.type === 'flowchart.shape').length;`,
       );
     const before = await shapes();
-    // Det sidste trin før slutningen markeres med musen; det nye får en pil derfra.
+    // Et trin markeres med musen; det nye får en pil derfra.
     await session.click(
-      await session.find('[data-testid="diagram-node"][data-node-text="Place order"]'),
+      await session.find('[data-testid="diagram-node"][data-node-text="Check password"]'),
     );
     x11.activate(main);
     x11.key('Insert');
