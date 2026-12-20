@@ -58,19 +58,21 @@ export function fitShape(
     readonly minHeight: number;
     readonly padding: number;
     readonly maxTextWidth: number;
+    /** Ombrydningsbredden, når figurens bredde er valgt af brugeren. */
+    readonly textWidth?: number;
     readonly measure?: TextMeasurer;
   },
 ): FittedShape {
   const measure = options.measure ?? estimateTextWidth;
   const share = textShare(id);
-  // Teksten får højst maxTextWidth i bredden; længere linjer ombrydes.
-  const textWidth = Math.min(
-    options.maxTextWidth,
+  // Linjerne ombrydes ved maxTextWidth; smalle tekstfelter (rombe, trekant) ombryder lidt før,
+  // så figuren ikke bliver meget bredere end høj. Et ord deles aldrig.
+  const textWidth =
+    options.textWidth ??
     Math.max(
       widestWord(text, options.font, measure),
-      options.minWidth * share.x - options.padding * 2,
-    ),
-  );
+      options.maxTextWidth * Math.max(share.x, 0.65),
+    );
   const lines = wrapWords(text, textWidth, options.font, measure);
   const widest = Math.max(0, ...lines.map((line) => measure(line, options.font)));
   const textHeight = lines.length * options.lineHeight;

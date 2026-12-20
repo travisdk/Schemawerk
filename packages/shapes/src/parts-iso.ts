@@ -10,10 +10,11 @@ const line = (d: string): ShapePart => ({ d, fill: false });
 
 export const ISO_PARTS: Readonly<Record<string, PartsFn>> = {
   terminator: (w, h) => {
-    const rad = h / 2;
+    const rx = Math.min(h / 2, w / 2);
+    const ry = h / 2;
     return [
       solid(
-        `M${r(rad)} 0 H${r(w - rad)} A${r(rad)} ${r(rad)} 0 0 1 ${r(w - rad)} ${r(h)} H${r(rad)} A${r(rad)} ${r(rad)} 0 0 1 ${r(rad)} 0 Z`,
+        `M${r(rx)} 0 H${r(w - rx)} A${r(rx)} ${r(ry)} 0 0 1 ${r(w - rx)} ${r(h)} H${r(rx)} A${r(rx)} ${r(ry)} 0 0 1 ${r(rx)} 0 Z`,
       ),
     ];
   },
