@@ -27,3 +27,5 @@ export * from './label-placement';
 export { crosses, overlapArea } from './label-grid';
 export { labelProblems } from './label-checks';
 export { layoutQuality, type LayoutQuality } from './layout-quality';
+export * from './lanes';
+export * from './lane-actions';

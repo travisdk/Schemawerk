@@ -1,7 +1,6 @@
 /* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
 .act-action,
-.act-control,
-.act-lane {
+.act-control {
   position: absolute;
   inset: 0;
   box-sizing: border-box;
@@ -52,61 +51,6 @@
   border-radius: 4px;
 }
 
-.act-lane {
-  border: 1.2px solid var(--uml-border);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--uml-surface) 50%, transparent);
-}
-
-.act-lane-selected {
-  border-color: var(--dmx-focus);
-  box-shadow: 0 0 0 1.5px var(--dmx-focus);
-}
-
-.act-lane-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-bottom: 1px solid var(--uml-divider);
-  border-radius: 9px 9px 0 0;
-  cursor: grab;
-}
-
-.act-lane-title:hover {
-  background: color-mix(in srgb, var(--uml-header) 70%, transparent);
-}
-
-.act-lane-edge {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 10px;
-  cursor: ew-resize;
-  touch-action: none;
-}
-
-.act-lane-edge:hover {
-  background: color-mix(in srgb, var(--dmx-focus) 25%, transparent);
-}
-
-.act-lane-edge-left {
-  left: -5px;
-}
-
-.act-lane-edge-right {
-  right: -5px;
-}
-
-.act-lane-empty {
-  position: absolute;
-  inset: 32px 0 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--dmx-muted);
-  font: 12px var(--dmx-font);
-}
-
 .act-editor {
   position: absolute;
   left: 50%;
@@ -116,18 +60,8 @@
   pointer-events: auto;
 }
 
-.act-lane .act-editor {
-  top: 16px;
-}
-
 .act-control[data-kind='decision'] .act-ring {
   fill: var(--uml-tint);
   stroke: var(--uml-border);
   stroke-width: 1.2px;
-}
-
-/* Mens et element trækkes: den bane, det havner i ved slip. */
-.act-lane-drop {
-  background: color-mix(in srgb, var(--dmx-accent) 8%, transparent);
-  border-color: var(--dmx-accent);
 }

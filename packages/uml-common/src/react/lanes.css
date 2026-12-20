@@ -1,0 +1,119 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+.uml-lane {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  color: var(--dmx-ink);
+  border: 1.2px solid var(--uml-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--uml-surface) 50%, transparent);
+}
+
+.uml-lane-selected {
+  border-color: var(--dmx-focus);
+  box-shadow: 0 0 0 1.5px var(--dmx-focus);
+}
+
+/* Mens et element trækkes: den bane, det havner i ved slip. */
+.uml-lane-drop {
+  background: color-mix(in srgb, var(--dmx-accent) 8%, transparent);
+  border-color: var(--dmx-accent);
+}
+
+.uml-lane-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--uml-divider);
+  border-radius: 9px 9px 0 0;
+  cursor: grab;
+}
+
+.uml-lane-title:hover {
+  background: color-mix(in srgb, var(--uml-header) 70%, transparent);
+}
+
+/* Vandrette baner: titlen står lodret i venstre side. */
+.uml-lane-rows .uml-lane-title {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-bottom: none;
+  border-right: 1px solid var(--uml-divider);
+  border-radius: 9px 0 0 9px;
+}
+
+.uml-lane-rows .uml-lane-title span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.uml-lane-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.uml-lane-edge:hover {
+  background: color-mix(in srgb, var(--dmx-focus) 25%, transparent);
+}
+
+.uml-lane-edge-left {
+  left: -5px;
+}
+
+.uml-lane-edge-right {
+  right: -5px;
+}
+
+.uml-lane-edge-top,
+.uml-lane-edge-bottom {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: auto;
+  width: auto;
+  height: 10px;
+  cursor: ns-resize;
+}
+
+.uml-lane-edge-top {
+  top: -5px;
+}
+
+.uml-lane-edge-bottom {
+  bottom: -5px;
+}
+
+.uml-lane-empty {
+  position: absolute;
+  inset: 32px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dmx-muted);
+  font: 12px var(--dmx-font);
+}
+
+.uml-lane-rows .uml-lane-empty {
+  inset: 0 0 0 32px;
+}
+
+.uml-lane-editor {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  pointer-events: auto;
+}
+
+.uml-lane-rows .uml-lane-editor {
+  left: 90px;
+  top: 50%;
+}

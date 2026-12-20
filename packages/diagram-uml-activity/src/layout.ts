@@ -9,7 +9,6 @@ import {
   type LayoutOptions,
   type LayoutResult,
   type NodeLayout,
-  type Rect,
   type TextMeasurer,
 } from '@schemawerk/core';
 import {
@@ -19,7 +18,9 @@ import {
   layoutWithLabels,
   routeEdges,
   routingOf,
-  unionRects,
+  createLanes,
+  laneExtra,
+  laneOf,
   type Outline,
   type RelationGeometry,
 } from '@schemawerk/uml-common';
@@ -34,6 +35,7 @@ import {
   LANE_NODE,
   START_NODE,
 } from './constants';
+import { t } from './messages';
 
 export const ACTION_STYLE = {
   font: { size: 14, weight: 400 } satisfies FontSpec,
@@ -85,19 +87,6 @@ export function relationData(layout: EdgeLayout): RelationGeometry {
   return layout.data as unknown as RelationGeometry;
 }
 
-/** Ekstra bredde en bane har til venstre og højre for sit indhold (brugeren har trukket i kanten). */
-export function laneExtra(lane: DiagramNode): { left: number; right: number } {
-  const value = (key: string) => {
-    const v = lane.data[key];
-    return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0;
-  };
-  return { left: value('padLeft'), right: value('padRight') };
-}
-
-export function laneOf(node: DiagramNode): string | null {
-  return typeof node.data.lane === 'string' ? node.data.lane : null;
-}
-
 const KIND: Record<string, ActivityNodeData['kind']> = {
   [START_NODE]: 'start',
   [END_NODE]: 'end',
@@ -141,61 +130,25 @@ export function measureActivityNode(
   };
 }
 
-/** Svømmebaner deler top og bund, og omslutter deres medlemmer vandret. */
-function laneRects(
-  doc: DiagramDocument,
-  rects: ReadonlyMap<string, Rect>,
-  exclude?: string,
-): Map<string, Rect> {
-  const lanes = doc.nodes.filter((n) => n.type === LANE_NODE);
-  const members = new Map<string, Rect[]>();
-  for (const node of doc.nodes) {
-    const lane = laneOf(node);
-    const rect = rects.get(node.id);
-    if (!lane || !rect || node.id === exclude) continue;
-    members.set(lane, [...(members.get(lane) ?? []), rect]);
-  }
-  const all = [...members.values()].flat();
-  const p = LANE_STYLE.padding;
-  const shared = all.length > 0 ? unionRects(all) : null;
-  const top = shared ? shared.y - p - LANE_STYLE.title : null;
-  const height = shared ? shared.height + 2 * p + LANE_STYLE.title : LANE_STYLE.emptyHeight;
-  const result = new Map<string, Rect>();
-  for (const lane of lanes) {
-    const own = members.get(lane.id) ?? [];
-    const stored = nodePosition(lane);
-    const extra = laneExtra(lane);
-    if (own.length === 0) {
-      result.set(lane.id, {
-        x: stored.x - extra.left,
-        y: top ?? stored.y,
-        width: LANE_STYLE.emptyWidth + extra.left + extra.right,
-        height,
-      });
-      continue;
-    }
-    const u = unionRects(own);
-    result.set(lane.id, {
-      x: u.x - p - extra.left,
-      y: top ?? u.y,
-      width: u.width + 2 * p + extra.left + extra.right,
-      height,
-    });
-  }
-  return result;
-}
+const isFlowNode = (node: DiagramNode): boolean => node.type in KIND || node.type === ACTION_NODE;
 
-/** Banernes rektangler (uden `exclude`s bidrag), uden at beregne relationer og tekster. */
-export function laneBoxes(doc: DiagramDocument, exclude?: string): Map<string, Rect> {
-  const rects = new Map<string, Rect>();
-  for (const node of doc.nodes) {
-    if (node.type === LANE_NODE || !(node.type in KIND || node.type === ACTION_NODE)) continue;
-    const { width, height } = measureActivityNode(node);
-    const { x, y } = nodePosition(node);
-    rects.set(node.id, { x, y, width, height });
-  }
-  return laneRects(doc, rects, exclude);
-}
+/** Aktivitetsdiagrammets svømmebaner: altid lodrette, bygget på de fælles banerregler. */
+export const activityLanes = createLanes({
+  laneType: LANE_NODE,
+  style: LANE_STYLE,
+  isMember: isFlowNode,
+  size: (node) => measureActivityNode(node),
+  axis: () => 'columns',
+  labels: {
+    move: t('command.move'),
+    moveLane: t('command.moveLane'),
+    deleteLane: t('command.deleteLane'),
+    laneWidth: t('command.laneWidth'),
+    arrangeLanes: t('command.arrangeLanes'),
+  },
+});
+
+export { laneExtra, laneOf };
 
 export function layoutActivityDiagram(
   doc: DiagramDocument,
@@ -204,7 +157,7 @@ export function layoutActivityDiagram(
   const nodes = new Map<string, NodeLayout>();
   const outlines = new Map<string, Outline>();
   for (const node of doc.nodes) {
-    if (node.type === LANE_NODE || !(node.type in KIND || node.type === ACTION_NODE)) continue;
+    if (node.type === LANE_NODE || !isFlowNode(node)) continue;
     const { width, height, data, shape } = measureActivityNode(node, options.measureText);
     const { x, y } = nodePosition(node);
     nodes.set(node.id, {
@@ -217,7 +170,7 @@ export function layoutActivityDiagram(
     });
     outlines.set(node.id, { x, y, width, height, ...(shape ? { shape } : {}) });
   }
-  const lanes = laneRects(doc, nodes, options.exclude);
+  const lanes = activityLanes.rects(doc, nodes, options.exclude);
   for (const lane of doc.nodes) {
     const rect = lanes.get(lane.id);
     if (!rect) continue;
