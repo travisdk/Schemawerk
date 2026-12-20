@@ -193,3 +193,32 @@ describe('øvrige diagramtyper', () => {
     expect(r.json.kinds[0]).not.toBe('uml.include');
   });
 });
+
+describe('Flowchart', () => {
+  it('opretter, læser, retter, validerer og eksporterer gennem MCP-værktøjerne', () => {
+    ok('create_document', { path: file, type: 'flowchart', title: 'Levering' });
+    const { ids } = ok('add_elements', {
+      path: file,
+      elements: [
+        { kind: 'lane-vertical', text: 'Lager' },
+        { kind: 'database', text: 'Ordrer' },
+      ],
+    });
+    ok('update_elements', { path: file, elements: [{ id: ids[1], text: 'Ordrebase' }] });
+    const read = ok('read_document', { path: file });
+    expect(JSON.stringify(read)).toContain('Ordrebase');
+    expect(ok('validate', { path: file }).valid).toBe(true);
+    expect(ok('export_text', { path: file, format: 'mermaid' })).toContain('Ordrebase');
+    ok('remove_elements', { path: file, ids: [ids[1]] });
+    expect(JSON.stringify(ok('read_document', { path: file }))).not.toContain('Ordrebase');
+  });
+
+  it('import_text læser et Mermaid-flowchart', () => {
+    const r = ok('import_text', {
+      path: file,
+      format: 'mermaid-flowchart',
+      text: 'flowchart TD\n a(["Start"]) --> b{"Ok?"}',
+    });
+    expect(r.counts).toEqual({ elements: 2, relations: 1, images: 0 });
+  });
+});
