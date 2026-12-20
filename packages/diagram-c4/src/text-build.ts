@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 // Bygger et dokument af et TextDiagram. Elementerne oprettes efter niveau, så ejer og grænse findes først.
 import { createDocument, createId, type Command, type DiagramDocument } from '@schemawerk/core';
-import { moveNodes } from '@schemawerk/uml-common';
 import { arrangeC4 } from './arrange';
+import { settleFrames } from './frames';
+import { moveNodes } from '@schemawerk/uml-common';
 import { addElement, connect, setLinkText } from './commands';
 import {
   ARROW,
@@ -170,5 +171,7 @@ export function documentOf(
     const moved = moveNodes(build.doc, arrangeC4(build.doc, scope));
     if (moved) apply(build, moved);
   }
+  const settled = settleFrames(build.doc);
+  if (settled) apply(build, settled);
   return { doc: build.doc, warnings: build.warnings };
 }

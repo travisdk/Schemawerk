@@ -16,8 +16,8 @@
       "data": {
         "description": "Køber varer på nettet",
         "icon": "lucide:user",
-        "x": 152,
-        "y": 0
+        "x": 0,
+        "y": -360
       }
     },
     {
@@ -27,8 +27,8 @@
       "data": {
         "description": "Pakker og sender ordrer",
         "icon": "lucide:user",
-        "x": 448,
-        "y": 0
+        "x": 344,
+        "y": -360
       }
     },
     {
@@ -49,8 +49,8 @@
         "description": "Tager imod kortbetalinger",
         "external": true,
         "icon": "lucide:credit-card",
-        "x": 296,
-        "y": 600
+        "x": 344,
+        "y": 664
       }
     },
     {
@@ -61,8 +61,8 @@
         "description": "Sender kvitteringer",
         "external": true,
         "icon": "lucide:mail",
-        "x": 592,
-        "y": 600
+        "x": 0,
+        "y": 664
       }
     },
     {
@@ -75,8 +75,8 @@
         "description": "Viser webshoppen i browseren",
         "tech": "React",
         "shape": "browser",
-        "x": 296,
-        "y": 216
+        "x": 144,
+        "y": -168
       }
     },
     {
@@ -88,8 +88,8 @@
         "zone": "n10",
         "description": "Håndterer produkter og ordrer",
         "tech": "ASP.NET Core",
-        "x": 296,
-        "y": 408
+        "x": 152,
+        "y": 192
       }
     },
     {
@@ -103,7 +103,7 @@
         "tech": "PostgreSQL",
         "shape": "database",
         "x": 0,
-        "y": 600
+        "y": 528
       }
     },
     {
@@ -116,8 +116,8 @@
         "description": "Ordrer til afsendelse",
         "tech": "RabbitMQ",
         "shape": "queue",
-        "x": 0,
-        "y": 600
+        "x": 296,
+        "y": 528
       }
     },
     {
@@ -140,8 +140,8 @@
         "zone": "n15",
         "description": "Modtager HTTP-kald om ordrer",
         "tech": "ASP.NET Core MVC",
-        "x": 392,
-        "y": 216
+        "x": 0,
+        "y": 0
       }
     },
     {
@@ -153,8 +153,8 @@
         "zone": "n15",
         "description": "Modtager HTTP-kald om varer",
         "tech": "ASP.NET Core MVC",
-        "x": 344,
-        "y": 992
+        "x": 368,
+        "y": 0
       }
     },
     {
@@ -166,8 +166,8 @@
         "zone": "n15",
         "description": "Forretningsregler for ordrer",
         "tech": "C#",
-        "x": 400,
-        "y": 408
+        "x": 8,
+        "y": 192
       }
     },
     {
@@ -179,8 +179,8 @@
         "zone": "n15",
         "description": "Læser og gemmer ordrer",
         "tech": "Entity Framework Core",
-        "x": 240,
-        "y": 600
+        "x": 8,
+        "y": 384
       }
     },
     {

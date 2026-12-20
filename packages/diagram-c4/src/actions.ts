@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext, EditorEffect, Point } from '@schemawerk/core';
-import { moveNodes, placementPoint } from '@schemawerk/uml-common';
-import { arrangeC4 } from './arrange';
+import { placementPoint } from '@schemawerk/uml-common';
+import { arrangeCommand } from './arrange';
 import { addElement, deleteC4Element, setElementExternal, setElementShape } from './commands';
 import { BOUNDARY, SHAPES, PERSON, SYSTEM, CONTAINER, COMPONENT } from './constants';
 import { isLegendOn, setLegend } from './legend';
@@ -215,7 +215,7 @@ export const c4Actions: readonly DiagramAction[] = [
     icon: 'layout',
     isEnabled: (ctx) => ctx.doc.nodes.length > 1,
     run: (ctx) => {
-      const command = moveNodes(ctx.doc, arrangeC4(ctx.doc, ctx.scope ?? null));
+      const command = arrangeCommand(ctx.doc, ctx.scope ?? null);
       return command ? { command } : null;
     },
   },
