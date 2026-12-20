@@ -7,8 +7,7 @@
   "type": "module",
   "description": "Fælles figurer til flowchart og frit diagram: ISO 5807-figurerne, basisfigurer og tekst i figurerne.",
   "exports": {
-    ".": "./src/index.ts",
-    "./react": "./src/react/index.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
