@@ -41,4 +41,48 @@ function opensOnDoubleClick(doc: DiagramDocument, elementId: string): boolean {
   return canOpen(byIdOf(doc).get(elementId));
 }
 
-export const c4Levels: DiagramLevels = { scopes, scopeOf, path, opensOnDoubleClick };
+/** Navnet som en nøgle: små bogstaver, danske bogstaver omskrevet, og alt andet samlet i én bindestreg. */
+export function slugOf(name: string): string {
+  const plain = name
+    .toLowerCase()
+    .replace(/æ/g, 'ae')
+    .replace(/ø/g, 'oe')
+    .replace(/å/g, 'aa')
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '');
+  return plain.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'niveau';
+}
+
+/** Navnene fra systemet ned til niveauet, adskilt med «/» (fx `online-shop/api`). */
+function pathKey(doc: DiagramDocument, scope: string): string {
+  const byId = byIdOf(doc);
+  const names: string[] = [];
+  for (
+    let node = byId.get(scope);
+    node && names.length < 10;
+    node = byId.get(ownerOf(node) ?? '')
+  ) {
+    names.unshift(slugOf(node.text));
+  }
+  return names.join('/');
+}
+
+/**
+ * Nøglerne: `top` for systemkonteksten og stien af navne for de andre. To niveauer med samme nøgle får et
+ * løbenummer fra den anden (`online-shop-2`), og `top` er reserveret, så et system der hedder «Top» ikke kolliderer.
+ */
+function keys(doc: DiagramDocument): Map<string | null, string> {
+  const used = new Set<string>(['top']);
+  const result = new Map<string | null, string>([[null, 'top']]);
+  for (const scope of scopes(doc)) {
+    if (scope === null) continue;
+    const base = pathKey(doc, scope);
+    let key = base;
+    for (let n = 2; used.has(key); n++) key = `${base}-${n}`;
+    used.add(key);
+    result.set(scope, key);
+  }
+  return result;
+}
+
+export const c4Levels: DiagramLevels = { scopes, keys, scopeOf, path, opensOnDoubleClick };

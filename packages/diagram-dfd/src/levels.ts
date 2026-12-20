@@ -31,8 +31,20 @@ function scopes(doc: DiagramDocument): (string | null)[] {
   return out;
 }
 
+/** Procesnummeret er nøglen («1.2»), og det øverste niveau hedder `top`. */
+function keys(doc: DiagramDocument): Map<string | null, string> {
+  const result = new Map<string | null, string>([[null, 'top']]);
+  for (const scope of scopes(doc)) {
+    if (scope === null) continue;
+    const step = path(doc, scope).at(-1);
+    result.set(scope, (step?.label ?? '').split(' ')[0] ?? '');
+  }
+  return result;
+}
+
 export const dfdLevels: DiagramLevels = {
   scopes,
+  keys,
   scopeOf(doc, id) {
     const node = nodeById(doc, id);
     if (node) return parentOf(node);

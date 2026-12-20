@@ -6,7 +6,7 @@ import { exportSvg, levelsOf } from '../ops';
 import { UserError } from '../types';
 import { line, type Io } from './io';
 
-/** Ét SVG pr. niveau, ved siden af `--out` og nummereret i rækkefølge: `<navn>-01-<sti>.svg`. */
+/** Ét SVG pr. niveau, ved siden af `--out` og nummereret i rækkefølge: `<navn>-01-<nøgle>.svg`. */
 export function writeLevelSvgs(
   doc: DiagramDocument,
   theme: 'light' | 'dark',
@@ -19,7 +19,8 @@ export function writeLevelSvgs(
   const levels = levelsOf(doc);
   if (levels.length === 0) throw new UserError(`Diagram type "${doc.diagramType}" has no levels.`);
   levels.forEach((level, i) => {
-    const stem = `${base}-${String(i + 1).padStart(2, '0')}-${level.title.replace(/[^\p{L}\p{N}.]+/gu, '-')}`;
+    // Nøglen er entydig og uden «/» (fx `online-shop--api`), så filnavnet er entydigt og gyldigt.
+    const stem = `${base}-${String(i + 1).padStart(2, '0')}-${level.key.replace(/\//g, '--')}`;
     const target = join(dirname(out), `${stem}.svg`);
     writeFileSync(target, exportSvg(doc, theme, level.scope), 'utf8');
     io.out(line(`Wrote ${target}`));

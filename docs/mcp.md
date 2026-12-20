@@ -98,13 +98,18 @@ der siger hvad der er galt og hvad der er gyldigt (fx listen over elementtyper e
 | `import_text`        | Ny fil fra Mermaid, PlantUML, SQL eller Markdown.                                               |
 | `import_code`        | Ny fil fra C#/TypeScript-kode, med fokus og filtre som i [code-import.md](code-import.md).      |
 | `export_text`        | Mermaid, PlantUML, SQL eller Markdown som tekst.                                                |
-| `export_svg`         | SVG som tekst.                                                                                  |
+| `export_svg`         | SVG som tekst. `level` vælger et niveau (se nedenfor).                                          |
 | `export_pdf`         | Skriver en PDF til filen `out` (se nedenfor).                                                   |
 | `set_image`          | Sætter eller fjerner billedet på et mind map-emne (`path`, `node`, `imagePath`).                |
 | `set_marker`         | Sætter en markør på emner (`nodes`, `marker`); den erstatter markøren i samme kategori.         |
 | `clear_marker`       | Fjerner markørerne i en kategori (`nodes`, `category`).                                         |
 | `set_icons`          | Føjer ikoner til sidst (`nodes`, `icons`: Lucide-navne eller emojis).                           |
 | `clear_icons`        | Fjerner alle ikoner fra emner (markører bliver stående).                                        |
+
+Et diagram med underdiagrammer (dataflow og C4) vælges med `level` i `export_svg`, og `export_pdf`
+tager `level` eller `allLevels: true` (ét sæt sider pr. niveau, øverste først). `level` er nøglen
+(`1.2` for dataflow, `online-shop/api` for C4), `top`, eller den fulde titel uden forskel på store og små
+bogstaver. Et ukendt eller tvetydigt niveau giver en fejl, der lister de mulige nøgler.
 
 `export_pdf` tager `path` og `out` (skal ende på `.pdf`; en eksisterende fil kræver
 `overwrite: true`) og de samme indstillinger som dialogen: `paper` (`custom` kræver `width` og

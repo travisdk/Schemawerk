@@ -18,6 +18,11 @@ export interface DiagramLevels {
   path(doc: DiagramDocument, scope: string | null): readonly LevelStep[];
   /** Alle niveauer i læserækkefølge: det øverste først, derefter hvert underdiagram (1, 1.1, 1.2, 2 …). */
   scopes(doc: DiagramDocument): readonly (string | null)[];
+  /**
+   * En entydig nøgle pr. niveau, som kommandolinjen og MCP-serveren bruger til at vælge et niveau (fx «1.2» eller
+   * «online-shop/api»). Det øverste niveau hedder `top`, og nøglerne må ikke gentage sig.
+   */
+  keys(doc: DiagramDocument): ReadonlyMap<string | null, string>;
   /** Om et dobbeltklik på elementet åbner dets underdiagram (ellers redigeres teksten). */
   opensOnDoubleClick?(doc: DiagramDocument, elementId: string): boolean;
 }

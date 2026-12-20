@@ -99,30 +99,43 @@ export function exportTextBundle(doc: DiagramDocument, formatId: string) {
   return { text: bundle.text, files: bundle.files, warnings };
 }
 
-/** Niveauerne i et diagram med underdiagrammer (`scope` og navnet, fx «1.2 Tag ordre»); tom ellers. */
-export function levelsOf(doc: DiagramDocument): { scope: string | null; title: string }[] {
+/**
+ * Niveauerne i et diagram med underdiagrammer, med den nøgle man vælger dem med (`1.2`, `online-shop/api`,
+ * `top`) og titlen (navnet). Tom, hvis typen ikke har niveauer.
+ */
+export function levelsOf(
+  doc: DiagramDocument,
+): { scope: string | null; key: string; title: string }[] {
   const levels = typeById(doc.diagramType).levels;
   if (!levels) return [];
+  const keys = levels.keys(doc);
   return levels.scopes(doc).map((scope) => ({
     scope,
+    key: keys.get(scope) ?? 'top',
     title: levels.path(doc, scope).at(-1)?.label ?? '',
   }));
 }
 
 /**
- * Niveauet et tal peger på, fx `1.2` (underdiagrammet for den proces, der har det nummer) eller `top`
- * for det øverste niveau.
+ * Niveauet, der vælges med `value`: nøglen (`1.2`, `online-shop/api`), `top`, eller den fulde titel uden forskel
+ * på store og små bogstaver. Tvetydige valg og ukendte niveauer giver en fejl, der lister de mulige nøgler.
  */
 export function levelScope(doc: DiagramDocument, value: string): string | null {
-  if (value === 'top') return null;
+  const wanted = value.trim().toLowerCase();
+  if (wanted === 'top') return null;
   const levels = levelsOf(doc);
   if (levels.length === 0) throw new UserError(`Diagram type "${doc.diagramType}" has no levels.`);
-  const found = levels.find((level) => level.title.split(' ')[0] === value);
-  if (!found) {
-    const valid = levels.map((level) => level.title.split(' ')[0]).join(', ');
-    throw new UserError(`No level "${value}". Levels: top, ${valid}.`);
+  const keys = levels.map((level) => level.key).join(', ');
+  const byKey = levels.filter((level) => level.key.toLowerCase() === wanted);
+  const matches = byKey.length > 0 ? byKey : levels.filter((l) => l.title.toLowerCase() === wanted);
+  if (matches.length === 1) return matches[0]?.scope ?? null;
+  if (matches.length > 1) {
+    const options = matches.map((level) => level.key).join(', ');
+    throw new UserError(
+      `"${value}" matches more than one level (${options}). Use one of: ${keys}.`,
+    );
   }
-  return found.scope;
+  throw new UserError(`No level "${value}". Levels: ${keys}.`);
 }
 
 export function exportSvg(

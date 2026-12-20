@@ -19,7 +19,7 @@ export const PDF_USAGE =
   '  pdf: --format pdf --out <file.pdf> [--paper a4|a3|a5|letter|legal] [--size <width>x<height> (mm)]\n' +
   '       [--orientation auto|portrait|landscape] [--margins <mm>|<top,right,bottom,left>]\n' +
   '       [--scale fit|width|actual|<percent>] [--header name,date,page] [--footer name,date,page]\n' +
-  '       [--theme light|dark] [--select <id,id…>] [--level <number|top> | --all-levels]\n';
+  '       [--theme light|dark] [--select <id,id…>] [--level <key|top> | --all-levels]\n';
 
 type PdfValues = Partial<Record<keyof typeof PDF_FLAGS | 'theme', string | undefined>>;
 
