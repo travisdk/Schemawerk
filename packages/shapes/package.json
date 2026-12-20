@@ -1,0 +1,24 @@
+{
+  "name": "@schemawerk/shapes",
+  "version": "1.0.0-beta.4",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Henrik Juhl",
+  "type": "module",
+  "description": "Fælles figurer til flowchart og frit diagram: ISO 5807-figurerne, basisfigurer og tekst i figurerne.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@schemawerk/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}
