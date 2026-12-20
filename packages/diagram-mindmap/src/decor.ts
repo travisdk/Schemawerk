@@ -27,7 +27,7 @@ export function decorItems(node: DiagramNode | undefined): DecorItem[] {
   if (!node) return [];
   const icons = normalizeIcons(node.data.icons).map((ref): DecorItem => {
     const icon = parseIcon(ref);
-    return { kind: 'icon', ref, name: icon?.kind === 'lucide' ? icon.name : null };
+    return { kind: 'icon', ref, name: icon && icon.kind !== 'emoji' ? icon.name : null };
   });
   const markers = normalizeMarkers(node.data.markers).map((id): DecorItem => ({
     kind: 'marker',

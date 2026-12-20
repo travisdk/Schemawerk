@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import {
   createZip,
-  lucideNamesIn,
+  iconRefsIn,
   type LevelChoice,
   type TextExport,
   type ThemeName,
   type ZipEntry,
 } from '@schemawerk/core';
 import { levelSheets } from './level-sheets';
-import { lucideMarkupFor } from './lucide-library';
+import { iconMarkupFor } from './icon-library';
 import { errorText } from './errors';
 import { baseFileName } from './file-actions';
 import { t } from './messages';
@@ -61,7 +61,7 @@ export async function renderSvg(store: EditorStore, scope?: string | null): Prom
   const { type, doc, layout } = store.getState();
   if (!type.renderSvg) return null;
   const shown = scope === undefined ? layout : type.layout(doc, { scope });
-  const icons = await lucideMarkupFor(lucideNamesIn(doc.nodes));
+  const icons = await iconMarkupFor(iconRefsIn(doc.nodes));
   return type.renderSvg(doc, shown, { theme: currentTheme(), icons });
 }
 

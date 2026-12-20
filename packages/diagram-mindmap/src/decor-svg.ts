@@ -31,7 +31,7 @@ function glyphSvg(glyph: Glyph, x: number, y: number): string {
 }
 
 /**
- * SVG for ikon- og markørrækken, startende ved (x, y) øverst til venstre. `icons` er Lucide-geometrien
+ * SVG for ikon- og markørrækken, startende ved (x, y) øverst til venstre. `icons` er geometrien pr. ikon-streng
  * (navn → indhold i et 24×24-felt); ukendte ikoner tegnes ikke.
  */
 export function decorRowSvg(
@@ -49,7 +49,7 @@ export function decorRowSvg(
           .map((g) => glyphSvg(g, left, y))
           .join('');
       const icon = parseIcon(item.ref);
-      const markup = icon?.kind === 'lucide' ? icons?.get(icon.name) : undefined;
+      const markup = icon && icon.kind !== 'emoji' ? icons?.get(item.ref) : undefined;
       if (markup) {
         const scale = DECOR_SIZE / 24;
         return `<g fill="none" stroke="${colors.ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(${r(left)} ${r(y)}) scale(${r(scale)})">${markup}</g>`;

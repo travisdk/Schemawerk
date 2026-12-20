@@ -346,6 +346,8 @@ export const da: Translation<typeof en> = {
   'icons.recent': 'Senest brugt',
   'icons.category': 'Kategori',
   'icons.allCategories': 'Alle',
+  'icons.set': 'Ikonsæt',
+  'icons.allSets': 'Alle sæt',
   'icons.removeIcons': 'Fjern ikoner',
   'icons.pickTitle': 'Vælg ikon',
   'icons.removeIcon': 'Fjern ikon',

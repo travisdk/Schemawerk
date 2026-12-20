@@ -116,8 +116,8 @@ Base64 gør billedet ca. en tredjedel større i filen (et 200 kB-billede fylder 
   prioritet 1–9, fremskridt 0, 25, 50, 75 og 100 %, flag og stjerne i rød, orange, gul, grøn, blå og
   lilla, humør (glad, neutral, ked af det, overrasket, vred) og status (ja, nej, spørgsmål, advarsel,
   idé, info). Der er 37 markører i alt.
-- **Ikoner** er Lucide-ikoner, som søges på deres engelske navne (fx "rocket"), eller emojis. Et emne kan
-  have op til 8 ikoner, i den rækkefølge de er sat. Lucide-ikoner hentes først når de bruges, og de tegnes
+- **Ikoner** er Lucide- og Tabler-ikoner, som søges på deres navn eller et dansk søgeord, eller emojis. Et emne kan
+  have op til 8 ikoner, i den rækkefølge de er sat. Ikonerne hentes først når de bruges, og de tegnes
   som vektorer i SVG og PNG.
 - Ikonvælgeren åbnes med **Ikoner** i værktøjslinjen, med Alt+I eller fra højreklikmenuen. Fanen **Ikoner**
   har søgning, kategorier og senest brugte; fanen **Markører** sætter markører, eller fremhæver en markør
@@ -130,13 +130,13 @@ Base64 gør billedet ca. en tredjedel større i filen (et 200 kB-billede fylder 
 
 Oversættelse til og fra andre formater:
 
-| Format                   | Ikoner (Lucide og emojis)                                              | Markører                                                                                             |
-| ------------------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| FreeMind / Freeplane     | Udelades med besked                                                    | `<icon BUILTIN>` for de navne der findes (begge veje); andre udelades                                |
-| XMind (kun import)       | Ingen                                                                  | Prioritet, opgave, flag, stjerne, smiley og symbol; ingen eksport                                    |
-| Mermaid `mindmap`        | Udelades med besked; `::icon(fa …)` importeres kun som markør          | Kun markører med et Font Awesome-navn (fx rødt flag, gul stjerne), højst én pr. emne                 |
-| PlantUML `@startmindmap` | Udelades med besked                                                    | Kun markører med et OpenIconic-navn (flag, stjerne, flueben, kryds, advarsel, info, pære, spørgsmål) |
-| Markdown-outline, OPML   | Emojis først i teksten (begge veje); Lucide-ikoner udelades med besked | Markørens emoji først i teksten (begge veje)                                                         |
+| Format                   | Ikoner (Lucide og emojis)                                                         | Markører                                                                                             |
+| ------------------------ | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| FreeMind / Freeplane     | Udelades med besked                                                               | `<icon BUILTIN>` for de navne der findes (begge veje); andre udelades                                |
+| XMind (kun import)       | Ingen                                                                             | Prioritet, opgave, flag, stjerne, smiley og symbol; ingen eksport                                    |
+| Mermaid `mindmap`        | Udelades med besked; `::icon(fa …)` importeres kun som markør                     | Kun markører med et Font Awesome-navn (fx rødt flag, gul stjerne), højst én pr. emne                 |
+| PlantUML `@startmindmap` | Udelades med besked                                                               | Kun markører med et OpenIconic-navn (flag, stjerne, flueben, kryds, advarsel, info, pære, spørgsmål) |
+| Markdown-outline, OPML   | Emojis først i teksten (begge veje); Lucide- og Tabler-ikoner udelades med besked | Markørens emoji først i teksten (begge veje)                                                         |
 
 Navnene for XMind og for de fleste FreeMind-ansigter, -statusser og -flag er ikke verificeret mod formatets
 officielle liste; de er de bedste bud. Et markørnavn der ikke findes i formatet udelades med besked.
@@ -433,12 +433,16 @@ Vælg et element, og tryk `Alt+I`, højreklik → «Vælg ikon…» eller brug k
 ikon…» opretter og vælger i ét.
 
 - Søg på ikonets navn eller på et søgeord, også på dansk: «database», «sky», «bruger», «server», «mobil», «betaling»,
-  «lager». `Enter` vælger det første match.
+  «lager», «lås», «kalender», «pil op» og «stopur». `Enter` vælger det første match.
+- Ikonerne kommer fra to sæt: **Lucide** og **Tabler** (outline-stilen; de udfyldte findes ikke). Filteret «Ikonsæt»
+  viser «Alle sæt», kun Lucide eller kun Tabler. Et navn der findes i begge sæt vises én gang under «Alle sæt», som
+  Lucide-udgaven; vælger du Tabler, får du Tabler-udgaven. Hold musen over et ikon for at se sættet.
 - Ikonerne kan også findes efter kategori. `Pil ned` går fra søgefeltet til gitteret, piletasterne flytter rundt,
   `Enter` vælger, og `Escape` lukker.
 - «Fjern ikon» tager ikonet væk. Senest brugte ikoner står øverst.
 - Filen gemmer kun ikonets navn (fx `lucide:database`). Et ukendt navn vises som en stiplet firkant.
-- Ikonerne er fra [Lucide](https://lucide.dev) (ISC).
+- Ikonerne er fra [Lucide](https://lucide.dev) (ISC) og [Tabler](https://tabler.io/icons) (MIT). Lucide-ikoner gemmes
+  som `lucide:navn`, og Tabler-ikoner som `tabler:navn` (fx `tabler:stopwatch`). Ældre filer med `lucide:` vises uændret.
 
 ## Funktioner i C4-model
 
@@ -943,7 +947,7 @@ Linux-udgaven distribueres kun som deb og rpm og bruger systemets egne bibliotek
 WebKitGTK m.fl.); de følger ikke med Schemawerk og er derfor ikke med i listen nedenfor. AppImage
 er fravalgt, fordi den ville pakke disse LGPL-biblioteker med appen.
 
-Tredjepartskomponenter, der følger med appen (fx React, React Flow, d3, Zustand, Lucide-ikoner,
+Tredjepartskomponenter, der følger med appen (fx React, React Flow, d3, Zustand, Lucide- og Tabler-ikoner,
 skriften Inter og Tauri med tilhørende Rust-crates), er omfattet af deres egne licenser som listet
 i [THIRD_PARTY_LICENSES.txt](../THIRD_PARTY_LICENSES.txt). Filen kommer med i web-buildet og i
 desktop-appen og kan ses i appens Om-dialog.

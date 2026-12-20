@@ -2,4 +2,4 @@
 export * from './sets';
 export * from './categories';
 export { KEYWORDS } from './keywords';
-export { searchIcons } from './search';
+export { searchCatalog, searchIcons, type CatalogEntry } from './search';

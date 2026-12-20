@@ -1,11 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import {
-  importResult,
-  lucideNamesIn,
-  type DiagramDocument,
-  type ThemeName,
-} from '@schemawerk/core';
-import { lucideMarkupFor } from './lucide-markup';
+import { importResult, iconRefsIn, type DiagramDocument, type ThemeName } from '@schemawerk/core';
+import { iconMarkupFor } from './icon-markup';
 import { registry, typeById, UserError } from '../types';
 import { contextOf, applyEffect, workspaceOf } from './context';
 import { diskResources } from './resources';
@@ -145,8 +140,8 @@ export function exportSvg(
 ): string {
   const type = typeById(doc.diagramType);
   if (!type.renderSvg) throw new UserError(`Diagram type "${type.id}" cannot export SVG.`);
-  // Ikoner tegnes som vektorer (Lucide-geometrien), så SVG'en ser ud som i editoren.
-  const icons = lucideMarkupFor(lucideNamesIn(doc.nodes));
+  // Ikoner tegnes som vektorer (Lucide- og Tabler-geometrien), så SVG'en ser ud som i editoren.
+  const icons = iconMarkupFor(iconRefsIn(doc.nodes));
   const layout = type.layout(doc, scope === undefined ? {} : { scope });
   return type.renderSvg(doc, layout, { theme, icons });
 }

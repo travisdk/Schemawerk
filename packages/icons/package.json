@@ -7,13 +7,16 @@
   "type": "module",
   "description": "Ikonbiblioteket: ikonsæt med licens, id'er, kategorier, søgeord og søgning. Ingen ikondata.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./tabler-index": "./src/gen/tabler-index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "tabler:index": "node scripts/tabler-index.mjs"
   },
   "devDependencies": {
+    "@tabler/icons": "3.60.0",
     "typescript": "5.9.3",
     "vitest": "3.2.7"
   }

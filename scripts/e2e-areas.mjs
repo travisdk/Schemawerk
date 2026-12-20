@@ -7,6 +7,7 @@
 export const SPEC_AREAS = {
   'architecture.spec.ts': ['architecture', 'pdf'],
   'architecture-visual.spec.ts': ['architecture'],
+  'architecture-tabler.spec.ts': ['architecture'],
   'c4.spec.ts': ['c4', 'pdf'],
   'c4-visual.spec.ts': ['c4'],
   'about.spec.ts': ['mindmap'],

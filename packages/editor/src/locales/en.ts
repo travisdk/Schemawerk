@@ -362,6 +362,8 @@ export const en = {
   'icons.recent': 'Recently used',
   'icons.category': 'Category',
   'icons.allCategories': 'All',
+  'icons.set': 'Icon set',
+  'icons.allSets': 'All sets',
   'icons.removeIcons': 'Remove icons',
   'icons.pickTitle': 'Choose icon',
   'icons.removeIcon': 'Remove icon',

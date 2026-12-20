@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { basename, resolve } from 'node:path';
 import {
-  lucideNamesIn,
+  iconRefsIn,
   normalizePageSetup,
   ORIENTATIONS,
   PAGE_FIELDS,
@@ -17,7 +17,7 @@ import {
 import { typeById, UserError } from '../types';
 import { levelScope, levelsOf } from './convert';
 import { readDocumentFile, writeFileAtomic } from './files';
-import { lucideMarkupFor } from './lucide-markup';
+import { iconMarkupFor } from './icon-markup';
 
 /** Indstillingerne som kommandolinjen og MCP giver dem; de samme som i appens dialog. */
 export interface PdfOptions {
@@ -125,7 +125,7 @@ export async function writePdfDocument(
       currentTheme: setup.keepTheme ? 'dark' : 'light',
       name: basename(input).replace(/\.[^.]+$/, ''),
       date: new Date(),
-      icons: lucideMarkupFor(lucideNamesIn(doc.nodes)),
+      icons: iconMarkupFor(iconRefsIn(doc.nodes)),
       ...(options.allLevels ? { levels: levelsOf(doc) } : {}),
       ...(options.level !== undefined ? { scope: levelScope(doc, options.level) } : {}),
     });

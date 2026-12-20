@@ -110,7 +110,9 @@ describe('billeder, ikoner og tegn', () => {
         i === 1 ? { ...n, data: { ...n.data, icons: ['lucide:rocket', 'emoji:👩‍💻'] } } : n,
       ),
     };
-    const icons = new Map([['rocket', '<path d="M4 4L20 20"/><circle cx="12" cy="12" r="8"/>']]);
+    const icons = new Map([
+      ['lucide:rocket', '<path d="M4 4L20 20"/><circle cx="12" cy="12" r="8"/>'],
+    ]);
     const without = await make(mind, decorated);
     const withIcons = await make(mind, decorated, {}, { icons });
     expect((await drawnOps(withIcons)).paths).toBeGreaterThan((await drawnOps(without)).paths);

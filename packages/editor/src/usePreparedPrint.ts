@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useEffect, useState } from 'react';
 import {
-  lucideNamesIn,
+  iconRefsIn,
   PageSetupError,
   type PageSetup,
   type PdfService,
@@ -11,7 +11,7 @@ import { errorText } from './errors';
 import { currentTheme } from './export-actions';
 import { baseFileName } from './file-actions';
 import { levelSheets } from './level-sheets';
-import { lucideMarkupFor } from './lucide-library';
+import { iconMarkupFor } from './icon-library';
 import { t } from './messages';
 import { selectedIds, type EditorStore } from './store';
 
@@ -49,7 +49,7 @@ async function prepare(store: EditorStore, service: PdfService, setup: PageSetup
     currentTheme: currentTheme(),
     name: baseFileName(state.fileName, state.doc),
     date: new Date(),
-    icons: await lucideMarkupFor(lucideNamesIn(state.doc.nodes)),
+    icons: await iconMarkupFor(iconRefsIn(state.doc.nodes)),
   });
 }
 

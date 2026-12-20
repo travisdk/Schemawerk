@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { captureIo, tempDirFactory } from '../testing/helpers';
 import { run } from './run';
-import { lucideMarkupFor } from '../ops/lucide-markup';
+import { iconMarkupFor } from '../ops/icon-markup';
 
 const tempDir = tempDirFactory();
 let dir: string;
@@ -110,11 +110,18 @@ describe('ikoner og markører fra CLI', () => {
     expect(svg.out).toContain('scale(');
   });
 
-  it('lucideMarkupFor finder geometrien for kendte navne og udelader ukendte', () => {
-    const markup = lucideMarkupFor(['rocket', 'no-such-icon-xyz', 'Bad Name']);
-    expect(markup.has('rocket')).toBe(true);
-    expect(markup.get('rocket')).toMatch(/<path/);
-    expect(markup.has('no-such-icon-xyz')).toBe(false);
-    expect(markup.has('Bad Name')).toBe(false);
+  it('iconMarkupFor finder geometrien for Lucide- og Tabler-ikoner og udelader ukendte', () => {
+    const markup = iconMarkupFor([
+      'lucide:rocket',
+      'tabler:cloud',
+      'lucide:no-such-icon-xyz',
+      'tabler:no-such-icon-xyz',
+      'emoji:🚀',
+    ]);
+    expect(markup.get('lucide:rocket')).toMatch(/<path/);
+    expect(markup.get('tabler:cloud')).toMatch(/<path/);
+    expect(markup.has('lucide:no-such-icon-xyz')).toBe(false);
+    expect(markup.has('tabler:no-such-icon-xyz')).toBe(false);
+    expect(markup.has('emoji:🚀')).toBe(false);
   });
 });
