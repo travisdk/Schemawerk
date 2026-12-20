@@ -1,14 +1,24 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { FontSpec } from '@schemawerk/core';
 import type { ShapeId } from '@schemawerk/shapes';
 
 export const FLOWCHART_TYPE_ID = 'flowchart';
-/** En figur. Figurtypen ligger i `data.shape`, og start/slut i `data.role` (terminatoren). */
+
+/** Alle figurer er noder af samme type; figuren står i `data.shape`, start/slut i `data.role`. */
 export const SHAPE_NODE = 'flowchart.shape';
-/** En pil. Teksten på pilen ligger i `data.label`. */
+export const LANE_NODE = 'flowchart.lane';
 export const FLOW_EDGE = 'flowchart.flow';
 
 export const DEFAULT_SHAPE: ShapeId = 'process';
 
-/** Skrifttypen i figurerne (samme som aktivitetsdiagrammets handlinger). */
-export const SHAPE_FONT: FontSpec = { size: 14, weight: 400 };
+export const SHAPE_FONT = { size: 14, weight: 400 } as const;
+
+export const LANE_STYLE = {
+  font: { size: 14, weight: 700 },
+  title: 32,
+  padding: 32,
+  emptyWidth: 220,
+  emptyHeight: 320,
+} as const;
+
+/** Dokumentets indstillinger (fx retning) ligger i stilene under denne nøgle. */
+export const DOCUMENT_KEY = '@document';

@@ -86,6 +86,9 @@ importers:
       '@schemawerk/diagram-er':
         specifier: workspace:*
         version: link:../../packages/diagram-er
+      '@schemawerk/diagram-flowchart':
+        specifier: workspace:*
+        version: link:../../packages/diagram-flowchart
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
         version: link:../../packages/diagram-mindmap
@@ -180,6 +183,9 @@ importers:
       '@schemawerk/diagram-er':
         specifier: workspace:*
         version: link:../../packages/diagram-er
+      '@schemawerk/diagram-flowchart':
+        specifier: workspace:*
+        version: link:../../packages/diagram-flowchart
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
         version: link:../../packages/diagram-mindmap
@@ -286,6 +292,9 @@ importers:
       '@schemawerk/diagram-er':
         specifier: workspace:*
         version: link:../../packages/diagram-er
+      '@schemawerk/diagram-flowchart':
+        specifier: workspace:*
+        version: link:../../packages/diagram-flowchart
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
         version: link:../../packages/diagram-mindmap
@@ -371,6 +380,9 @@ importers:
       '@schemawerk/diagram-er':
         specifier: workspace:*
         version: link:../packages/diagram-er
+      '@schemawerk/diagram-flowchart':
+        specifier: workspace:*
+        version: link:../packages/diagram-flowchart
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
         version: link:../packages/diagram-mindmap
@@ -873,6 +885,9 @@ importers:
       '@schemawerk/diagram-er':
         specifier: workspace:*
         version: link:../diagram-er
+      '@schemawerk/diagram-flowchart':
+        specifier: workspace:*
+        version: link:../diagram-flowchart
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
         version: link:../diagram-mindmap

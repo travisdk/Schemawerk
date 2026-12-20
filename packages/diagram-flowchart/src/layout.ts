@@ -5,10 +5,10 @@ import {
   type LayoutOptions,
   type LayoutResult,
   type NodeLayout,
-  type Point,
-  type TextMeasurer,
 } from '@schemawerk/core';
 import {
+  laneExtra,
+  laneOf,
   layoutWithLabels,
   nodePosition,
   routeEdges,
@@ -16,11 +16,13 @@ import {
   type EdgeAppearance,
   type Outline,
 } from '@schemawerk/uml-common';
-import { fitShape, shapeTextArea, type ShapeId } from '@schemawerk/shapes';
+import type { ShapeId } from '@schemawerk/shapes';
 import { arrangeFlowchart } from './arrange';
-import { FLOW_EDGE, SHAPE_FONT } from './constants';
-import { directionOf, isShape, roleOf, shapeOf } from './model';
+import { FLOW_EDGE } from './constants';
+import { flowchartLanes } from './lanes';
+import { measureShape } from './measure';
 import { t } from './messages';
+import { colorIdOf, iconOf, isLane, isShape, outgoingOf, roleOf, shapeOf } from './model';
 
 /** Udseendet af en pil: ret pil ved enden, og teksten på den. */
 export const FLOW_APPEARANCE: EdgeAppearance = {
@@ -33,85 +35,92 @@ export const FLOW_APPEARANCE: EdgeAppearance = {
   },
 };
 
-export const SHAPE_STYLE = {
-  font: SHAPE_FONT,
-  lineHeight: 18,
-  minWidth: 110,
-  minHeight: 48,
-  padding: 12,
-  maxTextWidth: 180,
-} as const;
-
-/** Størrelsen og linjerne for en figur; en valgt størrelse (data.width/height) må ikke gøre den mindre. */
-export function measureShape(
-  node: { readonly text: string; readonly data: Readonly<Record<string, unknown>> },
-  shape: ShapeId,
-  measure: TextMeasurer = estimateTextWidth,
-) {
-  const fitted = fitShape(shape, node.text || ' ', { ...SHAPE_STYLE, measure });
-  const given = (key: string) => {
-    const v = node.data[key];
-    return typeof v === 'number' && Number.isFinite(v) ? v : 0;
-  };
-  return {
-    width: Math.max(fitted.width, given('width')),
-    height: Math.max(fitted.height, given('height')),
-    lines: fitted.lines,
-  };
-}
-
 /** Det omrids pilene klippes til: romben, ellipsen eller rektanglen. */
-function outlineShape(shape: ShapeId): Outline['shape'] {
+function outlineShape(shape: ShapeId): NonNullable<Outline['shape']> {
   if (shape === 'decision') return 'diamond';
   if (shape === 'terminator' || shape === 'connector' || shape === 'ellipse') return 'ellipse';
   return 'rect';
 }
 
-/** Layout af et flowchart: figurerne (placeret eller arrangeret), pilene og deres tekster. */
-export function layoutFlowchart(doc: DiagramDocument, options: LayoutOptions = {}): LayoutResult {
+/** Figurerne: hvor de står, hvor store de er, og hvad der tegnes i dem. */
+function shapeNodes(doc: DiagramDocument, options: LayoutOptions) {
   const measure = options.measureText ?? estimateTextWidth;
-  const sizes = new Map<string, { width: number; height: number }>();
-  const lines = new Map<string, readonly string[]>();
-  const shapes = new Map<string, ShapeId>();
-  for (const node of doc.nodes) {
-    if (!isShape(node)) continue;
-    const shape = shapeOf(node);
-    const m = measureShape(node, shape, measure);
-    sizes.set(node.id, { width: m.width, height: m.height });
-    lines.set(node.id, m.lines);
-    shapes.set(node.id, shape);
-  }
-  const arranged = arrangeFlowchart(doc, sizes, directionOf(doc));
+  const unplaced = doc.nodes.some((n) => isShape(n) && n.data.x === undefined);
+  const arranged = unplaced ? arrangeFlowchart(doc) : new Map();
   const nodes = new Map<string, NodeLayout>();
   const outlines = new Map<string, Outline>();
   for (const node of doc.nodes) {
-    const size = sizes.get(node.id);
-    const shape = shapes.get(node.id);
-    if (!size || !shape) continue;
-    const stored = nodePosition(node);
-    const placed = node.data.x !== undefined && node.data.y !== undefined;
-    const at: Point = placed ? stored : (arranged.get(node.id) ?? stored);
+    if (!isShape(node)) continue;
+    const shape = shapeOf(node);
+    const size = measureShape(node, measure, shape);
+    const at = node.data.x === undefined ? arranged.get(node.id) : undefined;
+    const { x, y } = at ?? nodePosition(node);
     nodes.set(node.id, {
       id: node.id,
-      x: at.x,
-      y: at.y,
+      x,
+      y,
       width: size.width,
       height: size.height,
       data: {
+        kind: 'shape',
         shape,
         role: roleOf(node),
-        lines: lines.get(node.id) ?? [],
-        textArea: shapeTextArea(shape, size.width, size.height),
+        lines: size.lines,
+        textArea: size.textArea,
+        color: colorIdOf(node),
+        icon: iconOf(node),
+        lonely: shape === 'decision' && outgoingOf(doc, node.id).length < 2,
       },
     });
     outlines.set(node.id, {
-      x: at.x,
-      y: at.y,
+      x,
+      y,
       width: size.width,
       height: size.height,
       shape: outlineShape(shape),
     });
   }
+  return { nodes, outlines };
+}
+
+/** Banerne ligger bagved og går klik igennem, undtagen på titlen og kanterne. */
+function laneNodes(
+  doc: DiagramDocument,
+  shapes: ReadonlyMap<string, NodeLayout>,
+  exclude: string | undefined,
+): NodeLayout[] {
+  const rects = flowchartLanes.rects(doc, shapes, exclude);
+  const rows = flowchartLanes.axis(doc) === 'rows';
+  return doc.nodes.filter(isLane).flatMap((lane) => {
+    const rect = rects.get(lane.id);
+    if (!rect) return [];
+    const extra = laneExtra(lane);
+    return [
+      {
+        id: lane.id,
+        ...rect,
+        zIndex: -1,
+        passThrough: true,
+        connectable: false,
+        data: {
+          kind: 'lane',
+          title: lane.text,
+          axis: rows ? 'rows' : 'columns',
+          members: doc.nodes.filter((n) => laneOf(n) === lane.id && n.id !== exclude).length,
+          minSize: (rows ? rect.height : rect.width) - extra.left - extra.right,
+        },
+      },
+    ];
+  });
+}
+
+/** Layout af et flowchart: figurerne (placeret eller arrangeret), banerne, pilene og deres tekster. */
+export function layoutFlowchart(
+  doc: DiagramDocument,
+  options: LayoutOptions & { readonly exclude?: string } = {},
+): LayoutResult {
+  const { nodes, outlines } = shapeNodes(doc, options);
+  for (const lane of laneNodes(doc, nodes, options.exclude)) nodes.set(lane.id, lane);
   const edges = routeEdges(
     doc.edges.filter((e) => e.type === FLOW_EDGE),
     outlines,

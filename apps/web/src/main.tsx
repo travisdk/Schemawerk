@@ -6,6 +6,7 @@ import { architectureExamples } from '@schemawerk/diagram-architecture';
 import { c4Examples } from '@schemawerk/diagram-c4';
 import { dfdExamples } from '@schemawerk/diagram-dfd';
 import { erExamples } from '@schemawerk/diagram-er';
+import { flowchartExamples } from '@schemawerk/diagram-flowchart';
 import { mindMapExamples } from '@schemawerk/diagram-mindmap';
 import { activityExamples } from '@schemawerk/diagram-uml-activity';
 import { classExamples } from '@schemawerk/diagram-uml-class';
@@ -16,6 +17,7 @@ import { architectureDiagramType } from '@schemawerk/diagram-architecture/react'
 import { c4DiagramType } from '@schemawerk/diagram-c4/react';
 import { dfdDiagramType } from '@schemawerk/diagram-dfd/react';
 import { erDiagramType } from '@schemawerk/diagram-er/react';
+import { flowchartDiagramType } from '@schemawerk/diagram-flowchart/react';
 import { mindMapDiagramType } from '@schemawerk/diagram-mindmap/react';
 import { umlActivityDiagramType } from '@schemawerk/diagram-uml-activity/react';
 import { umlClassDiagramType } from '@schemawerk/diagram-uml-class/react';
@@ -74,6 +76,7 @@ const registry = createRegistry([
   dfdDiagramType,
   architectureDiagramType,
   c4DiagramType,
+  flowchartDiagramType,
 ]);
 /** De indbyggede eksempler; hver diagramtype leverer sine egne. */
 const examples = createExampleRegistry([
@@ -88,6 +91,7 @@ const examples = createExampleRegistry([
   ...dfdExamples,
   ...architectureExamples,
   ...c4Examples,
+  ...flowchartExamples,
 ]);
 
 const platform = { ...createWebPlatform(), ...createWebPrinting() };

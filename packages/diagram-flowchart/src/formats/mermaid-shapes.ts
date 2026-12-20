@@ -1,0 +1,102 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+// Tabel over figurerne i Mermaid og i vores flowchart.
+import type { ShapeId } from '@schemawerk/shapes';
+
+/** Klassiske Mermaid-former: åbning og lukning. */
+export const CLASSIC: Partial<Record<ShapeId, readonly [string, string]>> = {
+  process: ['[', ']'],
+  decision: ['{', '}'],
+  terminator: ['([', '])'],
+  'rounded-rectangle': ['(', ')'],
+  'predefined-process': ['[[', ']]'],
+  database: ['[(', ')]'],
+  connector: ['((', '))'],
+  preparation: ['{{', '}}'],
+  io: ['[/', '/]'],
+  'manual-operation': ['[\\', '/]'],
+};
+
+/** Former uden klassisk skrivemåde skrives med @{ shape: … }. */
+export const EXTENDED: Partial<Record<ShapeId, string>> = {
+  document: 'doc',
+  'multi-document': 'docs',
+  'manual-input': 'sl-rect',
+  'data-store': 'bow-rect',
+  delay: 'delay',
+  annotation: 'comment',
+  triangle: 'tri',
+  text: 'text',
+  'off-page-connector': 'notch-pent',
+};
+
+/** Mermaids navne og aliaser for former, vi kan vise. */
+export const SHAPE_NAMES: Readonly<Record<string, ShapeId>> = {
+  rect: 'process',
+  proc: 'process',
+  process: 'process',
+  rectangle: 'process',
+  rounded: 'rounded-rectangle',
+  event: 'rounded-rectangle',
+  stadium: 'terminator',
+  pill: 'terminator',
+  terminal: 'terminator',
+  'fr-rect': 'predefined-process',
+  subproc: 'predefined-process',
+  subprocess: 'predefined-process',
+  'predefined-process': 'predefined-process',
+  cyl: 'database',
+  cylinder: 'database',
+  database: 'database',
+  db: 'database',
+  circle: 'connector',
+  circ: 'connector',
+  diam: 'decision',
+  diamond: 'decision',
+  decision: 'decision',
+  question: 'decision',
+  hex: 'preparation',
+  hexagon: 'preparation',
+  prepare: 'preparation',
+  'lean-r': 'io',
+  'lean-l': 'io',
+  'in-out': 'io',
+  'out-in': 'io',
+  'trap-t': 'manual-operation',
+  'inv-trapezoid': 'manual-operation',
+  manual: 'manual-operation',
+  'trap-b': 'manual-operation',
+  doc: 'document',
+  document: 'document',
+  docs: 'multi-document',
+  documents: 'multi-document',
+  'st-doc': 'multi-document',
+  'sl-rect': 'manual-input',
+  'manual-input': 'manual-input',
+  'bow-rect': 'data-store',
+  'stored-data': 'data-store',
+  delay: 'delay',
+  'half-rounded-rectangle': 'delay',
+  comment: 'annotation',
+  brace: 'annotation',
+  'brace-l': 'annotation',
+  'brace-r': 'annotation',
+  braces: 'annotation',
+  tri: 'triangle',
+  extract: 'triangle',
+  triangle: 'triangle',
+  text: 'text',
+  'notch-pent': 'off-page-connector',
+  'loop-limit': 'off-page-connector',
+};
+
+/** Navne for start- og slutpunkter. */
+export const ROLE_NAMES: Readonly<Record<string, 'start' | 'end'>> = {
+  'sm-circ': 'start',
+  'small-circle': 'start',
+  start: 'start',
+  'fr-circ': 'end',
+  'framed-circle': 'end',
+  stop: 'end',
+  'dbl-circ': 'end',
+  'double-circle': 'end',
+};

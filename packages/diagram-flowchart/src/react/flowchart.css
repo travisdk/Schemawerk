@@ -3,6 +3,20 @@
   position: absolute;
   inset: 0;
   color: var(--dmx-ink);
+  --fc-fill: var(--fc-light-fill, var(--uml-surface));
+  --fc-stroke: var(--fc-light-line, var(--uml-line));
+}
+
+:root[data-theme='dark'] .fc-shape {
+  --fc-fill: var(--fc-dark-fill, var(--uml-surface));
+  --fc-stroke: var(--fc-dark-line, var(--uml-line));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .fc-shape {
+    --fc-fill: var(--fc-dark-fill, var(--uml-surface));
+    --fc-stroke: var(--fc-dark-line, var(--uml-line));
+  }
 }
 
 .fc-svg {
@@ -11,18 +25,19 @@
   overflow: visible;
 }
 
-.fc-fill {
-  fill: var(--uml-surface);
-  stroke: var(--uml-line);
+.fc-fill,
+.fc-line {
+  stroke: var(--fc-stroke);
   stroke-width: 1.4;
   stroke-linejoin: round;
 }
 
+.fc-fill {
+  fill: var(--fc-fill);
+}
+
 .fc-line {
   fill: none;
-  stroke: var(--uml-line);
-  stroke-width: 1.4;
-  stroke-linejoin: round;
 }
 
 .fc-selected .fc-fill,
@@ -39,8 +54,40 @@
   justify-content: center;
   overflow: visible;
   font-size: 14px;
-  line-height: 18px;
   text-align: center;
   white-space: pre;
   pointer-events: none;
+}
+
+.fc-icon {
+  display: flex;
+  color: var(--fc-light-line, var(--dmx-ink));
+}
+
+:root[data-theme='dark'] .fc-icon {
+  color: var(--fc-dark-line, var(--dmx-ink));
+}
+
+.fc-editor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  pointer-events: auto;
+}
+
+/* Diskret mærke: en beslutning med færre end to udgående pile. */
+.fc-warning {
+  position: absolute;
+  top: -6px;
+  right: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--uml-note-line);
+  background: var(--uml-note);
+  color: var(--dmx-ink);
+  font: 700 11px/15px var(--dmx-font);
+  text-align: center;
 }
