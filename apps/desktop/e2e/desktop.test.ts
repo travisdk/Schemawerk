@@ -926,6 +926,32 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
       session.execute<boolean>('return window.schemawerk.store.getState().welcome'),
     );
   });
+  it('Frit diagram: netværkseksemplet åbnes med ikoner og linjer', async () => {
+    // Uafhængig af rækkefølgen: et ændret dokument fra en anden test markeres som gemt, og testen
+    // går selv tilbage til velkomstskærmen igen.
+    await session.execute(
+      'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
+    );
+    await start("openExample('freeform:network')");
+    for (const icon of ['globe', 'router', 'server', 'database', 'laptop', 'monitor'])
+      await waitFor(`ikonet ${icon}`, () =>
+        session.execute<boolean>(
+          `return Boolean(document.querySelector('[data-icon="lucide:${icon}"] svg'));`,
+        ),
+      );
+    await waitFor('paletten og linjerne', () =>
+      session.execute<boolean>(
+        `return document.querySelectorAll('.ff-palette button').length > 20 && document.querySelectorAll('[data-testid="free-line"]').length >= 5;`,
+      ),
+    );
+    await session.execute(
+      'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
+    );
+    await start('goHome()');
+    await waitFor('velkomstskærmen', () =>
+      session.execute<boolean>('return window.schemawerk.store.getState().welcome'),
+    );
+  });
   it('C4-modellen: webshop-eksemplet åbnes, og Ctrl+ned går ned til containerniveauet', async () => {
     // Uafhængig af rækkefølgen: et ændret dokument fra en anden test markeres som gemt, og testen
     // lukker selv sit eksempel igen.
