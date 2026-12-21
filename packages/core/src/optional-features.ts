@@ -1,7 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 /** Valgfrie evner en diagramtype kan have; se `DiagramType`. */
 import type { DiagramDocument } from './model';
-import type { EditorContext, EditorEffect, LevelStep } from './diagram-type';
+import type { EditorContext, EditorEffect } from './diagram-type';
+
+/** Et trin på stien ned gennem underdiagrammerne; `id` null er det øverste niveau. */
+export interface LevelStep {
+  readonly id: string | null;
+  readonly label: string;
+}
 
 export interface IconSlot {
   /** Elementets ikon-id, fx `lucide:database`; null uden ikon. */

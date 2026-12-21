@@ -6,7 +6,7 @@ import type { TextMeasurer } from './text';
 import type { TextExport, TextImport } from './text-formats';
 import type { ValidationIssue } from './validation';
 import type { DiagramOverview } from './overview';
-import type { DragAssist, DragGuide, EdgeEnds } from './drag-types';
+import type { DragAssist, DragGuide, EdgeEnds, GroupAndLines, MultiSelection } from './drag-types';
 
 export * from './text-formats';
 export * from './optional-features';
@@ -67,7 +67,7 @@ export interface LayoutOptions {
 }
 
 /** Den tilstand en diagramtype får at arbejde med, når brugeren gør noget. */
-export interface EditorContext {
+export interface EditorContext extends MultiSelection {
   readonly doc: DiagramDocument;
   readonly layout: LayoutResult;
   /** Id på den valgte node eller kant. */
@@ -217,12 +217,6 @@ export interface DiagramAction {
   run(ctx: EditorContext): EditorEffect | null;
 }
 
-/** Et trin på stien ned gennem underdiagrammerne; `id` null er det øverste niveau. */
-export interface LevelStep {
-  readonly id: string | null;
-  readonly label: string;
-}
-
 /**
  * Kontrakten mellem editoren og en diagramtype. Editoren taler kun med
  * diagramtyper gennem dette interface, så nye typer kan tilføjes uden at
@@ -231,7 +225,10 @@ export interface LevelStep {
  * TNodeComponent og TEdgeComponent er platformens komponenttyper (React i
  * editoren); kernen kender ikke til React.
  */
-export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown> {
+export interface DiagramType<
+  TNodeComponent = unknown,
+  TEdgeComponent = unknown,
+> extends GroupAndLines {
   readonly id: string;
   readonly displayName: string;
   /** Kort beskrivelse til menuen «Ny», fx "Klasser, interfaces og relationer". */

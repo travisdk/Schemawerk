@@ -20,12 +20,13 @@ export type * from './types';
 export { activeLanguage, applyTheme, getPreferences, usePreferences } from './preferences';
 export type { Preferences, ThemePreference } from './preferences';
 export { useAssetUrl, assetUrlCount } from './assets-view';
+export { AssetImage } from './AssetImage';
 export { useCanvasZoom } from './canvas-zoom';
 // Til tests i værterne: menuens opbygning og storen uden React (ingen ny adfærd).
 export { createEditorStore } from './store';
 export { canvasMenuItems, elementMenuItems } from './context-menu-items';
 // Til diagramtypernes ikoner og markører på skærmen: de samme komponenter og opslag som ikonvælgeren bruger.
-export { useEditor } from './context';
+export { useEditor, useEditorStore } from './context';
 export { LucideIcon, PlaceholderIcon } from './LucideIcon';
 export { IconGlyph } from './IconGlyph';
 export { TablerIcon } from './TablerIcon';

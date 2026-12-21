@@ -41,7 +41,9 @@ function selectionActions(
   return {
     select(id) {
       if (get().editing) return;
-      set({ selection: id, multi: [] });
+      const { type, doc } = get();
+      const group = id ? (type.selectionGroup?.(doc, id) ?? []) : [];
+      set({ selection: id, multi: group.length > 1 ? [...group] : [] });
     },
 
     toggleSelect(id) {

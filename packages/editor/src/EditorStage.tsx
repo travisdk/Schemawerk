@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { RefObject } from 'react';
+import { useEditor } from './context';
 import { Canvas, type CanvasHandle, type ContextTarget } from './Canvas';
 import { KeyHints } from './KeyHints';
 import { LevelPath } from './LevelPath';
@@ -17,7 +18,9 @@ export function EditorStage({
   onContextMenu: (target: ContextTarget) => void;
   refocus: () => void;
 }) {
-  return (
+  const Panel = useEditor((s) => s.type.panel);
+  const name = useEditor((s) => s.type.displayName);
+  const stage = (
     <main className="dmx-stage">
       <Canvas ref={canvas} onContextMenu={onContextMenu} />
       <LevelPath refocus={refocus} />
@@ -26,5 +29,14 @@ export function EditorStage({
       <Notices />
       <LineLimitNotice />
     </main>
+  );
+  if (!Panel) return stage;
+  return (
+    <div className="dmx-stage-row">
+      <aside className="dmx-panel" aria-label={name}>
+        <Panel />
+      </aside>
+      {stage}
+    </div>
   );
 }
