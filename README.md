@@ -42,7 +42,7 @@ The pictures show the built-in examples and are made by `scripts/readme-media.mj
 **Diagram types:** mind map; UML class, use case, state, activity and sequence diagrams; ER diagrams in crow's foot
 notation; data flow diagrams (Yourdon/DeMarco or Gane & Sarson) with decomposition into levels; architecture overviews with
 components, people, zones and icons; C4 models (context, container and component levels) with people, systems, containers,
-components and boundaries; flowcharts with ISO 5807 symbols and swimlanes. The user interface is available in English and Danish, in a light and a dark theme.
+components and boundaries; flowcharts with ISO 5807 symbols and swimlanes; and a freeform diagram: a free canvas with all the shapes, text, icons and free lines. The user interface is available in English and Danish, in a light and a dark theme.
 
 **Import and export.** Diagrams are saved as `.swerk` files (JSON). Every type exports to SVG, PNG and PDF. Text
 formats:
@@ -60,6 +60,7 @@ formats:
 | Overview  | Mermaid (`architecture-beta`)                                        | Mermaid (`architecture-beta`)                                 |
 | C4        | C4-PlantUML, Mermaid C4                                              | C4-PlantUML, Mermaid C4                                       |
 | Flowchart | Mermaid, PlantUML (activity)                                         | Mermaid, PlantUML (activity)                                  |
+| Freeform  | none                                                                 | none (SVG, PNG and PDF only)                                  |
 
 **Code to diagram.** C# and TypeScript become UML class diagrams. A focus setting keeps the domain or data model and
 leaves out handlers, DTOs and infrastructure. The code is parsed, not compiled.

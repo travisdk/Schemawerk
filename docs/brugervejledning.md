@@ -494,6 +494,32 @@ navigationen står øverst på lærredet som brødsmuler: `System context › We
   visse figurer i begge tekstformater; i PlantUML også pile, der ikke passer i `if`/`while`/`repeat`, og retningen
   fra venstre mod højre uden baner. Mermaids `BT` og `RL` vises som oppefra og ned og fra venstre mod højre.
 
+## Funktioner i Frit diagram
+
+Et frit lærred uden regler, til tegninger der ikke passer i en bestemt diagramtype (fx et netværk eller en procesoversigt).
+Intet valideres, og typen har ingen tekstformater; den eksporteres til SVG, PNG og PDF, som lærredet ser ud.
+
+- **Figurer, tekst og ikoner:** alle 24 figurer fra figurbiblioteket, en tekstboks uden ramme og et ikon som eget element.
+  Træk dem ud fra paletten til venstre, eller klik på dem. `Insert` lægger en figur, `Alt+T` en tekstboks og `Alt+I`
+  vælger et ikon (søg på fx «kurv»). Tekst redigeres med dobbeltklik; størrelsen ændres med håndtagene.
+- **Billeder:** et billede sættes på en figur som i mind map (højreklik «Tilføj billede…», træk en fil hen på figuren
+  eller sæt ind fra udklipsholderen). Kopieres figuren til et andet diagram, følger billedet ikke med.
+- **Linjer:** trækkes fra en figurs prikker. Under «Lines» vælges ret, retvinklet eller buet; pilespidser (ingen, pil, åben
+  pil, rude, åben rude, cirkel) vælges for hver ende, stregen kan være hel, stiplet eller prikket, og teksten på linjen kan
+  trækkes langs den. Enden følger figuren, hvor den er sluppet på kanten. En «fri linje» har ender, der kan trækkes
+  hvor som helst, og et trukket midtpunkt bliver et knækpunkt (dobbeltklik fjerner det).
+- **Udseende:** fyld, linjefarve, tykkelse, streg, skriftstørrelse, fed, kursiv, justering og gennemsigtighed i panelet til
+  venstre og under «Appearance». Farverne er paletten eller en fri farve (vælger og hex-felt); de seneste frie farver huskes
+  i diagrammet. «Kopiér udseende» (`Ctrl+Alt+C`) og «Indsæt udseende» (`Ctrl+Alt+V`) virker mellem figurer og linjer, og
+  en ændring gælder alt markeret.
+- **Orden, grupper og lås:** forrest/bagerst/et skridt frem/tilbage (`Ctrl+]`, `Ctrl+[`, med Skift helt), gruppér
+  (`Ctrl+G`) og opløs (`Ctrl+Shift+G`). En gruppe flyttes og markeres som ét; dobbeltklik går ind i den. Et låst element
+  (`Ctrl+L`, med et lille mærke) kan ikke flyttes, skaleres eller slettes, før det låses op i højreklikmenuen.
+- **Justér og fordel:** venstre, vandret midte, højre, top, lodret midte og bund; fordel vandret eller lodret (mindst tre);
+  samme bredde, højde eller størrelse. De eksisterende hjælpelinjer og magnetismen bruges.
+- **Kommandolinjen og MCP:** typen hedder `freeform`. `set-appearance` (`set_appearance`) og `group`/`ungroup`
+  (`group_elements`) ændrer udseende og grupper; figurer og linjer oprettes som i de andre typer. Rotation er ikke med.
+
 ## Elementernes størrelse
 
 Elementer får normalt størrelsen ud fra teksten. Et valgt element har håndtag i hjørner og på kanter, så det kan gøres
@@ -619,6 +645,7 @@ packages/
                     PlantUML, Mermaid og SVG.
   diagram-dfd/      dataflowdiagrammet: processer, datalagre, eksterne enheder og datastrømme i niveauer
   diagram-flowchart/ Flowchart: figurer, beslutninger, svømmebaner, Mermaid, PlantUML og SVG.
+  diagram-freeform/ Frit diagram: figurer, tekst, ikoner og frie linjer uden regler; udseende, orden, grupper, lås og SVG.
   shapes/           Figurbiblioteket (ISO 5807 og basisfigurer): konturer, tekstfelt og ombrydning som ren logik.
   diagram-er/       ER-diagrammet: entiteter med attributter, crow's foot-relationer og
                     fremmednøgler; Mermaid, PlantUML og SQL (egen lexer/parser, tre dialekter).
