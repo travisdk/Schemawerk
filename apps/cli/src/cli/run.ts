@@ -6,6 +6,7 @@ import { convertCommands } from './commands-convert';
 import { imageCommands } from './commands-image';
 import { syncCommands } from './commands-sync';
 import { decorCommands } from './commands-decor';
+import { freeformCommands } from './commands-freeform';
 import { documentCommands, UsageError, type Command } from './commands-doc';
 import { line, type Io } from './io';
 
@@ -32,6 +33,7 @@ export const commands: readonly Command[] = [
   ...syncCommands,
   ...imageCommands,
   ...decorCommands,
+  ...freeformCommands,
   mcpCommand,
 ];
 

@@ -41,6 +41,8 @@ describe('værktøjer: oversigt', () => {
         'create_document',
         'export_pdf',
         'export_svg',
+        'group_elements',
+        'set_appearance',
         'set_icons',
         'set_image',
         'set_marker',

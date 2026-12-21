@@ -11,6 +11,7 @@ import { c4Examples } from '@schemawerk/diagram-c4';
 import { dfdExamples } from '@schemawerk/diagram-dfd';
 import { erExamples } from '@schemawerk/diagram-er';
 import { flowchartExamples } from '@schemawerk/diagram-flowchart';
+import { freeformExamples } from '@schemawerk/diagram-freeform';
 import { mindMapExamples } from '@schemawerk/diagram-mindmap';
 import { activityExamples } from '@schemawerk/diagram-uml-activity';
 import { classExamples } from '@schemawerk/diagram-uml-class';
@@ -22,6 +23,7 @@ import { c4DiagramType } from '@schemawerk/diagram-c4/react';
 import { dfdDiagramType } from '@schemawerk/diagram-dfd/react';
 import { erDiagramType } from '@schemawerk/diagram-er/react';
 import { flowchartDiagramType } from '@schemawerk/diagram-flowchart/react';
+import { freeformDiagramType } from '@schemawerk/diagram-freeform/react';
 import { mindMapDiagramType } from '@schemawerk/diagram-mindmap/react';
 import { umlActivityDiagramType } from '@schemawerk/diagram-uml-activity/react';
 import { umlClassDiagramType } from '@schemawerk/diagram-uml-class/react';
@@ -58,7 +60,7 @@ declare global {
 
 const ABOUT = { version: __APP_VERSION__ };
 /** Diagramtyper der kan have billeder (mind map i denne version). */
-const IMAGE_TYPES = ['mindmap'];
+const IMAGE_TYPES = ['mindmap', 'freeform'];
 /** Diagramtyper med noter (detaljetekst på et emne). */
 const NOTE_TYPES = ['mindmap'];
 
@@ -74,6 +76,7 @@ const registry = createRegistry([
   architectureDiagramType,
   c4DiagramType,
   flowchartDiagramType,
+  freeformDiagramType,
 ]);
 /** De indbyggede eksempler; hver diagramtype leverer sine egne. */
 const examples = createExampleRegistry([
@@ -88,6 +91,7 @@ const examples = createExampleRegistry([
   ...architectureExamples,
   ...c4Examples,
   ...flowchartExamples,
+  ...freeformExamples,
 ]);
 
 const platform = { ...createTauriPlatform(), ...createTauriPrinting() };

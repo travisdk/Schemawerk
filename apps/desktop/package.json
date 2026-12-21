@@ -24,6 +24,7 @@
     "@schemawerk/diagram-dfd": "workspace:*",
     "@schemawerk/diagram-er": "workspace:*",
     "@schemawerk/diagram-flowchart": "workspace:*",
+    "@schemawerk/diagram-freeform": "workspace:*",
     "@schemawerk/diagram-mindmap": "workspace:*",
     "@schemawerk/diagram-uml-activity": "workspace:*",
     "@schemawerk/diagram-uml-class": "workspace:*",

@@ -10,3 +10,4 @@ export * from './images';
 export * from './decor';
 export * from './resources';
 export * from './pdf';
+export * from './freeform';
