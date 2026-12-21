@@ -1,0 +1,63 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Linjer */
+.ff-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+}
+
+.ff-stroke {
+  fill: none;
+  stroke: var(--ff-stroke);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.ff-selected .ff-stroke {
+  stroke: var(--dmx-focus);
+}
+
+.ff-ends .ff-end {
+  stroke: var(--ff-stroke);
+  stroke-linejoin: round;
+  stroke-dasharray: none;
+}
+
+.ff-ends .ff-end-stroke {
+  fill: var(--ff-stroke);
+}
+
+.ff-ends .ff-end-background {
+  fill: var(--dmx-bg);
+}
+
+.ff-ends .ff-end-none {
+  fill: none;
+}
+
+.ff-line-label {
+  fill: var(--dmx-ink);
+  paint-order: stroke;
+  stroke: var(--dmx-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  cursor: grab;
+  user-select: none;
+}
+
+.ff-label-form {
+  position: absolute;
+  pointer-events: all;
+  z-index: 7;
+}
+
+.ff-label-form input {
+  font: inherit;
+  padding: 2px 6px;
+  border: 1.5px solid var(--dmx-focus);
+  border-radius: 6px;
+  background: var(--dmx-surface);
+  color: var(--dmx-ink);
+}

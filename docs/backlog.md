@@ -11,6 +11,7 @@
 - **C4: systemlandskab, dynamisk diagram og deployment-diagram**.
 - **Flowchart: import og eksport af draw.io**.
 - **Frit diagram: rotation**.
+- **Frit diagram: kopierede billeder følger ikke med, når der indsættes i et andet diagram**.
 - **Frit diagram: import af draw.io-filer** (grundfigurer, linjer, tekst).
 - **Test alle Mermaid- og PlantUML-eksporter mod de rigtige parsere** (kræver nye dev-afhængigheder, så det afgøres
   senere). I dag tester vi eksporten mod vores egne importører og mod læsbarheden, ikke mod Mermaid- og PlantUML-programmerne.

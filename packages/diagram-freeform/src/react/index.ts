@@ -5,7 +5,9 @@ import { createFreeformType } from '../type';
 import { LineEdge } from './LineEdge';
 import { IconNode, PointNode, ShapeNode } from './nodes';
 import { FreeformPanel } from './Panel';
-import './freeform.css';
+import './canvas.css';
+import './lines.css';
+import './panel.css';
 
 export { IconNode, LineEdge, PointNode, ShapeNode, FreeformPanel };
 
