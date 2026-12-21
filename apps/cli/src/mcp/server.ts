@@ -5,6 +5,7 @@ import { documentTools } from './tools-document';
 import { editTools } from './tools-edit';
 import { imageTools } from './tools-image';
 import { decorTools } from './tools-decor';
+import { freeformTools } from './tools-freeform';
 import { codeTools } from './tools-code';
 import { asText, errorText, type Tool } from './tool';
 import { serveStdio } from './stdio-session';
@@ -14,6 +15,7 @@ export const allTools: readonly Tool[] = [
   ...editTools,
   ...imageTools,
   ...decorTools,
+  ...freeformTools,
   ...codeTools,
 ] as readonly Tool[];
 

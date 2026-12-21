@@ -150,12 +150,6 @@
     "size": 268
   },
   {
-    "key": "max-lines packages/core/src/diagram-type.ts  #1",
-    "rule": "max-lines",
-    "path": "packages/core/src/diagram-type.ts",
-    "size": 251
-  },
-  {
     "key": "complexity packages/core/src/images-parse.ts parseAsset #1",
     "rule": "complexity",
     "path": "packages/core/src/images-parse.ts",

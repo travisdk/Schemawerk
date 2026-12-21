@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { createFlowchartType, flowchartExamples } from '@schemawerk/diagram-flowchart';
+import { createFreeformType, freeformExamples } from '@schemawerk/diagram-freeform';
 import { describe, expect, it } from 'vitest';
 import {
   createExampleRegistry,
@@ -35,6 +36,7 @@ const types: DiagramType[] = [
   createUmlSequenceType({}),
   createErType({}),
   createFlowchartType({}),
+  createFreeformType({}),
 ];
 const registry = createRegistry(types);
 const examples = createExampleRegistry([
@@ -47,6 +49,7 @@ const examples = createExampleRegistry([
   ...codeExamples,
   ...erExamples,
   ...flowchartExamples,
+  ...freeformExamples,
 ]);
 
 /** Overlapper to rektangler, uden at det ene ligger helt inde i det andet (rammer)? */

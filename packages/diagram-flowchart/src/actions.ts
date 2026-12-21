@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
 import { autoSizeAction, laneSizeActions, selectedNode } from '@schemawerk/uml-common';
-import { SHAPE_IDS, type ShapeId } from '@schemawerk/shapes';
+import { SHAPE_IDS, shapeLabel, type ShapeId } from '@schemawerk/shapes';
 import { addAfter } from './add';
 import { setShapeKind } from './commands';
 import { LANE_NODE } from './constants';
@@ -27,7 +27,7 @@ const addShapeActions: readonly DiagramAction[] = FLOWCHART_SHAPES.map((shape): 
   menu: 'canvas',
   placeable: true,
   group: t('action.group.shapes'),
-  label: t(`shape.${shape}`),
+  label: shapeLabel(shape),
   ...(shape === 'process' ? { shortcut: 'Insert' } : {}),
   isEnabled: () => true,
   run: (ctx) => addAfter(ctx, shape),
@@ -39,7 +39,7 @@ const changeShapeActions: readonly DiagramAction[] = FLOWCHART_SHAPES.map(
     menu: 'element',
     toolbar: false,
     group: t('action.changeShape'),
-    label: t(`shape.${shape}`),
+    label: shapeLabel(shape),
     checked: (ctx) => {
       const node = selectedShape(ctx);
       return Boolean(node && shapeOf(node) === shape);

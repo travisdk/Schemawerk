@@ -9,7 +9,14 @@ export type CrowsFoot = 'one' | 'zero-or-one' | 'one-or-more' | 'zero-or-more';
 
 /** Hvordan en relations ende tegnes. */
 export type EndStyle =
-  'none' | 'arrow' | 'filled-arrow' | 'triangle' | 'diamond' | 'filled-diamond' | CrowsFoot;
+  | 'none'
+  | 'arrow'
+  | 'filled-arrow'
+  | 'triangle'
+  | 'diamond'
+  | 'filled-diamond'
+  | 'circle'
+  | CrowsFoot;
 
 export interface EndShape {
   /** SVG-sti for pilespids/rombe ("" for ingen). */
@@ -30,8 +37,21 @@ export function pathOf(points: readonly Point[], close: boolean): string {
 const ARROW = { length: 13, half: 6.5 };
 const TRIANGLE = { length: 15, half: 8 };
 const DIAMOND = { length: 22, half: 7 };
+const CIRCLE_RADIUS = 5;
 /** Crow's foot: kløens længde og halve bredde, stregernes halve længde og cirklens radius. */
 const CROW = { length: 14, half: 8, bar: 7, radius: 5 };
+
+/** En lille cirkel yderst på linjen; fyldt med baggrunden, og linjen stopper foran den. */
+function circleEnd(tip: Point, dir: Point): { shape: EndShape; lineEnd: Point } {
+  const r = CIRCLE_RADIUS;
+  const n = normal(dir);
+  const c = add(tip, dir, -r);
+  const left = add(c, n, r);
+  const right = add(c, n, -r);
+  const arc = `A ${r} ${r} 0 1 0`;
+  const path = `M ${round2(left.x)} ${round2(left.y)} ${arc} ${round2(right.x)} ${round2(right.y)} ${arc} ${round2(left.x)} ${round2(left.y)} Z`;
+  return { shape: { path, fill: 'background' }, lineEnd: add(tip, dir, -2 * r) };
+}
 
 /**
  * Tegner en ende ved spidsen `tip`, hvor `dir` peger fra linjen ind mod spidsen.
@@ -91,6 +111,8 @@ export function endShape(
         lineEnd: back,
       };
     }
+    case 'circle':
+      return circleEnd(tip, dir);
     default:
       return { shape: { path: '', fill: 'none' }, lineEnd: tip };
   }

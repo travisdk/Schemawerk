@@ -50,7 +50,10 @@ export interface DiagramEdgeProps {
 export type EditorDiagramType = DiagramType<
   ComponentType<DiagramNodeProps>,
   ComponentType<DiagramEdgeProps>
->;
+> & {
+  /** Et panel ved siden af lærredet (fx figurpaletten og udseendet i et frit diagram). */
+  readonly panel?: ComponentType;
+};
 
 export type EditorRegistry = DiagramTypeRegistry<
   ComponentType<DiagramNodeProps>,

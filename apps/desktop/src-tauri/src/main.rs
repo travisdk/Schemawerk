@@ -91,6 +91,7 @@ fn build_menu<R: Runtime>(
         .item(&item(app, "new-architecture", tx.new_architecture, None)?)
         .item(&item(app, "new-c4", tx.new_c4, None)?)
         .item(&item(app, "new-flowchart", tx.new_flowchart, None)?)
+        .item(&item(app, "new-freeform", tx.new_freeform, None)?)
         .item(&item(app, "open", tx.open, Some("CmdOrCtrl+O"))?)
         .separator()
         .item(&item(app, "save", tx.save, Some("CmdOrCtrl+S"))?)

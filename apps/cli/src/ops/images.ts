@@ -19,7 +19,7 @@ import { applyCommand } from './context';
 import { resolveNode } from './resolve';
 
 /** Diagramtyper der kan have billeder (samme liste som i værterne). */
-const IMAGE_TYPES = ['mindmap'];
+const IMAGE_TYPES = ['mindmap', 'freeform'];
 
 /**
  * Læser en billedfil og klargør den som dokumentets billede. CLI'en kan ikke nedskalere, så filer der er for

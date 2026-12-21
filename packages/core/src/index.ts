@@ -25,6 +25,7 @@ export * from './page-setup';
 export * from './pdf';
 export * from './images';
 export * from './images-commands';
+export * from './node-image';
 export * from './icons';
 export * from './markers';
 export * from './decor-commands';

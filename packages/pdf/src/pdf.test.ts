@@ -8,6 +8,7 @@ import {
 } from '@schemawerk/core';
 import { createErType, erExamples } from '@schemawerk/diagram-er';
 import { createFlowchartType, flowchartExamples } from '@schemawerk/diagram-flowchart';
+import { createFreeformType, freeformExamples } from '@schemawerk/diagram-freeform';
 import { createMindMapType, mindMapExamples } from '@schemawerk/diagram-mindmap';
 import { activityExamples, createUmlActivityType } from '@schemawerk/diagram-uml-activity';
 import { classExamples, createUmlClassType } from '@schemawerk/diagram-uml-class';
@@ -26,6 +27,7 @@ const TYPES: [DiagramType<unknown, unknown>, readonly DiagramExample[]][] = [
   [createUmlSequenceType({}), sequenceExamples],
   [createErType({}), erExamples],
   [createFlowchartType({}), flowchartExamples],
+  [createFreeformType({}), freeformExamples],
 ];
 const mind = must(TYPES[0])[0];
 const doc = exampleDocument(must(mindMapExamples[1]), 'da');

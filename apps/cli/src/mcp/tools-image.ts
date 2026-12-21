@@ -7,7 +7,7 @@ export const setImageTool = defineTool({
   name: 'set_image',
   title: 'Set image',
   description:
-    'Set or remove the image of a mind map node. The image is read from a file on disk (PNG, JPEG, WebP, GIF or SVG, at most 2 MB and 2048 px on the longest side). The node is a node id or its exact text.',
+    'Set or remove the image of a mind map node or a freeform shape. The image is read from a file on disk (PNG, JPEG, WebP, GIF or SVG, at most 2 MB and 2048 px on the longest side). The node is a node id or its exact text.',
   schema: {
     path: pathArg,
     node: z.string().min(1).describe('Node id or exact text'),

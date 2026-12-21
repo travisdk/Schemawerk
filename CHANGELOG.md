@@ -2,6 +2,14 @@
 
 ## Next version
 
+- New diagram type: freeform diagram, a free canvas without rules. It has all 24 shapes, text boxes, icons and images, dragged
+  from a palette or added from the keyboard, and lines that are straight, right-angled or curved, with arrow ends, dashes,
+  free ends and bend points. Fill, line, font, alignment and opacity can be changed on everything selected at once (also
+  with free colours), appearance can be copied between elements, and elements can be ordered, grouped, locked, aligned and
+  distributed. It exports to SVG, PNG and PDF, works from the command line and the MCP server (`set-appearance`, `group`),
+  and has two examples (a network drawing and a process overview).
+- The shape drawing, shape names and text measuring of the flowchart now live in the shared shapes package, and line
+  ends have a circle.
 - New diagram type: flowchart, with ISO 5807 symbols, labelled arrows (Yes/No suggested on decisions), colours, icons
   and vertical or horizontal swimlanes that automatic layout respects. It imports and exports Mermaid flowchart and
   PlantUML activity, has two examples, and works from the command line and the MCP server.

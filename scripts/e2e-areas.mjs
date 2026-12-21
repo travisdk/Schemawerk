@@ -12,6 +12,8 @@ export const SPEC_AREAS = {
   'c4-visual.spec.ts': ['c4'],
   'flowchart.spec.ts': ['flowchart', 'pdf'],
   'flowchart-visual.spec.ts': ['flowchart'],
+  'freeform.spec.ts': ['freeform', 'pdf'],
+  'freeform-visual.spec.ts': ['freeform'],
   'about.spec.ts': ['mindmap'],
   'class-type-help.spec.ts': ['class', 'code', 'mindmap'],
   'code-focus.spec.ts': ['code', 'class', 'mindmap'],
@@ -95,6 +97,7 @@ export const AREA_PACKAGES = {
   'packages/diagram-architecture': 'architecture',
   'packages/diagram-c4': 'c4',
   'packages/diagram-flowchart': 'flowchart',
+  'packages/diagram-freeform': 'freeform',
   'packages/code': 'code',
   'packages/pdf': 'pdf',
 };

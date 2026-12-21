@@ -51,6 +51,12 @@ export function isDirty(state: Pick<EditorState, 'doc' | 'savedDoc'>): boolean {
   return strip(state.doc) !== strip(state.savedDoc);
 }
 
+/** Den valgte og alle markerede (også når kun ét element er valgt). */
+const selectionOf = ({ selection, multi }: Pick<EditorState, 'selection' | 'multi'>) => ({
+  selection,
+  selected: multi.length > 0 ? multi : selection ? [selection] : [],
+});
+
 /**
  * Dokumentdelen: alle ændringer af dokumentet, historikken og filen. Ændringer går gennem
  * kommandoer (execute/amendLast), så fortryd og gentag virker.
@@ -97,11 +103,11 @@ export function documentActions(
     ...historyActions(set, get, layoutOf),
 
     context() {
-      const { doc, layout, selection, viewport, connectionKind, scope } = get();
+      const { doc, layout, viewport, connectionKind, scope } = get();
       return {
         doc,
         layout,
-        selection,
+        ...selectionOf(get()),
         connectionKind,
         scope,
         ...(viewport ? { viewport } : {}),

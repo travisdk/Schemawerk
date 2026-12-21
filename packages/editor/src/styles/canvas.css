@@ -169,3 +169,47 @@
   pointer-events: none;
   z-index: -1;
 }
+
+/* Håndtag på en markeret fri linje: ender og knækpunkter (fyldte), midtpunkter (svage). */
+.dmx-line-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  z-index: 6;
+  background: var(--dmx-surface);
+  border: 2px solid var(--dmx-accent);
+  cursor: grab;
+  pointer-events: all;
+  touch-action: none;
+}
+
+.dmx-line-handle-bend {
+  border-radius: 2px;
+}
+
+.dmx-line-handle-add {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  opacity: 0.55;
+}
+
+/* Et panel ved siden af lærredet (typer med `panel`). */
+.dmx-stage-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.dmx-panel {
+  width: 248px;
+  flex: none;
+  overflow-y: auto;
+  padding: 10px;
+  box-sizing: border-box;
+  background: var(--dmx-surface);
+  border-right: 1px solid var(--dmx-line);
+}

@@ -1,0 +1,227 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 5,
+  "id": "example",
+  "diagramType": "freeform",
+  "metadata": {
+    "title": "Simple network",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "title",
+      "type": "freeform.shape",
+      "text": "Office network",
+      "data": {
+        "shape": "text",
+        "x": 16,
+        "y": 0,
+        "fontSize": 20,
+        "bold": true
+      }
+    },
+    {
+      "id": "internet",
+      "type": "freeform.icon",
+      "text": "",
+      "data": {
+        "icon": "lucide:globe",
+        "width": 64,
+        "height": 64,
+        "x": 256,
+        "y": 64,
+        "stroke": "blue"
+      }
+    },
+    {
+      "id": "t-internet",
+      "type": "freeform.shape",
+      "text": "Internet",
+      "data": {
+        "shape": "text",
+        "x": 264,
+        "y": 136
+      }
+    },
+    {
+      "id": "router",
+      "type": "freeform.icon",
+      "text": "",
+      "data": {
+        "icon": "lucide:router",
+        "width": 64,
+        "height": 64,
+        "x": 256,
+        "y": 232,
+        "stroke": "teal"
+      }
+    },
+    {
+      "id": "t-router",
+      "type": "freeform.shape",
+      "text": "Router",
+      "data": {
+        "shape": "text",
+        "x": 264,
+        "y": 304
+      }
+    },
+    {
+      "id": "server",
+      "type": "freeform.icon",
+      "text": "",
+      "data": {
+        "icon": "lucide:server",
+        "width": 64,
+        "height": 64,
+        "x": 96,
+        "y": 408,
+        "stroke": "green"
+      }
+    },
+    {
+      "id": "t-server",
+      "type": "freeform.shape",
+      "text": "Server",
+      "data": {
+        "shape": "text",
+        "x": 104,
+        "y": 480
+      }
+    },
+    {
+      "id": "database",
+      "type": "freeform.icon",
+      "text": "",
+      "data": {
+        "icon": "lucide:database",
+        "width": 64,
+        "height": 64,
+        "x": 96,
+        "y": 568,
+        "stroke": "amber"
+      }
+    },
+    {
+      "id": "t-database",
+      "type": "freeform.shape",
+      "text": "Database",
+      "data": {
+        "shape": "text",
+        "x": 96,
+        "y": 640
+      }
+    },
+    {
+      "id": "laptop",
+      "type": "freeform.icon",
+      "text": "",
+      "data": {
+        "icon": "lucide:laptop",
+        "width": 64,
+        "height": 64,
+        "x": 416,
+        "y": 408,
+        "stroke": "purple"
+      }
+    },
+    {
+      "id": "t-laptop",
+      "type": "freeform.shape",
+      "text": "Laptop",
+      "data": {
+        "shape": "text",
+        "x": 424,
+        "y": 480
+      }
+    },
+    {
+      "id": "desktop",
+      "type": "freeform.icon",
+      "text": "",
+      "data": {
+        "icon": "lucide:monitor",
+        "width": 64,
+        "height": 64,
+        "x": 576,
+        "y": 408,
+        "stroke": "purple"
+      }
+    },
+    {
+      "id": "t-desktop",
+      "type": "freeform.shape",
+      "text": "Desktop",
+      "data": {
+        "shape": "text",
+        "x": 576,
+        "y": 480
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "l-net",
+      "type": "freeform.line",
+      "source": "internet",
+      "target": "router",
+      "data": {
+        "kind": "straight",
+        "sourceEnd": "none",
+        "targetEnd": "none",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "l-server",
+      "type": "freeform.line",
+      "source": "router",
+      "target": "server",
+      "data": {
+        "kind": "orthogonal",
+        "sourceEnd": "none",
+        "targetEnd": "none",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "l-laptop",
+      "type": "freeform.line",
+      "source": "router",
+      "target": "laptop",
+      "data": {
+        "kind": "orthogonal",
+        "sourceEnd": "none",
+        "targetEnd": "none",
+        "strokeWidth": 2,
+        "dash": "dashed"
+      }
+    },
+    {
+      "id": "l-desktop",
+      "type": "freeform.line",
+      "source": "router",
+      "target": "desktop",
+      "data": {
+        "kind": "orthogonal",
+        "sourceEnd": "none",
+        "targetEnd": "none",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "l-db",
+      "type": "freeform.line",
+      "source": "server",
+      "target": "database",
+      "data": {
+        "kind": "straight",
+        "sourceEnd": "none",
+        "targetEnd": "none",
+        "strokeWidth": 2
+      }
+    }
+  ],
+  "styles": {}
+}

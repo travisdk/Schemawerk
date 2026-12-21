@@ -6,7 +6,7 @@ import { line } from './io';
 
 const setImageCommand: Command = {
   name: 'set-image',
-  summary: 'Set or remove the image of a mind map node',
+  summary: 'Set or remove the image of a mind map node or a freeform shape',
   usage:
     'schemawerk set-image <file.swerk> <node> <image-file|--remove>\n' +
     '  <node> is a node id or its exact text. Images: PNG, JPEG, WebP, GIF or SVG, at most 2 MB and 2048 px.',

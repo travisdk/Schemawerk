@@ -11,6 +11,15 @@ export function doubleClickNode(
   event?: { stopPropagation(): void },
 ): void {
   const state = store.getState();
+  // Et dobbeltklik på et medlem af en markeret gruppe går ind i gruppen og markerer kun medlemmet.
+  if (state.multi.length > 1 && state.multi.includes(nodeId) && state.type.selectionGroup) {
+    const group = state.type.selectionGroup(state.doc, nodeId);
+    if (group.length > 1 && group.every((id) => state.multi.includes(id))) {
+      event?.stopPropagation();
+      store.setState({ selection: nodeId, multi: [] });
+      return;
+    }
+  }
   if (state.type.levels?.opensOnDoubleClick?.(state.doc, nodeId)) {
     event?.stopPropagation();
     state.dispatch({ scope: nodeId });

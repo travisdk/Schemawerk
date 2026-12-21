@@ -20,7 +20,9 @@ export function ToolbarTools({
   const doc = useEditor((s) => s.doc);
   const layout = useEditor((s) => s.layout);
   const selection = useEditor((s) => s.selection);
-  const ctx = { doc, layout, selection };
+  const multi = useEditor((s) => s.multi);
+  const selected = multi.length > 0 ? multi : selection ? [selection] : [];
+  const ctx = { doc, layout, selection, selected };
   const actionEntries = groupActions(actionsOf(type, ctx).filter((a) => a.toolbar !== false));
 
   const runAction = (action: DiagramAction) => {

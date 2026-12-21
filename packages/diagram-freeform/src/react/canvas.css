@@ -1,0 +1,123 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+.ff-shape,
+.ff-icon-node {
+  position: absolute;
+  inset: 0;
+  color: var(--dmx-ink);
+  --ff-fill: var(--ff-light-fill, var(--uml-surface));
+  --ff-stroke: var(--ff-light-stroke, var(--uml-line));
+}
+
+:root[data-theme='dark'] .ff-shape,
+:root[data-theme='dark'] .ff-icon-node,
+:root[data-theme='dark'] .ff-line-group {
+  --ff-fill: var(--ff-dark-fill, var(--uml-surface));
+  --ff-stroke: var(--ff-dark-stroke, var(--uml-line));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ff-shape,
+  :root:not([data-theme='light']) .ff-icon-node,
+  :root:not([data-theme='light']) .ff-line-group {
+    --ff-fill: var(--ff-dark-fill, var(--uml-surface));
+    --ff-stroke: var(--ff-dark-stroke, var(--uml-line));
+  }
+}
+
+.ff-line-group {
+  --ff-stroke: var(--ff-light-stroke, var(--uml-line));
+}
+
+.ff-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.ff-fill,
+.ff-line {
+  stroke: var(--ff-stroke);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.ff-fill {
+  fill: var(--ff-fill);
+}
+
+.ff-line {
+  fill: none;
+}
+
+/* En tekstboks har hverken ramme eller fyld, før brugeren giver den en. */
+.ff-shape[data-shape='text']:not(.ff-filled) .ff-fill {
+  fill: none;
+}
+
+.ff-shape[data-shape='text']:not(.ff-stroked) .ff-fill,
+.ff-shape[data-shape='text']:not(.ff-stroked) .ff-line {
+  stroke: transparent;
+}
+
+.ff-selected .ff-fill,
+.ff-selected .ff-line {
+  stroke: var(--dmx-focus);
+}
+
+.ff-selected.ff-icon-node {
+  outline: 2px solid var(--dmx-focus);
+  outline-offset: 2px;
+}
+
+.ff-text {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.ff-icon {
+  display: flex;
+}
+
+.ff-icon-node {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ff-light-stroke, var(--dmx-ink));
+}
+
+:root[data-theme='dark'] .ff-icon-node.ff-stroked {
+  color: var(--ff-dark-stroke, var(--dmx-ink));
+}
+
+.ff-icon-node:not(.ff-stroked) {
+  color: var(--dmx-ink);
+}
+
+.ff-icon-node > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ff-lock {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  color: var(--dmx-muted);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.ff-point {
+  width: 1px;
+  height: 1px;
+}
+
+.ff-image {
+  flex: none;
+  margin-bottom: 6px;
+  object-fit: contain;
+}

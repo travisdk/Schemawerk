@@ -6,6 +6,7 @@ import { createC4Type } from '@schemawerk/diagram-c4';
 import { createDfdType } from '@schemawerk/diagram-dfd';
 import { createErType } from '@schemawerk/diagram-er';
 import { createFlowchartType } from '@schemawerk/diagram-flowchart';
+import { createFreeformType } from '@schemawerk/diagram-freeform';
 import { createMindMapType } from '@schemawerk/diagram-mindmap';
 import { createUmlActivityType } from '@schemawerk/diagram-uml-activity';
 import { createUmlClassType } from '@schemawerk/diagram-uml-class';
@@ -28,6 +29,7 @@ export const registry: DiagramTypeRegistry = createRegistry<unknown>([
   createArchitectureType({}),
   createC4Type({}),
   createFlowchartType({}),
+  createFreeformType({}),
 ]);
 
 export class UserError extends Error {

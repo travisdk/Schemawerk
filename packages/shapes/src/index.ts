@@ -2,3 +2,5 @@
 export * from './geometry';
 export * from './wrap';
 export * from './svg';
+export * from './measure';
+export * from './labels';

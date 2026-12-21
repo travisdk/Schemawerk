@@ -1,0 +1,252 @@
+{
+  "format": "schemawerk",
+  "schemaVersion": 5,
+  "id": "example",
+  "diagramType": "freeform",
+  "metadata": {
+    "title": "Process overview",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "nodes": [
+    {
+      "id": "title",
+      "type": "freeform.shape",
+      "text": "Process overview",
+      "data": {
+        "shape": "text",
+        "x": 0,
+        "y": 0,
+        "fontSize": 24,
+        "bold": true
+      }
+    },
+    {
+      "id": "subtitle",
+      "type": "freeform.shape",
+      "text": "From request to archive",
+      "data": {
+        "shape": "text",
+        "x": 0,
+        "y": 64,
+        "fontSize": 14,
+        "italic": true,
+        "stroke": "blue"
+      }
+    },
+    {
+      "id": "underline:source",
+      "type": "freeform.point",
+      "text": "",
+      "data": {
+        "x": 0,
+        "y": 136
+      }
+    },
+    {
+      "id": "underline:target",
+      "type": "freeform.point",
+      "text": "",
+      "data": {
+        "x": 360,
+        "y": 136
+      }
+    },
+    {
+      "id": "receive",
+      "type": "freeform.shape",
+      "text": "Receive request",
+      "data": {
+        "shape": "rounded-rectangle",
+        "x": 0,
+        "y": 176,
+        "width": 160,
+        "height": 64,
+        "fill": "blue",
+        "stroke": "blue"
+      }
+    },
+    {
+      "id": "check",
+      "type": "freeform.shape",
+      "text": "Complete?",
+      "data": {
+        "shape": "decision",
+        "x": 224,
+        "y": 160,
+        "width": 176,
+        "height": 96,
+        "fill": "amber",
+        "stroke": "amber"
+      }
+    },
+    {
+      "id": "approve",
+      "type": "freeform.shape",
+      "text": "Approve",
+      "data": {
+        "shape": "rounded-rectangle",
+        "x": 480,
+        "y": 176,
+        "width": 160,
+        "height": 64,
+        "fill": "green",
+        "stroke": "green"
+      }
+    },
+    {
+      "id": "register",
+      "type": "freeform.shape",
+      "text": "Register",
+      "data": {
+        "shape": "database",
+        "x": 480,
+        "y": 344,
+        "width": 160,
+        "height": 88,
+        "fill": "#ece8f6",
+        "stroke": "#6c4f9e"
+      }
+    },
+    {
+      "id": "notify",
+      "type": "freeform.shape",
+      "text": "Ask for more",
+      "data": {
+        "shape": "document",
+        "x": 224,
+        "y": 344,
+        "width": 160,
+        "height": 72,
+        "fill": "teal",
+        "stroke": "teal"
+      }
+    },
+    {
+      "id": "archive",
+      "type": "freeform.shape",
+      "text": "Archive",
+      "data": {
+        "shape": "ellipse",
+        "x": 0,
+        "y": 344,
+        "width": 160,
+        "height": 72,
+        "fill": "red",
+        "stroke": "red",
+        "opacity": 0.85
+      }
+    },
+    {
+      "id": "note",
+      "type": "freeform.shape",
+      "text": "Requests older than 30 days are archived without a reply.",
+      "data": {
+        "shape": "text",
+        "x": 0,
+        "y": 544,
+        "fill": "#fdf6dc",
+        "stroke": "#d4b04f",
+        "fontSize": 12
+      }
+    },
+    {
+      "id": "legend",
+      "type": "freeform.shape",
+      "text": "Colours show the owner of each step.",
+      "data": {
+        "shape": "text",
+        "x": 0,
+        "y": 472,
+        "fontSize": 12,
+        "stroke": "blue"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "underline",
+      "type": "freeform.line",
+      "source": "underline:source",
+      "target": "underline:target",
+      "data": {
+        "kind": "straight",
+        "sourceEnd": "none",
+        "targetEnd": "none",
+        "stroke": "#2f6fb0",
+        "strokeWidth": 3
+      }
+    },
+    {
+      "id": "l1",
+      "type": "freeform.line",
+      "source": "receive",
+      "target": "check",
+      "data": {
+        "kind": "straight",
+        "sourceEnd": "none",
+        "targetEnd": "arrow"
+      }
+    },
+    {
+      "id": "l2",
+      "type": "freeform.line",
+      "source": "check",
+      "target": "approve",
+      "data": {
+        "kind": "straight",
+        "sourceEnd": "none",
+        "targetEnd": "arrow",
+        "label": "Yes"
+      }
+    },
+    {
+      "id": "l3",
+      "type": "freeform.line",
+      "source": "check",
+      "target": "notify",
+      "data": {
+        "kind": "curved",
+        "sourceEnd": "none",
+        "targetEnd": "arrow",
+        "label": "No",
+        "dash": "dashed"
+      }
+    },
+    {
+      "id": "l4",
+      "type": "freeform.line",
+      "source": "approve",
+      "target": "register",
+      "data": {
+        "kind": "orthogonal",
+        "sourceEnd": "circle",
+        "targetEnd": "arrow"
+      }
+    },
+    {
+      "id": "l5",
+      "type": "freeform.line",
+      "source": "notify",
+      "target": "archive",
+      "data": {
+        "kind": "curved",
+        "sourceEnd": "none",
+        "targetEnd": "open-arrow",
+        "dash": "dotted",
+        "strokeWidth": 2
+      }
+    }
+  ],
+  "styles": {
+    "@document": {
+      "recent": [
+        "#fdf6dc",
+        "#d4b04f",
+        "#ece8f6",
+        "#6c4f9e",
+        "#2f6fb0"
+      ]
+    }
+  }
+}

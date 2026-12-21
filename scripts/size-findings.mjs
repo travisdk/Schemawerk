@@ -8,7 +8,7 @@
  * (max-lines, max-lines-per-function og complexity i eslint.config.js). CSS tælles
  * med samme grænse for filer og samme regel om tomme linjer og kommentarer.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { ESLint } from 'eslint';
 
@@ -65,14 +65,19 @@ async function lintFindings() {
   return findings;
 }
 
-function cssFindings() {
-  const files = execFileSync('git', ['ls-files', '*.css'], { cwd: root, encoding: 'utf8' })
-    .split('\n')
-    .filter((f) => f && !EXEMPT.some((re) => re.test(f)));
-  return files
+/**
+ * CSS-filer over grænsen i arbejdstræet: committede, staged og endnu ikke tilføjede filer (ikke
+ * ignorerede), så en for stor fil fanges før commit. Slettede filer springes over.
+ */
+export function cssFindings(cwd = root) {
+  const list = ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '*.css'];
+  const files = execFileSync('git', list, { cwd, encoding: 'utf8' })
+    .split('\0')
+    .filter((f) => f && !EXEMPT.some((re) => re.test(f)) && existsSync(`${cwd}/${f}`));
+  return [...new Set(files)]
     .map((path) => ({
       rule: 'max-lines',
-      size: cssCodeLines(readFileSync(`${root}/${path}`, 'utf8')),
+      size: cssCodeLines(readFileSync(`${cwd}/${path}`, 'utf8')),
       package: packageOf(path),
       path,
       line: 1,
