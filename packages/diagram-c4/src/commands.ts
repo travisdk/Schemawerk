@@ -39,7 +39,9 @@ import { layoutC4 } from './layout';
 import { measureBox } from './measure';
 import { t } from './messages';
 import { iconOf, isBoundary, isElement, isExternal, ownerOf } from './model';
-import { splitRelation, splitText, textOf } from './text';
+import { composeLabel, splitRelation, splitText, textOf } from './text';
+
+export { composeLabel };
 
 export interface AddOptions {
   readonly id?: string;
@@ -196,11 +198,6 @@ export function setLinkText(doc: DiagramDocument, edgeId: string, text: string):
       setEdgeData(edgeId, 'technology', parts.technology || undefined, t('command.editRelation')),
     );
   return commands.length ? composite(t('command.editRelation'), commands) : null;
-}
-
-/** Etiketten på linjen: beskrivelsen og teknologien i firkantede parenteser efter. */
-export function composeLabel(description: string, technology: string): string {
-  return technology ? `${description} [${technology}]`.trim() : description;
 }
 
 export function setElementIcon(

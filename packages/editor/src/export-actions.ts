@@ -77,7 +77,8 @@ async function exportTextFormat(
 ): Promise<boolean> {
   const state = store.getState();
   const bundle = exporter.exportFiles?.(state.doc);
-  const text = bundle ? bundle.text : exporter.export(state.doc);
+  const scope = exporter.perLevel ? state.scope : undefined;
+  const text = bundle ? bundle.text : exporter.export(state.doc, scope);
   const files = bundle?.files ?? [];
   const name = `${base}.${exporter.extension}`;
   const filters = [{ name: exporter.label, extensions: [exporter.extension] }];

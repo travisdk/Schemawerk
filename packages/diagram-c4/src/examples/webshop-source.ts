@@ -176,15 +176,15 @@ export const webshop: C4Example = {
       technology: both('AMQP', 'AMQP'),
     },
     {
-      from: 'api',
+      from: 'service',
       to: 'betaling',
-      label: both('Tager betaling', 'Takes payment'),
+      label: both('Tager betaling via', 'Takes payment using'),
       technology: both('HTTPS', 'HTTPS'),
     },
     {
-      from: 'api',
+      from: 'service',
       to: 'mail',
-      label: both('Sender ordrebekræftelse', 'Sends order confirmation'),
+      label: both('Sender ordrebekræftelse via', 'Sends order confirmation using'),
       technology: both('SMTP', 'SMTP'),
     },
     { from: 'ctrl', to: 'service', label: both('Kalder', 'Calls') },
@@ -202,10 +202,16 @@ export const webshop: C4Example = {
       technology: both('AMQP', 'AMQP'),
     },
     {
-      from: 'kunde',
+      from: 'web',
       to: 'ctrl',
       label: both('Bestiller', 'Orders'),
-      technology: both('HTTPS', 'HTTPS'),
+      technology: both('JSON/HTTPS', 'JSON/HTTPS'),
+    },
+    {
+      from: 'web',
+      to: 'produkt',
+      label: both('Henter varer fra', 'Gets products from'),
+      technology: both('JSON/HTTPS', 'JSON/HTTPS'),
     },
   ],
 };

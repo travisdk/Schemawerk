@@ -21,6 +21,7 @@ import {
   PERSON,
   SYSTEM,
 } from '../constants';
+import { setLegend } from '../legend';
 import { c4Levels } from '../levels';
 import type { C4Example, ExampleNode } from './sources';
 
@@ -57,6 +58,8 @@ export function buildC4Example(example: C4Example, locale: string): DiagramDocum
       if (edit) apply(edit);
     }
   }
+  const legend = setLegend(doc, true);
+  if (legend) apply(legend);
   for (const scope of c4Levels.scopes(doc)) {
     const moved = moveNodes(doc, arrangeC4(doc, scope));
     if (moved) apply(moved);

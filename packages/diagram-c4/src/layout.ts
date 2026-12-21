@@ -2,6 +2,7 @@
 import {
   estimateTextWidth,
   type DiagramDocument,
+  type DiagramEdge,
   type DiagramNode,
   type EdgeLayout,
   type FontSpec,
@@ -19,10 +20,11 @@ import {
   type Outline,
   type RelationGeometry,
 } from '@schemawerk/uml-common';
-import { RELATIONS, isElementType, type BoundaryKind } from './constants';
+import { DERIVED_EDGE, RELATIONS, isElementType, type BoundaryKind } from './constants';
 import { isLegendOn } from './legend';
 import { measureBox, type BoxData } from './measure';
-import { isBoundary, zoneOf, edgesAt, visibleAt } from './model';
+import { isBoundary, zoneOf, visibleAt } from './model';
+import { isDerived, relationsAt } from './derived';
 import { t } from './messages';
 
 export const BOUNDARY_STYLE = {
@@ -53,6 +55,8 @@ export interface LegendItem {
 export interface LegendData {
   readonly kind: 'legend';
   readonly items: readonly LegendItem[];
+  /** Niveauet har afledte relationer, så forklaringen viser forskellen. */
+  readonly derived: boolean;
 }
 
 export type C4NodeData = BoxData | BoundaryData | LegendData;
@@ -171,21 +175,50 @@ function legendItems(doc: DiagramDocument, shown: Set<string>): LegendItem[] {
   return items;
 }
 
-function legendLayout(doc: DiagramDocument, shown: Set<string>, bounds: Rect | null): NodeLayout {
+function legendLayout(
+  doc: DiagramDocument,
+  shown: Set<string>,
+  bounds: Rect | null,
+  derived: boolean,
+): NodeLayout {
   const items = legendItems(doc, shown);
   const at = bounds ? { x: bounds.x, y: bounds.y + bounds.height + 48 } : { x: 0, y: 0 };
-  const data: LegendData = { kind: 'legend', items };
+  const data: LegendData = { kind: 'legend', items, derived };
   return {
     id: LEGEND_ID,
     ...at,
     width: 240,
-    height: 48 + items.length * 24,
+    height: 48 + (items.length + (derived ? 1 : 0)) * 24,
     zIndex: 0,
     passThrough: true,
     connectable: false,
     virtual: { id: LEGEND_ID, type: LEGEND_NODE, text: '', data: {} },
     data: data as unknown as Record<string, unknown>,
   };
+}
+
+/** En afledt relation har den direktes ender, men er altid stiplet. */
+function appearanceFor(edge: DiagramEdge) {
+  const base = RELATIONS[edge.type];
+  if (!base || !isDerived(edge)) return base;
+  return { ...base, style: { ...base.style, line: 'dashed' as const } };
+}
+
+function routeRelations(
+  doc: DiagramDocument,
+  relations: readonly DiagramEdge[],
+  outlines: ReadonlyMap<string, Outline>,
+) {
+  const edges = routeEdges(relations, outlines, appearanceFor, routingOf(doc));
+  for (const edge of relations.filter(isDerived)) {
+    const laid = edges.get(edge.id);
+    if (laid)
+      edges.set(edge.id, {
+        ...laid,
+        data: { ...laid.data, derived: true, edgeType: DERIVED_EDGE },
+      });
+  }
+  return edges;
 }
 
 /** Elementer og grænser på et niveau, med forbindelser mellem de elementer der vises. */
@@ -214,12 +247,13 @@ export function layoutC4(doc: DiagramDocument, options: LayoutOptions = {}): Lay
     });
     outlines.set(node.id, rect);
   }
+  const relations = relationsAt(doc, scope);
   if (isLegendOn(doc)) {
     const all = [...rects.values(), ...frames.values()];
     const bounds = all.length ? unionRects(all) : null;
-    const legend = legendLayout(doc, shown, bounds);
+    const legend = legendLayout(doc, shown, bounds, relations.some(isDerived));
     nodes.set(LEGEND_ID, legend);
   }
-  const edges = routeEdges(edgesAt(doc, scope), outlines, (e) => RELATIONS[e.type], routingOf(doc));
+  const edges = routeRelations(doc, relations, outlines);
   return layoutWithLabels(nodes, edges, outlines, measure);
 }

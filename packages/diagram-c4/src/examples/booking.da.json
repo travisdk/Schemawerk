@@ -14,11 +14,10 @@
       "type": "c4.person",
       "text": "Gæst",
       "data": {
-        "zone": "n9",
         "description": "Booker et værelse",
         "icon": "lucide:user",
-        "x": 344,
-        "y": 0
+        "x": 0,
+        "y": -192
       }
     },
     {
@@ -29,8 +28,8 @@
         "zone": "n9",
         "description": "Administrerer bookinger",
         "icon": "lucide:user",
-        "x": 0,
-        "y": 520
+        "x": 296,
+        "y": 0
       }
     },
     {
@@ -38,9 +37,10 @@
       "type": "c4.system",
       "text": "Bookingsystem",
       "data": {
+        "zone": "n9",
         "description": "Værelser og reservationer",
-        "x": 0,
-        "y": -168
+        "x": 152,
+        "y": 216
       }
     },
     {
@@ -50,8 +50,8 @@
       "data": {
         "description": "Tager imod betalinger",
         "external": true,
-        "x": -240,
-        "y": 192
+        "x": 256,
+        "y": 408
       }
     },
     {
@@ -124,7 +124,7 @@
       "source": "n1",
       "target": "n5",
       "data": {
-        "label": "Booker"
+        "label": "Booker værelser via"
       }
     },
     {
@@ -133,7 +133,7 @@
       "source": "n2",
       "target": "n6",
       "data": {
-        "label": "Ser bookinger"
+        "label": "Administrerer bookinger via"
       }
     },
     {
@@ -159,13 +159,17 @@
     {
       "id": "e5",
       "type": "c4.arrow",
-      "source": "n3",
+      "source": "n6",
       "target": "n4",
       "data": {
-        "label": "Opkræver [HTTPS]",
+        "label": "Opkræver betaling via [HTTPS]",
         "technology": "HTTPS"
       }
     }
   ],
-  "styles": {}
+  "styles": {
+    "@document": {
+      "legend": true
+    }
+  }
 }

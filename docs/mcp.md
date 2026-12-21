@@ -30,7 +30,7 @@ Filen `dist/schemawerk.mjs` indeholder al kode (også MCP-SDK'et). Kodeimport og
 | Kommando                                                     | Gør                                                                                               |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | `schemawerk new <type> <fil.swerk>`                          | Nyt dokument (`--title`, `--force`). `schemawerk types` viser typerne.                            |
-| `schemawerk info <fil.swerk>`                                | Resumé; `--json` giver elementer og relationer med stabile id'er.                                 |
+| `schemawerk info <fil.swerk>`                                | Resumé; `--json` giver elementer og relationer med stabile id'er (`--level` for ét niveau).       |
 | `schemawerk validate <fil.swerk>`                            | Kontrol; exitkode 1 ved fejl (`--strict`: også ved advarsler).                                    |
 | `schemawerk arrange <fil.swerk>`                             | Arrangér automatisk (`--out` for en kopi).                                                        |
 | `schemawerk import <format> <input\|-> --out f`              | Fra Mermaid, PlantUML, SQL eller Markdown-outline (`-` = stdin).                                  |

@@ -38,6 +38,10 @@ const appearance = (sourceEnd: EndStyle, targetEnd: EndStyle): EdgeAppearance =>
   },
 });
 
+/** Markerer en afledt relation: i kantens data og som navn på dens komponent. */
+export const DERIVED = 'derived';
+export const DERIVED_EDGE = 'c4.derived';
+
 export const RELATIONS: Readonly<Record<string, EdgeAppearance>> = {
   [ARROW]: appearance('none', 'arrow'),
   [BOTH]: appearance('arrow', 'arrow'),

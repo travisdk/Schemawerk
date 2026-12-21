@@ -8,7 +8,8 @@ import {
 } from '@schemawerk/uml-common';
 import { ARROW } from './constants';
 import { settleFrames } from './frames';
-import { edgesAt, isBoundary, ownerOf, visibleAt } from './model';
+import { relationsAt } from './derived';
+import { isBoundary, ownerOf, visibleAt } from './model';
 import { layoutC4 } from './layout';
 import { t } from './messages';
 
@@ -25,7 +26,7 @@ export function arrangeC4(doc: DiagramDocument, scope: string | null): Map<strin
     boxes.push({ id, width: rect.width, height: rect.height });
   }
   const ids = new Set(boxes.map((b) => b.id));
-  const edges: ArrangeEdge[] = edgesAt(doc, scope)
+  const edges: ArrangeEdge[] = relationsAt(doc, scope)
     .filter((e) => ids.has(e.source) && ids.has(e.target))
     .map((e) => ({
       source: e.source,

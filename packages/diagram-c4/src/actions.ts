@@ -3,6 +3,8 @@ import type { DiagramAction, EditorContext, EditorEffect, Point } from '@schemaw
 import { placementPoint } from '@schemawerk/uml-common';
 import { arrangeCommand } from './arrange';
 import { addElement, deleteC4Element, setElementExternal, setElementShape } from './commands';
+import { isDerivedId } from './derived';
+import { derivedSources } from './derived-sources';
 import { BOUNDARY, SHAPES, PERSON, SYSTEM, CONTAINER, COMPONENT } from './constants';
 import { isLegendOn, setLegend } from './legend';
 import { t } from './messages';
@@ -47,8 +49,15 @@ export function newBoundaryEffect(ctx: EditorContext): EditorEffect {
   return { command, select: nodeId, edit: { nodeId, fresh: true } };
 }
 
+/** En afledt relation kan ikke slettes; beskeden siger, hvor de rigtige relationer ligger. */
+function derivedNotice(ctx: EditorContext, id: string): EditorEffect {
+  const levels = derivedSources(ctx.doc, ctx.scope ?? null, id).map((s) => s.level);
+  return { notice: t('derived.cannotDelete', { levels: [...new Set(levels)].join(', ') }) };
+}
+
 export function removeEffect(ctx: EditorContext): EditorEffect | null {
   if (!ctx.selection) return null;
+  if (isDerivedId(ctx.selection)) return derivedNotice(ctx, ctx.selection);
   const command = deleteC4Element(ctx.doc, ctx.selection);
   return command ? { command, select: null } : null;
 }
@@ -204,7 +213,9 @@ export const c4Actions: readonly DiagramAction[] = [
     shortcut: 'Delete',
     isEnabled: (ctx) =>
       Boolean(
-        ctx.selection && (selectedNode(ctx) ?? ctx.doc.edges.some((e) => e.id === ctx.selection)),
+        ctx.selection &&
+        (isDerivedId(ctx.selection) ||
+          (selectedNode(ctx) ?? ctx.doc.edges.some((e) => e.id === ctx.selection))),
       ),
     run: removeEffect,
   },

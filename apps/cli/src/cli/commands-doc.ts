@@ -5,6 +5,8 @@ import { createId } from '@schemawerk/core';
 import {
   arrangeDocument,
   describeDocument,
+  describeLevel,
+  levelScope,
   describeType,
   readDocumentFile,
   validateDocument,
@@ -93,11 +95,15 @@ function imagesTotal(images: readonly { bytes: number }[]): string {
 const infoCommand: Command = {
   name: 'info',
   summary: 'Show a summary of a document',
-  usage: 'schemawerk info <file.swerk> [--json]',
+  usage: 'schemawerk info <file.swerk> [--level <key|top>] [--json]',
   run(args, io) {
-    const { positionals, values } = parse(args, { json: { type: 'boolean' } }, 1);
+    const options = { json: { type: 'boolean' }, level: { type: 'string' } } as const;
+    const { positionals, values } = parse(args, options, 1);
     const doc = readDocumentFile(positionals[0] ?? '');
-    const d = describeDocument(doc);
+    const d =
+      values.level === undefined
+        ? describeDocument(doc)
+        : describeLevel(doc, levelScope(doc, values.level));
     if (values.json) {
       io.out(JSON.stringify(d, null, 2) + '\n');
       return 0;

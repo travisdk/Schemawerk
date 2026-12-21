@@ -58,7 +58,8 @@ describe('C4-layout', () => {
 
   it('en kant vises kun, når begge ender vises på niveauet', () => {
     const contextEdges = layoutC4(sample(), { scope: null }).edges;
-    expect([...contextEdges.keys()]).toEqual([]);
+    // Ingen direkte relationer på konteksten; kun de afledte.
+    expect([...contextEdges.keys()].every((id) => id.startsWith('derived:'))).toBe(true);
     const containerEdges = layoutC4(sample(), { scope: 'webshop' }).edges;
     expect([...containerEdges.keys()].sort()).toEqual(['e1', 'e2']);
   });

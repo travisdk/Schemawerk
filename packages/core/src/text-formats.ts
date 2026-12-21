@@ -7,7 +7,10 @@ export interface TextExport {
   readonly label: string;
   readonly extension: string;
   readonly mimeType: string;
-  export(doc: DiagramDocument): string;
+  /** `scope` gives kun til formater med `perLevel`. */
+  export(doc: DiagramDocument, scope?: string | null): string;
+  /** Eksporterer ét niveau i et diagram med niveauer: det viste i editoren. */
+  readonly perLevel?: boolean;
   /** Formater med filer ved siden af teksten (fx billeder i en Images-mappe); skrives sammen med teksten. */
   exportFiles?(doc: DiagramDocument): {
     readonly text: string;

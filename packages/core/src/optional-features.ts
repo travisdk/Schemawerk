@@ -18,6 +18,8 @@ export interface IconSlot {
 
 /** Diagrammer i flere niveauer: ét dokument, hvor et element kan åbnes som underdiagram. */
 export interface DiagramLevels {
+  /** Niveauet som et dokument for sig, med de afledte relationer (markeret i kantens data). */
+  levelDocument?(doc: DiagramDocument, scope: string | null): DiagramDocument;
   /** Niveauet et element står på; undefined når det ikke findes i dokumentet. */
   scopeOf(doc: DiagramDocument, elementId: string): string | null | undefined;
   /** Stien fra det øverste niveau til `scope`. */
@@ -31,4 +33,9 @@ export interface DiagramLevels {
   keys(doc: DiagramDocument): ReadonlyMap<string | null, string>;
   /** Om et dobbeltklik på elementet åbner dets underdiagram (ellers redigeres teksten). */
   opensOnDoubleClick?(doc: DiagramDocument, elementId: string): boolean;
+}
+
+/** En besked til brugeren som del af en handling (fx hvorfor intet blev slettet). */
+export interface EffectNotice {
+  readonly notice?: string;
 }

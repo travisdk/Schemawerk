@@ -125,6 +125,12 @@ export function describeDocument(doc: DiagramDocument): DocumentDescription {
   };
 }
 
+/** Ét niveau, som det vises; afledte relationer har `derived: true` blandt egenskaberne. */
+export function describeLevel(doc: DiagramDocument, scope: string | null): DocumentDescription {
+  const level = typeById(doc.diagramType).levels?.levelDocument?.(doc, scope);
+  return describeDocument(level ?? doc);
+}
+
 export interface Issue {
   readonly severity: 'error' | 'warning';
   readonly path: string;

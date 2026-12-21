@@ -73,6 +73,10 @@ function group(items: MenuItem[], previous: readonly MenuItem[]): MenuItem[] {
   return previous.length > 0 ? [{ ...first, separator: true }, ...rest] : items;
 }
 
+/** Også kanter der kun findes i layoutet (fx afledte relationer) er relationer, ikke elementer. */
+const isRelation = (state: State, id: string) =>
+  state.layout.edges.has(id) || state.doc.edges.some((e) => e.id === id);
+
 export interface ElementMenuOps {
   /** Billedhandlinger, kun når diagramtypen understøtter billeder. */
   readonly image?: { choose(id: string): void; remove(id: string): void; has(id: string): boolean };
@@ -93,7 +97,7 @@ export function elementMenuItems(state: State, ops: ElementMenuOps): MenuItem[] 
   if (ids.length === 0) return [];
   const ctx = state.context();
   const single = ids.length === 1 ? (ids[0] ?? null) : null;
-  const isEdge = (id: string) => state.doc.edges.some((e) => e.id === id);
+  const isEdge = (id: string) => isRelation(state, id);
   const hasNode = ids.some((id) => !isEdge(id));
   let items: MenuItem[] = [];
 
