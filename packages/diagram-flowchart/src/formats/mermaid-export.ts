@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramNode } from '@schemawerk/core';
+import { shapeLabel } from '@schemawerk/shapes';
 import { colorPaint, laneOf, mermaidEscape, mermaidHeader } from '@schemawerk/uml-common';
 import { t } from '../messages';
 import {
@@ -71,6 +72,6 @@ export function mermaidExportWarnings(doc: DiagramDocument): readonly string[] {
   if (shapes.some(iconOf)) warnings.push(t('warning.icons'));
   const missing = shapes.map(shapeOf).filter((s) => !CLASSIC[s] && !EXTENDED[s]);
   for (const shape of new Set(missing))
-    warnings.push(t('warning.shapeAsProcess', { shape: t(`shape.${shape}`) }));
+    warnings.push(t('warning.shapeAsProcess', { shape: shapeLabel(shape) }));
   return warnings;
 }

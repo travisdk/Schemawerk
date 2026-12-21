@@ -28,6 +28,7 @@ const END_LENGTH: Record<EndStyle, number> = {
   triangle: 15,
   diamond: 22,
   'filled-diamond': 22,
+  circle: 10,
   one: 16,
   'zero-or-one': 22,
   'one-or-more': 22,

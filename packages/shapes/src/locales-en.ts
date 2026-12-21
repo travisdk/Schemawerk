@@ -1,0 +1,28 @@
+// Copyright (c) 2026 Henrik Juhl. All rights reserved.
+/** English names of the shapes. */
+export const en = {
+  'shape.process': 'Process',
+  'shape.decision': 'Decision',
+  'shape.terminator': 'Start / end',
+  'shape.io': 'Input / output',
+  'shape.predefined-process': 'Predefined process',
+  'shape.document': 'Document',
+  'shape.multi-document': 'Multiple documents',
+  'shape.manual-input': 'Manual input',
+  'shape.manual-operation': 'Manual operation',
+  'shape.preparation': 'Preparation',
+  'shape.data-store': 'Data store',
+  'shape.database': 'Database',
+  'shape.connector': 'Connector (same page)',
+  'shape.off-page-connector': 'Connector (other page)',
+  'shape.delay': 'Delay',
+  'shape.annotation': 'Comment',
+  'shape.rectangle': 'Rectangle',
+  'shape.rounded-rectangle': 'Rounded rectangle',
+  'shape.ellipse': 'Ellipse',
+  'shape.triangle': 'Triangle',
+  'shape.star': 'Star',
+  'shape.arrow': 'Arrow',
+  'shape.text': 'Text box',
+  'shape.line': 'Line',
+} as const;

@@ -16,7 +16,7 @@ import {
   type EdgeAppearance,
   type Outline,
 } from '@schemawerk/uml-common';
-import type { ShapeId } from '@schemawerk/shapes';
+import { outlineKind } from '@schemawerk/shapes';
 import { arrangeFlowchart } from './arrange';
 import { FLOW_EDGE } from './constants';
 import { flowchartLanes } from './lanes';
@@ -34,13 +34,6 @@ export const FLOW_APPEARANCE: EdgeAppearance = {
     labelCaption: t('edge.label'),
   },
 };
-
-/** Det omrids pilene klippes til: romben, ellipsen eller rektanglen. */
-function outlineShape(shape: ShapeId): NonNullable<Outline['shape']> {
-  if (shape === 'decision') return 'diamond';
-  if (shape === 'terminator' || shape === 'connector' || shape === 'ellipse') return 'ellipse';
-  return 'rect';
-}
 
 /** Figurerne: hvor de står, hvor store de er, og hvad der tegnes i dem. */
 function shapeNodes(doc: DiagramDocument, options: LayoutOptions) {
@@ -77,7 +70,7 @@ function shapeNodes(doc: DiagramDocument, options: LayoutOptions) {
       y,
       width: size.width,
       height: size.height,
-      shape: outlineShape(shape),
+      shape: outlineKind(shape),
     });
   }
   return { nodes, outlines };
