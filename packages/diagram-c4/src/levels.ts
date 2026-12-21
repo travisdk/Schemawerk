@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramLevels, LevelStep } from '@schemawerk/core';
 import { CONTAINER } from './constants';
+import { levelDocument } from './derived';
 import { t } from './messages';
 import { byIdOf, canOpen, isContainer, ownerOf } from './model';
 
@@ -85,4 +86,11 @@ function keys(doc: DiagramDocument): Map<string | null, string> {
   return result;
 }
 
-export const c4Levels: DiagramLevels = { scopes, keys, scopeOf, path, opensOnDoubleClick };
+export const c4Levels: DiagramLevels = {
+  scopes,
+  keys,
+  scopeOf,
+  path,
+  opensOnDoubleClick,
+  levelDocument,
+};

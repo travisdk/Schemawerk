@@ -1,7 +1,16 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { EditorDiagramType } from '@schemawerk/editor';
 import { RelationEdge } from '@schemawerk/uml-common/react';
-import { BOUNDARY, CONTAINER, COMPONENT, PERSON, RELATIONS, SYSTEM } from '../constants';
+import {
+  BOUNDARY,
+  CONTAINER,
+  COMPONENT,
+  DERIVED_EDGE,
+  PERSON,
+  RELATIONS,
+  SYSTEM,
+} from '../constants';
+import { DerivedEdge } from './DerivedEdge';
 import { LEGEND_NODE } from '../layout';
 import { createC4Type } from '../type';
 import { BoundaryNode, BoxNode, LegendNode } from './nodes';
@@ -19,5 +28,8 @@ export const c4DiagramType: EditorDiagramType = createC4Type(
     [BOUNDARY]: BoundaryNode,
     [LEGEND_NODE]: LegendNode,
   },
-  Object.fromEntries(Object.keys(RELATIONS).map((kind) => [kind, RelationEdge])),
+  {
+    ...Object.fromEntries(Object.keys(RELATIONS).map((kind) => [kind, RelationEdge])),
+    [DERIVED_EDGE]: DerivedEdge,
+  },
 );

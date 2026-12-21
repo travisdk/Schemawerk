@@ -92,7 +92,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         zIndex: editing?.nodeId === edge.id ? 10 : edge.zIndex,
         data: {
           edge,
-          edgeType: edgeTypeById.get(edge.id) ?? '',
+          // Kanter der kun findes i layoutet (fx afledte relationer) nævner selv deres type.
+          edgeType: edgeTypeById.get(edge.id) ?? String(edge.data.edgeType ?? ''),
           editing: editingFor(edge.id, editing),
         },
       })),

@@ -103,6 +103,13 @@ function legendSvg(box: NodeLayout, d: LegendData, theme: Theme): string[] {
     );
     out.push(text(item.label, box.x + 34, y, 12, 400, c.ink, 'start'));
   });
+  if (d.derived) {
+    const y = box.y + 40 + d.items.length * 24;
+    out.push(
+      `<path d="M ${round2(box.x + 10)} ${round2(y)} h 20" fill="none" stroke="${c.line}" stroke-width="1.4" stroke-dasharray="6 4"/>`,
+      text(t('legend.derived'), box.x + 34, y, 12, 400, c.ink, 'start'),
+    );
+  }
   return out;
 }
 

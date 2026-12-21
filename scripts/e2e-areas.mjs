@@ -10,6 +10,7 @@ export const SPEC_AREAS = {
   'architecture-tabler.spec.ts': ['architecture'],
   'c4.spec.ts': ['c4', 'pdf'],
   'c4-visual.spec.ts': ['c4'],
+  'c4-derived.spec.ts': ['c4'],
   'flowchart.spec.ts': ['flowchart', 'pdf'],
   'flowchart-visual.spec.ts': ['flowchart'],
   'freeform.spec.ts': ['freeform', 'pdf'],

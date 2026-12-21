@@ -5,6 +5,7 @@ import { createId, type DiagramDocument } from '@schemawerk/core';
 import {
   arrangeDocument,
   describeDocument,
+  describeLevel,
   describeType,
   exportSvg,
   exportText,
@@ -90,6 +91,13 @@ export const createDocumentTool = defineTool({
   },
 });
 
+const levelArg = z
+  .string()
+  .optional()
+  .describe(
+    'Level of a diagram with levels: its key (e.g. "1.2" or "online-shop/api"), "top", or its full title',
+  );
+
 export const readDocumentTool = defineTool({
   name: 'read_document',
   title: 'Read document',
@@ -101,10 +109,12 @@ export const readDocumentTool = defineTool({
       .enum(['json', 'text'])
       .optional()
       .describe('json (default) or a compact text outline'),
+    level: levelArg,
   },
   readOnly: true,
-  run({ path, format }) {
+  run({ path, format, level }) {
     const doc = readDocumentFile(path);
+    if (level !== undefined) return describeLevel(doc, levelScope(doc, level));
     return format === 'text' ? compactText(doc) : describeDocument(doc);
   },
 });
@@ -164,12 +174,14 @@ export const exportTextTool = defineTool({
   schema: {
     path: pathArg,
     format: z.string().describe('Export format id from list_diagram_types'),
+    level: levelArg,
   },
   readOnly: true,
-  run({ path, format }) {
+  run({ path, format, level }) {
     const doc = readDocumentFile(path);
+    const scope = level === undefined ? undefined : levelScope(doc, level);
     try {
-      return exportText(doc, format);
+      return exportText(doc, format, scope);
     } catch (error) {
       const valid = listExporters(doc.diagramType)
         .map((e) => e.id)
@@ -180,13 +192,6 @@ export const exportTextTool = defineTool({
     }
   },
 });
-
-const levelArg = z
-  .string()
-  .optional()
-  .describe(
-    'Level of a diagram with levels: its key (e.g. "1.2" or "online-shop/api"), "top", or its full title',
-  );
 
 export const exportSvgTool = defineTool({
   name: 'export_svg',

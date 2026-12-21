@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import type { JsonObject } from '@schemawerk/core';
+import type { JsonObject, DiagramEdge } from '@schemawerk/core';
 
 export interface ElementText {
   readonly name: string;
@@ -63,4 +63,19 @@ export function splitRelation(value: string): { label: string; technology: strin
   if (bracketed)
     return { label: (bracketed[1] ?? '').trim(), technology: (bracketed[2] ?? '').trim() };
   return { label: value.trim(), technology: '' };
+}
+
+/** Beskrivelsen uden den teknologi, etiketten slutter med. */
+export function descriptionPart(edge: DiagramEdge): string {
+  const technology = textOf(edge, 'technology');
+  const full = textOf(edge, 'label');
+  const suffix = ` [${technology}]`;
+  if (!technology) return full;
+  if (full === suffix.trim()) return '';
+  return full.endsWith(suffix) ? full.slice(0, -suffix.length) : full;
+}
+
+/** Etiketten på linjen: beskrivelsen og teknologien i firkantede parenteser efter. */
+export function composeLabel(description: string, technology: string): string {
+  return technology ? `${description} [${technology}]`.trim() : description;
 }

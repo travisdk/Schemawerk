@@ -2,6 +2,13 @@
 
 ## Next version
 
+- C4: implied relations. A relation between containers or components is shown on the levels above, between the visible
+  parents, as a dashed arrow that the legend explains. Selecting it lists where it comes from and leads there; it cannot
+  be edited or deleted. SVG, PNG and PDF include them, C4-PlantUML and Mermaid C4 can be exported for the shown level,
+  and `--level` on the command line and in the MCP server marks them.
+- Fixed: the two C4 examples follow the C4 model. People and external systems are connected on the drawn levels, the
+  payment and mail relations start at the part that uses them, the hotel boundary holds the receptionist and the booking
+  system, and the examples open with the legend shown.
 - New diagram type: freeform diagram, a free canvas without rules. It has all 24 shapes, text boxes, icons and images, dragged
   from a palette or added from the keyboard, and lines that are straight, right-angled or curved, with arrow ends, dashes,
   free ends and bend points. Fill, line, font, alignment and opacity can be changed on everything selected at once (also

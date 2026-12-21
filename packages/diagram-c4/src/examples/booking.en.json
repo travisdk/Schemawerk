@@ -14,11 +14,10 @@
       "type": "c4.person",
       "text": "Guest",
       "data": {
-        "zone": "n9",
         "description": "Books a room",
         "icon": "lucide:user",
-        "x": 344,
-        "y": 0
+        "x": 0,
+        "y": -192
       }
     },
     {
@@ -29,8 +28,8 @@
         "zone": "n9",
         "description": "Manages bookings",
         "icon": "lucide:user",
-        "x": 0,
-        "y": 520
+        "x": 296,
+        "y": 0
       }
     },
     {
@@ -38,9 +37,10 @@
       "type": "c4.system",
       "text": "Booking system",
       "data": {
+        "zone": "n9",
         "description": "Rooms and reservations",
-        "x": 0,
-        "y": -168
+        "x": 152,
+        "y": 216
       }
     },
     {
@@ -50,8 +50,8 @@
       "data": {
         "description": "Takes payments",
         "external": true,
-        "x": -240,
-        "y": 192
+        "x": 240,
+        "y": 408
       }
     },
     {
@@ -124,7 +124,7 @@
       "source": "n1",
       "target": "n5",
       "data": {
-        "label": "Books"
+        "label": "Books rooms using"
       }
     },
     {
@@ -133,7 +133,7 @@
       "source": "n2",
       "target": "n6",
       "data": {
-        "label": "Views bookings"
+        "label": "Manages bookings using"
       }
     },
     {
@@ -159,13 +159,17 @@
     {
       "id": "e5",
       "type": "c4.arrow",
-      "source": "n3",
+      "source": "n6",
       "target": "n4",
       "data": {
-        "label": "Charges [HTTPS]",
+        "label": "Collects payments using [HTTPS]",
         "technology": "HTTPS"
       }
     }
   ],
-  "styles": {}
+  "styles": {
+    "@document": {
+      "legend": true
+    }
+  }
 }

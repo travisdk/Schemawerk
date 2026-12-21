@@ -27,7 +27,7 @@
       "data": {
         "description": "Packs and ships orders",
         "icon": "lucide:user",
-        "x": 344,
+        "x": 296,
         "y": -360
       }
     },
@@ -37,7 +37,7 @@
       "text": "Webshop",
       "data": {
         "description": "Sells products and orders",
-        "x": 0,
+        "x": 152,
         "y": 216
       }
     },
@@ -49,7 +49,7 @@
         "description": "Takes card payments",
         "external": true,
         "icon": "lucide:credit-card",
-        "x": 344,
+        "x": 0,
         "y": 664
       }
     },
@@ -61,7 +61,7 @@
         "description": "Sends receipts",
         "external": true,
         "icon": "lucide:mail",
-        "x": 0,
+        "x": 296,
         "y": 664
       }
     },
@@ -247,20 +247,20 @@
     {
       "id": "e6",
       "type": "c4.arrow",
-      "source": "n7",
+      "source": "n13",
       "target": "n4",
       "data": {
-        "label": "Takes payment [HTTPS]",
+        "label": "Takes payment using [HTTPS]",
         "technology": "HTTPS"
       }
     },
     {
       "id": "e7",
       "type": "c4.arrow",
-      "source": "n7",
+      "source": "n13",
       "target": "n5",
       "data": {
-        "label": "Sends order confirmation [SMTP]",
+        "label": "Sends order confirmation using [SMTP]",
         "technology": "SMTP"
       }
     },
@@ -305,13 +305,27 @@
     {
       "id": "e12",
       "type": "c4.arrow",
-      "source": "n1",
+      "source": "n6",
       "target": "n11",
       "data": {
-        "label": "Orders [HTTPS]",
-        "technology": "HTTPS"
+        "label": "Orders [JSON/HTTPS]",
+        "technology": "JSON/HTTPS"
+      }
+    },
+    {
+      "id": "e13",
+      "type": "c4.arrow",
+      "source": "n6",
+      "target": "n12",
+      "data": {
+        "label": "Gets products from [JSON/HTTPS]",
+        "technology": "JSON/HTTPS"
       }
     }
   ],
-  "styles": {}
+  "styles": {
+    "@document": {
+      "legend": true
+    }
+  }
 }

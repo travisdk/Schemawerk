@@ -82,14 +82,21 @@ function exporterOf(doc: DiagramDocument, formatId: string) {
   return exporter;
 }
 
-export function exportText(doc: DiagramDocument, formatId: string): string {
-  return exporterOf(doc, formatId).export(doc);
+/** Med et niveau vælges formatets udgave pr. niveau (typer med niveauer). */
+function formatFor(doc: DiagramDocument, formatId: string, scope?: string | null) {
+  const exporter = exporterOf(doc, formatId);
+  if (scope === undefined || exporter.perLevel) return exporter;
+  return exporterOf(doc, `${formatId}-level`);
+}
+
+export function exportText(doc: DiagramDocument, formatId: string, scope?: string | null): string {
+  return formatFor(doc, formatId, scope).export(doc, scope);
 }
 
 /** Tekst plus filer ved siden af (billeder i .mm), og det formatet ikke kan vise. */
-export function exportTextBundle(doc: DiagramDocument, formatId: string) {
-  const exporter = exporterOf(doc, formatId);
-  const bundle = exporter.exportFiles?.(doc) ?? { text: exporter.export(doc), files: [] };
+export function exportTextBundle(doc: DiagramDocument, formatId: string, scope?: string | null) {
+  const exporter = formatFor(doc, formatId, scope);
+  const bundle = exporter.exportFiles?.(doc) ?? { text: exporter.export(doc, scope), files: [] };
   const warnings = exporter.exportWarnings?.(doc) ?? [];
   return { text: bundle.text, files: bundle.files, warnings };
 }

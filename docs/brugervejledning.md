@@ -461,6 +461,11 @@ navigationen står øverst på lærredet som brødsmuler: `System context › We
 - **Niveauer:** dobbeltklik på et system eller en container (eller `Ctrl+↓`) går ned i det. `Ctrl+↑` går op igen. På
   et niveau vises de elementer, der hører dertil, og personer og systemer vises altid. Et navn ændres ét sted og vises
   derfor på alle niveauer.
+- **Afledte relationer:** en relation til en container eller komponent vises også på niveauerne over, mellem de
+  elementer, der ses dér: `Gæst → Webbooking` bliver til `Gæst → Bookingsystem` på systemkonteksten. Flere relationer
+  mellem samme par samles til én pil, og en direkte relation mellem parret vises i stedet for den afledte. En afledt
+  pil er stiplet og kan ikke redigeres eller slettes; vælg den for at se, hvor den kommer fra, og gå til niveauet med
+  den rigtige relation.
 - **Hvad der kan oprettes:** menuerne viser kun det, der hører til niveauet. Er et punkt ikke tilladt, er det grå med
   en forklaring, fx «Komponenter kan kun tilføjes i en container».
 - **Forklaring:** «Forklaring» i værktøjslinjen viser de elementtyper, der er på niveauet. Den gemmes med diagrammet.
@@ -471,8 +476,10 @@ navigationen står øverst på lærredet som brødsmuler: `System context › We
   `C4Container`, `C4Component`) kan importeres og eksporteres. Makroer, som programmet ikke kender, og `!include`-linjer
   springes over med en advarsel. Ved eksport siges det, hvad formatet ikke kan vise: ikoner, farver, browser- og
   mobilformer (eksporteres som almindelige containere), linjer uden pil (eksporteres som pile), flerlinjede
-  beskrivelser (samles på én linje) og forklaringen (kun i Mermaid).
-- **Kommandolinjen og MCP:** typen hedder `c4`. Elementer oprettes med `add-person`, `add-system`, `add-container`,
+  beskrivelser (samles på én linje) og forklaringen (kun i Mermaid). «C4-PlantUML (vist niveau)» og «Mermaid C4
+  (vist niveau)» eksporterer kun det viste niveau, med de afledte relationer som almindelige `Rel`.
+- **Kommandolinjen og MCP:** typen hedder `c4`. Med `--level` (MCP: `level`) viser `info`, `read_document`, `export`
+  og `export_text` ét niveau, og afledte relationer er markeret med `derived`. Elementer oprettes med `add-person`, `add-system`, `add-container`,
   `add-component` og `add-boundary`, og et niveau angives med forælderen (systemet eller containeren).
 
 ## Funktioner i Flowchart

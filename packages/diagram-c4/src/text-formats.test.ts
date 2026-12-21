@@ -245,8 +245,13 @@ describe('argumenter', () => {
 });
 
 describe('typen', () => {
-  it('har to eksportformater og to importformater', () => {
-    expect(c4TextFormats.textExports?.map((f) => f.id)).toEqual(['c4plantuml', 'mermaid-c4']);
+  it('har to eksportformater, hvert også for et enkelt niveau, og to importformater', () => {
+    expect(c4TextFormats.textExports?.map((f) => f.id)).toEqual([
+      'c4plantuml',
+      'mermaid-c4',
+      'c4plantuml-level',
+      'mermaid-c4-level',
+    ]);
     expect(c4TextFormats.textImports?.map((f) => f.id)).toEqual(['c4plantuml', 'mermaid-c4']);
   });
 

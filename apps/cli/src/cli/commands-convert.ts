@@ -179,13 +179,13 @@ function exportDocument(
   }
   if (values.theme && values.theme !== 'light' && values.theme !== 'dark')
     throw new UserError('--theme must be "light" or "dark".');
+  const scope = values.level !== undefined ? levelScope(doc, values.level) : undefined;
   if (values.format === 'svg') {
     const theme = values.theme === 'dark' ? 'dark' : 'light';
     if (values.allLevels) return writeLevelSvgs(doc, theme, values.out, io);
-    const scope = values.level !== undefined ? levelScope(doc, values.level) : undefined;
     return writeTextOutput(exportSvg(doc, theme, scope), values.out, io);
   }
-  const bundle = exportTextBundle(doc, values.format);
+  const bundle = exportTextBundle(doc, values.format, scope);
   for (const w of bundle.warnings) io.err(line(`warning: ${w}`));
   if (bundle.files.length > 0 && !values.out)
     throw new UserError('This format writes image files; use --out <file> to choose where.');

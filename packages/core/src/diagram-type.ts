@@ -10,7 +10,7 @@ import type { DragAssist, DragGuide, EdgeEnds, GroupAndLines, MultiSelection } f
 
 export * from './text-formats';
 export * from './optional-features';
-import type { DiagramLevels, IconSlot } from './optional-features';
+import type { DiagramLevels, EffectNotice, IconSlot } from './optional-features';
 
 export interface Point {
   readonly x: number;
@@ -84,7 +84,7 @@ export interface EditorContext extends MultiSelection {
  * Hvad editoren skal gøre som svar på en handling. Kommandoen udføres først;
  * select og edit henviser til noder i det resulterende dokument.
  */
-export interface EditorEffect {
+export interface EditorEffect extends EffectNotice {
   readonly command?: Command;
   readonly select?: string | null;
   /** Åbn ikonvælgeren for et element (typer med `iconSlot`). */

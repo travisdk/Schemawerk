@@ -27,7 +27,7 @@
       "data": {
         "description": "Pakker og sender ordrer",
         "icon": "lucide:user",
-        "x": 344,
+        "x": 296,
         "y": -360
       }
     },
@@ -37,7 +37,7 @@
       "text": "Webshop",
       "data": {
         "description": "Salg af varer og ordrer",
-        "x": 0,
+        "x": 152,
         "y": 216
       }
     },
@@ -49,7 +49,7 @@
         "description": "Tager imod kortbetalinger",
         "external": true,
         "icon": "lucide:credit-card",
-        "x": 344,
+        "x": 0,
         "y": 664
       }
     },
@@ -61,7 +61,7 @@
         "description": "Sender kvitteringer",
         "external": true,
         "icon": "lucide:mail",
-        "x": 0,
+        "x": 296,
         "y": 664
       }
     },
@@ -247,20 +247,20 @@
     {
       "id": "e6",
       "type": "c4.arrow",
-      "source": "n7",
+      "source": "n13",
       "target": "n4",
       "data": {
-        "label": "Tager betaling [HTTPS]",
+        "label": "Tager betaling via [HTTPS]",
         "technology": "HTTPS"
       }
     },
     {
       "id": "e7",
       "type": "c4.arrow",
-      "source": "n7",
+      "source": "n13",
       "target": "n5",
       "data": {
-        "label": "Sender ordrebekræftelse [SMTP]",
+        "label": "Sender ordrebekræftelse via [SMTP]",
         "technology": "SMTP"
       }
     },
@@ -305,13 +305,27 @@
     {
       "id": "e12",
       "type": "c4.arrow",
-      "source": "n1",
+      "source": "n6",
       "target": "n11",
       "data": {
-        "label": "Bestiller [HTTPS]",
-        "technology": "HTTPS"
+        "label": "Bestiller [JSON/HTTPS]",
+        "technology": "JSON/HTTPS"
+      }
+    },
+    {
+      "id": "e13",
+      "type": "c4.arrow",
+      "source": "n6",
+      "target": "n12",
+      "data": {
+        "label": "Henter varer fra [JSON/HTTPS]",
+        "technology": "JSON/HTTPS"
       }
     }
   ],
-  "styles": {}
+  "styles": {
+    "@document": {
+      "legend": true
+    }
+  }
 }

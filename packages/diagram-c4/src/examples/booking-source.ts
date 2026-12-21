@@ -14,7 +14,6 @@ export const booking: C4Example = {
     {
       id: 'gaest',
       kind: 'person',
-      zone: 'hotel',
       name: both('Gæst', 'Guest'),
       description: both('Booker et værelse', 'Books a room'),
       at: { x: 0, y: 0 },
@@ -30,6 +29,7 @@ export const booking: C4Example = {
     {
       id: 'booking',
       kind: 'system',
+      zone: 'hotel',
       name: both('Bookingsystem', 'Booking system'),
       description: both('Værelser og reservationer', 'Rooms and reservations'),
       at: { x: 360, y: 140 },
@@ -91,8 +91,12 @@ export const booking: C4Example = {
     },
   ],
   links: [
-    { from: 'gaest', to: 'web', label: both('Booker', 'Books') },
-    { from: 'personale', to: 'api', label: both('Ser bookinger', 'Views bookings') },
+    { from: 'gaest', to: 'web', label: both('Booker værelser via', 'Books rooms using') },
+    {
+      from: 'personale',
+      to: 'api',
+      label: both('Administrerer bookinger via', 'Manages bookings using'),
+    },
     {
       from: 'web',
       to: 'api',
@@ -106,9 +110,9 @@ export const booking: C4Example = {
       technology: both('SQL/TCP', 'SQL/TCP'),
     },
     {
-      from: 'booking',
+      from: 'api',
       to: 'betaling',
-      label: both('Opkræver', 'Charges'),
+      label: both('Opkræver betaling via', 'Collects payments using'),
       technology: both('HTTPS', 'HTTPS'),
     },
   ],

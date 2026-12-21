@@ -14,7 +14,7 @@ import {
   zoneOf,
   isExternal,
 } from './model';
-import { textOf } from './text';
+import { descriptionPart, textOf } from './text';
 
 export type ElementKind = 'person' | 'system' | 'container' | 'component';
 
@@ -147,15 +147,7 @@ export function diagramOf(doc: DiagramDocument): TextDiagram {
     if (!from || !to || !isElement(nodes.get(edge.source)) || !isElement(nodes.get(edge.target)))
       return [];
     const technology = textOf(edge, 'technology');
-    const full = textOf(edge, 'label');
-    const suffix = ` [${technology}]`;
-    const label = !technology
-      ? full
-      : full === suffix.trim()
-        ? ''
-        : full.endsWith(suffix)
-          ? full.slice(0, -suffix.length)
-          : full;
+    const label = descriptionPart(edge);
     return [{ from, to, label, technology, both: edge.type === BOTH, plain: edge.type === LINE }];
   });
   return {

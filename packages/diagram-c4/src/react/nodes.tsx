@@ -143,6 +143,12 @@ export function LegendNode(props: DiagramNodeProps) {
           </div>
         );
       })}
+      {d.derived && (
+        <div className="c4-legend-item">
+          <span className="c4-swatch-derived" />
+          {t('legend.derived')}
+        </div>
+      )}
     </div>
   );
 }

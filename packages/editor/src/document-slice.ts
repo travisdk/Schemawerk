@@ -33,6 +33,12 @@ export interface DocumentDeps {
   resolveType(doc: DiagramDocument): EditorDiagramType;
 }
 
+/** Viser handlingens besked, før den udføres. */
+function announcing(state: EditorState & EditorActions, { notice }: EditorEffect) {
+  if (notice) state.notify('info', notice);
+  return state;
+}
+
 export function layoutFor(
   type: EditorDiagramType,
   doc: DiagramDocument,
@@ -116,7 +122,7 @@ export function documentActions(
 
     dispatch(effect) {
       if (!effect) return false;
-      const state = get();
+      const state = announcing(get(), effect);
       let { doc, history } = state;
       let selection = effect.select !== undefined ? effect.select : state.selection;
       if (effect.scope !== undefined && effect.select === undefined) selection = null;
