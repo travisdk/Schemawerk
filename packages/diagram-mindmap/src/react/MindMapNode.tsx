@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { CSSProperties } from 'react';
 import { normalizeMarkers, type DiagramNode } from '@schemawerk/core';
-import { NodeTextEditor, useAssetUrl, type DiagramNodeProps } from '@schemawerk/editor';
+import { AssetImage, NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
 import { paletteColor } from '../constants';
 import { mindMapNodeData } from '../layout';
 import type { MindMapNodeData } from '../layout-types';
@@ -14,15 +14,6 @@ import { t } from '../messages';
 export function branchColorValue(colorId: string | null): string {
   const color = paletteColor(colorId);
   return color ? `light-dark(${color.light}, ${color.dark})` : 'var(--dmx-muted)';
-}
-
-/** Nodens billede over teksten; URL'en hentes fra dokumentets billeder. */
-function NodeImage({ id, width, height }: { id: string; width: number; height: number }) {
-  const url = useAssetUrl(id);
-  if (!url) return null;
-  return (
-    <img className="mm-image" src={url} alt="" draggable={false} width={width} height={height} />
-  );
 }
 
 /** Markørerne på noden som tilgængelig tekst (til skærmlæsere og tests). */
@@ -53,7 +44,7 @@ export function MindMapNode(props: DiagramNodeProps) {
       {d.image && (
         <div className="mm-image-box" style={{ top: d.paddingY, height: d.image.height }}>
           <div className="mm-image-wrap" style={{ width: d.image.width, height: d.image.height }}>
-            <NodeImage id={d.image.id} width={d.image.width} height={d.image.height} />
+            <AssetImage className="mm-image" {...d.image} />
             {selected && <ImageHandle layout={layout} onResize={props.onResize} />}
           </div>
         </div>
