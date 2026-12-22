@@ -8,7 +8,9 @@ import { captureIo, tempDirFactory } from '../testing/helpers';
 import { run } from './run';
 
 const tempDir = tempDirFactory();
-const fixtures = fileURLToPath(new URL('../../../../packages/code/fixtures/', import.meta.url));
+const fixtures = fileURLToPath(
+  new URL('../../../../packages/code-sync/fixtures/', import.meta.url),
+);
 const cqrs = join(fixtures, 'focus-cqrs');
 
 async function cli(args: string[]) {

@@ -6,7 +6,7 @@
     "types": ["node"]
   },
   "include": [
-    "../../packages/pdf/src/types.d.ts",
+    "../../packages/export/pdf/src/types.d.ts",
     "src",
     "e2e",
     "bench",

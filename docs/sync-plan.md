@@ -34,7 +34,7 @@ i diagrammet. Koden er sandheden. Den modsatte vej (diagram → kode) er ikke me
 
 ## Trin 1: «Opdater fra kode» (lavet)
 
-- `packages/code/src/sync/`: `match.ts` (nøgle, derefter omdøbning), `merge-er.ts` og `merge-class.ts` (med
+- `packages/code-sync/src/sync/`: `match.ts` (nøgle, derefter omdøbning), `merge-er.ts` og `merge-class.ts` (med
   `er-columns.ts`, `class-members.ts` og relationsreglerne oven på `relations.ts`), `place.ts` (nye elementer ved
   en nabo, uden om elementer og linjer), `mark.ts` og `mark-class.ts` (`data.code`) og `update.ts`.
 - `CodeImportService.update(dokument, filer, valg)` giver nyt dokument, ændringsliste og advarsler. Diagramtyper,
@@ -97,7 +97,7 @@ Web får ikke overvågning; her vælges mappen igen ved «Opdater fra kode».
 
 ## Test og aflevering
 
-- Enhedstests i `packages/code` for hver regel; e2e for dialogen (ny fil får en linje i
+- Enhedstests i `packages/code-sync` for hver regel; e2e for dialogen (ny fil får en linje i
   `scripts/e2e-areas.mjs`); desktop-test for overvågningen, som venter på tilstand, ikke på tid.
 - `pnpm bench` før og efter, hvis placeringen rører fælles layoutkode.
 - Hvert trin laves på sin egen gren og merges for sig.

@@ -2,7 +2,7 @@
 import { afterAll, describe, it } from 'vitest';
 import { createRegistry, type DiagramDocument } from '@schemawerk/core';
 import { createMindMapType } from '@schemawerk/diagram-mindmap';
-import { clearRouteCache } from '@schemawerk/uml-common';
+import { clearRouteCache } from '@schemawerk/diagram-common';
 import { createUmlClassType } from '@schemawerk/diagram-uml-class';
 import type { EditorRegistry } from '@schemawerk/editor';
 // Storen er intern i editoren (ikke offentligt API); målingerne bruger den direkte.

@@ -11,7 +11,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 import { captureIo, tempDirFactory } from '../testing/helpers';
 import { run } from './run';
 
-const fixtures = join(__dirname, '..', '..', '..', '..', 'packages', 'code', 'fixtures');
+const fixtures = join(__dirname, '..', '..', '..', '..', 'packages', 'code-sync', 'fixtures');
 
 const tempDir = tempDirFactory();
 let dir: string;
@@ -331,7 +331,7 @@ describe('eksport af kode', () => {
 });
 
 describe('mind map-formater', () => {
-  const mm = join(__dirname, '..', '..', '..', '..', 'packages', 'diagram-mindmap', 'fixtures');
+  const mm = join(__dirname, '..', '..', '..', '..', 'packages', 'diagrams', 'mindmap', 'fixtures');
   it('importerer FreeMind og eksporterer til Mermaid', async () => {
     const file = join(dir, 'trip.swerk');
     const imported = await cli([

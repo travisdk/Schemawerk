@@ -15,7 +15,7 @@ export default tseslint.config(
       // Hentede eksempelprojekter (pnpm fetch:samples); ikke vores kode.
       '.samples/**',
       // Kildekode som testdata til kodeimporten; den skal ikke selv overholde reglerne.
-      'packages/code/fixtures/**',
+      'packages/code-sync/fixtures/**',
     ],
   },
   js.configs.recommended,
@@ -38,6 +38,7 @@ export default tseslint.config(
     files: [
       'packages/editor/**/*.{ts,tsx}',
       'packages/*/src/react/**/*.{ts,tsx}',
+      'packages/*/*/src/react/**/*.{ts,tsx}',
       'apps/**/*.{ts,tsx}',
     ],
     plugins: { 'react-hooks': reactHooks },
@@ -63,7 +64,7 @@ export default tseslint.config(
       '**/gen/**',
       '**/locales/**',
       // Søgeordene til ikonerne: en ren datatabel, som locales.
-      'packages/icons/src/keywords.ts',
+      'packages/shared/icons/src/keywords.ts',
     ],
     rules: { 'max-lines': 'off', 'max-lines-per-function': 'off', complexity: 'off' },
   },
@@ -71,8 +72,8 @@ export default tseslint.config(
     // Kernen og de rene diagram-dele må ikke afhænge af React, DOM eller editoren.
     files: [
       'packages/core/src/**/*.ts',
-      'packages/uml-common/src/*.ts',
-      'packages/diagram-*/src/*.ts',
+      'packages/shared/diagram-common/src/*.ts',
+      'packages/diagrams/*/src/*.ts',
     ],
     languageOptions: { globals: {} },
     rules: {
@@ -103,8 +104,8 @@ export default tseslint.config(
             '@xyflow/*',
             '@schemawerk/editor',
             '@schemawerk/editor/*',
-            '@schemawerk/uml-common',
-            '@schemawerk/uml-common/*',
+            '@schemawerk/diagram-common',
+            '@schemawerk/diagram-common/*',
             '@schemawerk/diagram-*',
           ],
         },
@@ -118,7 +119,11 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          patterns: ['@schemawerk/diagram-*', '@schemawerk/uml-common', '@schemawerk/uml-common/*'],
+          patterns: [
+            '@schemawerk/diagram-*',
+            '@schemawerk/diagram-common',
+            '@schemawerk/diagram-common/*',
+          ],
         },
       ],
     },

@@ -4,7 +4,7 @@ import { createRegistry, type DiagramDocument } from '@schemawerk/core';
 import { createMindMapType } from '@schemawerk/diagram-mindmap';
 import { createUmlClassType } from '@schemawerk/diagram-uml-class';
 import type { EditorRegistry } from '@schemawerk/editor';
-import { clearRouteCache } from '@schemawerk/uml-common';
+import { clearRouteCache } from '@schemawerk/diagram-common';
 import { createEditorStore } from '../../packages/editor/src/store';
 import { arrangedClassDiagram } from './arranged';
 import { measure } from './measure';

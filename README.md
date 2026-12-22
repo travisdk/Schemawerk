@@ -132,13 +132,13 @@ graph TD
   end
   web & desktop --> editor["editor (React)"]
   web & desktop & cli --> diagrams
-  web & desktop & cli --> code
+  web & desktop & cli --> code["code-sync"]
   web & desktop & cli --> pdf
   editor --> core["core (pure TypeScript)"]
   mindmap --> core
-  uml --> umlcommon["uml-common"]
+  uml --> diagramcommon["diagram-common"]
   uml --> core
-  umlcommon --> core
+  diagramcommon --> core
   code --> uml
   code --> core
   pdf --> core
@@ -148,6 +148,8 @@ graph TD
   nothing about React or the DOM.
 - The editor talks to diagram types only through `DiagramType` and never imports one.
 - Differences between browser and desktop sit behind the `PlatformServices` interface.
+- The folders under `packages/` and the dependency rules are described in [docs/arkitektur.md](docs/arkitektur.md)
+  (in Danish).
 
 ## Quality
 

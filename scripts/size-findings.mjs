@@ -27,7 +27,7 @@ const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: '
 
 /** "packages/editor/src/x.ts" → "editor"; "apps/web/…" → "web"; ellers "(rod)". */
 export function packageOf(path) {
-  const match = /^(?:packages|apps)\/([^/]+)\//.exec(path);
+  const match = /^(?:packages\/(?:(?:diagrams|shared|export)\/)?|apps\/)([^/]+)\//.exec(path);
   return match ? match[1] : '(rod)';
 }
 

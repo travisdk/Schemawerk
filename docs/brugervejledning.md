@@ -597,7 +597,7 @@ engelsk og vises i brugerens sprog.
   web og desktop uden filadgang. Appen samler dem med `createExampleRegistry` (ikke et felt i
   `DiagramType`). Ændres en kilde, opdateres indholdet med
   `pnpm vitest run packages/<pakke>/src/examples -u`. Dataflowdiagrammets eksempler (et lønsystem og en webshop)
-  har ingen tekstkilde; de bygges med typens kommandoer i `packages/diagram-dfd/src/examples/`.
+  har ingen tekstkilde; de bygges med typens kommandoer i `packages/diagrams/dfd/src/examples/`.
 
 ## Kendte begrænsninger
 
@@ -632,38 +632,44 @@ packages/
   core/             Ren TypeScript (ingen React, ingen DOM): dokumentmodel, kommandoer
                     (command pattern), undo/redo, serialisering + validering + migrering,
                     DiagramType-interfacet og registeret.
-  diagram-mindmap/  Mind map-typen. Roden (src/*.ts) er ren TypeScript: træudledning af noder
+  editor/           React-editoren: lærred (React Flow), værktøjslinje, tastatur, Zustand-store
+                    og PlatformServices-interfacet. Kender hverken web eller Tauri.
+  diagrams/         Én diagramtype pr. mappe (pakkerne hedder @schemawerk/diagram-<navn>):
+    mindmap/        Mind map-typen. Roden (src/*.ts) er ren TypeScript: træudledning af noder
                     og kanter, kommandoer, layout, navigation, Markdown og SVG.
                     src/react/ indeholder nodekomponenter og den færdige editor-diagramtype.
-  uml-common/       Fælles grundlag for alle UML-typer: geometri (kanter klippet til omrids),
+    uml-class/      UML-klassediagrammet: klasser, noter, relationer, tekstformat for
+                    klasser, PlantUML og Mermaid (import/eksport) og SVG. src/react/ har komponenterne.
+    uml-usecase/    Use case-diagrammet: aktører, use cases, systemgrænser (afledt af
+                    medlemmerne), relationsregler, arrangering, PlantUML og SVG.
+    uml-state/      Tilstandsdiagrammet: tilstande med aktiviteter, start/slut/valg,
+                    transitioner inkl. løkker, PlantUML, Mermaid og SVG.
+    uml-activity/   Aktivitetsdiagrammet: handlinger, kontrolelementer, svømmebaner,
+                    arrangering, Mermaid og SVG.
+    uml-sequence/   Sekvensdiagrammet: deltagere, automatisk layout med livslinjer,
+                    beskeder i tidsorden, aktiveringsbjælker, rammer (fragmenter),
+                    PlantUML, Mermaid og SVG.
+    dfd/            dataflowdiagrammet: processer, datalagre, eksterne enheder og datastrømme i niveauer
+    flowchart/      Flowchart: figurer, beslutninger, svømmebaner, Mermaid, PlantUML og SVG.
+    freeform/       Frit diagram: figurer, tekst, ikoner og frie linjer uden regler; udseende, orden, grupper, lås og SVG.
+    er/             ER-diagrammet: entiteter med attributter, crow's foot-relationer og
+                    fremmednøgler; Mermaid, PlantUML og SQL (egen lexer/parser, tre dialekter).
+                    Følger fase 4-skabelonen: selection, actions, keyboard, type, arrange.
+    c4/             C4-modellen: systemkontekst, container og komponent; C4-PlantUML, Mermaid C4 og SVG.
+    architecture/   Arkitekturoversigt: komponenter, personer, zoner og forbindelser; Mermaid og SVG.
+  shared/           Fælles for flere diagramtyper:
+    diagram-common/ Fælles grundlag for alle UML-typer: geometri (kanter klippet til omrids),
                     relationsender (pile, trekanter, romber), fri placering på gitter,
                     lagdelt auto-arrangering, svømmebaner, standardtaster og SVG-hjælpere.
                     src/react/ har den fælles relationskomponent med tekstformular.
-  diagram-uml-class/ UML-klassediagrammet: klasser, noter, relationer, tekstformat for
-                    klasser, PlantUML og Mermaid (import/eksport) og SVG. src/react/ har komponenterne.
-  diagram-uml-usecase/ Use case-diagrammet: aktører, use cases, systemgrænser (afledt af
-                    medlemmerne), relationsregler, arrangering, PlantUML og SVG.
-  diagram-uml-state/ Tilstandsdiagrammet: tilstande med aktiviteter, start/slut/valg,
-                    transitioner inkl. løkker, PlantUML, Mermaid og SVG.
-  diagram-uml-activity/ Aktivitetsdiagrammet: handlinger, kontrolelementer, svømmebaner,
-                    arrangering, Mermaid og SVG.
-  diagram-uml-sequence/ Sekvensdiagrammet: deltagere, automatisk layout med livslinjer,
-                    beskeder i tidsorden, aktiveringsbjælker, rammer (fragmenter),
-                    PlantUML, Mermaid og SVG.
-  diagram-dfd/      dataflowdiagrammet: processer, datalagre, eksterne enheder og datastrømme i niveauer
-  diagram-flowchart/ Flowchart: figurer, beslutninger, svømmebaner, Mermaid, PlantUML og SVG.
-  diagram-freeform/ Frit diagram: figurer, tekst, ikoner og frie linjer uden regler; udseende, orden, grupper, lås og SVG.
-  shapes/           Figurbiblioteket (ISO 5807 og basisfigurer): konturer, tekstfelt og ombrydning som ren logik.
-  diagram-er/       ER-diagrammet: entiteter med attributter, crow's foot-relationer og
-                    fremmednøgler; Mermaid, PlantUML og SQL (egen lexer/parser, tre dialekter).
-                    Følger fase 4-skabelonen: selection, actions, keyboard, type, arrange.
-  pdf/              PDF og udskriftssider ud fra SVG-eksporten (pdfkit og indlejrede skrifter).
+    shapes/         Figurbiblioteket (ISO 5807 og basisfigurer): konturer, tekstfelt og ombrydning som ren logik.
+    icons/          Ikonbiblioteket: ikonsæt med licens, id'er, kategorier, søgeord og søgning.
+  export/
+    pdf/            PDF og udskriftssider ud fra SVG-eksporten (pdfkit og indlejrede skrifter).
                     Indlæses først, når PDF-dialogen åbnes eller der eksporteres.
-  code/             Kode til diagram: C# og TypeScript læses med web-tree-sitter (wasm, medfølger i
+  code-sync/        Kode til diagram: C# og TypeScript læses med web-tree-sitter (wasm, medfølger i
                     buildet) til klassediagrammer, og EF Core (DbContext, DbSet, konventioner og
                     OnModelCreating) til ER-diagrammer. Ren logik; værterne leverer wasm-filerne.
-  editor/           React-editoren: lærred (React Flow), værktøjslinje, tastatur, Zustand-store
-                    og PlatformServices-interfacet. Kender hverken web eller Tauri.
 apps/
   cli/              Kommandolinjen `schemawerk` og MCP-serveren (`schemawerk mcp`): arbejder på
                     .swerk-filer uden React og DOM med de samme diagramtyper og kommandoer.
@@ -676,8 +682,8 @@ apps/
                     (tauri-driver + WebKitWebDriver + xdotool på Xvfb).
 ```
 
-Afhængighederne går kun én vej: `core` ← `diagram-mindmap`/`uml-common`/`diagram-uml-class`
-(rene dele) og `core` ← `editor` ← de enkelte typers `react`-dele ← apps. ESLint håndhæver at `core` og den rene del af `diagram-mindmap`
+Afhængighederne går kun én vej: `core` ← `diagram-mindmap`/`diagram-common`/`diagram-uml-class`
+(rene dele; reglerne står i [arkitektur.md](arkitektur.md)) og `core` ← `editor` ← de enkelte typers `react`-dele ← apps. ESLint håndhæver at `core` og den rene del af `diagram-mindmap`
 ikke importerer React eller editoren, og `core` typechecker uden DOM-typer.
 
 ### Nøglebegreber
@@ -904,7 +910,7 @@ fordi `tauri-plugin-dialog` 2.8.4 endnu bygger mod gtk 0.18, mens Tauri 2.13 er 
 En diagramtype er en pakke der implementerer `DiagramType` fra `@schemawerk/core`. Hverken kernen
 eller editoren skal ændres.
 
-Nye UML-agtige typer kan genbruge det meste fra `@schemawerk/uml-common`:
+Nye UML-agtige typer kan genbruge det meste fra `@schemawerk/diagram-common`:
 `freeformKeyboard()` (med egen flyt/slet), `moveNodeTo`, `connectNodes` (evt. med løkker og
 dubletter), `deleteElement`, `routeEdges` (kanter klippet til rektangel, ellipse eller rombe,
 parallelle kanter side om side, løkker, faste tekster), `arrangeLayered` (med cyklusbrydning) og
@@ -915,7 +921,8 @@ Et nodelayout kan desuden have `zIndex`, `passThrough` (rammer man kan klikke ig
 `moveNode` til at ændre rækkefølge i stedet for position. En ny type definerer hovedsageligt sine nodeformer,
 relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste skabelon.
 
-1. **Opret pakken** `packages/diagram-<navn>` med samme opsætning som `diagram-mindmap`
+1. **Opret pakken** `packages/diagrams/<navn>` (pakkenavn `@schemawerk/diagram-<navn>`) med samme opsætning
+   som `packages/diagrams/mindmap`
    (`package.json` med `exports` for `.` og `./react`, `tsconfig.json`, `vitest.config.ts`).
 2. **Model og regler (ren TypeScript)** i `src/`:
    - Vælg node- og kanttyper (fx `uml.class`, `uml.association`) og hvad der ligger i `data`.
@@ -954,13 +961,13 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
 - **Unit (Vitest)**: kommandoer, undo/redo, serialisering, validering og migrering (core);
   layout uden overlap og med balanceret fordeling, fold, flytning af undertræer, navigation,
   Markdown frem og tilbage (også 100 tilfældige træer) og SVG (mind map); geometri,
-  relationsender, fri placering og auto-arrangering (uml-common); klassetekst, kommandoer,
+  relationsender, fri placering og auto-arrangering (diagram-common); klassetekst, kommandoer,
   layout, tastatur, validering, PlantUML og Mermaid frem og tilbage og SVG (klassediagram); omrids-klipning,
-  parallelle kanter og løkker (uml-common); systemgrænser og medlemskab, relationsregler og
+  parallelle kanter og løkker (diagram-common); systemgrænser og medlemskab, relationsregler og
   arrangering (use case); tilstandstekst, transitionsregler, løkker og Mermaid (tilstand); baner,
   flowregler, arrangering og Mermaid frem og tilbage (aktivitet); automatisk layout,
   rækkefølge af deltagere og beskeder, aktiveringer, rammer (indramning, else-grene,
-  flytning over rammekanter, oprydning), PlantUML og Mermaid (sekvens); Mermaid-titler og escaping (uml-common); store og
+  flytning over rammekanter, oprydning), PlantUML og Mermaid (sekvens); Mermaid-titler og escaping (diagram-common); store og
   filhandlinger mod en falsk platform og en minimal testdiagramtype (editor).
 - **End-to-end (Playwright)** mod produktionsbuildet af webappen i Chromium og WebKit:
   oprettelse med Tab/Enter, piletaster, redigering, sletning, fold, undo/redo, træk-og-slip,

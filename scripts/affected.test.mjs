@@ -14,13 +14,18 @@ const every = Object.keys(SPEC_AREAS).sort();
 
 describe('udvælgelse af pakker', () => {
   it('tager pakken og alt der afhænger af den', () => {
-    const { all, packages } = selectPackages(['packages/diagram-er/src/layout.ts'], workspace);
+    const { all, packages } = selectPackages(['packages/diagrams/er/src/layout.ts'], workspace);
     expect(all).toBe(false);
     expect(packages).toEqual(
-      expect.arrayContaining(['packages/diagram-er', 'packages/code', 'apps/web', 'apps/cli']),
+      expect.arrayContaining([
+        'packages/diagrams/er',
+        'packages/code-sync',
+        'apps/web',
+        'apps/cli',
+      ]),
     );
     expect(packages).not.toContain('packages/core');
-    expect(packages).not.toContain('packages/diagram-uml-class');
+    expect(packages).not.toContain('packages/diagrams/uml-class');
   });
 
   it('tager alt ved ændringer uden for pakkerne, men intet ved ren dokumentation', () => {
@@ -35,7 +40,7 @@ describe('udvælgelse af e2e-tests', () => {
   const select = (...files) => selectSpecs(files, workspace);
 
   it('kører kun områdets tests (og dem der bygger på pakken) ved ændring i en diagramtype', () => {
-    const { all, areas, specs } = select('packages/diagram-uml-state/src/layout.ts');
+    const { all, areas, specs } = select('packages/diagrams/uml-state/src/layout.ts');
     expect(all).toBe(false);
     expect(areas).toEqual(['pdf', 'state']);
     expect(specs).toContain('uml-usecase-state.spec.ts');
@@ -48,15 +53,15 @@ describe('udvælgelse af e2e-tests', () => {
   it.each([
     'packages/core/src/index.ts',
     'packages/editor/src/Canvas.tsx',
-    'packages/uml-common/src/svg.ts',
+    'packages/shared/diagram-common/src/svg.ts',
     'apps/web/src/main.tsx',
     'apps/cli/src/main.ts',
     'apps/web/e2e/helpers.ts',
-    'packages/diagram-er/package.json',
+    'packages/diagrams/er/package.json',
     'pnpm-lock.yaml',
     'noget/helt/ukendt.txt',
   ])('kører alt ved %s', (file) => {
-    expect(select(file, 'packages/diagram-er/src/svg.ts')).toMatchObject({
+    expect(select(file, 'packages/diagrams/er/src/svg.ts')).toMatchObject({
       all: true,
       specs: every,
     });
@@ -108,10 +113,10 @@ describe('områdetabellen', () => {
 describe('øvrige regler', () => {
   it('peger på ydelsesrelevante filer', () => {
     const files = [
-      'packages/uml-common/src/route-edges.ts',
+      'packages/shared/diagram-common/src/route-edges.ts',
       'packages/editor/src/Canvas.tsx',
       'packages/editor/src/AboutDialog.tsx',
-      'packages/uml-common/src/routing.test.ts',
+      'packages/shared/diagram-common/src/routing.test.ts',
     ];
     expect(perfFiles(files)).toEqual(files.slice(0, 2));
   });

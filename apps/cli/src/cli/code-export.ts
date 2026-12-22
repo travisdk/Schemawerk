@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createCodeExportService } from '@schemawerk/code';
+import { createCodeExportService } from '@schemawerk/code-sync';
 import type { DiagramDocument } from '@schemawerk/core';
 import { UserError } from '../types';
 import { line, type Io } from './io';

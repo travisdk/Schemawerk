@@ -25,8 +25,8 @@ tilstand (fx `expectViewportSettled`), aldrig på et tidsrum.
 Hvordan det vælges: `scripts/affected.mjs` finder pakkerne ud fra `package.json`-afhængighederne.
 E2e-områderne står i `scripts/e2e-areas.mjs`: en ny testfil skal have en linje dér, og
 `affected.test.mjs` fejler, hvis linjen mangler eller ikke nævner de diagramtyper filen bruger.
-Kun ændringer i en diagrampakkes `src/`, `code` eller `pdf` (og enkelte testfiler) indsnævrer; alt
-andet, herunder `core`, `editor`, `uml-common`, `apps` og rodfiler, kører alle e2e-tests.
+Kun ændringer i en diagrampakkes `src/`, `code-sync` eller `export/pdf` (og enkelte testfiler) indsnævrer; alt
+andet, herunder `core`, `editor`, `diagram-common`, `apps` og rodfiler, kører alle e2e-tests.
 `--base <ref>` sammenligner med en anden gren end `main`; `--dry-run` viser kun valget.
 
 Merge-sikringen: `pnpm verify` noterer commit-hashen i `.git/schemawerk-verified`. `pnpm merge` og
@@ -50,16 +50,19 @@ afsnit i `CHANGELOG.md`. Tjeklisten før offentliggørelse er `docs/publishing.m
 
 ## Arkitektur
 
-| Pakke                      | Ansvar                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `packages/core`            | Ren TypeScript: dokumentmodel, kommandoer, undo/redo, serialisering, `DiagramType`, i18n.         |
-| `packages/uml-common`      | Fælles UML-grundlag: geometri, relationer, routing, fri placering, arrangering, Mermaid.          |
-| `packages/diagram-*`       | Én diagramtype pr. pakke; `src/` er ren logik, `src/react/` er komponenterne.                     |
-| `packages/code`            | Kode ↔ diagram: C#/TypeScript (web-tree-sitter, wasm) til klasse- og ER-diagrammer inkl. EF Core. |
-| `packages/pdf`             | PDF og udskriftssider ud fra SVG-eksporten; bruges af apps og CLI, aldrig af editor eller typer.  |
-| `packages/editor`          | React-editoren: lærred, værktøjslinje, tastatur, store og `PlatformServices`-interfacet.          |
-| `apps/web`, `apps/desktop` | Værter: registrerer diagramtyperne og leverer `PlatformServices` (browser / Tauri v2).            |
-| `apps/cli`                 | Kommandolinjen `schemawerk` og MCP-serveren; bruger diagramtyperne uden React og DOM.             |
+Opdelingen af `packages/`, hvilke pakker der må afhænge af hvilke, og hvor en ny diagramtype skal ligge,
+står i `docs/arkitektur.md`; `scripts/architecture.mjs` (i `pnpm check`) håndhæver reglerne.
+
+| Pakke                            | Ansvar                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `packages/core`                  | Ren TypeScript: dokumentmodel, kommandoer, undo/redo, serialisering, `DiagramType`, i18n.         |
+| `packages/shared/diagram-common` | Fælles UML-grundlag: geometri, relationer, routing, fri placering, arrangering, Mermaid.          |
+| `packages/diagrams/*`            | Én diagramtype pr. pakke; `src/` er ren logik, `src/react/` er komponenterne.                     |
+| `packages/code-sync`             | Kode ↔ diagram: C#/TypeScript (web-tree-sitter, wasm) til klasse- og ER-diagrammer inkl. EF Core. |
+| `packages/export/pdf`            | PDF og udskriftssider ud fra SVG-eksporten; bruges af apps og CLI, aldrig af editor eller typer.  |
+| `packages/editor`                | React-editoren: lærred, værktøjslinje, tastatur, store og `PlatformServices`-interfacet.          |
+| `apps/web`, `apps/desktop`       | Værter: registrerer diagramtyperne og leverer `PlatformServices` (browser / Tauri v2).            |
+| `apps/cli`                       | Kommandolinjen `schemawerk` og MCP-serveren; bruger diagramtyperne uden React og DOM.             |
 
 `diagram-dfd` (dataflowdiagrammer) har underdiagrammer i samme dokument: typen giver `DiagramType.levels`,
 editoren husker det åbne niveau (`scope`, aldrig i dokumentet), og layout og handlinger får det med.
@@ -70,7 +73,7 @@ PlantUML og SQL). Den nyeste, `diagram-er`, følger den faste pakkeskabelon fra 
 reviewet (`selection.ts`, `actions.ts`, `keyboard.ts`, `type.ts`, `arrange.ts`, én fil pr.
 React-komponent, én test pr. modul, eksplicitte exports) og er forbilledet for nye typer.
 
-Mind map-formaterne (`diagram-mindmap/src/formats/`) er rene funktioner: hvert format har en importør og
+Mind map-formaterne (`diagrams/mindmap/src/formats/`) er rene funktioner: hvert format har en importør og
 en eksportør, og alt går gennem `spec.ts` (træ med tekst, side, folding og farve), så frem-og-tilbage-tests
 kan sammenligne dem. Importørerne registreres som `textImports` og eksportørerne som `textExports` på typen;
 `TextImport` har valgfrit `detect` (automatisk valg ved indsæt), `binary`/`importBytes` (zip-filer såsom XMind)
@@ -78,12 +81,12 @@ og `sheets` (ark der vælges i dialogen). XML læses kun med `xml-safe.ts` (inge
 kun med `zip-safe.ts` (grænser for antal filer, størrelse og forhold, så zip-bomber afvises). Udeladte ting
 samles i én advarsel via `skipped.ts`. Afhængigheder: `fast-xml-parser` (XML) og `fflate` (zip), begge MIT.
 
-Arrangeringen (`uml-common/src/arrange*.ts`, se `docs/layout-2026-12.md`) er en egen lagdelt (Sugiyama)
+Arrangeringen (`diagram-common/src/arrange*.ts`, se `docs/layout-2026-12.md`) er en egen lagdelt (Sugiyama)
 arrangering uden bibliotek (ELK er EPL og ikke tilladt): `arrange-ranks.ts` (lag med største bredde),
 `arrange-order.ts` (rækkefølge med få krydsninger), `arrange-coords.ts` (placering), `arrange-pack.ts`
 (usammenhængende dele). Lige linjer spredes på tilslutningspunkter og føres uden om elementer
 (`route-straight.ts`, `route-detour.ts`). `layoutQuality` (`layout-quality.ts`) måler et layout;
-regressionstestene (`packages/code/src/layout-quality.test.ts`, `apps/web/src/references/layout-quality.test.ts`)
+regressionstestene (`packages/code-sync/src/layout-quality.test.ts`, `apps/web/src/references/layout-quality.test.ts`)
 kræver ingen linjer gennem elementer og ingen overlap. `pnpm layout:report` og `pnpm layout:images` måler og
 tegner prøveprojekterne, eksemplerne og syntetiske diagrammer.
 
@@ -95,26 +98,26 @@ det følger et valg, diagrammet selv har gemt. Koder der genopbygger `styles` (s
 `LineLimitNotice.tsx` én gang pr. dokument (`line-notice-store.ts`). Indstillingen `lines` i `preferences.ts` (`PrefsLinesRow.tsx`) sætter valget i nye og
 importerede dokumenter gennem typens `setLineStyle` (`line-preference.ts`, `line-preference-actions.ts`).
 
-Relationstekster (navn, multipliciteter, roller) placeres samlet i `uml-common/src/label-placement.ts`
+Relationstekster (navn, multipliciteter, roller) placeres samlet i `diagram-common/src/label-placement.ts`
 efter linjeføringen: layout skal slutte med `layoutWithLabels` (ikke bruge `routeEdges`-punkterne direkte),
 så tekster ikke dækker elementer, linjer, ender eller hinanden. `labelProblems` kontrollerer det i testene.
 Sekvensdiagrammet har sin egen placering.
 Navnets faste plads står i `label-name.ts` (midt på linjen/længste stykke, over eller til højre, mindste flytning);
 `data.labelAt` (andel af længden) er brugerens eget valg fra træk på lærredet og nulstilles af «Automatisk placering».
-Teksterne tegnes oven på elementerne: på lærredet i `uml-common/src/react/RelationLabels.tsx` (eget lag), i eksport med
+Teksterne tegnes oven på elementerne: på lærredet i `diagram-common/src/react/RelationLabels.tsx` (eget lag), i eksport med
 `relationTextLayer` efter alle elementer. En flade er kun en «ramme» om en linje, når den rummer hele linjen.
 
 Valgt størrelse (`data.width`/`data.height`, for systemgrænser `padLeft` m.fl.) håndteres samlet i
-`uml-common/src/resize.ts`: hver type giver kun en `Resizable` pr. node (`resize.ts` i pakken) og bruger
+`diagram-common/src/resize.ts`: hver type giver kun en `Resizable` pr. node (`resize.ts` i pakken) og bruger
 `resizeMethods` og `autoSizeAction`. Målefunktionerne lægger den valgte størrelse på med `grown` og `wrapWidth`
 (`manual-size.ts`), så teksten sætter mindstemålet. Editoren tegner håndtagene (`ResizeHandles.tsx`).
 
-`packages/code` er en forbruger af diagramtyperne (`diagram-uml-class`, `diagram-er`), ikke en
+`packages/code-sync` er en forbruger af diagramtyperne (`diagram-uml-class`, `diagram-er`), ikke en
 diagramtype. Editoren kender kun kontrakterne i `core/src/code.ts` (`CodeImportService` m.fl.); værterne
 giver den implementeringen og wasm-filerne (`?url` i apps, `dist/wasm` i CLI'en) som separate
 registreringer, ikke som felter på `DiagramType`. Kodeeksport (`CodeExportService`) følger samme mønster.
 
-EF Core-importen (`packages/code/src/efcore*.ts`, listen over kald og konventioner står i `docs/efcore.md`):
+EF Core-importen (`packages/code-sync/src/efcore*.ts`, listen over kald og konventioner står i `docs/efcore.md`):
 `efcore-config.ts`/`efcore-chain.ts` læser fluent-kæderne til en `EntityConfig` (et handler-kort pr. kald, og
 `SILENT` for dem der ikke påvirker tabellerne), `efcore-entities.ts` finder entiteter og arv, `efcore-tables.ts`
 og `efcore-columns.ts` lægger kolonner (owned, komplekse typer, TPH/TPT/TPC) i tabeller, `efcore-links.ts` og
@@ -122,7 +125,7 @@ og `efcore-columns.ts` lægger kolonner (owned, komplekse typer, TPH/TPT/TPC) i 
 `efcore-snapshot.ts` læser en `ModelSnapshot` direkte. Nye EF-kald skal med i `efcore-chain.ts` (enten en
 handler eller `SILENT`) og i `docs/efcore.md`. Integrationstestene (`efcore-samples.test.ts`) bruger GigBooking
 og eShop (`pnpm fetch:samples`) og springes over, hvis mapperne mangler.
-Indekser (`efcore-indexes.ts`, `IndexConfig` i `EntityConfig`, `node.data.indexes` i ER-typen, `diagram-er/src/indexes.ts`)
+Indekser (`efcore-indexes.ts`, `IndexConfig` i `EntityConfig`, `node.data.indexes` i ER-typen, `diagrams/er/src/indexes.ts`)
 og nullable (`msbuild.ts` læser `Nullable` fra `.csproj`, `Directory.Build.props` m.fl.; `#nullable`-direktiver pr. type;
 gæt kun uden projektfil) står beskrevet i `docs/efcore.md`. `efcore-real.test.ts` sammenligner med rigtig EF Core ud fra en
 `dotnet ef`-genereret snapshot i `fixtures/efcore-real` (kræver ikke dotnet).
@@ -133,7 +136,7 @@ regler står i `core/src/source-location.ts`: en absolut sti må aldrig skrives 
 (`metadata.codeSource`) inden for filens eget mappetræ, og samme regel gælder ved læsning. Se `docs/code-import.md`.
 CLI-testene bruger deres egen `SCHEMAWERK_CONFIG_DIR` (vitest-konfigurationen).
 
-`packages/pdf` følger samme mønster som `code`: kontrakten er `core/src/pdf.ts` (`PdfService`,
+`packages/export/pdf` følger samme mønster som `code-sync`: kontrakten er `core/src/pdf.ts` (`PdfService`,
 `PrintJob`, `PreparedPrint`) og `page-setup.ts` (indstillinger og grænser, `normalizePageSetup`).
 Værterne giver implementeringen og skrift- og wasm-filerne (`src/pdf.ts` i apps, `pdf-assets.ts` og
 `dist/fonts` i CLI'en) som `PdfProvider`, der indlæses dynamisk; importér aldrig `@schemawerk/pdf`
@@ -146,8 +149,8 @@ Layoutet måles med de indlejrede skrifter, så resultatet er ens på alle maski
 Afhængighedsretning:
 
 - `core` kender ikke til React, DOM, editor eller apps.
-- Diagramtyper afhænger kun af `core` og `uml-common` (React-delene af deres egne og
-  `uml-common/react`).
+- Diagramtyper afhænger kun af `core`, `packages/shared` og (React-delene) editoren, aldrig af
+  hinanden eller apps (`docs/arkitektur.md`).
 - Editoren taler kun med diagramtyper gennem `DiagramType`; den importerer aldrig en diagrampakke.
 - Platformsforskelle ligger kun bag `PlatformServices` (og i apps).
 - Alle dokumentændringer går gennem kommandoer (`Command`) via storens `dispatch`, så undo/redo
@@ -216,7 +219,7 @@ Opdelt efter ansvar i fase 3 af oprydningen (`docs/review-2026-11.md`).
   React Flow (prikgitter og minikort) samles i `CanvasOverlay.tsx`.
 - Minikort: `DiagramMinimap.tsx` er en egen komponent, fordi React Flows `MiniMap` ikke kan tegne
   forbindelser. Den tegner SVG-stier fra `DiagramType.overview` (`core/src/overview.ts`; hver diagrampakke har
-  `overview.ts`, UML og ER deler `relationOverview` i `uml-common`) og bruger `XYMinimap` fra `@xyflow/system`
+  `overview.ts`, UML og ER deler `relationOverview` i `diagram-common`) og bruger `XYMinimap` fra `@xyflow/system`
   til træk og zoom, ligesom React Flow selv. `minimap-drawing.ts` samler stierne, `minimap-frame.ts` regner
   viewBox, `useMinimapPanZoom` klik/træk/hjul, og `useSettledValue` venter 150 ms efter sidste layoutændring.
   De visuelle referencer er `apps/web/e2e/minimap-visual.spec.ts`. `useMinimapSync` (synligheden

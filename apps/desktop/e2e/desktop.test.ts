@@ -391,7 +391,9 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
   });
   it('kodeimport: vælger en mappe med EF Core-kode og får et ER-diagram', async () => {
     const project = join(DIR, 'shopcode');
-    cpSync(resolve(here, '../../../packages/code/fixtures/efcore'), project, { recursive: true });
+    cpSync(resolve(here, '../../../packages/code-sync/fixtures/efcore'), project, {
+      recursive: true,
+    });
     // Det forrige trin efterlod et ændret dokument; markér det som gemt, så der ikke spørges.
     await session.execute(
       'const s = window.schemawerk.store.getState(); s.markSaved(s.doc, s.fileName ?? "x", s.fileRef); return true;',
@@ -419,7 +421,7 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
   });
   it('kodeimport: hver fokus-tilstand, og et navnerum fravalgt i træet', async () => {
     const project = join(DIR, 'focus');
-    cpSync(resolve(here, '../../../packages/code/fixtures/focus-cqrs'), project, {
+    cpSync(resolve(here, '../../../packages/code-sync/fixtures/focus-cqrs'), project, {
       recursive: true,
     });
     const press = (css: string) =>
@@ -576,7 +578,7 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
   });
 
   it('mind map-formater: FreeMind, OPML og XMind importeres fra fil, og mind map eksporteres til Mermaid', async () => {
-    const mindmapFixtures = resolve(here, '../../../packages/diagram-mindmap/fixtures');
+    const mindmapFixtures = resolve(here, '../../../packages/diagrams/mindmap/fixtures');
     // Dokumentet skal være gemt, så importen ikke spørger med en native bekræftelse.
     const markSaved = () =>
       session.execute(

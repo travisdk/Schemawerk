@@ -6,7 +6,7 @@ import { openApp, useFallbackFileApi } from './helpers';
 
 const project = join(
   dirname(fileURLToPath(import.meta.url)),
-  '../../../packages/code/fixtures/focus-cqrs',
+  '../../../packages/code-sync/fixtures/focus-cqrs',
 );
 
 const DOMAIN = ['Customer', 'Entity<TId>', 'Money', 'Order', 'OrderLine', 'OrderStatus'];

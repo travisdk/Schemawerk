@@ -9,7 +9,7 @@ import { run } from './run';
 
 const tempDir = tempDirFactory();
 const ids = join(
-  fileURLToPath(new URL('../../../../packages/code/fixtures/', import.meta.url)),
+  fileURLToPath(new URL('../../../../packages/code-sync/fixtures/', import.meta.url)),
   'csharp-ids',
 );
 

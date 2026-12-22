@@ -2,7 +2,7 @@
 
 Et klassediagram af et helt projekt drukner domænemodellen i handlere, DTO’er og infrastruktur. Importen har
 derfor et **fokus** og nogle filtre. De er de samme i dialogen, i kommandolinjen og i MCP-serveren, og koden
-ligger i `packages/code/src/focus/`. ER-diagrammer af EF Core er beskrevet i [efcore.md](efcore.md).
+ligger i `packages/code-sync/src/focus/`. ER-diagrammer af EF Core er beskrevet i [efcore.md](efcore.md).
 
 ## Klassediagram eller database
 

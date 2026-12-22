@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { createCodeImportService } from '@schemawerk/code';
+import { createCodeImportService } from '@schemawerk/code-sync';
 import {
   buildExampleDocument,
   exampleDocument,

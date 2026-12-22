@@ -13,7 +13,8 @@ const fixtures = join(
   '..',
   '..',
   'packages',
-  'diagram-mindmap',
+  'diagrams',
+  'mindmap',
   'fixtures',
 );
 
