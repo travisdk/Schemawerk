@@ -1,5 +1,8 @@
 packages:
   - packages/*
+  - packages/diagrams/*
+  - packages/shared/*
+  - packages/export/*
   - apps/*
   - bench
 

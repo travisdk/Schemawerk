@@ -6,12 +6,17 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { AREA_PACKAGES, SPEC_AREAS } from './e2e-areas.mjs';
 
+/** Mapperne med en package.json: `dir` selv, ellers dem under den (packages/diagrams/er). */
+function packageDirs(root, dir) {
+  if (existsSync(join(root, dir, 'package.json'))) return [dir];
+  return readdirSync(join(root, dir), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== 'node_modules')
+    .flatMap((entry) => packageDirs(root, `${dir}/${entry.name}`));
+}
+
 /** Pakkerne i monorepoet: mappe → navn og de mapper den afhænger af. */
 export function readWorkspace(root) {
-  const dirs = ['packages', 'apps']
-    .flatMap((parent) => readdirSync(join(root, parent)).map((name) => `${parent}/${name}`))
-    .concat('bench')
-    .filter((dir) => existsSync(join(root, dir, 'package.json')));
+  const dirs = ['packages', 'apps', 'bench'].flatMap((parent) => packageDirs(root, parent));
   const manifests = dirs.map((dir) => ({
     dir,
     manifest: JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8')),
