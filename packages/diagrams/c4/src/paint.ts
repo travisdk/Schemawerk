@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ThemeName } from '@schemawerk/core';
-import { colorOf, colorPaint, UML_THEME } from '@schemawerk/uml-common';
+import { colorOf, colorPaint, UML_THEME } from '@schemawerk/diagram-common';
 import type { BoxData, BoxKind } from './measure';
 
 /** Kant, fyld og tekst for et element i ét tema. */

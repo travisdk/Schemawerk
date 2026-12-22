@@ -19,7 +19,7 @@ import {
   deleteElement,
   findFreeSpot,
   pushOutside,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import {
   ARROW,
   COMPONENT_NODE,

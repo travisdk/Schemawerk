@@ -23,7 +23,7 @@ import {
   laneOf,
   type Outline,
   type RelationGeometry,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import {
   ACTION_NODE,
   BAR_NODE,

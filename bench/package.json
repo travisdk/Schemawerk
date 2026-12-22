@@ -13,6 +13,7 @@
   "dependencies": {
     "@schemawerk/code-sync": "workspace:*",
     "@schemawerk/core": "workspace:*",
+    "@schemawerk/diagram-common": "workspace:*",
     "@schemawerk/diagram-er": "workspace:*",
     "@schemawerk/diagram-flowchart": "workspace:*",
     "@schemawerk/diagram-freeform": "workspace:*",
@@ -21,8 +22,7 @@
     "@schemawerk/diagram-uml-class": "workspace:*",
     "@schemawerk/diagram-uml-state": "workspace:*",
     "@schemawerk/diagram-uml-usecase": "workspace:*",
-    "@schemawerk/editor": "workspace:*",
-    "@schemawerk/uml-common": "workspace:*"
+    "@schemawerk/editor": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "24.10.13",

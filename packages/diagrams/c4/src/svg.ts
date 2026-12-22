@@ -8,7 +8,7 @@ import {
   round2,
   svgOpen,
   UML_THEME,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { BOX_STYLE, type BoxData } from './measure';
 import { t } from './messages';
 import { c4NodeData, relationData, type BoundaryData, type LegendData } from './layout';

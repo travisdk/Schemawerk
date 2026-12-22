@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { rectPath, type DiagramOverview } from '@schemawerk/core';
-import { relationOverview } from '@schemawerk/uml-common';
+import { relationOverview } from '@schemawerk/diagram-common';
 import { archNodeData } from './layout';
 
 /** Oversigten: zoner som rammer, elementer som afrundede kasser og forbindelsernes linjer. */

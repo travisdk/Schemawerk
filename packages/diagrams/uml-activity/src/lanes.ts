@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { EditorContext, EditorEffect } from '@schemawerk/core';
-import { placementPoint } from '@schemawerk/uml-common';
+import { placementPoint } from '@schemawerk/diagram-common';
 import { addActivityNode } from './commands';
 import { LANE_NODE } from './constants';
 import { activityLanes, LANE_STYLE } from './layout';

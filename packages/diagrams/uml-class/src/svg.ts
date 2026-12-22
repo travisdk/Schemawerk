@@ -7,7 +7,7 @@ import {
   round2,
   svgOpen,
   UML_THEME,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { CLASS_STYLE, NOTE_STYLE, relationData, umlNodeData } from './layout';
 
 /** Klassediagrammet som selvstændig SVG. */

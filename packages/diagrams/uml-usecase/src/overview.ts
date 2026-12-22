@@ -6,7 +6,7 @@ import {
   type NodeLayout,
   type OverviewMark,
 } from '@schemawerk/core';
-import { relationOverview, UML_THEME } from '@schemawerk/uml-common';
+import { relationOverview, UML_THEME } from '@schemawerk/diagram-common';
 import { useCaseNodeData } from './layout';
 import { renderUseCaseSvg } from './svg';
 

@@ -3,7 +3,7 @@
 import { createDocument, createId, type Command, type DiagramDocument } from '@schemawerk/core';
 import { arrangeC4 } from './arrange';
 import { settleFrames } from './frames';
-import { moveNodes } from '@schemawerk/uml-common';
+import { moveNodes } from '@schemawerk/diagram-common';
 import { addElement, connect, setLinkText } from './commands';
 import {
   ARROW,

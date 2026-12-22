@@ -14,7 +14,7 @@ import {
   type JsonValue,
   type Point,
 } from '@schemawerk/core';
-import { addFreeNode, deleteElement, exactPoint, moveNodeTo } from '@schemawerk/uml-common';
+import { addFreeNode, deleteElement, exactPoint, moveNodeTo } from '@schemawerk/diagram-common';
 import type { ShapeId } from '@schemawerk/shapes';
 import { ICON_DEFAULT, ICON_NODE, LINE_EDGE, POINT_NODE, SHAPE_NODE } from './constants';
 import { isFree } from './groups';

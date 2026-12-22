@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 // Grupper af typens metoder: oprettelse, forbindelser, farver, ikoner og tekst.
 import { createDocument, createId, type DiagramType, type EditorContext } from '@schemawerk/core';
-import { colorOf } from '@schemawerk/uml-common';
+import { colorOf } from '@schemawerk/diagram-common';
 import { COLOR_CHOICES } from './colors';
 import { selectedNode } from './actions';
 import { addElement, changeKind, connect, setElementColor, setElementIcon } from './commands';

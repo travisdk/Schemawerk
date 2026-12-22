@@ -11,7 +11,7 @@ import {
   type Command,
   type DiagramDocument,
 } from '@schemawerk/core';
-import { deleteElement, reorderEdge } from '@schemawerk/uml-common';
+import { deleteElement, reorderEdge } from '@schemawerk/diagram-common';
 import { ELSE_NODE, FRAGMENT_NODE, FRAGMENT_OPERATORS } from './constants';
 import { callReplies } from './activations';
 import {

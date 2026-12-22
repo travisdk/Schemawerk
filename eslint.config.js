@@ -104,8 +104,8 @@ export default tseslint.config(
             '@xyflow/*',
             '@schemawerk/editor',
             '@schemawerk/editor/*',
-            '@schemawerk/uml-common',
-            '@schemawerk/uml-common/*',
+            '@schemawerk/diagram-common',
+            '@schemawerk/diagram-common/*',
             '@schemawerk/diagram-*',
           ],
         },
@@ -119,7 +119,11 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          patterns: ['@schemawerk/diagram-*', '@schemawerk/uml-common', '@schemawerk/uml-common/*'],
+          patterns: [
+            '@schemawerk/diagram-*',
+            '@schemawerk/diagram-common',
+            '@schemawerk/diagram-common/*',
+          ],
         },
       ],
     },

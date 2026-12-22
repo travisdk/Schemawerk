@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramNode, Rect } from '@schemawerk/core';
-import { measuredFit, type Resizable } from '@schemawerk/uml-common';
+import { measuredFit, type Resizable } from '@schemawerk/diagram-common';
 import { ACTOR_NODE, SYSTEM_NODE, USECASE_NODE } from './constants';
 import { measureUseCaseNode, systemPadding } from './layout';
 

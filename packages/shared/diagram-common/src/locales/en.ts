@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 
-/** Engelske tekster for @schemawerk/uml-common (reference og fallback for andre sprog). */
+/** Engelske tekster for @schemawerk/diagram-common (reference og fallback for andre sprog). */
 export const en = {
   'action.autoPlacement': 'Automatic placement',
   'command.edgeSide': 'Move line end',

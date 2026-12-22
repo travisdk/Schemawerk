@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { composite, type Command, type EditorContext, type Point } from '@schemawerk/core';
-import { containerAt, moveNodeTo, type Outline } from '@schemawerk/uml-common';
+import { containerAt, moveNodeTo, type Outline } from '@schemawerk/diagram-common';
 import { setZone } from './commands';
 import { settleFrames } from './frames';
 import { t } from './messages';

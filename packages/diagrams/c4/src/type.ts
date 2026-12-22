@@ -6,7 +6,7 @@ import {
   freeformClipboard,
   freeformKeyboard,
   freeformLineStylesWith,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import {
   c4Actions,
   newElementEffect,

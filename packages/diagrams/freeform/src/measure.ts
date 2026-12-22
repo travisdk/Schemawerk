@@ -6,7 +6,7 @@ import {
   type TextMeasurer,
 } from '@schemawerk/core';
 import { measureShapeBox, type MeasuredShape, type ShapeMetrics } from '@schemawerk/shapes';
-import { manualSize } from '@schemawerk/uml-common';
+import { manualSize } from '@schemawerk/diagram-common';
 import { ICON_DEFAULT, SHAPE_FONT } from './constants';
 import { fontSizeOf, iconOf, shapeOf } from './model';
 

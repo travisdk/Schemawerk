@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, Point } from '@schemawerk/core';
-import { arrangeLayered, nodePosition } from '@schemawerk/uml-common';
+import { arrangeLayered, nodePosition } from '@schemawerk/diagram-common';
 import { DOCUMENT_KEY } from './constants';
 import { flowchartLanes } from './lanes';
 import { measureShape } from './measure';

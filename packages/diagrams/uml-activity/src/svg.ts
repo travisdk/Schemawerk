@@ -7,7 +7,7 @@ import {
   round2,
   svgOpen,
   UML_THEME,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { ACTION_STYLE, activityNodeData, LANE_STYLE, relationData } from './layout';
 
 export function renderActivitySvg(

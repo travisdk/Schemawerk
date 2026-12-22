@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { FieldForm, type FormFocus } from '@schemawerk/uml-common/react';
+import { FieldForm, type FormFocus } from '@schemawerk/diagram-common/react';
 import { formatStateText } from '../commands';
 import { t } from '../messages';
 

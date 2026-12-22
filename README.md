@@ -136,9 +136,9 @@ graph TD
   web & desktop & cli --> pdf
   editor --> core["core (pure TypeScript)"]
   mindmap --> core
-  uml --> umlcommon["uml-common"]
+  uml --> diagramcommon["diagram-common"]
   uml --> core
-  umlcommon --> core
+  diagramcommon --> core
   code --> uml
   code --> core
   pdf --> core

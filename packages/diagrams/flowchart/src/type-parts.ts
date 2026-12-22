@@ -9,7 +9,7 @@ import {
   laneOf,
   resizeMethods,
   selectedNode,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { labelForNew } from './add';
 import { COLOR_CHOICES } from './colors';
 import {

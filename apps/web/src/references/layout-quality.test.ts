@@ -6,7 +6,7 @@ import { activityExamples } from '@schemawerk/diagram-uml-activity';
 import { classExamples } from '@schemawerk/diagram-uml-class';
 import { stateExamples } from '@schemawerk/diagram-uml-state';
 import { useCaseExamples } from '@schemawerk/diagram-uml-usecase';
-import { clearRouteCache, layoutQuality, type LayoutQuality } from '@schemawerk/uml-common';
+import { clearRouteCache, layoutQuality, type LayoutQuality } from '@schemawerk/diagram-common';
 import { build, EXAMPLES, types } from './examples';
 
 /**

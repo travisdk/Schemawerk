@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext, EditorEffect, Point } from '@schemawerk/core';
-import { moveNodes, placementPoint, autoSizeAction } from '@schemawerk/uml-common';
+import { moveNodes, placementPoint, autoSizeAction } from '@schemawerk/diagram-common';
 import { arrangeArchitecture } from './arrange';
 import { addElement, deleteArchElement, insideZone, type AddOptions } from './commands';
 import { COMPONENT_NODE, JUNCTION_NODE, PERSON_NODE, ZONE_NODE } from './constants';

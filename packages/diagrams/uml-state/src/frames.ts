@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { LayoutResult, Point, Rect } from '@schemawerk/core';
-import { pushOutside } from '@schemawerk/uml-common';
+import { pushOutside } from '@schemawerk/diagram-common';
 import { ancestorsOf, descendantsOf, hasChildren, type StateTree } from './hierarchy';
 
 /** Rammerne et element ikke er en del af: alle sammensatte tilstande undtagen dem, det havner i, og dets eget. */

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
-import { autoSizeAction, laneSizeActions, selectedNode } from '@schemawerk/uml-common';
+import { autoSizeAction, laneSizeActions, selectedNode } from '@schemawerk/diagram-common';
 import { SHAPE_IDS, shapeLabel, type ShapeId } from '@schemawerk/shapes';
 import { addAfter } from './add';
 import { setShapeKind } from './commands';

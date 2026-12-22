@@ -11,7 +11,7 @@ import type {
   ThemeName,
 } from '@schemawerk/core';
 import { shapeSvg, type ShapeId } from '@schemawerk/shapes';
-import { escapeXml, round2, svgOpen, UML_THEME, type EndShape } from '@schemawerk/uml-common';
+import { escapeXml, round2, svgOpen, UML_THEME, type EndShape } from '@schemawerk/diagram-common';
 import type { Appearance } from './appearance';
 import { ICON_SIZE } from './measure';
 import { dashArray, nodePaint, paintFor, placeText, type TextPlacement } from './paint';

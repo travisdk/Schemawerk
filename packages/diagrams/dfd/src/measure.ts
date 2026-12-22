@@ -6,7 +6,7 @@ import {
   type JsonObject,
   type TextMeasurer,
 } from '@schemawerk/core';
-import { grown, manualSize, wrapWidth } from '@schemawerk/uml-common';
+import { grown, manualSize, wrapWidth } from '@schemawerk/diagram-common';
 import { EXTERNAL_NODE, PROCESS_NODE, STORE_NODE } from './constants';
 import type { Notation } from './notation';
 

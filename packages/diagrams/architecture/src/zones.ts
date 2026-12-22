@@ -6,7 +6,7 @@ import {
   type Rect,
   type TextMeasurer,
 } from '@schemawerk/core';
-import { nodePosition, unionRects } from '@schemawerk/uml-common';
+import { nodePosition, unionRects } from '@schemawerk/diagram-common';
 import { ZONE_NODE } from './constants';
 import { measureComponent } from './measure';
 import { childrenOf } from './model';

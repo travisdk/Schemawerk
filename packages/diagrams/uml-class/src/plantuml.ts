@@ -7,7 +7,7 @@ import {
   type DiagramEdge,
   type DiagramNode,
 } from '@schemawerk/core';
-import { arrangeLayered } from '@schemawerk/uml-common';
+import { arrangeLayered } from '@schemawerk/diagram-common';
 import { classSpecOf, normalizeStereotype } from './class-text';
 import {
   arrangeDirection,

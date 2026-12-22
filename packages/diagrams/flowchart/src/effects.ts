@@ -4,7 +4,7 @@ import { arrangeFlowchart } from './arrange';
 import { placeCommand, setDirection } from './commands';
 import { flowchartLanes } from './lanes';
 import { directionOf, type Direction } from './model';
-import { selectedNode } from '@schemawerk/uml-common';
+import { selectedNode } from '@schemawerk/diagram-common';
 
 export function removeEffect(ctx: EditorContext): EditorEffect | null {
   if (!ctx.selection) return null;

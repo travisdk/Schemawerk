@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramNode } from '@schemawerk/core';
-import { measuredFit, type Resizable } from '@schemawerk/uml-common';
+import { measuredFit, type Resizable } from '@schemawerk/diagram-common';
 import { CLASS_NODE, NOTE_NODE } from './constants';
 import { measureNode } from './layout';
 

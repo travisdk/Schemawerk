@@ -7,7 +7,7 @@ import {
   type Command,
   type DiagramDocument,
 } from '@schemawerk/core';
-import { connectNodes } from '@schemawerk/uml-common';
+import { connectNodes } from '@schemawerk/diagram-common';
 import {
   NEW_SOURCE_CARDINALITY,
   NEW_TARGET_CARDINALITY,

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { composite, type Command, type DiagramDocument, type Rect } from '@schemawerk/core';
-import { moveNodeTo, pushOutside, rectsOverlap } from '@schemawerk/uml-common';
+import { moveNodeTo, pushOutside, rectsOverlap } from '@schemawerk/diagram-common';
 import { c4Levels } from './levels';
 import { layoutC4 } from './layout';
 import { boundariesOf, isBoundary } from './model';

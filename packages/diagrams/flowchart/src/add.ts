@@ -6,7 +6,7 @@ import {
   type EditorEffect,
   type Rect,
 } from '@schemawerk/core';
-import { findFreeSpot, laneOf, placementPoint, selectedNode } from '@schemawerk/uml-common';
+import { findFreeSpot, laneOf, placementPoint, selectedNode } from '@schemawerk/diagram-common';
 import type { ShapeId } from '@schemawerk/shapes';
 import { addShape, connectFlow } from './commands';
 import { LANE_STYLE } from './constants';

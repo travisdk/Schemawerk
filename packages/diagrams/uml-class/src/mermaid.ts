@@ -6,7 +6,7 @@ import {
   type DiagramEdge,
   type DiagramNode,
 } from '@schemawerk/core';
-import { mermaidHeader, readMermaid } from '@schemawerk/uml-common';
+import { mermaidHeader, readMermaid } from '@schemawerk/diagram-common';
 import { classSpecOf, normalizeStereotype } from './class-text';
 import { CLASS_NODE, NOTE_LINK, NOTE_NODE, relationOf } from './constants';
 import { ARROW_PATTERN, ARROWS, importedRelation } from './arrows';

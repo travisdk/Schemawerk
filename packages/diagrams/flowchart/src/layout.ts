@@ -15,7 +15,7 @@ import {
   routingOf,
   type EdgeAppearance,
   type Outline,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { outlineKind } from '@schemawerk/shapes';
 import { arrangeFlowchart } from './arrange';
 import { FLOW_EDGE } from './constants';

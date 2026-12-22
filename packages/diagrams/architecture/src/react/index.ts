@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { EditorDiagramType } from '@schemawerk/editor';
-import { RelationEdge } from '@schemawerk/uml-common/react';
+import { RelationEdge } from '@schemawerk/diagram-common/react';
 import { COMPONENT_NODE, JUNCTION_NODE, PERSON_NODE, RELATIONS, ZONE_NODE } from '../constants';
 import { createArchitectureType } from '../type';
 import { ComponentNode, ZoneNode } from './nodes';

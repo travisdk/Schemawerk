@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramExample, DiagramType } from '@schemawerk/core';
 import { createCodeImportService } from '@schemawerk/code-sync';
-import { documentRouting } from '@schemawerk/uml-common';
+import { documentRouting } from '@schemawerk/diagram-common';
 import { createFlowchartType, flowchartExamples } from '@schemawerk/diagram-flowchart';
 import { createFreeformType, freeformExamples } from '@schemawerk/diagram-freeform';
 import { createErType, erExamples } from '@schemawerk/diagram-er';

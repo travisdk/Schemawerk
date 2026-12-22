@@ -12,7 +12,7 @@ import {
   freeformKeyboard,
   freeformLineStylesWith,
   resizeMethods,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { architectureActions, newElementEffect, pickIconEffect, removeEffect } from './actions';
 import { connectionMethods, createAt, createEmptyDocument, decorationMethods } from './type-parts';
 import { deleteArchElement, editElementText, setLinkText } from './commands';

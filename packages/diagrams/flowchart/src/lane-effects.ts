@@ -7,7 +7,7 @@ import {
   type EditorEffect,
   type Point,
 } from '@schemawerk/core';
-import { placementPoint, type LaneAxis } from '@schemawerk/uml-common';
+import { placementPoint, type LaneAxis } from '@schemawerk/diagram-common';
 import { arrangeFlowchart } from './arrange';
 import { addLane, setDirection } from './commands';
 import { LANE_STYLE } from './constants';

@@ -6,7 +6,7 @@ import type {
   LayoutResult,
   Point,
 } from '@schemawerk/core';
-import { arrangeLayered, moveNodes } from '@schemawerk/uml-common';
+import { arrangeLayered, moveNodes } from '@schemawerk/diagram-common';
 import { boundaryOf, flowsAt, nodesAt } from './model';
 import { measureElement } from './measure';
 import { notationOf } from './notation';

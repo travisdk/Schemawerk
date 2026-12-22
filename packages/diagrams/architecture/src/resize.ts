@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramNode, Rect } from '@schemawerk/core';
-import { measuredFit, type Resizable } from '@schemawerk/uml-common';
+import { measuredFit, type Resizable } from '@schemawerk/diagram-common';
 import { JUNCTION_NODE, ZONE_NODE } from './constants';
 import { measureComponent } from './measure';
 import { zonePadding } from './zones';

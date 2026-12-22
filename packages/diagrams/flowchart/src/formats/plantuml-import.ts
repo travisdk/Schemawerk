@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 // PlantUML activity (ny syntaks): start, stop, :handling;, if/else, while, repeat og |baner|.
 import type { ImportResult } from '@schemawerk/core';
-import { COLOR_IDS, colorPaint } from '@schemawerk/uml-common';
+import { COLOR_IDS, colorPaint } from '@schemawerk/diagram-common';
 import { t } from '../messages';
 import { buildDocument } from './build';
 import { blockStatement } from './plantuml-blocks';

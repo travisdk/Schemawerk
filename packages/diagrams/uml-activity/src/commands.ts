@@ -7,7 +7,7 @@ import {
   type LayoutResult,
   type Point,
 } from '@schemawerk/core';
-import { addFreeNode, connectNodes, findFreeSpot } from '@schemawerk/uml-common';
+import { addFreeNode, connectNodes, findFreeSpot } from '@schemawerk/diagram-common';
 import {
   ACTION_NODE,
   CONTROL_FLOW,

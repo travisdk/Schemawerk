@@ -12,7 +12,7 @@ import {
   type Command,
   type DiagramDocument,
 } from '@schemawerk/core';
-import { reorderNode } from '@schemawerk/uml-common';
+import { reorderNode } from '@schemawerk/diagram-common';
 import { ACTIVATIONS_KEY, MESSAGES, PARTICIPANT_NODE, REF_EDGE, SYNC_MESSAGE } from './constants';
 import { moveMessage } from './fragments';
 import { layoutSequenceDiagram } from './layout';

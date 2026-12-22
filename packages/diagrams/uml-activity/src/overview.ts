@@ -6,7 +6,7 @@ import {
   rectPath,
   type DiagramOverview,
 } from '@schemawerk/core';
-import { relationOverview, UML_THEME } from '@schemawerk/uml-common';
+import { relationOverview, UML_THEME } from '@schemawerk/diagram-common';
 import { activityNodeData, LANE_STYLE } from './layout';
 import { renderActivitySvg } from './svg';
 

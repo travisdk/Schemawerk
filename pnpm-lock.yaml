@@ -80,6 +80,9 @@ importers:
       '@schemawerk/diagram-c4':
         specifier: workspace:*
         version: link:../../packages/diagrams/c4
+      '@schemawerk/diagram-common':
+        specifier: workspace:*
+        version: link:../../packages/shared/diagram-common
       '@schemawerk/diagram-dfd':
         specifier: workspace:*
         version: link:../../packages/diagrams/dfd
@@ -113,9 +116,6 @@ importers:
       '@schemawerk/pdf':
         specifier: workspace:*
         version: link:../../packages/export/pdf
-      '@schemawerk/uml-common':
-        specifier: workspace:*
-        version: link:../../packages/shared/diagram-common
       '@tabler/icons':
         specifier: 3.60.0
         version: 3.60.0
@@ -347,7 +347,7 @@ importers:
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
-      '@schemawerk/uml-common':
+      '@schemawerk/diagram-common':
         specifier: workspace:*
         version: link:../../packages/shared/diagram-common
       '@types/node':
@@ -386,6 +386,9 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@schemawerk/diagram-common':
+        specifier: workspace:*
+        version: link:../packages/shared/diagram-common
       '@schemawerk/diagram-er':
         specifier: workspace:*
         version: link:../packages/diagrams/er
@@ -413,9 +416,6 @@ importers:
       '@schemawerk/editor':
         specifier: workspace:*
         version: link:../packages/editor
-      '@schemawerk/uml-common':
-        specifier: workspace:*
-        version: link:../packages/shared/diagram-common
     devDependencies:
       '@types/node':
         specifier: 24.10.13
@@ -432,15 +432,15 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../core
+      '@schemawerk/diagram-common':
+        specifier: workspace:*
+        version: link:../shared/diagram-common
       '@schemawerk/diagram-er':
         specifier: workspace:*
         version: link:../diagrams/er
       '@schemawerk/diagram-uml-class':
         specifier: workspace:*
         version: link:../diagrams/uml-class
-      '@schemawerk/uml-common':
-        specifier: workspace:*
-        version: link:../shared/diagram-common
       tree-sitter-c-sharp:
         specifier: 0.24.0
         version: 0.24.0
@@ -482,12 +482,12 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../core
+      '@schemawerk/diagram-common':
+        specifier: workspace:*
+        version: link:../../shared/diagram-common
       '@schemawerk/icons':
         specifier: workspace:*
         version: link:../../shared/icons
-      '@schemawerk/uml-common':
-        specifier: workspace:*
-        version: link:../../shared/diagram-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
@@ -513,12 +513,12 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../core
+      '@schemawerk/diagram-common':
+        specifier: workspace:*
+        version: link:../../shared/diagram-common
       '@schemawerk/icons':
         specifier: workspace:*
         version: link:../../shared/icons
-      '@schemawerk/uml-common':
-        specifier: workspace:*
-        version: link:../../shared/diagram-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
@@ -544,7 +544,7 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../core
-      '@schemawerk/uml-common':
+      '@schemawerk/diagram-common':
         specifier: workspace:*
         version: link:../../shared/diagram-common
     devDependencies:
@@ -572,7 +572,7 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../core
-      '@schemawerk/uml-common':
+      '@schemawerk/diagram-common':
         specifier: workspace:*
         version: link:../../shared/diagram-common
     devDependencies:
@@ -600,12 +600,12 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../core
+      '@schemawerk/diagram-common':
+        specifier: workspace:*
+        version: link:../../shared/diagram-common
       '@schemawerk/shapes':
         specifier: workspace:*
         version: link:../../shared/shapes
-      '@schemawerk/uml-common':
-        specifier: workspace:*
-        version: link:../../shared/diagram-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
@@ -631,12 +631,12 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../core
+      '@schemawerk/diagram-common':
+        specifier: workspace:*
+        version: link:../../shared/diagram-common
       '@schemawerk/shapes':
         specifier: workspace:*
         version: link:../../shared/shapes
-      '@schemawerk/uml-common':
-        specifier: workspace:*
-        version: link:../../shared/diagram-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
@@ -696,7 +696,7 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../core
-      '@schemawerk/uml-common':
+      '@schemawerk/diagram-common':
         specifier: workspace:*
         version: link:../../shared/diagram-common
     devDependencies:
@@ -724,7 +724,7 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../core
-      '@schemawerk/uml-common':
+      '@schemawerk/diagram-common':
         specifier: workspace:*
         version: link:../../shared/diagram-common
     devDependencies:
@@ -752,7 +752,7 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../core
-      '@schemawerk/uml-common':
+      '@schemawerk/diagram-common':
         specifier: workspace:*
         version: link:../../shared/diagram-common
     devDependencies:
@@ -780,7 +780,7 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../core
-      '@schemawerk/uml-common':
+      '@schemawerk/diagram-common':
         specifier: workspace:*
         version: link:../../shared/diagram-common
     devDependencies:
@@ -808,7 +808,7 @@ importers:
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../core
-      '@schemawerk/uml-common':
+      '@schemawerk/diagram-common':
         specifier: workspace:*
         version: link:../../shared/diagram-common
     devDependencies:

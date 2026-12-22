@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, JsonValue } from '@schemawerk/core';
 import { describe, expect, it } from 'vitest';
-import { rectsOverlap } from '@schemawerk/uml-common';
+import { rectsOverlap } from '@schemawerk/diagram-common';
 import { arrangeEr } from './arrange';
 import { entityNodeData, layoutErDiagram, relationData } from './layout';
 import { shopDoc } from './test-utils';

@@ -7,7 +7,7 @@ import {
   type EndShape,
   type EndStyle,
   type Outline,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import type { EndKind, LineKind } from './constants';
 
 type Side = 'top' | 'right' | 'bottom' | 'left';

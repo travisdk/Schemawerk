@@ -9,7 +9,7 @@ import {
   type EditorEffect,
   type Point,
 } from '@schemawerk/core';
-import { copyElements, pasteElements } from '@schemawerk/uml-common';
+import { copyElements, pasteElements } from '@schemawerk/diagram-common';
 import { ENTITY_NODE } from './constants';
 import { attributeJson, attributesOf } from './entity';
 

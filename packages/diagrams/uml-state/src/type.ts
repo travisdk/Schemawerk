@@ -21,7 +21,7 @@ import {
   type MoveHandler,
   autoSizeAction,
   resizeMethods,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { addStateNode, connectStates, setStateText, setTransitionLabel } from './commands';
 import {
   CHOICE_NODE,

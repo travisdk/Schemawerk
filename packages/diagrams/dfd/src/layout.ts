@@ -15,7 +15,7 @@ import {
   type EdgeAppearance,
   type Outline,
   type RelationGeometry,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { boundaryLayout } from './boundary';
 import { copiedStores } from './copies';
 import { FLOW_EDGE, FRAME_ID, PROCESS_NODE, STORE_NODE, portId } from './constants';

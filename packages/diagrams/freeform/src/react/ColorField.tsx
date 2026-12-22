@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useState } from 'react';
-import { COLOR_IDS, colorSwatch } from '@schemawerk/uml-common';
+import { COLOR_IDS, colorSwatch } from '@schemawerk/diagram-common';
 import { t } from '../messages';
 import { paintOf } from '../model';
 

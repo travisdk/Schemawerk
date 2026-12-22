@@ -6,7 +6,7 @@ import {
   type DiagramEdge,
   type DiagramNode,
 } from '@schemawerk/core';
-import { arrangeLayered } from '@schemawerk/uml-common';
+import { arrangeLayered } from '@schemawerk/diagram-common';
 import { arrangeDirection, CLASS_NODE, GENERALIZATION } from './constants';
 import { measureNode } from './layout';
 import { t } from './messages';

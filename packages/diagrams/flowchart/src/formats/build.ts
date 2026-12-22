@@ -8,7 +8,7 @@ import {
   type DiagramNode,
 } from '@schemawerk/core';
 import type { ShapeId } from '@schemawerk/shapes';
-import type { ColorId } from '@schemawerk/uml-common';
+import type { ColorId } from '@schemawerk/diagram-common';
 import { arrangeFlowchart } from '../arrange';
 import { DOCUMENT_KEY, FLOW_EDGE, FLOWCHART_TYPE_ID, LANE_NODE, SHAPE_NODE } from '../constants';
 import { t } from '../messages';

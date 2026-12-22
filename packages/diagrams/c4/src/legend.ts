@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { setStyle, type Command, type DiagramDocument } from '@schemawerk/core';
-import { DOCUMENT_STYLE } from '@schemawerk/uml-common';
+import { DOCUMENT_STYLE } from '@schemawerk/diagram-common';
 import { t } from './messages';
 
 /** Om forklaringen vises står i dokumentets standarder, ved siden af linjeføringen. */

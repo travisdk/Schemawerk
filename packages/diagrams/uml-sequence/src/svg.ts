@@ -8,7 +8,7 @@ import {
   round2,
   svgOpen,
   UML_THEME,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { fragmentData, messageGeometry, participantData, refGeometry, SEQ_STYLE } from './layout';
 
 /** Stregfigur for en aktør med hovedets top i (cx, top). Bruges af SVG og React. */

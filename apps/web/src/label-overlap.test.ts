@@ -6,7 +6,7 @@ import { activityExamples, createUmlActivityType } from '@schemawerk/diagram-uml
 import { classExamples, createUmlClassType } from '@schemawerk/diagram-uml-class';
 import { createUmlStateType, stateExamples } from '@schemawerk/diagram-uml-state';
 import { createUmlUseCaseType, useCaseExamples } from '@schemawerk/diagram-uml-usecase';
-import { labelProblems } from '@schemawerk/uml-common';
+import { labelProblems } from '@schemawerk/diagram-common';
 import { build, EXAMPLES, types as referenceTypes } from './references/examples';
 
 /** Ingen relationstekst må dække elementer, linjer, ender eller andre tekster i eksemplerne. */

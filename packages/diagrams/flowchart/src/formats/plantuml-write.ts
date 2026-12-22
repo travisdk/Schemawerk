@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 // Grafen skrives som PlantUMLs strukturerede sætninger; pile, der ikke passer ind, tælles.
 import type { DiagramDocument, DiagramEdge, DiagramNode } from '@schemawerk/core';
-import { colorPaint, laneOf } from '@schemawerk/uml-common';
+import { colorPaint, laneOf } from '@schemawerk/diagram-common';
 import { colorIdOf, isFlow, isLane, labelOf, roleOf, shapeOf } from '../model';
 import { graphOf, joinOf, reachable, type Graph } from './plantuml-graph';
 import { ENDING_OF } from './plantuml-shapes';

@@ -20,7 +20,7 @@ import {
   findFreeSpot,
   moveNodeTo,
   type Outline,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import {
   ARROW,
   BOUNDARY,

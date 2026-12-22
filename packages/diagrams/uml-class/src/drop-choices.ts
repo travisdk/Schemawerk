@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { freeformLineStylesWith } from '@schemawerk/uml-common';
+import { freeformLineStylesWith } from '@schemawerk/diagram-common';
 import type { DiagramAction, EditorContext, EditorEffect } from '@schemawerk/core';
 import { addClass } from './commands';
 import { t } from './messages';

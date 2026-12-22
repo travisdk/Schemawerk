@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { composite, type DiagramAction, type EditorContext } from '@schemawerk/core';
-import { freeformLineStylesWith } from '@schemawerk/uml-common';
+import { freeformLineStylesWith } from '@schemawerk/diagram-common';
 import { addForeignKeys, connectEntities } from './relations';
 
 /**

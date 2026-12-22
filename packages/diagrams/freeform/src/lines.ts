@@ -8,7 +8,7 @@ import {
   type LineHandles,
   type Point,
 } from '@schemawerk/core';
-import { snap } from '@schemawerk/uml-common';
+import { snap } from '@schemawerk/diagram-common';
 import { reconnect, setLineData } from './commands';
 import { anchorOf, viaOf } from './layout';
 import { anchorOn } from './line-path';

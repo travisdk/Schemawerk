@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { EditorContext, EditorEffect, KeyBinding } from '@schemawerk/core';
-import { freeformKeyboard, placementPoint } from '@schemawerk/uml-common';
+import { freeformKeyboard, placementPoint } from '@schemawerk/diagram-common';
 import { addEntity, deleteErElement } from './commands';
 import { t } from './messages';
 import { erNudge } from './row-snap';

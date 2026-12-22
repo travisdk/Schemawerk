@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramEdge, DiagramNode } from '@schemawerk/core';
 import { SHAPE_IDS, type ShapeId } from '@schemawerk/shapes';
-import { colorOf, type ColorId } from '@schemawerk/uml-common';
+import { colorOf, type ColorId } from '@schemawerk/diagram-common';
 import { DEFAULT_SHAPE, DOCUMENT_KEY, FLOW_EDGE, LANE_NODE, SHAPE_NODE } from './constants';
 
 export type Direction = 'down' | 'right';

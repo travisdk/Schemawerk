@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ComponentProps } from 'react';
-import type { FieldForm } from '@schemawerk/uml-common/react';
+import type { FieldForm } from '@schemawerk/diagram-common/react';
 import type { ClassSpec } from '../class-text';
 import { t } from '../messages';
 import { classTypeHint, classTypeNotice } from './class-type-notice';

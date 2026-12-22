@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramEdge, DiagramNode } from '@schemawerk/core';
-import { findFreeSpot, nodePosition } from '@schemawerk/uml-common';
+import { findFreeSpot, nodePosition } from '@schemawerk/diagram-common';
 
 const GAP = 60;
 /** Hvor mange pladser ud i hver retning der prøves omkring en nabo. */

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext, EditorEffect, Point } from '@schemawerk/core';
-import { placementPoint } from '@schemawerk/uml-common';
+import { placementPoint } from '@schemawerk/diagram-common';
 import { arrangeCommand } from './arrange';
 import { addElement, deleteC4Element, setElementExternal, setElementShape } from './commands';
 import { isDerivedId } from './derived';

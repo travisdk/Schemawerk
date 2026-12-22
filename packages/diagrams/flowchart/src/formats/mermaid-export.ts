@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramNode } from '@schemawerk/core';
 import { shapeLabel } from '@schemawerk/shapes';
-import { colorPaint, laneOf, mermaidEscape, mermaidHeader } from '@schemawerk/uml-common';
+import { colorPaint, laneOf, mermaidEscape, mermaidHeader } from '@schemawerk/diagram-common';
 import { t } from '../messages';
 import {
   colorIdOf,

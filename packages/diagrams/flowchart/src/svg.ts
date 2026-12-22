@@ -18,7 +18,7 @@ import {
   UML_THEME,
   type ColorId,
   type RelationGeometry,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { shapeSvg, type ShapeId } from '@schemawerk/shapes';
 import { LANE_STYLE } from './constants';
 import { ICON_GAP, ICON_SIZE, SHAPE_STYLE } from './measure';

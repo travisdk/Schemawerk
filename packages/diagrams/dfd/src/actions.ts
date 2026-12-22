@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
-import { autoSizeAction } from '@schemawerk/uml-common';
+import { autoSizeAction } from '@schemawerk/diagram-common';
 import { arrangeEffect } from './arrange';
 import { EXTERNAL_NODE, PROCESS_NODE, STORE_NODE } from './constants';
 import { copyStoreAction } from './copies';

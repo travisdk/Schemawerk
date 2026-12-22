@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramAction, EditorContext } from '@schemawerk/core';
-import { freeformLineStyles } from '@schemawerk/uml-common';
+import { freeformLineStyles } from '@schemawerk/diagram-common';
 import { dfdActions } from './actions';
 import { EXTERNAL_NODE, PROCESS_NODE, STORE_NODE, portEdge } from './constants';
 import { nodeById } from './model';

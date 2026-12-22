@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ConnectionKind } from '@schemawerk/core';
-import type { CrowsFoot } from '@schemawerk/uml-common';
+import type { CrowsFoot } from '@schemawerk/diagram-common';
 import { t } from './messages';
 
 export const ER_TYPE_ID = 'er';

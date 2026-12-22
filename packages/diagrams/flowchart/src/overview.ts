@@ -6,7 +6,7 @@ import {
   rectPath,
   type DiagramOverview,
 } from '@schemawerk/core';
-import { relationOverview, UML_THEME } from '@schemawerk/uml-common';
+import { relationOverview, UML_THEME } from '@schemawerk/diagram-common';
 import { LANE_STYLE } from './constants';
 
 const STRONG = { light: UML_THEME.light.line, dark: UML_THEME.dark.line };

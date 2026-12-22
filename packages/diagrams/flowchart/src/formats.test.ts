@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import { importResult, type DiagramDocument, type TextImport } from '@schemawerk/core';
-import { laneOf } from '@schemawerk/uml-common';
+import { laneOf } from '@schemawerk/diagram-common';
 import { directionOf, isFlow, isLane, isShape, roleOf, shapeOf } from './model';
 import { createFlowchartType } from './type';
 

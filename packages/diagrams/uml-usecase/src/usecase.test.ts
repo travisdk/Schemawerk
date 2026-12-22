@@ -11,7 +11,7 @@ import {
   type EditorContext,
   type NodeLayout,
 } from '@schemawerk/core';
-import { rectsOverlap, snap } from '@schemawerk/uml-common';
+import { rectsOverlap, snap } from '@schemawerk/diagram-common';
 import { arrangeUseCases } from './arrange';
 import {
   addActor,

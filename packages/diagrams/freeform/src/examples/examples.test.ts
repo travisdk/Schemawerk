@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import { serializeDocument, setLocale, type DiagramDocument } from '@schemawerk/core';
-import { rectsOverlap } from '@schemawerk/uml-common';
+import { rectsOverlap } from '@schemawerk/diagram-common';
 import { layoutFreeform } from '../layout';
 import { createFreeformType } from '../type';
 import { buildNetwork, buildProcess } from './build';

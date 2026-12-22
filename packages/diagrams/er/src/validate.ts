@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, ValidationIssue } from '@schemawerk/core';
-import { isFiniteNumber } from '@schemawerk/uml-common';
+import { isFiniteNumber } from '@schemawerk/diagram-common';
 import { ENTITY_NODE, isCardinality, isRelationship } from './constants';
 import { attributesOf } from './entity';
 import { t } from './messages';

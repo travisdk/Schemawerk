@@ -14,7 +14,7 @@ import {
   type JsonObject,
   type Point,
 } from '@schemawerk/core';
-import { addFreeNode, findFreeSpot } from '@schemawerk/uml-common';
+import { addFreeNode, findFreeSpot } from '@schemawerk/diagram-common';
 import { EXTERNAL_NODE, FLOW_EDGE, PROCESS_NODE, STORE_NODE, portEdge } from './constants';
 import { t } from './messages';
 import {

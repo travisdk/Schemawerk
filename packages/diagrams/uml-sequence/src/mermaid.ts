@@ -6,7 +6,12 @@ import {
   type DiagramEdge,
   type DiagramNode,
 } from '@schemawerk/core';
-import { mermaidEscape, mermaidHeader, mermaidUnescape, readMermaid } from '@schemawerk/uml-common';
+import {
+  mermaidEscape,
+  mermaidHeader,
+  mermaidUnescape,
+  readMermaid,
+} from '@schemawerk/diagram-common';
 import {
   ASYNC_MESSAGE,
   ELSE_NODE,

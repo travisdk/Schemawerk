@@ -17,7 +17,7 @@ import {
   moveNodes,
   moveNodeTo,
   type ColorId,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import type { ShapeId } from '@schemawerk/shapes';
 import { FLOW_EDGE, LANE_NODE, SHAPE_NODE, DOCUMENT_KEY } from './constants';
 import { t } from './messages';

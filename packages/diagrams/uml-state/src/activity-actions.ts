@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { type DiagramAction, type EditorContext, type EditorEffect } from '@schemawerk/core';
-import { selectedNode } from '@schemawerk/uml-common';
+import { selectedNode } from '@schemawerk/diagram-common';
 import { formatStateText, setStateText } from './commands';
 import { STATE_NODE } from './constants';
 import { activitiesOf } from './layout';

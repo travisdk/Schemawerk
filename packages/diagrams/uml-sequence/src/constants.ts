@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ConnectionKind } from '@schemawerk/core';
-import type { RelationStyle } from '@schemawerk/uml-common';
+import type { RelationStyle } from '@schemawerk/diagram-common';
 import { t } from './messages';
 
 export const UML_SEQUENCE_TYPE_ID = 'uml-sequence';

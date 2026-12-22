@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, ImportResult } from '@schemawerk/core';
-import { mermaidHeader, readMermaid } from '@schemawerk/uml-common';
+import { mermaidHeader, readMermaid } from '@schemawerk/diagram-common';
 import { emptyAttribute, type Attribute } from './entity';
 import { ModelBuilder } from './builder';
 import { indexLine } from './indexes';

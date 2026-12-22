@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { cssFont } from '@schemawerk/core';
 import type { DiagramNodeProps } from '@schemawerk/editor';
-import { parseFocus, useClickedField } from '@schemawerk/uml-common/react';
+import { parseFocus, useClickedField } from '@schemawerk/diagram-common/react';
 import { STATE_STYLE, stateNodeData } from '../layout';
 import { t } from '../messages';
 import { StateForm } from './StateForm';

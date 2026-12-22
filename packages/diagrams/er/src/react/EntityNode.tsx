@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { cssFont } from '@schemawerk/core';
 import type { DiagramNodeProps } from '@schemawerk/editor';
-import { useClickedField } from '@schemawerk/uml-common/react';
+import { useClickedField } from '@schemawerk/diagram-common/react';
 import { ENTITY_STYLE, entityNodeData } from '../layout';
 import { t } from '../messages';
 import { AttributeRow } from './AttributeRow';

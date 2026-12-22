@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { it } from 'vitest';
-import { clearRouteCache, layoutQuality, type LayoutQuality } from '@schemawerk/uml-common';
+import { clearRouteCache, layoutQuality, type LayoutQuality } from '@schemawerk/diagram-common';
 import { exampleAndSyntheticCases, projectCases, routingOf, withRouting } from './cases';
 
 /**

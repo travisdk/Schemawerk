@@ -7,7 +7,7 @@ import {
   round2,
   svgOpen,
   UML_THEME,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { ENTITY_STYLE, entityNodeData, keyBadge, relationData, shownName } from './layout';
 
 type Theme = (typeof UML_THEME)[keyof typeof UML_THEME];

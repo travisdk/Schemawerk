@@ -12,7 +12,7 @@ import {
   type Point,
   type TextMeasurer,
 } from '@schemawerk/core';
-import { endShape, round2, unionRects, type RelationGeometry } from '@schemawerk/uml-common';
+import { endShape, round2, unionRects, type RelationGeometry } from '@schemawerk/diagram-common';
 import {
   ACTIVATIONS_KEY,
   ELSE_NODE,

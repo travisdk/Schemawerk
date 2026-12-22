@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 // Grupper af typens metoder: forbindelser, tekst, farver, ikoner, linjeføring og flytning.
 import { composite, type DiagramType, type EditorContext } from '@schemawerk/core';
-import { colorOf, resizeMethods } from '@schemawerk/uml-common';
+import { colorOf, resizeMethods } from '@schemawerk/diagram-common';
 import { setAppearance } from './appearance';
 import { addLine, setLineData, setText } from './commands';
 import { LINE_EDGE, LINE_KINDS } from './constants';

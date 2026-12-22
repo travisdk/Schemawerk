@@ -9,7 +9,7 @@ import {
   type DiagramDocument,
   type Point,
 } from '@schemawerk/core';
-import { addFreeNode, connectNodes, findFreeSpot } from '@schemawerk/uml-common';
+import { addFreeNode, connectNodes, findFreeSpot } from '@schemawerk/diagram-common';
 import { classSpecOf, parseClassText, type ClassSpec } from './class-text';
 import { CLASS_NODE, NOTE_LINK, NOTE_NODE, relationOf } from './constants';
 import { layoutClassDiagram, measureClass, measureNote } from './layout';

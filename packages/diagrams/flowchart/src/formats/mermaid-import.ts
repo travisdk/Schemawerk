@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { ImportResult } from '@schemawerk/core';
-import { COLOR_IDS, colorPaint, readMermaid } from '@schemawerk/uml-common';
+import { COLOR_IDS, colorPaint, readMermaid } from '@schemawerk/diagram-common';
 import { t } from '../messages';
 import { buildDocument, Flow } from './build';
 import { readLink, readNode, readText, type NodeToken } from './mermaid-scan';

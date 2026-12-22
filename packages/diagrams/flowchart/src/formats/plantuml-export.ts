@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument } from '@schemawerk/core';
 import { shapeLabel } from '@schemawerk/shapes';
-import { laneOf } from '@schemawerk/uml-common';
+import { laneOf } from '@schemawerk/diagram-common';
 import { t } from '../messages';
 import { directionOf, iconOf, isLane, isShape, shapeOf } from '../model';
 import { ENDING_OF } from './plantuml-shapes';

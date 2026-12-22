@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { createLanes } from '@schemawerk/uml-common';
+import { createLanes } from '@schemawerk/diagram-common';
 import { LANE_NODE, LANE_STYLE } from './constants';
 import { measureShape } from './measure';
 import { t } from './messages';

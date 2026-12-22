@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { describe, expect, it } from 'vitest';
 import { type DiagramDocument } from '@schemawerk/core';
-import { moveNodes, rectsOverlap } from '@schemawerk/uml-common';
+import { moveNodes, rectsOverlap } from '@schemawerk/diagram-common';
 import { arrangeArchitecture } from '../arrange';
 import { ancestorsOf } from '../model';
 import { elementRects, zoneRects } from '../zones';

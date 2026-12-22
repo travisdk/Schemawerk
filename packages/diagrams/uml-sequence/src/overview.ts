@@ -6,7 +6,7 @@ import {
   type NodeLayout,
   type OverviewMark,
 } from '@schemawerk/core';
-import { relationOverview } from '@schemawerk/uml-common';
+import { relationOverview } from '@schemawerk/diagram-common';
 import { fragmentData, participantData, refGeometry, SEQ_STYLE } from './layout';
 import { renderSequenceSvg } from './svg';
 

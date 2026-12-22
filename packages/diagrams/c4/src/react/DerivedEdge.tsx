@@ -2,8 +2,8 @@
 // En afledt relation: stiplet, uden redigering; markeret viser den, hvilke relationer den kommer fra.
 import { EdgeLabelRenderer } from '@xyflow/react';
 import { useEditor, useEditorStore, type DiagramEdgeProps } from '@schemawerk/editor';
-import { RelationLabels, relationGeometry } from '@schemawerk/uml-common/react';
-import { DASH, type EndShape } from '@schemawerk/uml-common';
+import { RelationLabels, relationGeometry } from '@schemawerk/diagram-common/react';
+import { DASH, type EndShape } from '@schemawerk/diagram-common';
 import { derivedSources } from '../derived-sources';
 import { t } from '../messages';
 

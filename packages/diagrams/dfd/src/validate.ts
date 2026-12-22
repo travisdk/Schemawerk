@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramEdge, DiagramNode, ValidationIssue } from '@schemawerk/core';
-import { isFiniteNumber } from '@schemawerk/uml-common';
+import { isFiniteNumber } from '@schemawerk/diagram-common';
 import { EXTERNAL_NODE, FLOW_EDGE, PROCESS_NODE, STORE_NODE } from './constants';
 import { t } from './messages';
 import { boundaryOf, isDecomposed, nodeById, parentFlows, parentOf } from './model';

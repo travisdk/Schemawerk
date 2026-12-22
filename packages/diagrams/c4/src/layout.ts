@@ -19,7 +19,7 @@ import {
   unionRects,
   type Outline,
   type RelationGeometry,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { DERIVED_EDGE, RELATIONS, isElementType, type BoundaryKind } from './constants';
 import { isLegendOn } from './legend';
 import { measureBox, type BoxData } from './measure';

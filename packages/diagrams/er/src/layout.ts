@@ -21,7 +21,7 @@ import {
   type Outline,
   type RelationGeometry,
   grown,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { ENTITY_NODE, IDENTIFYING, isRelationship } from './constants';
 import { cardinalitiesOf } from './cardinality';
 import { attributesOf, type Attribute } from './entity';

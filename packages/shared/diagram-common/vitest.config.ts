@@ -3,7 +3,7 @@ import { defineProject } from 'vitest/config';
 
 export default defineProject({
   test: {
-    name: 'uml-common',
+    name: 'diagram-common',
     setupFiles: ['../../../vitest.setup.ts'],
     environment: 'node',
     include: ['src/**/*.test.ts'],

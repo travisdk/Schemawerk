@@ -6,7 +6,7 @@ import {
   type FontSpec,
   type TextMeasurer,
 } from '@schemawerk/core';
-import { grown, wrapWidth } from '@schemawerk/uml-common';
+import { grown, wrapWidth } from '@schemawerk/diagram-common';
 import { CONTAINER, COMPONENT, PERSON, SYSTEM, type Shape } from './constants';
 import { descriptionOf, iconOf, isExternal, shapeOf, techOf } from './model';
 import { t } from './messages';

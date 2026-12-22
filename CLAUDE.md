@@ -26,7 +26,7 @@ Hvordan det vælges: `scripts/affected.mjs` finder pakkerne ud fra `package.json
 E2e-områderne står i `scripts/e2e-areas.mjs`: en ny testfil skal have en linje dér, og
 `affected.test.mjs` fejler, hvis linjen mangler eller ikke nævner de diagramtyper filen bruger.
 Kun ændringer i en diagrampakkes `src/`, `code` eller `pdf` (og enkelte testfiler) indsnævrer; alt
-andet, herunder `core`, `editor`, `uml-common`, `apps` og rodfiler, kører alle e2e-tests.
+andet, herunder `core`, `editor`, `diagram-common`, `apps` og rodfiler, kører alle e2e-tests.
 `--base <ref>` sammenligner med en anden gren end `main`; `--dry-run` viser kun valget.
 
 Merge-sikringen: `pnpm verify` noterer commit-hashen i `.git/schemawerk-verified`. `pnpm merge` og
@@ -78,7 +78,7 @@ og `sheets` (ark der vælges i dialogen). XML læses kun med `xml-safe.ts` (inge
 kun med `zip-safe.ts` (grænser for antal filer, størrelse og forhold, så zip-bomber afvises). Udeladte ting
 samles i én advarsel via `skipped.ts`. Afhængigheder: `fast-xml-parser` (XML) og `fflate` (zip), begge MIT.
 
-Arrangeringen (`uml-common/src/arrange*.ts`, se `docs/layout-2026-12.md`) er en egen lagdelt (Sugiyama)
+Arrangeringen (`diagram-common/src/arrange*.ts`, se `docs/layout-2026-12.md`) er en egen lagdelt (Sugiyama)
 arrangering uden bibliotek (ELK er EPL og ikke tilladt): `arrange-ranks.ts` (lag med største bredde),
 `arrange-order.ts` (rækkefølge med få krydsninger), `arrange-coords.ts` (placering), `arrange-pack.ts`
 (usammenhængende dele). Lige linjer spredes på tilslutningspunkter og føres uden om elementer
@@ -95,17 +95,17 @@ det følger et valg, diagrammet selv har gemt. Koder der genopbygger `styles` (s
 `LineLimitNotice.tsx` én gang pr. dokument (`line-notice-store.ts`). Indstillingen `lines` i `preferences.ts` (`PrefsLinesRow.tsx`) sætter valget i nye og
 importerede dokumenter gennem typens `setLineStyle` (`line-preference.ts`, `line-preference-actions.ts`).
 
-Relationstekster (navn, multipliciteter, roller) placeres samlet i `uml-common/src/label-placement.ts`
+Relationstekster (navn, multipliciteter, roller) placeres samlet i `diagram-common/src/label-placement.ts`
 efter linjeføringen: layout skal slutte med `layoutWithLabels` (ikke bruge `routeEdges`-punkterne direkte),
 så tekster ikke dækker elementer, linjer, ender eller hinanden. `labelProblems` kontrollerer det i testene.
 Sekvensdiagrammet har sin egen placering.
 Navnets faste plads står i `label-name.ts` (midt på linjen/længste stykke, over eller til højre, mindste flytning);
 `data.labelAt` (andel af længden) er brugerens eget valg fra træk på lærredet og nulstilles af «Automatisk placering».
-Teksterne tegnes oven på elementerne: på lærredet i `uml-common/src/react/RelationLabels.tsx` (eget lag), i eksport med
+Teksterne tegnes oven på elementerne: på lærredet i `diagram-common/src/react/RelationLabels.tsx` (eget lag), i eksport med
 `relationTextLayer` efter alle elementer. En flade er kun en «ramme» om en linje, når den rummer hele linjen.
 
 Valgt størrelse (`data.width`/`data.height`, for systemgrænser `padLeft` m.fl.) håndteres samlet i
-`uml-common/src/resize.ts`: hver type giver kun en `Resizable` pr. node (`resize.ts` i pakken) og bruger
+`diagram-common/src/resize.ts`: hver type giver kun en `Resizable` pr. node (`resize.ts` i pakken) og bruger
 `resizeMethods` og `autoSizeAction`. Målefunktionerne lægger den valgte størrelse på med `grown` og `wrapWidth`
 (`manual-size.ts`), så teksten sætter mindstemålet. Editoren tegner håndtagene (`ResizeHandles.tsx`).
 
@@ -146,8 +146,8 @@ Layoutet måles med de indlejrede skrifter, så resultatet er ens på alle maski
 Afhængighedsretning:
 
 - `core` kender ikke til React, DOM, editor eller apps.
-- Diagramtyper afhænger kun af `core` og `uml-common` (React-delene af deres egne og
-  `uml-common/react`).
+- Diagramtyper afhænger kun af `core` og `diagram-common` (React-delene af deres egne og
+  `diagram-common/react`).
 - Editoren taler kun med diagramtyper gennem `DiagramType`; den importerer aldrig en diagrampakke.
 - Platformsforskelle ligger kun bag `PlatformServices` (og i apps).
 - Alle dokumentændringer går gennem kommandoer (`Command`) via storens `dispatch`, så undo/redo
@@ -216,7 +216,7 @@ Opdelt efter ansvar i fase 3 af oprydningen (`docs/review-2026-11.md`).
   React Flow (prikgitter og minikort) samles i `CanvasOverlay.tsx`.
 - Minikort: `DiagramMinimap.tsx` er en egen komponent, fordi React Flows `MiniMap` ikke kan tegne
   forbindelser. Den tegner SVG-stier fra `DiagramType.overview` (`core/src/overview.ts`; hver diagrampakke har
-  `overview.ts`, UML og ER deler `relationOverview` i `uml-common`) og bruger `XYMinimap` fra `@xyflow/system`
+  `overview.ts`, UML og ER deler `relationOverview` i `diagram-common`) og bruger `XYMinimap` fra `@xyflow/system`
   til træk og zoom, ligesom React Flow selv. `minimap-drawing.ts` samler stierne, `minimap-frame.ts` regner
   viewBox, `useMinimapPanZoom` klik/træk/hjul, og `useSettledValue` venter 150 ms efter sidste layoutændring.
   De visuelle referencer er `apps/web/e2e/minimap-visual.spec.ts`. `useMinimapSync` (synligheden

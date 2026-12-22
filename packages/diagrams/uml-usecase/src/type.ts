@@ -18,7 +18,7 @@ import {
   placementPoint,
   autoSizeAction,
   resizeMethods,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { arrangeUseCases } from './arrange';
 import {
   addActor,

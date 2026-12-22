@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramType } from '@schemawerk/core';
-import { freeformDragAssist, freeformKeyboard } from '@schemawerk/uml-common';
+import { freeformDragAssist, freeformKeyboard } from '@schemawerk/diagram-common';
 import { freeformActions } from './actions';
 import { copyFreeform, pasteFreeform } from './clipboard';
 import { FREEFORM_TYPE_ID } from './constants';

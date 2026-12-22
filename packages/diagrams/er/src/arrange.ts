@@ -6,7 +6,7 @@ import type {
   LayoutResult,
   Point,
 } from '@schemawerk/core';
-import { arrangeLayered, moveNodes } from '@schemawerk/uml-common';
+import { arrangeLayered, moveNodes } from '@schemawerk/diagram-common';
 import { ENTITY_NODE } from './constants';
 import { attributesOf } from './entity';
 import { measureEntity } from './layout';

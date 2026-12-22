@@ -5,7 +5,7 @@ import {
   moveNodes,
   type ArrangeEdge,
   type ArrangeNode,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { ARROW } from './constants';
 import { settleFrames } from './frames';
 import { relationsAt } from './derived';

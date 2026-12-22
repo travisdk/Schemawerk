@@ -19,7 +19,7 @@ import {
   type RelationGeometry,
   grown,
   wrapWidth,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { classSpecOf, stereotypeLabelOf, type ClassSpec } from './class-text';
 import { CLASS_NODE, NOTE_NODE, relationOf, STEREOTYPES } from './constants';
 

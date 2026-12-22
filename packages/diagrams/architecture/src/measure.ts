@@ -6,7 +6,7 @@ import {
   type FontSpec,
   type TextMeasurer,
 } from '@schemawerk/core';
-import { grown, wrapWidth } from '@schemawerk/uml-common';
+import { grown, wrapWidth } from '@schemawerk/diagram-common';
 import { JUNCTION_NODE } from './constants';
 import { descriptionOf, iconOf } from './model';
 

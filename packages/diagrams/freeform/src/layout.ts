@@ -11,7 +11,7 @@ import type {
   Point,
 } from '@schemawerk/core';
 import { outlineKind } from '@schemawerk/shapes';
-import { nodePosition, unionRects, type Outline } from '@schemawerk/uml-common';
+import { nodePosition, unionRects, type Outline } from '@schemawerk/diagram-common';
 import { lineGeometry, pointAlong } from './line-path';
 import { iconSize, measureShape } from './measure';
 import { appearanceOf } from './appearance';

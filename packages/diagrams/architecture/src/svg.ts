@@ -8,7 +8,7 @@ import {
   round2,
   svgOpen,
   UML_THEME,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { colorOf, colorPaint } from './colors';
 import { archNodeData, relationData, type ZoneNodeData } from './layout';
 import { COMPONENT_STYLE, type ComponentNodeData } from './measure';

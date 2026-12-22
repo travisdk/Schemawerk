@@ -12,7 +12,7 @@ import {
   routingOf,
   type Outline,
   type RelationGeometry,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { JUNCTION_NODE, RELATIONS, ZONE_NODE } from './constants';
 import { measureComponent, type ComponentNodeData } from './measure';
 import { ancestorsOf, childrenOf } from './model';

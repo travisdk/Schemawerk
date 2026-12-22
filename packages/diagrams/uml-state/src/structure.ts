@@ -17,7 +17,7 @@ import {
   moveNodeTo,
   nodePosition,
   snap,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { STATE_NODE } from './constants';
 import { descendantsOf, hasChildren, PARENT_KEY, stateTree } from './hierarchy';
 import { shiftOutOfFrames } from './frames';

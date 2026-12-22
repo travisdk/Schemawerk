@@ -14,7 +14,7 @@ import {
   moveNodeTo,
   parseEdgeLabel,
   resizeMethods,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { dfdActions } from './actions';
 import { dfdClipboard } from './clipboard';
 import { addElement, deleteDfdElement, renameElement, renameFlow } from './commands';

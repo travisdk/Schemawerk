@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { EditorContext, EditorEffect, KeyBinding } from '@schemawerk/core';
-import { freeformKeyboard } from '@schemawerk/uml-common';
+import { freeformKeyboard } from '@schemawerk/diagram-common';
 import { PROCESS_NODE } from './constants';
 import { deleteEffect, newElementEffect, openLevel, upLevel } from './effects';
 import { t } from './messages';

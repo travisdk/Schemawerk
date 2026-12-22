@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { rectPath, type DiagramOverview } from '@schemawerk/core';
-import { relationOverview } from '@schemawerk/uml-common';
+import { relationOverview } from '@schemawerk/diagram-common';
 import { c4NodeData } from './layout';
 
 /** Oversigten: grænser som rammer, elementer som kasser og forbindelsernes linjer. */

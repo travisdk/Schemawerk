@@ -1,11 +1,11 @@
 {
-  "name": "@schemawerk/uml-common",
+  "name": "@schemawerk/diagram-common",
   "version": "1.0.0-beta.4",
   "private": true,
   "license": "UNLICENSED",
   "author": "Henrik Juhl",
   "type": "module",
-  "description": "Fælles grundlag for UML-diagramtyper: geometri, relationer, fri placering, auto-arrangering og kantkomponent.",
+  "description": "Fælles grundlag for diagramtyperne: geometri, relationer, fri placering, auto-arrangering og kantkomponent.",
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/react/index.ts"

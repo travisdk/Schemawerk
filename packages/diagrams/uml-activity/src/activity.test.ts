@@ -11,7 +11,7 @@ import {
   type EditorContext,
   type NodeLayout,
 } from '@schemawerk/core';
-import { rectsOverlap } from '@schemawerk/uml-common';
+import { rectsOverlap } from '@schemawerk/diagram-common';
 import { arrangeActivity } from './arrange';
 import {
   addActivityNode,

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 // Læser stykker af en Mermaid-linje: elementer (med form) og pile.
-import { mermaidUnescape } from '@schemawerk/uml-common';
+import { mermaidUnescape } from '@schemawerk/diagram-common';
 import type { ShapeId } from '@schemawerk/shapes';
 import { ROLE_NAMES, SHAPE_NAMES } from './mermaid-shapes';
 

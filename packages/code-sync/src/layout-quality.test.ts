@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { DiagramDocument, DiagramType, SourceFile } from '@schemawerk/core';
 import { createErType } from '@schemawerk/diagram-er';
 import { createUmlClassType } from '@schemawerk/diagram-uml-class';
-import { clearRouteCache, layoutQuality } from '@schemawerk/uml-common';
+import { clearRouteCache, layoutQuality } from '@schemawerk/diagram-common';
 import { ESHOP_ROOT, GIG_ROOT, hasSample, readCSharp, readProjects, SAMPLES } from './sample-files';
 import { createCodeImportService } from './service';
 import { fixture, nodeWasm } from './test-utils';

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramEdge, DiagramNode, JsonObject } from '@schemawerk/core';
 import { SHAPE_IDS, type ShapeId } from '@schemawerk/shapes';
-import { colorOf } from '@schemawerk/uml-common';
+import { colorOf } from '@schemawerk/diagram-common';
 import {
   ALIGNS,
   DASHES,

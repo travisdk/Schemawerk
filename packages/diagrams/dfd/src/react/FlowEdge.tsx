@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramEdgeProps } from '@schemawerk/editor';
-import { RelationEdge } from '@schemawerk/uml-common/react';
+import { RelationEdge } from '@schemawerk/diagram-common/react';
 import { flowData } from '../layout';
 import { t } from '../messages';
 

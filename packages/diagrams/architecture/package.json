@@ -16,8 +16,8 @@
   },
   "dependencies": {
     "@schemawerk/core": "workspace:*",
-    "@schemawerk/icons": "workspace:*",
-    "@schemawerk/uml-common": "workspace:*"
+    "@schemawerk/diagram-common": "workspace:*",
+    "@schemawerk/icons": "workspace:*"
   },
   "peerDependencies": {
     "@schemawerk/editor": "workspace:*",

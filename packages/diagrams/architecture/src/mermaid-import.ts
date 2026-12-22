@@ -7,7 +7,7 @@ import {
   type DiagramNode,
   type ImportResult,
 } from '@schemawerk/core';
-import { moveNodes } from '@schemawerk/uml-common';
+import { moveNodes } from '@schemawerk/diagram-common';
 import { arrangeArchitecture } from './arrange';
 import {
   ARCHITECTURE_TYPE_ID,

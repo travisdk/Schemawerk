@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { EditorContext, EditorEffect, Point } from '@schemawerk/core';
-import { assistDrag, exactPoint, moveNodeTo, type RowTarget } from '@schemawerk/uml-common';
+import { assistDrag, exactPoint, moveNodeTo, type RowTarget } from '@schemawerk/diagram-common';
 import { rowCenter } from './layout';
 import { rowIndexFor } from './fk-resolve';
 

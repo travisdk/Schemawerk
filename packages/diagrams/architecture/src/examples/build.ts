@@ -7,7 +7,7 @@ import {
   type Command,
   type DiagramDocument,
 } from '@schemawerk/core';
-import { moveNodes } from '@schemawerk/uml-common';
+import { moveNodes } from '@schemawerk/diagram-common';
 import { arrangeArchitecture } from '../arrange';
 import { addElement, connect, setLinkText } from '../commands';
 import {

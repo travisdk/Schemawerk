@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
-/* Entiteter bruger de fælles UML-farver (--uml-*) fra uml-common/react/uml.css. */
+/* Entiteter bruger de fælles UML-farver (--uml-*) fra diagram-common/react/uml.css. */
 .er-entity {
   position: absolute;
   inset: 0;

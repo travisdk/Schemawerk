@@ -14,7 +14,7 @@ import {
   nodePosition,
   pushOutside,
   snap,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { t } from './messages';
 import { ancestorsOf, descendantsOf, isZone, zoneOf } from './model';
 import { elementRects, zoneRects } from './zones';

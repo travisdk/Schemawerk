@@ -4,7 +4,7 @@ import {
   freeformClipboard,
   freeformKeyboard,
   freeformLineStylesWith,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { flowchartActions } from './actions';
 import { addAfter } from './add';
 import { FLOWCHART_TYPE_ID } from './constants';

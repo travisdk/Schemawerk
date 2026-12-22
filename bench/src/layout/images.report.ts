@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'vitest';
-import { clearRouteCache } from '@schemawerk/uml-common';
+import { clearRouteCache } from '@schemawerk/diagram-common';
 import { projectCases, withRouting } from './cases';
 
 /**

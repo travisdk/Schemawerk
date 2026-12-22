@@ -2,7 +2,7 @@
 import type { CSSProperties, PointerEvent } from 'react';
 import type { Point } from '@schemawerk/core';
 import type { DiagramEdgeProps } from '@schemawerk/editor';
-import type { EndShape } from '@schemawerk/uml-common';
+import type { EndShape } from '@schemawerk/diagram-common';
 import type { Appearance } from '../appearance';
 import { LabelForm } from './LabelForm';
 import { paintVars, strokeStyle } from './paint-vars';

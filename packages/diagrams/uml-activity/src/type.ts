@@ -21,7 +21,7 @@ import {
   autoSizeAction,
   resizeMethods,
   laneSizeActions,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { arrangeActivity } from './arrange';
 import {
   addActivityNode,

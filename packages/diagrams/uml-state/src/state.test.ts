@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { UML_THEME } from '@schemawerk/uml-common';
+import { UML_THEME } from '@schemawerk/diagram-common';
 import { describe, expect, it } from 'vitest';
 import {
   applyEffect,

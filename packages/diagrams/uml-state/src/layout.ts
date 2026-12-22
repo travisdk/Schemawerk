@@ -21,7 +21,7 @@ import {
   unionRects,
   type Outline,
   type RelationGeometry,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import {
   CHOICE_NODE,
   FINAL_NODE,

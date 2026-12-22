@@ -7,7 +7,7 @@ import {
   round2,
   svgOpen,
   UML_THEME,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import {
   ACTOR_STYLE,
   actorWidth,

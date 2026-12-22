@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { cssFont } from '@schemawerk/core';
 import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
-import { LaneShell } from '@schemawerk/uml-common/react';
+import { LaneShell } from '@schemawerk/diagram-common/react';
 import { ACTION_STYLE, activityNodeData, LANE_STYLE } from '../layout';
 import { t } from '../messages';
 

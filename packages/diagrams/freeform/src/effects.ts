@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, EditorContext, EditorEffect, Point } from '@schemawerk/core';
-import { findFreeSpot, placementPoint } from '@schemawerk/uml-common';
+import { findFreeSpot, placementPoint } from '@schemawerk/diagram-common';
 import type { ShapeId } from '@schemawerk/shapes';
 import { addIcon, addLine, addShape, moveElements, removeElements, setIcon } from './commands';
 import { ICON_DEFAULT } from './constants';

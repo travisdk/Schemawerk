@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramFragment, EditorContext, Point } from '@schemawerk/core';
-import { copyElements, pasteElements } from '@schemawerk/uml-common';
+import { copyElements, pasteElements } from '@schemawerk/diagram-common';
 import { PROCESS_NODE, STORE_NODE } from './constants';
 import { boundaryOf, levelOf, nextNumber, nodeById, parentOf, subtree } from './model';
 

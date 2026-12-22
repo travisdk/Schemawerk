@@ -16,7 +16,7 @@ import {
   parseEdgeLabel,
   edgeEnds,
   resizeMethods,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { erActions } from './actions';
 import { foreignKeyChoices } from './fk-actions';
 import { erClipboard } from './clipboard';

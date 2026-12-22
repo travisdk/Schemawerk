@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { autoPlacementAction } from '@schemawerk/uml-common';
+import { autoPlacementAction } from '@schemawerk/diagram-common';
 import {
   composite,
   createDocument,
@@ -10,7 +10,7 @@ import {
   type EditorEffect,
   type KeyBinding,
 } from '@schemawerk/core';
-import { editSelection } from '@schemawerk/uml-common';
+import { editSelection } from '@schemawerk/diagram-common';
 import {
   addMessage,
   addParticipant,

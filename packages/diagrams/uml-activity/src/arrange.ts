@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, Point } from '@schemawerk/core';
-import { arrangeLayered } from '@schemawerk/uml-common';
+import { arrangeLayered } from '@schemawerk/diagram-common';
 import { LANE_NODE } from './constants';
 import { activityLanes, measureActivityNode } from './layout';
 

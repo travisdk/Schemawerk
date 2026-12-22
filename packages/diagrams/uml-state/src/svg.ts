@@ -7,7 +7,7 @@ import {
   round2,
   svgOpen,
   UML_THEME,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { relationData, STATE_STYLE, stateNodeData } from './layout';
 
 export function renderStateSvg(

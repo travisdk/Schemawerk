@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { rectPath, type DiagramOverview, type NodeLayout } from '@schemawerk/core';
-import { relationOverview, UML_THEME } from '@schemawerk/uml-common';
+import { relationOverview, UML_THEME } from '@schemawerk/diagram-common';
 import { renderClassDiagramSvg } from './svg';
 
 const NOTE = { light: UML_THEME.light.noteLine, dark: UML_THEME.dark.noteLine };

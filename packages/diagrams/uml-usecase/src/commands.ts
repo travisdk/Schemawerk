@@ -21,7 +21,7 @@ import {
   moveNodeTo,
   pushOutside,
   snap,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import {
   ACTOR_NODE,
   ASSOCIATION,

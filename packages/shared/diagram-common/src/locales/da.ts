@@ -2,7 +2,7 @@
 import type { Translation } from '@schemawerk/core';
 import type { en } from './en';
 
-/** Danske tekster for uml-common. */
+/** Danske tekster for diagram-common. */
 export const da: Translation<typeof en> = {
   'action.autoPlacement': 'Automatisk placering',
   'command.edgeSide': 'Flyt linjeende',

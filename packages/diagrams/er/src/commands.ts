@@ -10,7 +10,7 @@ import {
   type DiagramDocument,
   type Point,
 } from '@schemawerk/core';
-import { addFreeNode, findFreeSpot } from '@schemawerk/uml-common';
+import { addFreeNode, findFreeSpot } from '@schemawerk/diagram-common';
 import { ENTITY_NODE } from './constants';
 import {
   attributeJson,

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, ValidationIssue } from '@schemawerk/core';
-import { isFiniteNumber } from '@schemawerk/uml-common';
+import { isFiniteNumber } from '@schemawerk/diagram-common';
 import {
   CONTROL_FLOW,
   END_NODE,

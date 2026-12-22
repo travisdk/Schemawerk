@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { EditorDiagramType } from '@schemawerk/editor';
-import { RelationEdge } from '@schemawerk/uml-common/react';
+import { RelationEdge } from '@schemawerk/diagram-common/react';
 import { FLOW_EDGE, LANE_NODE, SHAPE_NODE } from '../constants';
 import { createFlowchartType } from '../type';
 import { LaneNode, ShapeNode } from './nodes';

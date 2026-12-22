@@ -7,7 +7,7 @@ import {
   round2,
   svgOpen,
   UML_THEME,
-} from '@schemawerk/uml-common';
+} from '@schemawerk/diagram-common';
 import { FRAME, type FrameData, type PortData } from './boundary';
 import { elementData, flowData } from './layout';
 import { DFD_STYLE } from './measure';

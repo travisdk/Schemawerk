@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { estimateTextWidth, type DiagramNode, type TextMeasurer } from '@schemawerk/core';
 import { measureShapeBox, type MeasuredShape, type ShapeId } from '@schemawerk/shapes';
-import { manualSize } from '@schemawerk/uml-common';
+import { manualSize } from '@schemawerk/diagram-common';
 import { SHAPE_FONT } from './constants';
 import { iconOf, shapeOf } from './model';
 

@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { FieldForm, type FormFocus } from '@schemawerk/uml-common/react';
+import { FieldForm, type FormFocus } from '@schemawerk/diagram-common/react';
 import { formatAttribute, type Attribute } from '../entity';
 import { TYPE_EXAMPLES, unknownTypes } from '../data-types';
 import { t } from '../messages';

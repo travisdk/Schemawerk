@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramNode, Point, Rect } from '@schemawerk/core';
-import { arrangeLayered, type ArrangeEdge, type ArrangeNode } from '@schemawerk/uml-common';
+import { arrangeLayered, type ArrangeEdge, type ArrangeNode } from '@schemawerk/diagram-common';
 import { ARROW, ZONE_NODE } from './constants';
 import { measureComponent } from './measure';
 import { ancestorsOf, childrenOf } from './model';

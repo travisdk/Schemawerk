@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { NodeTextEditor, type DiagramNodeProps } from '@schemawerk/editor';
-import { FieldForm, type FormValues } from '@schemawerk/uml-common/react';
+import { FieldForm, type FormValues } from '@schemawerk/diagram-common/react';
 import { BOX_STYLE } from '../measure';
 import { t } from '../messages';
 import { descriptionOf, techOf } from '../model';

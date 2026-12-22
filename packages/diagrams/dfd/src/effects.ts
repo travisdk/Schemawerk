@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { EditorContext, EditorEffect } from '@schemawerk/core';
-import { placementPoint } from '@schemawerk/uml-common';
+import { placementPoint } from '@schemawerk/diagram-common';
 import { addElement, connectFlow, deleteDfdElement } from './commands';
 import { PROCESS_NODE } from './constants';
 import { measureElement } from './measure';

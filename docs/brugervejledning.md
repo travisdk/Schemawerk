@@ -635,7 +635,7 @@ packages/
   diagram-mindmap/  Mind map-typen. Roden (src/*.ts) er ren TypeScript: træudledning af noder
                     og kanter, kommandoer, layout, navigation, Markdown og SVG.
                     src/react/ indeholder nodekomponenter og den færdige editor-diagramtype.
-  uml-common/       Fælles grundlag for alle UML-typer: geometri (kanter klippet til omrids),
+  diagram-common/       Fælles grundlag for alle UML-typer: geometri (kanter klippet til omrids),
                     relationsender (pile, trekanter, romber), fri placering på gitter,
                     lagdelt auto-arrangering, svømmebaner, standardtaster og SVG-hjælpere.
                     src/react/ har den fælles relationskomponent med tekstformular.
@@ -676,7 +676,7 @@ apps/
                     (tauri-driver + WebKitWebDriver + xdotool på Xvfb).
 ```
 
-Afhængighederne går kun én vej: `core` ← `diagram-mindmap`/`uml-common`/`diagram-uml-class`
+Afhængighederne går kun én vej: `core` ← `diagram-mindmap`/`diagram-common`/`diagram-uml-class`
 (rene dele) og `core` ← `editor` ← de enkelte typers `react`-dele ← apps. ESLint håndhæver at `core` og den rene del af `diagram-mindmap`
 ikke importerer React eller editoren, og `core` typechecker uden DOM-typer.
 
@@ -904,7 +904,7 @@ fordi `tauri-plugin-dialog` 2.8.4 endnu bygger mod gtk 0.18, mens Tauri 2.13 er 
 En diagramtype er en pakke der implementerer `DiagramType` fra `@schemawerk/core`. Hverken kernen
 eller editoren skal ændres.
 
-Nye UML-agtige typer kan genbruge det meste fra `@schemawerk/uml-common`:
+Nye UML-agtige typer kan genbruge det meste fra `@schemawerk/diagram-common`:
 `freeformKeyboard()` (med egen flyt/slet), `moveNodeTo`, `connectNodes` (evt. med løkker og
 dubletter), `deleteElement`, `routeEdges` (kanter klippet til rektangel, ellipse eller rombe,
 parallelle kanter side om side, løkker, faste tekster), `arrangeLayered` (med cyklusbrydning) og
@@ -954,13 +954,13 @@ relationstabel og import/eksport-formater; `diagram-uml-state` er den mindste sk
 - **Unit (Vitest)**: kommandoer, undo/redo, serialisering, validering og migrering (core);
   layout uden overlap og med balanceret fordeling, fold, flytning af undertræer, navigation,
   Markdown frem og tilbage (også 100 tilfældige træer) og SVG (mind map); geometri,
-  relationsender, fri placering og auto-arrangering (uml-common); klassetekst, kommandoer,
+  relationsender, fri placering og auto-arrangering (diagram-common); klassetekst, kommandoer,
   layout, tastatur, validering, PlantUML og Mermaid frem og tilbage og SVG (klassediagram); omrids-klipning,
-  parallelle kanter og løkker (uml-common); systemgrænser og medlemskab, relationsregler og
+  parallelle kanter og løkker (diagram-common); systemgrænser og medlemskab, relationsregler og
   arrangering (use case); tilstandstekst, transitionsregler, løkker og Mermaid (tilstand); baner,
   flowregler, arrangering og Mermaid frem og tilbage (aktivitet); automatisk layout,
   rækkefølge af deltagere og beskeder, aktiveringer, rammer (indramning, else-grene,
-  flytning over rammekanter, oprydning), PlantUML og Mermaid (sekvens); Mermaid-titler og escaping (uml-common); store og
+  flytning over rammekanter, oprydning), PlantUML og Mermaid (sekvens); Mermaid-titler og escaping (diagram-common); store og
   filhandlinger mod en falsk platform og en minimal testdiagramtype (editor).
 - **End-to-end (Playwright)** mod produktionsbuildet af webappen i Chromium og WebKit:
   oprettelse med Tab/Enter, piletaster, redigering, sletning, fold, undo/redo, træk-og-slip,

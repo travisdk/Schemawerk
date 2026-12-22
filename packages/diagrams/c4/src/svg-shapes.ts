@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { Rect } from '@schemawerk/core';
-import { round2 } from '@schemawerk/uml-common';
+import { round2 } from '@schemawerk/diagram-common';
 import type { Shape } from './constants';
 import type { Paint } from './paint';
 

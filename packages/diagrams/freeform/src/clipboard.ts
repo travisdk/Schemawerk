@@ -8,7 +8,7 @@ import {
   type JsonValue,
   type Point,
 } from '@schemawerk/core';
-import { copyElements, pasteElements, snap } from '@schemawerk/uml-common';
+import { copyElements, pasteElements, snap } from '@schemawerk/diagram-common';
 import { expandGroups } from './groups';
 import { viaOf } from './layout';
 import { isPoint } from './model';
