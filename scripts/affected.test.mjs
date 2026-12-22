@@ -48,7 +48,7 @@ describe('udvælgelse af e2e-tests', () => {
   it.each([
     'packages/core/src/index.ts',
     'packages/editor/src/Canvas.tsx',
-    'packages/uml-common/src/svg.ts',
+    'packages/shared/diagram-common/src/svg.ts',
     'apps/web/src/main.tsx',
     'apps/cli/src/main.ts',
     'apps/web/e2e/helpers.ts',
@@ -108,10 +108,10 @@ describe('områdetabellen', () => {
 describe('øvrige regler', () => {
   it('peger på ydelsesrelevante filer', () => {
     const files = [
-      'packages/uml-common/src/route-edges.ts',
+      'packages/shared/diagram-common/src/route-edges.ts',
       'packages/editor/src/Canvas.tsx',
       'packages/editor/src/AboutDialog.tsx',
-      'packages/uml-common/src/routing.test.ts',
+      'packages/shared/diagram-common/src/routing.test.ts',
     ];
     expect(perfFiles(files)).toEqual(files.slice(0, 2));
   });

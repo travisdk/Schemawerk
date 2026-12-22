@@ -2,7 +2,7 @@
 /**
  * Skriver src/gen/tabler-index.ts ud fra @tabler/icons (outline): ikonnavn og kategori pr. ikon, så ikonvælgeren
  * kan søge og filtrere uden at hente den store ikonfil. Kør igen efter en opdatering af @tabler/icons:
- *   node packages/icons/scripts/tabler-index.mjs
+ *   node packages/shared/icons/scripts/tabler-index.mjs
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';

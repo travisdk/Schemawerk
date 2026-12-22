@@ -64,7 +64,7 @@ export default tseslint.config(
       '**/gen/**',
       '**/locales/**',
       // Søgeordene til ikonerne: en ren datatabel, som locales.
-      'packages/icons/src/keywords.ts',
+      'packages/shared/icons/src/keywords.ts',
     ],
     rules: { 'max-lines': 'off', 'max-lines-per-function': 'off', complexity: 'off' },
   },
@@ -72,7 +72,7 @@ export default tseslint.config(
     // Kernen og de rene diagram-dele må ikke afhænge af React, DOM eller editoren.
     files: [
       'packages/core/src/**/*.ts',
-      'packages/uml-common/src/*.ts',
+      'packages/shared/diagram-common/src/*.ts',
       'packages/diagrams/*/src/*.ts',
     ],
     languageOptions: { globals: {} },

@@ -52,7 +52,7 @@ const sources = [
 for (const source of sources) copyFileSync(source, join(wasmDir, basename(source)));
 
 // Skrifterne og webp-afkoderen til PDF-eksport (samme liste som i @schemawerk/pdf).
-const { ASSETS } = await import('../../packages/pdf/src/assets.ts');
+const { ASSETS } = await import('../../packages/export/pdf/src/assets.ts');
 const fontDir = join(dirname(outfile), 'fonts');
 mkdirSync(fontDir, { recursive: true });
 for (const asset of Object.values(ASSETS))

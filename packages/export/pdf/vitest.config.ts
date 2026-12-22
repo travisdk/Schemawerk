@@ -3,9 +3,10 @@ import { defineProject } from 'vitest/config';
 
 export default defineProject({
   test: {
-    name: 'shapes',
-    setupFiles: ['../../vitest.setup.ts'],
+    name: 'pdf',
+    setupFiles: ['../../../vitest.setup.ts'],
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    testTimeout: 60000,
   },
 });

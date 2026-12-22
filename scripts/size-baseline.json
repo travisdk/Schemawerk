@@ -678,45 +678,45 @@
     "size": 86
   },
   {
-    "key": "complexity packages/uml-common/src/mermaid.ts readMermaid #1",
+    "key": "complexity packages/shared/diagram-common/src/mermaid.ts readMermaid #1",
     "rule": "complexity",
-    "path": "packages/uml-common/src/mermaid.ts",
+    "path": "packages/shared/diagram-common/src/mermaid.ts",
     "size": 25
   },
   {
-    "key": "max-lines-per-function packages/uml-common/src/react/FieldForm.tsx FieldForm #1",
+    "key": "max-lines-per-function packages/shared/diagram-common/src/react/FieldForm.tsx FieldForm #1",
     "rule": "max-lines-per-function",
-    "path": "packages/uml-common/src/react/FieldForm.tsx",
+    "path": "packages/shared/diagram-common/src/react/FieldForm.tsx",
     "size": 199
   },
   {
-    "key": "max-lines packages/uml-common/src/react/FieldForm.tsx  #1",
+    "key": "max-lines packages/shared/diagram-common/src/react/FieldForm.tsx  #1",
     "rule": "max-lines",
-    "path": "packages/uml-common/src/react/FieldForm.tsx",
+    "path": "packages/shared/diagram-common/src/react/FieldForm.tsx",
     "size": 259
   },
   {
-    "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx LabelForm #1",
+    "key": "max-lines-per-function packages/shared/diagram-common/src/react/RelationEdge.tsx LabelForm #1",
     "rule": "max-lines-per-function",
-    "path": "packages/uml-common/src/react/RelationEdge.tsx",
+    "path": "packages/shared/diagram-common/src/react/RelationEdge.tsx",
     "size": 86
   },
   {
-    "key": "max-lines-per-function packages/uml-common/src/react/RelationEdge.tsx RelationEdge #1",
+    "key": "max-lines-per-function packages/shared/diagram-common/src/react/RelationEdge.tsx RelationEdge #1",
     "rule": "max-lines-per-function",
-    "path": "packages/uml-common/src/react/RelationEdge.tsx",
+    "path": "packages/shared/diagram-common/src/react/RelationEdge.tsx",
     "size": 97
   },
   {
-    "key": "max-lines packages/uml-common/src/react/uml.css  #1",
+    "key": "max-lines packages/shared/diagram-common/src/react/uml.css  #1",
     "rule": "max-lines",
-    "path": "packages/uml-common/src/react/uml.css",
+    "path": "packages/shared/diagram-common/src/react/uml.css",
     "size": 291
   },
   {
-    "key": "max-lines packages/uml-common/src/relations.ts  #1",
+    "key": "max-lines packages/shared/diagram-common/src/relations.ts  #1",
     "rule": "max-lines",
-    "path": "packages/uml-common/src/relations.ts",
+    "path": "packages/shared/diagram-common/src/relations.ts",
     "size": 359
   },
   {

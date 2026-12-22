@@ -50,16 +50,16 @@ afsnit i `CHANGELOG.md`. Tjeklisten før offentliggørelse er `docs/publishing.m
 
 ## Arkitektur
 
-| Pakke                      | Ansvar                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `packages/core`            | Ren TypeScript: dokumentmodel, kommandoer, undo/redo, serialisering, `DiagramType`, i18n.         |
-| `packages/uml-common`      | Fælles UML-grundlag: geometri, relationer, routing, fri placering, arrangering, Mermaid.          |
-| `packages/diagram-*`       | Én diagramtype pr. pakke; `src/` er ren logik, `src/react/` er komponenterne.                     |
-| `packages/code`            | Kode ↔ diagram: C#/TypeScript (web-tree-sitter, wasm) til klasse- og ER-diagrammer inkl. EF Core. |
-| `packages/pdf`             | PDF og udskriftssider ud fra SVG-eksporten; bruges af apps og CLI, aldrig af editor eller typer.  |
-| `packages/editor`          | React-editoren: lærred, værktøjslinje, tastatur, store og `PlatformServices`-interfacet.          |
-| `apps/web`, `apps/desktop` | Værter: registrerer diagramtyperne og leverer `PlatformServices` (browser / Tauri v2).            |
-| `apps/cli`                 | Kommandolinjen `schemawerk` og MCP-serveren; bruger diagramtyperne uden React og DOM.             |
+| Pakke                            | Ansvar                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `packages/core`                  | Ren TypeScript: dokumentmodel, kommandoer, undo/redo, serialisering, `DiagramType`, i18n.         |
+| `packages/shared/diagram-common` | Fælles UML-grundlag: geometri, relationer, routing, fri placering, arrangering, Mermaid.          |
+| `packages/diagram-*`             | Én diagramtype pr. pakke; `src/` er ren logik, `src/react/` er komponenterne.                     |
+| `packages/code`                  | Kode ↔ diagram: C#/TypeScript (web-tree-sitter, wasm) til klasse- og ER-diagrammer inkl. EF Core. |
+| `packages/export/pdf`            | PDF og udskriftssider ud fra SVG-eksporten; bruges af apps og CLI, aldrig af editor eller typer.  |
+| `packages/editor`                | React-editoren: lærred, værktøjslinje, tastatur, store og `PlatformServices`-interfacet.          |
+| `apps/web`, `apps/desktop`       | Værter: registrerer diagramtyperne og leverer `PlatformServices` (browser / Tauri v2).            |
+| `apps/cli`                       | Kommandolinjen `schemawerk` og MCP-serveren; bruger diagramtyperne uden React og DOM.             |
 
 `diagram-dfd` (dataflowdiagrammer) har underdiagrammer i samme dokument: typen giver `DiagramType.levels`,
 editoren husker det åbne niveau (`scope`, aldrig i dokumentet), og layout og handlinger får det med.
@@ -133,7 +133,7 @@ regler står i `core/src/source-location.ts`: en absolut sti må aldrig skrives 
 (`metadata.codeSource`) inden for filens eget mappetræ, og samme regel gælder ved læsning. Se `docs/code-import.md`.
 CLI-testene bruger deres egen `SCHEMAWERK_CONFIG_DIR` (vitest-konfigurationen).
 
-`packages/pdf` følger samme mønster som `code`: kontrakten er `core/src/pdf.ts` (`PdfService`,
+`packages/export/pdf` følger samme mønster som `code`: kontrakten er `core/src/pdf.ts` (`PdfService`,
 `PrintJob`, `PreparedPrint`) og `page-setup.ts` (indstillinger og grænser, `normalizePageSetup`).
 Værterne giver implementeringen og skrift- og wasm-filerne (`src/pdf.ts` i apps, `pdf-assets.ts` og
 `dist/fonts` i CLI'en) som `PdfProvider`, der indlæses dynamisk; importér aldrig `@schemawerk/pdf`

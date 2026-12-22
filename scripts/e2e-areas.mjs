@@ -100,5 +100,5 @@ export const AREA_PACKAGES = {
   'packages/diagrams/flowchart': 'flowchart',
   'packages/diagrams/freeform': 'freeform',
   'packages/code': 'code',
-  'packages/pdf': 'pdf',
+  'packages/export/pdf': 'pdf',
 };

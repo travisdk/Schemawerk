@@ -3,8 +3,8 @@ import { defineProject } from 'vitest/config';
 
 export default defineProject({
   test: {
-    name: 'uml-common',
-    setupFiles: ['../../vitest.setup.ts'],
+    name: 'icons',
+    setupFiles: ['../../../vitest.setup.ts'],
     environment: 'node',
     include: ['src/**/*.test.ts'],
   },
