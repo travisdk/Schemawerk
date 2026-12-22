@@ -68,9 +68,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
-      '@schemawerk/code':
+      '@schemawerk/code-sync':
         specifier: workspace:*
-        version: link:../../packages/code
+        version: link:../../packages/code-sync
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -168,9 +168,9 @@ importers:
       '@jsquash/webp':
         specifier: 1.5.0
         version: 1.5.0
-      '@schemawerk/code':
+      '@schemawerk/code-sync':
         specifier: workspace:*
-        version: link:../../packages/code
+        version: link:../../packages/code-sync
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -280,9 +280,9 @@ importers:
       '@jsquash/webp':
         specifier: 1.5.0
         version: 1.5.0
-      '@schemawerk/code':
+      '@schemawerk/code-sync':
         specifier: workspace:*
-        version: link:../../packages/code
+        version: link:../../packages/code-sync
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -380,9 +380,9 @@ importers:
 
   bench:
     dependencies:
-      '@schemawerk/code':
+      '@schemawerk/code-sync':
         specifier: workspace:*
-        version: link:../packages/code
+        version: link:../packages/code-sync
       '@schemawerk/core':
         specifier: workspace:*
         version: link:../packages/core
@@ -427,7 +427,7 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/code:
+  packages/code-sync:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*

@@ -12,4 +12,4 @@ apps/desktop/src-tauri/icons
 packages/diagrams/*/src/examples/*.json
 apps/web/src/code-shop/shop.json
 # Kildekode som testdata til kodeimporten.
-packages/code/fixtures
+packages/code-sync/fixtures

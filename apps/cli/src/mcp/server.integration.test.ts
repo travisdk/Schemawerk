@@ -167,7 +167,7 @@ describe('MCP-serveren som rigtig proces', () => {
 
   it('den byggede kommando læser C# med de medfølgende grammatikker', () => {
     const file = join(dir, 'fromcode.swerk');
-    const source = join(root, '..', '..', 'packages', 'code', 'fixtures', 'efcore');
+    const source = join(root, '..', '..', 'packages', 'code-sync', 'fixtures', 'efcore');
     execFileSync('node', [bundle, 'import', 'csharp', source, '--out', file, '--diagram', 'er']);
     expect(opens(file)?.diagramType).toBe('er');
     expect(existsSync(join(root, 'dist', 'wasm', 'tree-sitter-c_sharp.wasm'))).toBe(true);

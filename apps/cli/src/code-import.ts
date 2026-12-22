@@ -8,7 +8,7 @@ import {
   isMsbuildFile,
   isSolutionFile,
   languageOf,
-} from '@schemawerk/code';
+} from '@schemawerk/code-sync';
 import type {
   CodeClassChoices,
   CodeImportOptions,

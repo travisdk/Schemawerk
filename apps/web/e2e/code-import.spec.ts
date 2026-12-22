@@ -14,7 +14,7 @@ const fixtures = join(
   '..',
   '..',
   'packages',
-  'code',
+  'code-sync',
   'fixtures',
 );
 

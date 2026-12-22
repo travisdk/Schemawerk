@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import type { DiagramDocument, DiagramExample, DiagramType } from '@schemawerk/core';
-import { createCodeImportService } from '@schemawerk/code';
+import { createCodeImportService } from '@schemawerk/code-sync';
 import { documentRouting } from '@schemawerk/uml-common';
 import { createFlowchartType, flowchartExamples } from '@schemawerk/diagram-flowchart';
 import { createFreeformType, freeformExamples } from '@schemawerk/diagram-freeform';
@@ -17,8 +17,8 @@ import {
   readProjects,
   SAMPLES,
   readCSharp,
-} from '../../../packages/code/src/sample-files';
-import { nodeWasm } from '../../../packages/code/src/test-utils';
+} from '../../../packages/code-sync/src/sample-files';
+import { nodeWasm } from '../../../packages/code-sync/src/test-utils';
 import { arrangedClassDiagram } from '../arranged';
 
 /** Diagrammerne layoutkvaliteten måles på: prøveprojekter, de indbyggede eksempler og syntetiske. */

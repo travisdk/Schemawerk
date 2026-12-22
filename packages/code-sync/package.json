@@ -1,11 +1,11 @@
 {
-  "name": "@schemawerk/code",
+  "name": "@schemawerk/code-sync",
   "version": "1.0.0-beta.4",
   "private": true,
   "license": "UNLICENSED",
   "author": "Henrik Juhl",
   "type": "module",
-  "description": "Kode til diagram og diagram til kode: C# og TypeScript (med EF Core) via web-tree-sitter. Ren logik, ingen React eller DOM.",
+  "description": "Kode til diagram og diagram til kode: C# og TypeScript (med EF Core) via web-tree-sitter",
   "exports": {
     ".": "./src/index.ts"
   },

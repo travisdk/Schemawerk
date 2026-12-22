@@ -15,7 +15,7 @@ export default tseslint.config(
       // Hentede eksempelprojekter (pnpm fetch:samples); ikke vores kode.
       '.samples/**',
       // Kildekode som testdata til kodeimporten; den skal ikke selv overholde reglerne.
-      'packages/code/fixtures/**',
+      'packages/code-sync/fixtures/**',
     ],
   },
   js.configs.recommended,

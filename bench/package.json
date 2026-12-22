@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@schemawerk/code": "workspace:*",
+    "@schemawerk/code-sync": "workspace:*",
     "@schemawerk/core": "workspace:*",
     "@schemawerk/diagram-er": "workspace:*",
     "@schemawerk/diagram-flowchart": "workspace:*",

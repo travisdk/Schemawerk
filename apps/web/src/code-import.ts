@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { createCodeImportService } from '@schemawerk/code';
+import { createCodeImportService } from '@schemawerk/code-sync';
 import type { CodeImportService } from '@schemawerk/core';
 import csharp from 'tree-sitter-c-sharp/tree-sitter-c_sharp.wasm?url';
 import typescript from 'tree-sitter-typescript/tree-sitter-typescript.wasm?url';

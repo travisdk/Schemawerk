@@ -17,7 +17,12 @@ describe('udvælgelse af pakker', () => {
     const { all, packages } = selectPackages(['packages/diagrams/er/src/layout.ts'], workspace);
     expect(all).toBe(false);
     expect(packages).toEqual(
-      expect.arrayContaining(['packages/diagrams/er', 'packages/code', 'apps/web', 'apps/cli']),
+      expect.arrayContaining([
+        'packages/diagrams/er',
+        'packages/code-sync',
+        'apps/web',
+        'apps/cli',
+      ]),
     );
     expect(packages).not.toContain('packages/core');
     expect(packages).not.toContain('packages/diagrams/uml-class');

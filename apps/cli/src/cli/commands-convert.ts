@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
-import { createCodeExportService } from '@schemawerk/code';
+import { createCodeExportService } from '@schemawerk/code-sync';
 import {
   exportSvg,
   exportTextBundle,

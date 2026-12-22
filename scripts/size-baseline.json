@@ -18,129 +18,129 @@
     "size": 91
   },
   {
-    "key": "complexity packages/code/src/csharp-fluent.ts unwind #1",
+    "key": "complexity packages/code-sync/src/csharp-fluent.ts unwind #1",
     "rule": "complexity",
-    "path": "packages/code/src/csharp-fluent.ts",
+    "path": "packages/code-sync/src/csharp-fluent.ts",
     "size": 25
   },
   {
-    "key": "complexity packages/code/src/csharp-fluent.ts fluentChains #1",
+    "key": "complexity packages/code-sync/src/csharp-fluent.ts fluentChains #1",
     "rule": "complexity",
-    "path": "packages/code/src/csharp-fluent.ts",
+    "path": "packages/code-sync/src/csharp-fluent.ts",
     "size": 18
   },
   {
-    "key": "complexity packages/code/src/csharp-members.ts csharpMembers #1",
+    "key": "complexity packages/code-sync/src/csharp-members.ts csharpMembers #1",
     "rule": "complexity",
-    "path": "packages/code/src/csharp-members.ts",
+    "path": "packages/code-sync/src/csharp-members.ts",
     "size": 32
   },
   {
-    "key": "complexity packages/code/src/csharp.ts configuration #1",
+    "key": "complexity packages/code-sync/src/csharp.ts configuration #1",
     "rule": "complexity",
-    "path": "packages/code/src/csharp.ts",
+    "path": "packages/code-sync/src/csharp.ts",
     "size": 20
   },
   {
-    "key": "complexity packages/code/src/efcore-chain.ts (anonym) #1",
+    "key": "complexity packages/code-sync/src/efcore-chain.ts (anonym) #1",
     "rule": "complexity",
-    "path": "packages/code/src/efcore-chain.ts",
+    "path": "packages/code-sync/src/efcore-chain.ts",
     "size": 16
   },
   {
-    "key": "max-lines packages/code/src/efcore-chain.ts  #1",
+    "key": "max-lines packages/code-sync/src/efcore-chain.ts  #1",
     "rule": "max-lines",
-    "path": "packages/code/src/efcore-chain.ts",
+    "path": "packages/code-sync/src/efcore-chain.ts",
     "size": 252
   },
   {
-    "key": "complexity packages/code/src/efcore-column-types.ts typeOfProperty #1",
+    "key": "complexity packages/code-sync/src/efcore-column-types.ts typeOfProperty #1",
     "rule": "complexity",
-    "path": "packages/code/src/efcore-column-types.ts",
+    "path": "packages/code-sync/src/efcore-column-types.ts",
     "size": 26
   },
   {
-    "key": "complexity packages/code/src/efcore-columns.ts classify #1",
+    "key": "complexity packages/code-sync/src/efcore-columns.ts classify #1",
     "rule": "complexity",
-    "path": "packages/code/src/efcore-columns.ts",
+    "path": "packages/code-sync/src/efcore-columns.ts",
     "size": 24
   },
   {
-    "key": "complexity packages/code/src/efcore-join.ts joinTable #1",
+    "key": "complexity packages/code-sync/src/efcore-join.ts joinTable #1",
     "rule": "complexity",
-    "path": "packages/code/src/efcore-join.ts",
+    "path": "packages/code-sync/src/efcore-join.ts",
     "size": 18
   },
   {
-    "key": "complexity packages/code/src/efcore-snapshot.ts relationsOf #1",
+    "key": "complexity packages/code-sync/src/efcore-snapshot.ts relationsOf #1",
     "rule": "complexity",
-    "path": "packages/code/src/efcore-snapshot.ts",
+    "path": "packages/code-sync/src/efcore-snapshot.ts",
     "size": 16
   },
   {
-    "key": "max-lines packages/code/src/efcore-snapshot.ts  #1",
+    "key": "max-lines packages/code-sync/src/efcore-snapshot.ts  #1",
     "rule": "max-lines",
-    "path": "packages/code/src/efcore-snapshot.ts",
+    "path": "packages/code-sync/src/efcore-snapshot.ts",
     "size": 252
   },
   {
-    "key": "max-lines packages/code/src/efcore.ts  #1",
+    "key": "max-lines packages/code-sync/src/efcore.ts  #1",
     "rule": "max-lines",
-    "path": "packages/code/src/efcore.ts",
+    "path": "packages/code-sync/src/efcore.ts",
     "size": 276
   },
   {
-    "key": "complexity packages/code/src/gen-csharp-members.ts operationLines #1",
+    "key": "complexity packages/code-sync/src/gen-csharp-members.ts operationLines #1",
     "rule": "complexity",
-    "path": "packages/code/src/gen-csharp-members.ts",
+    "path": "packages/code-sync/src/gen-csharp-members.ts",
     "size": 19
   },
   {
-    "key": "max-lines-per-function packages/code/src/gen-efcore-relations.ts planRelations #1",
+    "key": "max-lines-per-function packages/code-sync/src/gen-efcore-relations.ts planRelations #1",
     "rule": "max-lines-per-function",
-    "path": "packages/code/src/gen-efcore-relations.ts",
+    "path": "packages/code-sync/src/gen-efcore-relations.ts",
     "size": 63
   },
   {
-    "key": "complexity packages/code/src/gen-efcore-relations.ts planRelations #1",
+    "key": "complexity packages/code-sync/src/gen-efcore-relations.ts planRelations #1",
     "rule": "complexity",
-    "path": "packages/code/src/gen-efcore-relations.ts",
+    "path": "packages/code-sync/src/gen-efcore-relations.ts",
     "size": 30
   },
   {
-    "key": "complexity packages/code/src/gen-efcore.ts propertyLines #1",
+    "key": "complexity packages/code-sync/src/gen-efcore.ts propertyLines #1",
     "rule": "complexity",
-    "path": "packages/code/src/gen-efcore.ts",
+    "path": "packages/code-sync/src/gen-efcore.ts",
     "size": 16
   },
   {
-    "key": "complexity packages/code/src/member-lines.ts parseMember #1",
+    "key": "complexity packages/code-sync/src/member-lines.ts parseMember #1",
     "rule": "complexity",
-    "path": "packages/code/src/member-lines.ts",
+    "path": "packages/code-sync/src/member-lines.ts",
     "size": 19
   },
   {
-    "key": "max-lines-per-function packages/code/src/msbuild.ts readProjectNullable #1",
+    "key": "max-lines-per-function packages/code-sync/src/msbuild.ts readProjectNullable #1",
     "rule": "max-lines-per-function",
-    "path": "packages/code/src/msbuild.ts",
+    "path": "packages/code-sync/src/msbuild.ts",
     "size": 113
   },
   {
-    "key": "max-lines-per-function packages/code/src/test-sample.ts sampleClasses #1",
+    "key": "max-lines-per-function packages/code-sync/src/test-sample.ts sampleClasses #1",
     "rule": "max-lines-per-function",
-    "path": "packages/code/src/test-sample.ts",
+    "path": "packages/code-sync/src/test-sample.ts",
     "size": 80
   },
   {
-    "key": "max-lines-per-function packages/code/src/typescript.ts member #1",
+    "key": "max-lines-per-function packages/code-sync/src/typescript.ts member #1",
     "rule": "max-lines-per-function",
-    "path": "packages/code/src/typescript.ts",
+    "path": "packages/code-sync/src/typescript.ts",
     "size": 67
   },
   {
-    "key": "complexity packages/code/src/typescript.ts member #1",
+    "key": "complexity packages/code-sync/src/typescript.ts member #1",
     "rule": "complexity",
-    "path": "packages/code/src/typescript.ts",
+    "path": "packages/code-sync/src/typescript.ts",
     "size": 24
   },
   {

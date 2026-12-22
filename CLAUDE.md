@@ -55,7 +55,7 @@ afsnit i `CHANGELOG.md`. Tjeklisten før offentliggørelse er `docs/publishing.m
 | `packages/core`                  | Ren TypeScript: dokumentmodel, kommandoer, undo/redo, serialisering, `DiagramType`, i18n.         |
 | `packages/shared/diagram-common` | Fælles UML-grundlag: geometri, relationer, routing, fri placering, arrangering, Mermaid.          |
 | `packages/diagram-*`             | Én diagramtype pr. pakke; `src/` er ren logik, `src/react/` er komponenterne.                     |
-| `packages/code`                  | Kode ↔ diagram: C#/TypeScript (web-tree-sitter, wasm) til klasse- og ER-diagrammer inkl. EF Core. |
+| `packages/code-sync`             | Kode ↔ diagram: C#/TypeScript (web-tree-sitter, wasm) til klasse- og ER-diagrammer inkl. EF Core. |
 | `packages/export/pdf`            | PDF og udskriftssider ud fra SVG-eksporten; bruges af apps og CLI, aldrig af editor eller typer.  |
 | `packages/editor`                | React-editoren: lærred, værktøjslinje, tastatur, store og `PlatformServices`-interfacet.          |
 | `apps/web`, `apps/desktop`       | Værter: registrerer diagramtyperne og leverer `PlatformServices` (browser / Tauri v2).            |
@@ -83,7 +83,7 @@ arrangering uden bibliotek (ELK er EPL og ikke tilladt): `arrange-ranks.ts` (lag
 `arrange-order.ts` (rækkefølge med få krydsninger), `arrange-coords.ts` (placering), `arrange-pack.ts`
 (usammenhængende dele). Lige linjer spredes på tilslutningspunkter og føres uden om elementer
 (`route-straight.ts`, `route-detour.ts`). `layoutQuality` (`layout-quality.ts`) måler et layout;
-regressionstestene (`packages/code/src/layout-quality.test.ts`, `apps/web/src/references/layout-quality.test.ts`)
+regressionstestene (`packages/code-sync/src/layout-quality.test.ts`, `apps/web/src/references/layout-quality.test.ts`)
 kræver ingen linjer gennem elementer og ingen overlap. `pnpm layout:report` og `pnpm layout:images` måler og
 tegner prøveprojekterne, eksemplerne og syntetiske diagrammer.
 
@@ -109,12 +109,12 @@ Valgt størrelse (`data.width`/`data.height`, for systemgrænser `padLeft` m.fl.
 `resizeMethods` og `autoSizeAction`. Målefunktionerne lægger den valgte størrelse på med `grown` og `wrapWidth`
 (`manual-size.ts`), så teksten sætter mindstemålet. Editoren tegner håndtagene (`ResizeHandles.tsx`).
 
-`packages/code` er en forbruger af diagramtyperne (`diagram-uml-class`, `diagram-er`), ikke en
+`packages/code-sync` er en forbruger af diagramtyperne (`diagram-uml-class`, `diagram-er`), ikke en
 diagramtype. Editoren kender kun kontrakterne i `core/src/code.ts` (`CodeImportService` m.fl.); værterne
 giver den implementeringen og wasm-filerne (`?url` i apps, `dist/wasm` i CLI'en) som separate
 registreringer, ikke som felter på `DiagramType`. Kodeeksport (`CodeExportService`) følger samme mønster.
 
-EF Core-importen (`packages/code/src/efcore*.ts`, listen over kald og konventioner står i `docs/efcore.md`):
+EF Core-importen (`packages/code-sync/src/efcore*.ts`, listen over kald og konventioner står i `docs/efcore.md`):
 `efcore-config.ts`/`efcore-chain.ts` læser fluent-kæderne til en `EntityConfig` (et handler-kort pr. kald, og
 `SILENT` for dem der ikke påvirker tabellerne), `efcore-entities.ts` finder entiteter og arv, `efcore-tables.ts`
 og `efcore-columns.ts` lægger kolonner (owned, komplekse typer, TPH/TPT/TPC) i tabeller, `efcore-links.ts` og

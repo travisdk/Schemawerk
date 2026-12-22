@@ -99,6 +99,6 @@ export const AREA_PACKAGES = {
   'packages/diagrams/c4': 'c4',
   'packages/diagrams/flowchart': 'flowchart',
   'packages/diagrams/freeform': 'freeform',
-  'packages/code': 'code',
+  'packages/code-sync': 'code',
   'packages/export/pdf': 'pdf',
 };

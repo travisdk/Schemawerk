@@ -11,7 +11,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 import { captureIo, tempDirFactory } from '../testing/helpers';
 import { run } from './run';
 
-const fixtures = join(__dirname, '..', '..', '..', '..', 'packages', 'code', 'fixtures');
+const fixtures = join(__dirname, '..', '..', '..', '..', 'packages', 'code-sync', 'fixtures');
 
 const tempDir = tempDirFactory();
 let dir: string;

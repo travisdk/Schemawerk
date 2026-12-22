@@ -4,7 +4,7 @@ import type { ImportResult } from './diagram-type';
 
 /**
  * Kontrakten for kode ↔ diagram. Editoren kender kun disse typer; implementeringen ligger i
- * `@schemawerk/code`, og værterne (web, desktop, kommandolinje) registrerer den ligesom eksemplerne.
+ * `@schemawerk/code-sync`, og værterne (web, desktop, kommandolinje) registrerer den ligesom eksemplerne.
  */
 
 /** En kildefil: en sti (relativ, med / som skilletegn) og dens tekst. */
