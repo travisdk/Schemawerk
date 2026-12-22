@@ -2,6 +2,7 @@
 
 ## Next version
 
+- The source code has been reorganised (`packages/` is now grouped by role) without changes in behaviour.
 - C4: implied relations. A relation between containers or components is shown on the levels above, between the visible
   parents, as a dashed arrow that the legend explains. Selecting it lists where it comes from and leads there; it cannot
   be edited or deleted. SVG, PNG and PDF include them, C4-PlantUML and Mermaid C4 can be exported for the shown level,

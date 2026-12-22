@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 //
-//   pnpm check          typecheck, lint, formatering og unit-tests for det ændrede
+//   pnpm check          afhængighedstjek (docs/arkitektur.md), typecheck, lint, formatering og unit-tests for det ændrede
 //   pnpm check:commit   desuden størrelse, licenser, copyright og relevante e2e-tests i Chromium
 //
 //   --base <ref>   sammenlign med en anden gren end main
@@ -29,7 +29,8 @@ function fileSteps(files, selected, workspace) {
   const typecheck = selected.all
     ? ['typecheck']
     : [...filters, '--workspace-concurrency=4', 'run', 'typecheck'];
-  const steps = [];
+  // Altid: en ny afhængighed i én pakke vælger ellers ikke testen i scripts/.
+  const steps = [['architecture', 'node', ['scripts/architecture.mjs']]];
   if (selected.packages.length > 0) steps.push(['typecheck', 'pnpm', typecheck]);
   if (everything) steps.push(['lint', 'pnpm', ['lint']], ['format', 'pnpm', ['format:check']]);
   else {

@@ -50,11 +50,14 @@ afsnit i `CHANGELOG.md`. Tjeklisten før offentliggørelse er `docs/publishing.m
 
 ## Arkitektur
 
+Opdelingen af `packages/`, hvilke pakker der må afhænge af hvilke, og hvor en ny diagramtype skal ligge,
+står i `docs/arkitektur.md`; `scripts/architecture.mjs` (i `pnpm check`) håndhæver reglerne.
+
 | Pakke                            | Ansvar                                                                                            |
 | -------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `packages/core`                  | Ren TypeScript: dokumentmodel, kommandoer, undo/redo, serialisering, `DiagramType`, i18n.         |
 | `packages/shared/diagram-common` | Fælles UML-grundlag: geometri, relationer, routing, fri placering, arrangering, Mermaid.          |
-| `packages/diagram-*`             | Én diagramtype pr. pakke; `src/` er ren logik, `src/react/` er komponenterne.                     |
+| `packages/diagrams/*`            | Én diagramtype pr. pakke; `src/` er ren logik, `src/react/` er komponenterne.                     |
 | `packages/code-sync`             | Kode ↔ diagram: C#/TypeScript (web-tree-sitter, wasm) til klasse- og ER-diagrammer inkl. EF Core. |
 | `packages/export/pdf`            | PDF og udskriftssider ud fra SVG-eksporten; bruges af apps og CLI, aldrig af editor eller typer.  |
 | `packages/editor`                | React-editoren: lærred, værktøjslinje, tastatur, store og `PlatformServices`-interfacet.          |
@@ -146,8 +149,8 @@ Layoutet måles med de indlejrede skrifter, så resultatet er ens på alle maski
 Afhængighedsretning:
 
 - `core` kender ikke til React, DOM, editor eller apps.
-- Diagramtyper afhænger kun af `core` og `diagram-common` (React-delene af deres egne og
-  `diagram-common/react`).
+- Diagramtyper afhænger kun af `core`, `packages/shared` og (React-delene) editoren, aldrig af
+  hinanden eller apps (`docs/arkitektur.md`).
 - Editoren taler kun med diagramtyper gennem `DiagramType`; den importerer aldrig en diagrampakke.
 - Platformsforskelle ligger kun bag `PlatformServices` (og i apps).
 - Alle dokumentændringer går gennem kommandoer (`Command`) via storens `dispatch`, så undo/redo
