@@ -25,7 +25,7 @@ tilstand (fx `expectViewportSettled`), aldrig på et tidsrum.
 Hvordan det vælges: `scripts/affected.mjs` finder pakkerne ud fra `package.json`-afhængighederne.
 E2e-områderne står i `scripts/e2e-areas.mjs`: en ny testfil skal have en linje dér, og
 `affected.test.mjs` fejler, hvis linjen mangler eller ikke nævner de diagramtyper filen bruger.
-Kun ændringer i en diagrampakkes `src/`, `code` eller `pdf` (og enkelte testfiler) indsnævrer; alt
+Kun ændringer i en diagrampakkes `src/`, `code-sync` eller `export/pdf` (og enkelte testfiler) indsnævrer; alt
 andet, herunder `core`, `editor`, `diagram-common`, `apps` og rodfiler, kører alle e2e-tests.
 `--base <ref>` sammenligner med en anden gren end `main`; `--dry-run` viser kun valget.
 
@@ -73,7 +73,7 @@ PlantUML og SQL). Den nyeste, `diagram-er`, følger den faste pakkeskabelon fra 
 reviewet (`selection.ts`, `actions.ts`, `keyboard.ts`, `type.ts`, `arrange.ts`, én fil pr.
 React-komponent, én test pr. modul, eksplicitte exports) og er forbilledet for nye typer.
 
-Mind map-formaterne (`diagram-mindmap/src/formats/`) er rene funktioner: hvert format har en importør og
+Mind map-formaterne (`diagrams/mindmap/src/formats/`) er rene funktioner: hvert format har en importør og
 en eksportør, og alt går gennem `spec.ts` (træ med tekst, side, folding og farve), så frem-og-tilbage-tests
 kan sammenligne dem. Importørerne registreres som `textImports` og eksportørerne som `textExports` på typen;
 `TextImport` har valgfrit `detect` (automatisk valg ved indsæt), `binary`/`importBytes` (zip-filer såsom XMind)
@@ -125,7 +125,7 @@ og `efcore-columns.ts` lægger kolonner (owned, komplekse typer, TPH/TPT/TPC) i 
 `efcore-snapshot.ts` læser en `ModelSnapshot` direkte. Nye EF-kald skal med i `efcore-chain.ts` (enten en
 handler eller `SILENT`) og i `docs/efcore.md`. Integrationstestene (`efcore-samples.test.ts`) bruger GigBooking
 og eShop (`pnpm fetch:samples`) og springes over, hvis mapperne mangler.
-Indekser (`efcore-indexes.ts`, `IndexConfig` i `EntityConfig`, `node.data.indexes` i ER-typen, `diagram-er/src/indexes.ts`)
+Indekser (`efcore-indexes.ts`, `IndexConfig` i `EntityConfig`, `node.data.indexes` i ER-typen, `diagrams/er/src/indexes.ts`)
 og nullable (`msbuild.ts` læser `Nullable` fra `.csproj`, `Directory.Build.props` m.fl.; `#nullable`-direktiver pr. type;
 gæt kun uden projektfil) står beskrevet i `docs/efcore.md`. `efcore-real.test.ts` sammenligner med rigtig EF Core ud fra en
 `dotnet ef`-genereret snapshot i `fixtures/efcore-real` (kræver ikke dotnet).
@@ -136,7 +136,7 @@ regler står i `core/src/source-location.ts`: en absolut sti må aldrig skrives 
 (`metadata.codeSource`) inden for filens eget mappetræ, og samme regel gælder ved læsning. Se `docs/code-import.md`.
 CLI-testene bruger deres egen `SCHEMAWERK_CONFIG_DIR` (vitest-konfigurationen).
 
-`packages/export/pdf` følger samme mønster som `code`: kontrakten er `core/src/pdf.ts` (`PdfService`,
+`packages/export/pdf` følger samme mønster som `code-sync`: kontrakten er `core/src/pdf.ts` (`PdfService`,
 `PrintJob`, `PreparedPrint`) og `page-setup.ts` (indstillinger og grænser, `normalizePageSetup`).
 Værterne giver implementeringen og skrift- og wasm-filerne (`src/pdf.ts` i apps, `pdf-assets.ts` og
 `dist/fonts` i CLI'en) som `PdfProvider`, der indlæses dynamisk; importér aldrig `@schemawerk/pdf`
