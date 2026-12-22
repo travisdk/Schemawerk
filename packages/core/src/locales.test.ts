@@ -7,7 +7,7 @@ import type { Message } from './i18n';
 
 /** Alle pakkers og apps' sprogmapper i repoet. */
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const localeDirs = ['packages', 'apps'].flatMap((group) =>
+const localeDirs = ['packages', 'packages/diagrams', 'apps'].flatMap((group) =>
   readdirSync(join(root, group))
     .map((name) => join(root, group, name, 'src', 'locales'))
     .filter((dir) => existsSync(join(dir, 'en.ts'))),

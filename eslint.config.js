@@ -73,7 +73,7 @@ export default tseslint.config(
     files: [
       'packages/core/src/**/*.ts',
       'packages/uml-common/src/*.ts',
-      'packages/diagram-*/src/*.ts',
+      'packages/diagrams/*/src/*.ts',
     ],
     languageOptions: { globals: {} },
     rules: {

@@ -180,369 +180,369 @@
     "size": 32
   },
   {
-    "key": "complexity packages/diagram-er/src/sql/index-parse.ts parseCreateIndex #1",
+    "key": "complexity packages/diagrams/er/src/sql/index-parse.ts parseCreateIndex #1",
     "rule": "complexity",
-    "path": "packages/diagram-er/src/sql/index-parse.ts",
+    "path": "packages/diagrams/er/src/sql/index-parse.ts",
     "size": 19
   },
   {
-    "key": "max-lines packages/diagram-er/src/sql/parse.ts  #1",
+    "key": "max-lines packages/diagrams/er/src/sql/parse.ts  #1",
     "rule": "max-lines",
-    "path": "packages/diagram-er/src/sql/parse.ts",
+    "path": "packages/diagrams/er/src/sql/parse.ts",
     "size": 258
   },
   {
-    "key": "max-lines-per-function packages/diagram-er/src/svg.ts entitySvg #1",
+    "key": "max-lines-per-function packages/diagrams/er/src/svg.ts entitySvg #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-er/src/svg.ts",
+    "path": "packages/diagrams/er/src/svg.ts",
     "size": 64
   },
   {
-    "key": "complexity packages/diagram-mindmap/src/formats/freemind.ts readNode #1",
+    "key": "complexity packages/diagrams/mindmap/src/formats/freemind.ts readNode #1",
     "rule": "complexity",
-    "path": "packages/diagram-mindmap/src/formats/freemind.ts",
+    "path": "packages/diagrams/mindmap/src/formats/freemind.ts",
     "size": 17
   },
   {
-    "key": "complexity packages/diagram-mindmap/src/layout.ts layoutMindMap #1",
+    "key": "complexity packages/diagrams/mindmap/src/layout.ts layoutMindMap #1",
     "rule": "complexity",
-    "path": "packages/diagram-mindmap/src/layout.ts",
+    "path": "packages/diagrams/mindmap/src/layout.ts",
     "size": 19
   },
   {
-    "key": "complexity packages/diagram-mindmap/src/markdown.ts parseOutline #1",
+    "key": "complexity packages/diagrams/mindmap/src/markdown.ts parseOutline #1",
     "rule": "complexity",
-    "path": "packages/diagram-mindmap/src/markdown.ts",
+    "path": "packages/diagrams/mindmap/src/markdown.ts",
     "size": 21
   },
   {
-    "key": "complexity packages/diagram-mindmap/src/navigation.ts navigate #1",
+    "key": "complexity packages/diagrams/mindmap/src/navigation.ts navigate #1",
     "rule": "complexity",
-    "path": "packages/diagram-mindmap/src/navigation.ts",
+    "path": "packages/diagrams/mindmap/src/navigation.ts",
     "size": 18
   },
   {
-    "key": "max-lines-per-function packages/diagram-mindmap/src/type.ts createMindMapType #1",
+    "key": "max-lines-per-function packages/diagrams/mindmap/src/type.ts createMindMapType #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-mindmap/src/type.ts",
+    "path": "packages/diagrams/mindmap/src/type.ts",
     "size": 69
   },
   {
-    "key": "max-lines-per-function packages/diagram-mindmap/src/validate.ts validateMindMap #1",
+    "key": "max-lines-per-function packages/diagrams/mindmap/src/validate.ts validateMindMap #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-mindmap/src/validate.ts",
+    "path": "packages/diagrams/mindmap/src/validate.ts",
     "size": 63
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-activity/src/mermaid.ts fromMermaidActivity #1",
+    "key": "max-lines-per-function packages/diagrams/uml-activity/src/mermaid.ts fromMermaidActivity #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-activity/src/mermaid.ts",
+    "path": "packages/diagrams/uml-activity/src/mermaid.ts",
     "size": 147
   },
   {
-    "key": "complexity packages/diagram-uml-activity/src/mermaid.ts fromMermaidActivity #1",
+    "key": "complexity packages/diagrams/uml-activity/src/mermaid.ts fromMermaidActivity #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-activity/src/mermaid.ts",
+    "path": "packages/diagrams/uml-activity/src/mermaid.ts",
     "size": 34
   },
   {
-    "key": "complexity packages/diagram-uml-activity/src/mermaid.ts (anonym) #1",
+    "key": "complexity packages/diagrams/uml-activity/src/mermaid.ts (anonym) #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-activity/src/mermaid.ts",
+    "path": "packages/diagrams/uml-activity/src/mermaid.ts",
     "size": 17
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-activity/src/svg.ts renderActivitySvg #1",
+    "key": "max-lines-per-function packages/diagrams/uml-activity/src/svg.ts renderActivitySvg #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-activity/src/svg.ts",
+    "path": "packages/diagrams/uml-activity/src/svg.ts",
     "size": 71
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-activity/src/type.ts createUmlActivityType #1",
+    "key": "max-lines-per-function packages/diagrams/uml-activity/src/type.ts createUmlActivityType #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-activity/src/type.ts",
+    "path": "packages/diagrams/uml-activity/src/type.ts",
     "size": 79
   },
   {
-    "key": "max-lines packages/diagram-uml-activity/src/type.ts  #1",
+    "key": "max-lines packages/diagrams/uml-activity/src/type.ts  #1",
     "rule": "max-lines",
-    "path": "packages/diagram-uml-activity/src/type.ts",
+    "path": "packages/diagrams/uml-activity/src/type.ts",
     "size": 299
   },
   {
-    "key": "complexity packages/diagram-uml-class/src/mermaid.ts toMermaidClass #1",
+    "key": "complexity packages/diagrams/uml-class/src/mermaid.ts toMermaidClass #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-class/src/mermaid.ts",
+    "path": "packages/diagrams/uml-class/src/mermaid.ts",
     "size": 32
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-class/src/mermaid.ts fromMermaidClass #1",
+    "key": "max-lines-per-function packages/diagrams/uml-class/src/mermaid.ts fromMermaidClass #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-class/src/mermaid.ts",
+    "path": "packages/diagrams/uml-class/src/mermaid.ts",
     "size": 101
   },
   {
-    "key": "complexity packages/diagram-uml-class/src/mermaid.ts fromMermaidClass #1",
+    "key": "complexity packages/diagrams/uml-class/src/mermaid.ts fromMermaidClass #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-class/src/mermaid.ts",
+    "path": "packages/diagrams/uml-class/src/mermaid.ts",
     "size": 43
   },
   {
-    "key": "complexity packages/diagram-uml-class/src/plantuml.ts toPlantUml #1",
+    "key": "complexity packages/diagrams/uml-class/src/plantuml.ts toPlantUml #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-class/src/plantuml.ts",
+    "path": "packages/diagrams/uml-class/src/plantuml.ts",
     "size": 29
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-class/src/plantuml.ts fromPlantUml #1",
+    "key": "max-lines-per-function packages/diagrams/uml-class/src/plantuml.ts fromPlantUml #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-class/src/plantuml.ts",
+    "path": "packages/diagrams/uml-class/src/plantuml.ts",
     "size": 115
   },
   {
-    "key": "complexity packages/diagram-uml-class/src/plantuml.ts fromPlantUml #1",
+    "key": "complexity packages/diagrams/uml-class/src/plantuml.ts fromPlantUml #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-class/src/plantuml.ts",
+    "path": "packages/diagrams/uml-class/src/plantuml.ts",
     "size": 52
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-class/src/react/ClassNode.tsx ClassNode #1",
+    "key": "max-lines-per-function packages/diagrams/uml-class/src/react/ClassNode.tsx ClassNode #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-class/src/react/ClassNode.tsx",
+    "path": "packages/diagrams/uml-class/src/react/ClassNode.tsx",
     "size": 85
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-class/src/svg.ts renderClassDiagramSvg #1",
+    "key": "max-lines-per-function packages/diagrams/uml-class/src/svg.ts renderClassDiagramSvg #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-class/src/svg.ts",
+    "path": "packages/diagrams/uml-class/src/svg.ts",
     "size": 88
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-class/src/type.ts createUmlClassType #1",
+    "key": "max-lines-per-function packages/diagrams/uml-class/src/type.ts createUmlClassType #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-class/src/type.ts",
+    "path": "packages/diagrams/uml-class/src/type.ts",
     "size": 79
   },
   {
-    "key": "complexity packages/diagram-uml-sequence/src/commands.ts setRefText #1",
+    "key": "complexity packages/diagrams/uml-sequence/src/commands.ts setRefText #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-sequence/src/commands.ts",
+    "path": "packages/diagrams/uml-sequence/src/commands.ts",
     "size": 16
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-sequence/src/layout.ts layoutSequenceDiagram #1",
+    "key": "max-lines-per-function packages/diagrams/uml-sequence/src/layout.ts layoutSequenceDiagram #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-sequence/src/layout.ts",
+    "path": "packages/diagrams/uml-sequence/src/layout.ts",
     "size": 295
   },
   {
-    "key": "complexity packages/diagram-uml-sequence/src/layout.ts layoutSequenceDiagram #1",
+    "key": "complexity packages/diagrams/uml-sequence/src/layout.ts layoutSequenceDiagram #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-sequence/src/layout.ts",
+    "path": "packages/diagrams/uml-sequence/src/layout.ts",
     "size": 37
   },
   {
-    "key": "max-lines packages/diagram-uml-sequence/src/layout.ts  #1",
+    "key": "max-lines packages/diagrams/uml-sequence/src/layout.ts  #1",
     "rule": "max-lines",
-    "path": "packages/diagram-uml-sequence/src/layout.ts",
+    "path": "packages/diagrams/uml-sequence/src/layout.ts",
     "size": 427
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-sequence/src/layout.ts (anonym) #1",
+    "key": "max-lines-per-function packages/diagrams/uml-sequence/src/layout.ts (anonym) #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-sequence/src/layout.ts",
+    "path": "packages/diagrams/uml-sequence/src/layout.ts",
     "size": 97
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-sequence/src/mermaid.ts fromMermaidSequence #1",
+    "key": "max-lines-per-function packages/diagrams/uml-sequence/src/mermaid.ts fromMermaidSequence #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-sequence/src/mermaid.ts",
+    "path": "packages/diagrams/uml-sequence/src/mermaid.ts",
     "size": 109
   },
   {
-    "key": "complexity packages/diagram-uml-sequence/src/mermaid.ts fromMermaidSequence #1",
+    "key": "complexity packages/diagrams/uml-sequence/src/mermaid.ts fromMermaidSequence #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-sequence/src/mermaid.ts",
+    "path": "packages/diagrams/uml-sequence/src/mermaid.ts",
     "size": 39
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-sequence/src/plantuml.ts fromPlantUmlSequence #1",
+    "key": "max-lines-per-function packages/diagrams/uml-sequence/src/plantuml.ts fromPlantUmlSequence #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-sequence/src/plantuml.ts",
+    "path": "packages/diagrams/uml-sequence/src/plantuml.ts",
     "size": 135
   },
   {
-    "key": "complexity packages/diagram-uml-sequence/src/plantuml.ts fromPlantUmlSequence #1",
+    "key": "complexity packages/diagrams/uml-sequence/src/plantuml.ts fromPlantUmlSequence #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-sequence/src/plantuml.ts",
+    "path": "packages/diagrams/uml-sequence/src/plantuml.ts",
     "size": 48
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-sequence/src/react/RefEdge.tsx RefForm #1",
+    "key": "max-lines-per-function packages/diagrams/uml-sequence/src/react/RefEdge.tsx RefForm #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-sequence/src/react/RefEdge.tsx",
+    "path": "packages/diagrams/uml-sequence/src/react/RefEdge.tsx",
     "size": 75
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-sequence/src/react/RefEdge.tsx RefEdge #1",
+    "key": "max-lines-per-function packages/diagrams/uml-sequence/src/react/RefEdge.tsx RefEdge #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-sequence/src/react/RefEdge.tsx",
+    "path": "packages/diagrams/uml-sequence/src/react/RefEdge.tsx",
     "size": 84
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-sequence/src/structure.ts sequenceStructure #1",
+    "key": "max-lines-per-function packages/diagrams/uml-sequence/src/structure.ts sequenceStructure #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-sequence/src/structure.ts",
+    "path": "packages/diagrams/uml-sequence/src/structure.ts",
     "size": 74
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-sequence/src/svg.ts renderSequenceSvg #1",
+    "key": "max-lines-per-function packages/diagrams/uml-sequence/src/svg.ts renderSequenceSvg #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-sequence/src/svg.ts",
+    "path": "packages/diagrams/uml-sequence/src/svg.ts",
     "size": 87
   },
   {
-    "key": "complexity packages/diagram-uml-sequence/src/type.ts (anonym) #1",
+    "key": "complexity packages/diagrams/uml-sequence/src/type.ts (anonym) #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-sequence/src/type.ts",
+    "path": "packages/diagrams/uml-sequence/src/type.ts",
     "size": 28
   },
   {
-    "key": "max-lines packages/diagram-uml-sequence/src/type.ts  #1",
+    "key": "max-lines packages/diagrams/uml-sequence/src/type.ts  #1",
     "rule": "max-lines",
-    "path": "packages/diagram-uml-sequence/src/type.ts",
+    "path": "packages/diagrams/uml-sequence/src/type.ts",
     "size": 339
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-sequence/src/type.ts createUmlSequenceType #1",
+    "key": "max-lines-per-function packages/diagrams/uml-sequence/src/type.ts createUmlSequenceType #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-sequence/src/type.ts",
+    "path": "packages/diagrams/uml-sequence/src/type.ts",
     "size": 88
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-sequence/src/walk.ts sequenceLines #1",
+    "key": "max-lines-per-function packages/diagrams/uml-sequence/src/walk.ts sequenceLines #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-sequence/src/walk.ts",
+    "path": "packages/diagrams/uml-sequence/src/walk.ts",
     "size": 75
   },
   {
-    "key": "complexity packages/diagram-uml-sequence/src/walk.ts (anonym) #1",
+    "key": "complexity packages/diagrams/uml-sequence/src/walk.ts (anonym) #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-sequence/src/walk.ts",
+    "path": "packages/diagrams/uml-sequence/src/walk.ts",
     "size": 21
   },
   {
-    "key": "complexity packages/diagram-uml-state/src/hierarchy.ts stateTree #1",
+    "key": "complexity packages/diagrams/uml-state/src/hierarchy.ts stateTree #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-state/src/hierarchy.ts",
+    "path": "packages/diagrams/uml-state/src/hierarchy.ts",
     "size": 17
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-state/src/layout.ts layoutStateDiagram #1",
+    "key": "max-lines-per-function packages/diagrams/uml-state/src/layout.ts layoutStateDiagram #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-state/src/layout.ts",
+    "path": "packages/diagrams/uml-state/src/layout.ts",
     "size": 66
   },
   {
-    "key": "complexity packages/diagram-uml-state/src/plantuml.ts (anonym) #1",
+    "key": "complexity packages/diagrams/uml-state/src/plantuml.ts (anonym) #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-state/src/plantuml.ts",
+    "path": "packages/diagrams/uml-state/src/plantuml.ts",
     "size": 16
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-state/src/plantuml.ts fromPlantUmlState #1",
+    "key": "max-lines-per-function packages/diagrams/uml-state/src/plantuml.ts fromPlantUmlState #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-state/src/plantuml.ts",
+    "path": "packages/diagrams/uml-state/src/plantuml.ts",
     "size": 92
   },
   {
-    "key": "complexity packages/diagram-uml-state/src/plantuml.ts fromPlantUmlState #1",
+    "key": "complexity packages/diagrams/uml-state/src/plantuml.ts fromPlantUmlState #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-state/src/plantuml.ts",
+    "path": "packages/diagrams/uml-state/src/plantuml.ts",
     "size": 32
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-state/src/react/nodes.tsx StateNode #1",
+    "key": "max-lines-per-function packages/diagrams/uml-state/src/react/nodes.tsx StateNode #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-state/src/react/nodes.tsx",
+    "path": "packages/diagrams/uml-state/src/react/nodes.tsx",
     "size": 94
   },
   {
-    "key": "complexity packages/diagram-uml-state/src/structure.ts moveStateElement #1",
+    "key": "complexity packages/diagrams/uml-state/src/structure.ts moveStateElement #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-state/src/structure.ts",
+    "path": "packages/diagrams/uml-state/src/structure.ts",
     "size": 24
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-state/src/structure.ts arrangeStates #1",
+    "key": "max-lines-per-function packages/diagrams/uml-state/src/structure.ts arrangeStates #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-state/src/structure.ts",
+    "path": "packages/diagrams/uml-state/src/structure.ts",
     "size": 74
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-state/src/svg.ts renderStateSvg #1",
+    "key": "max-lines-per-function packages/diagrams/uml-state/src/svg.ts renderStateSvg #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-state/src/svg.ts",
+    "path": "packages/diagrams/uml-state/src/svg.ts",
     "size": 66
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-state/src/type.ts createUmlStateType #1",
+    "key": "max-lines-per-function packages/diagrams/uml-state/src/type.ts createUmlStateType #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-state/src/type.ts",
+    "path": "packages/diagrams/uml-state/src/type.ts",
     "size": 78
   },
   {
-    "key": "max-lines packages/diagram-uml-state/src/type.ts  #1",
+    "key": "max-lines packages/diagrams/uml-state/src/type.ts  #1",
     "rule": "max-lines",
-    "path": "packages/diagram-uml-state/src/type.ts",
+    "path": "packages/diagrams/uml-state/src/type.ts",
     "size": 274
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-state/src/validate.ts validateStateDiagram #1",
+    "key": "max-lines-per-function packages/diagrams/uml-state/src/validate.ts validateStateDiagram #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-state/src/validate.ts",
+    "path": "packages/diagrams/uml-state/src/validate.ts",
     "size": 66
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-usecase/src/arrange.ts arrangeUseCases #1",
+    "key": "max-lines-per-function packages/diagrams/uml-usecase/src/arrange.ts arrangeUseCases #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-usecase/src/arrange.ts",
+    "path": "packages/diagrams/uml-usecase/src/arrange.ts",
     "size": 83
   },
   {
-    "key": "complexity packages/diagram-uml-usecase/src/commands.ts moveElement #1",
+    "key": "complexity packages/diagrams/uml-usecase/src/commands.ts moveElement #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-usecase/src/commands.ts",
+    "path": "packages/diagrams/uml-usecase/src/commands.ts",
     "size": 19
   },
   {
-    "key": "complexity packages/diagram-uml-usecase/src/plantuml.ts toPlantUmlUseCase #1",
+    "key": "complexity packages/diagrams/uml-usecase/src/plantuml.ts toPlantUmlUseCase #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-usecase/src/plantuml.ts",
+    "path": "packages/diagrams/uml-usecase/src/plantuml.ts",
     "size": 21
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-usecase/src/plantuml.ts fromPlantUmlUseCase #1",
+    "key": "max-lines-per-function packages/diagrams/uml-usecase/src/plantuml.ts fromPlantUmlUseCase #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-usecase/src/plantuml.ts",
+    "path": "packages/diagrams/uml-usecase/src/plantuml.ts",
     "size": 107
   },
   {
-    "key": "complexity packages/diagram-uml-usecase/src/plantuml.ts fromPlantUmlUseCase #1",
+    "key": "complexity packages/diagrams/uml-usecase/src/plantuml.ts fromPlantUmlUseCase #1",
     "rule": "complexity",
-    "path": "packages/diagram-uml-usecase/src/plantuml.ts",
+    "path": "packages/diagrams/uml-usecase/src/plantuml.ts",
     "size": 40
   },
   {
-    "key": "max-lines-per-function packages/diagram-uml-usecase/src/type.ts createUmlUseCaseType #1",
+    "key": "max-lines-per-function packages/diagrams/uml-usecase/src/type.ts createUmlUseCaseType #1",
     "rule": "max-lines-per-function",
-    "path": "packages/diagram-uml-usecase/src/type.ts",
+    "path": "packages/diagrams/uml-usecase/src/type.ts",
     "size": 90
   },
   {
-    "key": "max-lines packages/diagram-uml-usecase/src/type.ts  #1",
+    "key": "max-lines packages/diagrams/uml-usecase/src/type.ts  #1",
     "rule": "max-lines",
-    "path": "packages/diagram-uml-usecase/src/type.ts",
+    "path": "packages/diagrams/uml-usecase/src/type.ts",
     "size": 262
   },
   {

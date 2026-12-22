@@ -576,7 +576,7 @@ public class Db : DbContext { public DbSet<Customer> Customers { get; set; } }`,
   });
 
   it('mind map-formater: FreeMind, OPML og XMind importeres fra fil, og mind map eksporteres til Mermaid', async () => {
-    const mindmapFixtures = resolve(here, '../../../packages/diagram-mindmap/fixtures');
+    const mindmapFixtures = resolve(here, '../../../packages/diagrams/mindmap/fixtures');
     // Dokumentet skal være gemt, så importen ikke spørger med en native bekræftelse.
     const markSaved = () =>
       session.execute(

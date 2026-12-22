@@ -331,7 +331,7 @@ describe('eksport af kode', () => {
 });
 
 describe('mind map-formater', () => {
-  const mm = join(__dirname, '..', '..', '..', '..', 'packages', 'diagram-mindmap', 'fixtures');
+  const mm = join(__dirname, '..', '..', '..', '..', 'packages', 'diagrams', 'mindmap', 'fixtures');
   it('importerer FreeMind og eksporterer til Mermaid', async () => {
     const file = join(dir, 'trip.swerk');
     const imported = await cli([

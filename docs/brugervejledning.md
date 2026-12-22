@@ -597,7 +597,7 @@ engelsk og vises i brugerens sprog.
   web og desktop uden filadgang. Appen samler dem med `createExampleRegistry` (ikke et felt i
   `DiagramType`). Ændres en kilde, opdateres indholdet med
   `pnpm vitest run packages/<pakke>/src/examples -u`. Dataflowdiagrammets eksempler (et lønsystem og en webshop)
-  har ingen tekstkilde; de bygges med typens kommandoer i `packages/diagram-dfd/src/examples/`.
+  har ingen tekstkilde; de bygges med typens kommandoer i `packages/diagrams/dfd/src/examples/`.
 
 ## Kendte begrænsninger
 

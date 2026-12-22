@@ -76,40 +76,40 @@ importers:
         version: link:../../packages/core
       '@schemawerk/diagram-architecture':
         specifier: workspace:*
-        version: link:../../packages/diagram-architecture
+        version: link:../../packages/diagrams/architecture
       '@schemawerk/diagram-c4':
         specifier: workspace:*
-        version: link:../../packages/diagram-c4
+        version: link:../../packages/diagrams/c4
       '@schemawerk/diagram-dfd':
         specifier: workspace:*
-        version: link:../../packages/diagram-dfd
+        version: link:../../packages/diagrams/dfd
       '@schemawerk/diagram-er':
         specifier: workspace:*
-        version: link:../../packages/diagram-er
+        version: link:../../packages/diagrams/er
       '@schemawerk/diagram-flowchart':
         specifier: workspace:*
-        version: link:../../packages/diagram-flowchart
+        version: link:../../packages/diagrams/flowchart
       '@schemawerk/diagram-freeform':
         specifier: workspace:*
-        version: link:../../packages/diagram-freeform
+        version: link:../../packages/diagrams/freeform
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
-        version: link:../../packages/diagram-mindmap
+        version: link:../../packages/diagrams/mindmap
       '@schemawerk/diagram-uml-activity':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-activity
+        version: link:../../packages/diagrams/uml-activity
       '@schemawerk/diagram-uml-class':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-class
+        version: link:../../packages/diagrams/uml-class
       '@schemawerk/diagram-uml-sequence':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-sequence
+        version: link:../../packages/diagrams/uml-sequence
       '@schemawerk/diagram-uml-state':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-state
+        version: link:../../packages/diagrams/uml-state
       '@schemawerk/diagram-uml-usecase':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-usecase
+        version: link:../../packages/diagrams/uml-usecase
       '@schemawerk/pdf':
         specifier: workspace:*
         version: link:../../packages/pdf
@@ -176,40 +176,40 @@ importers:
         version: link:../../packages/core
       '@schemawerk/diagram-architecture':
         specifier: workspace:*
-        version: link:../../packages/diagram-architecture
+        version: link:../../packages/diagrams/architecture
       '@schemawerk/diagram-c4':
         specifier: workspace:*
-        version: link:../../packages/diagram-c4
+        version: link:../../packages/diagrams/c4
       '@schemawerk/diagram-dfd':
         specifier: workspace:*
-        version: link:../../packages/diagram-dfd
+        version: link:../../packages/diagrams/dfd
       '@schemawerk/diagram-er':
         specifier: workspace:*
-        version: link:../../packages/diagram-er
+        version: link:../../packages/diagrams/er
       '@schemawerk/diagram-flowchart':
         specifier: workspace:*
-        version: link:../../packages/diagram-flowchart
+        version: link:../../packages/diagrams/flowchart
       '@schemawerk/diagram-freeform':
         specifier: workspace:*
-        version: link:../../packages/diagram-freeform
+        version: link:../../packages/diagrams/freeform
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
-        version: link:../../packages/diagram-mindmap
+        version: link:../../packages/diagrams/mindmap
       '@schemawerk/diagram-uml-activity':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-activity
+        version: link:../../packages/diagrams/uml-activity
       '@schemawerk/diagram-uml-class':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-class
+        version: link:../../packages/diagrams/uml-class
       '@schemawerk/diagram-uml-sequence':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-sequence
+        version: link:../../packages/diagrams/uml-sequence
       '@schemawerk/diagram-uml-state':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-state
+        version: link:../../packages/diagrams/uml-state
       '@schemawerk/diagram-uml-usecase':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-usecase
+        version: link:../../packages/diagrams/uml-usecase
       '@schemawerk/editor':
         specifier: workspace:*
         version: link:../../packages/editor
@@ -288,40 +288,40 @@ importers:
         version: link:../../packages/core
       '@schemawerk/diagram-architecture':
         specifier: workspace:*
-        version: link:../../packages/diagram-architecture
+        version: link:../../packages/diagrams/architecture
       '@schemawerk/diagram-c4':
         specifier: workspace:*
-        version: link:../../packages/diagram-c4
+        version: link:../../packages/diagrams/c4
       '@schemawerk/diagram-dfd':
         specifier: workspace:*
-        version: link:../../packages/diagram-dfd
+        version: link:../../packages/diagrams/dfd
       '@schemawerk/diagram-er':
         specifier: workspace:*
-        version: link:../../packages/diagram-er
+        version: link:../../packages/diagrams/er
       '@schemawerk/diagram-flowchart':
         specifier: workspace:*
-        version: link:../../packages/diagram-flowchart
+        version: link:../../packages/diagrams/flowchart
       '@schemawerk/diagram-freeform':
         specifier: workspace:*
-        version: link:../../packages/diagram-freeform
+        version: link:../../packages/diagrams/freeform
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
-        version: link:../../packages/diagram-mindmap
+        version: link:../../packages/diagrams/mindmap
       '@schemawerk/diagram-uml-activity':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-activity
+        version: link:../../packages/diagrams/uml-activity
       '@schemawerk/diagram-uml-class':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-class
+        version: link:../../packages/diagrams/uml-class
       '@schemawerk/diagram-uml-sequence':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-sequence
+        version: link:../../packages/diagrams/uml-sequence
       '@schemawerk/diagram-uml-state':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-state
+        version: link:../../packages/diagrams/uml-state
       '@schemawerk/diagram-uml-usecase':
         specifier: workspace:*
-        version: link:../../packages/diagram-uml-usecase
+        version: link:../../packages/diagrams/uml-usecase
       '@schemawerk/editor':
         specifier: workspace:*
         version: link:../../packages/editor
@@ -388,28 +388,28 @@ importers:
         version: link:../packages/core
       '@schemawerk/diagram-er':
         specifier: workspace:*
-        version: link:../packages/diagram-er
+        version: link:../packages/diagrams/er
       '@schemawerk/diagram-flowchart':
         specifier: workspace:*
-        version: link:../packages/diagram-flowchart
+        version: link:../packages/diagrams/flowchart
       '@schemawerk/diagram-freeform':
         specifier: workspace:*
-        version: link:../packages/diagram-freeform
+        version: link:../packages/diagrams/freeform
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
-        version: link:../packages/diagram-mindmap
+        version: link:../packages/diagrams/mindmap
       '@schemawerk/diagram-uml-activity':
         specifier: workspace:*
-        version: link:../packages/diagram-uml-activity
+        version: link:../packages/diagrams/uml-activity
       '@schemawerk/diagram-uml-class':
         specifier: workspace:*
-        version: link:../packages/diagram-uml-class
+        version: link:../packages/diagrams/uml-class
       '@schemawerk/diagram-uml-state':
         specifier: workspace:*
-        version: link:../packages/diagram-uml-state
+        version: link:../packages/diagrams/uml-state
       '@schemawerk/diagram-uml-usecase':
         specifier: workspace:*
-        version: link:../packages/diagram-uml-usecase
+        version: link:../packages/diagrams/uml-usecase
       '@schemawerk/editor':
         specifier: workspace:*
         version: link:../packages/editor
@@ -434,10 +434,10 @@ importers:
         version: link:../core
       '@schemawerk/diagram-er':
         specifier: workspace:*
-        version: link:../diagram-er
+        version: link:../diagrams/er
       '@schemawerk/diagram-uml-class':
         specifier: workspace:*
-        version: link:../diagram-uml-class
+        version: link:../diagrams/uml-class
       '@schemawerk/uml-common':
         specifier: workspace:*
         version: link:../uml-common
@@ -477,21 +477,21 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-architecture:
+  packages/diagrams/architecture:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@schemawerk/icons':
         specifier: workspace:*
-        version: link:../icons
+        version: link:../../icons
       '@schemawerk/uml-common':
         specifier: workspace:*
-        version: link:../uml-common
+        version: link:../../uml-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -508,21 +508,21 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-c4:
+  packages/diagrams/c4:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@schemawerk/icons':
         specifier: workspace:*
-        version: link:../icons
+        version: link:../../icons
       '@schemawerk/uml-common':
         specifier: workspace:*
-        version: link:../uml-common
+        version: link:../../uml-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -539,18 +539,18 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-dfd:
+  packages/diagrams/dfd:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@schemawerk/uml-common':
         specifier: workspace:*
-        version: link:../uml-common
+        version: link:../../uml-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -567,18 +567,18 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-er:
+  packages/diagrams/er:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@schemawerk/uml-common':
         specifier: workspace:*
-        version: link:../uml-common
+        version: link:../../uml-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -595,21 +595,21 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-flowchart:
+  packages/diagrams/flowchart:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@schemawerk/shapes':
         specifier: workspace:*
-        version: link:../shapes
+        version: link:../../shapes
       '@schemawerk/uml-common':
         specifier: workspace:*
-        version: link:../uml-common
+        version: link:../../uml-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -626,21 +626,21 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-freeform:
+  packages/diagrams/freeform:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@schemawerk/shapes':
         specifier: workspace:*
-        version: link:../shapes
+        version: link:../../shapes
       '@schemawerk/uml-common':
         specifier: workspace:*
-        version: link:../uml-common
+        version: link:../../uml-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -657,11 +657,11 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-mindmap:
+  packages/diagrams/mindmap:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       d3-hierarchy:
         specifier: 3.1.3
         version: 3.1.3
@@ -674,7 +674,7 @@ importers:
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/d3-hierarchy':
         specifier: 3.1.7
         version: 3.1.7
@@ -691,18 +691,18 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-uml-activity:
+  packages/diagrams/uml-activity:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@schemawerk/uml-common':
         specifier: workspace:*
-        version: link:../uml-common
+        version: link:../../uml-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -719,18 +719,18 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-uml-class:
+  packages/diagrams/uml-class:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@schemawerk/uml-common':
         specifier: workspace:*
-        version: link:../uml-common
+        version: link:../../uml-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -747,18 +747,18 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-uml-sequence:
+  packages/diagrams/uml-sequence:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@schemawerk/uml-common':
         specifier: workspace:*
-        version: link:../uml-common
+        version: link:../../uml-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -775,18 +775,18 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-uml-state:
+  packages/diagrams/uml-state:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@schemawerk/uml-common':
         specifier: workspace:*
-        version: link:../uml-common
+        version: link:../../uml-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -803,18 +803,18 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@24.10.13)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))
 
-  packages/diagram-uml-usecase:
+  packages/diagrams/uml-usecase:
     dependencies:
       '@schemawerk/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@schemawerk/uml-common':
         specifier: workspace:*
-        version: link:../uml-common
+        version: link:../../uml-common
     devDependencies:
       '@schemawerk/editor':
         specifier: workspace:*
-        version: link:../editor
+        version: link:../../editor
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -927,31 +927,31 @@ importers:
     devDependencies:
       '@schemawerk/diagram-er':
         specifier: workspace:*
-        version: link:../diagram-er
+        version: link:../diagrams/er
       '@schemawerk/diagram-flowchart':
         specifier: workspace:*
-        version: link:../diagram-flowchart
+        version: link:../diagrams/flowchart
       '@schemawerk/diagram-freeform':
         specifier: workspace:*
-        version: link:../diagram-freeform
+        version: link:../diagrams/freeform
       '@schemawerk/diagram-mindmap':
         specifier: workspace:*
-        version: link:../diagram-mindmap
+        version: link:../diagrams/mindmap
       '@schemawerk/diagram-uml-activity':
         specifier: workspace:*
-        version: link:../diagram-uml-activity
+        version: link:../diagrams/uml-activity
       '@schemawerk/diagram-uml-class':
         specifier: workspace:*
-        version: link:../diagram-uml-class
+        version: link:../diagrams/uml-class
       '@schemawerk/diagram-uml-sequence':
         specifier: workspace:*
-        version: link:../diagram-uml-sequence
+        version: link:../diagrams/uml-sequence
       '@schemawerk/diagram-uml-state':
         specifier: workspace:*
-        version: link:../diagram-uml-state
+        version: link:../diagrams/uml-state
       '@schemawerk/diagram-uml-usecase':
         specifier: workspace:*
-        version: link:../diagram-uml-usecase
+        version: link:../diagrams/uml-usecase
       '@types/node':
         specifier: 24.10.13
         version: 24.10.13
