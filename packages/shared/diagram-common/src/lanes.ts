@@ -2,6 +2,7 @@
 import type { Command, DiagramDocument, Point, Rect } from '@schemawerk/core';
 import { arrangeInLanes } from './lane-arrange';
 import {
+  clearLane,
   moveInLanes,
   nextLanePlace,
   removeInLanes,
@@ -36,6 +37,8 @@ export function createLanes(spec: LaneSpec) {
     withTidy: (doc: DiagramDocument, command: Command | null) => withTidyLanes(spec, doc, command),
     nextPlace: (doc: DiagramDocument, shown: ReadonlyMap<string, Rect>) =>
       nextLanePlace(spec, doc, shown),
+    clear: (doc: DiagramDocument, laneId: string, figures: ReadonlyMap<string, Rect>) =>
+      clearLane(spec, doc, laneId, figures),
     resize: (doc: DiagramDocument, id: string, bounds: Rect) => resizeLaneOf(spec, doc, id, bounds),
     arrange: (doc: DiagramDocument, layered: ReadonlyMap<string, Point>, axis: LaneAxis) =>
       arrangeInLanes(spec, doc, layered, axis),

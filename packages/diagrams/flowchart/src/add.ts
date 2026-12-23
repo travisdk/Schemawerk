@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
+import { flowchartLanes } from './lanes';
 import {
   composite,
   type DiagramDocument,
@@ -6,7 +7,13 @@ import {
   type EditorEffect,
   type Rect,
 } from '@schemawerk/core';
-import { findFreeSpot, laneOf, placementPoint, selectedNode } from '@schemawerk/diagram-common';
+import {
+  findFreeSpot,
+  laneOf,
+  placementPoint,
+  selectedNode,
+  spotInLanes,
+} from '@schemawerk/diagram-common';
 import type { ShapeId } from '@schemawerk/shapes';
 import { addShape, connectFlow } from './commands';
 import { LANE_STYLE } from './constants';
@@ -54,9 +61,11 @@ function positionFor(ctx: EditorContext, size: { width: number; height: number }
   const at = right
     ? { x: rect.x + rect.width + 64, y: rect.y + rect.height / 2 - size.height / 2 }
     : { x: rect.x + rect.width / 2 - size.width / 2, y: rect.y + rect.height + 48 };
-  const occupied = [...ctx.layout.nodes.values()].filter((n) => n.zIndex === undefined);
-  return findFreeSpot(occupied, at, size);
+  return at;
 }
+
+const figuresOf = (ctx: EditorContext) =>
+  [...ctx.layout.nodes.values()].filter((n) => n.zIndex === undefined);
 
 /**
  * Ny figur efter den valgte, i samme bane og forbundet med en pil, så forløbet kan bygges med
@@ -71,7 +80,12 @@ export function addAfter(
   const lane = from ? (isLane(from) ? from.id : laneOf(from)) : null;
   const text = defaultText(shape, role);
   const size = measureShape({ id: '?', type: '', text, data: { shape } });
-  const added = addShape(shape, text, positionFor(ctx, size), { role, lane });
+  const wanted = positionFor(ctx, size);
+  // En figur uden bane at arve: en ledig plads, i den bane den havner i, eller helt uden for dem.
+  const spot = lane
+    ? { at: findFreeSpot(figuresOf(ctx), wanted, size), lane }
+    : spotInLanes(figuresOf(ctx), flowchartLanes.boxes(ctx.doc), wanted, size);
+  const added = addShape(shape, text, spot.at, { role, lane: spot.lane });
   const after = added.command.apply(ctx.doc).doc;
   const linkFrom = from && isShape(from) && roleOf(from) !== 'end' && role !== 'start';
   const link = linkFrom

@@ -2,10 +2,16 @@
 import type { DiagramAction, EditorContext, EditorEffect, Point } from '@schemawerk/core';
 import { placementPoint } from '@schemawerk/diagram-common';
 import { arrangeCommand } from './arrange';
-import { addElement, deleteC4Element, setElementExternal, setElementShape } from './commands';
+import {
+  addElement,
+  deleteC4Element,
+  setElementExternal,
+  setElementShape,
+  freeAt,
+} from './commands';
 import { isDerivedId } from './derived';
 import { derivedSources } from './derived-sources';
-import { BOUNDARY, SHAPES, PERSON, SYSTEM, CONTAINER, COMPONENT } from './constants';
+import { BOUNDARY, SHAPES, PERSON, SYSTEM, CONTAINER, COMPONENT, BOUNDARY_SIZE } from './constants';
 import { isLegendOn, setLegend } from './legend';
 import { t } from './messages';
 import { canOpen, isBoundary, isElement, isExternal, ownerOf, shapeOf } from './model';
@@ -39,7 +45,8 @@ export function newElementEffect(ctx: EditorContext, type: string): EditorEffect
 }
 
 export function newBoundaryEffect(ctx: EditorContext): EditorEffect {
-  const at = spotFor(ctx, BOUNDARY).at;
+  const wanted = spotFor(ctx, BOUNDARY).at;
+  const at = freeAt(ctx.doc, { at: wanted, scope: ctx.scope ?? null }, BOUNDARY_SIZE);
   const { command, nodeId } = addElement(ctx.doc, BOUNDARY, {
     at,
     exact: true,

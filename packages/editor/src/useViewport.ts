@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
-import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
+import { useCallback, useMemo, useRef, type RefObject } from 'react';
 import { useReactFlow, type Viewport } from '@xyflow/react';
 import { canvasPoints } from './canvas-points';
 import type { CanvasHandle } from './canvas-types';
 import { useEditor, useEditorStore } from './context';
 import { bottomOverlaysOf, fitInto } from './fit-area';
 import type { FlowEdge, FlowNode } from './flow-elements';
+import { useFitOnLoad } from './useFitOnLoad';
+import { useViewportResize } from './useViewportResize';
 import { useKeepSelectionVisible } from './useKeepSelectionVisible';
 
 export const MIN_ZOOM = 0.2;
@@ -109,13 +111,10 @@ export function useViewport(dragging: RefObject<string | null>) {
     [fit, flow, store],
   );
 
-  // Tilpas til skærm når et nyt dokument indlæses, og når et andet niveau åbnes.
-  useEffect(() => {
-    const id = requestAnimationFrame(() => fit(false));
-    return () => cancelAnimationFrame(id);
-  }, [view, fit]);
+  useFitOnLoad(view, fit);
 
   useKeepSelectionVisible(wrapper, dragging);
+  useViewportResize(wrapper, updateViewport);
 
   /** Efter panorering og zoom: læg lærredet på hele pixel, så teksten er skarp, men kun hvis det står stille. */
   const onMoveEnd = useCallback(

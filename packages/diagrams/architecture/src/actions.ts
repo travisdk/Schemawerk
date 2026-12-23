@@ -2,7 +2,7 @@
 import type { DiagramAction, EditorContext, EditorEffect, Point } from '@schemawerk/core';
 import { moveNodes, placementPoint, autoSizeAction } from '@schemawerk/diagram-common';
 import { arrangeArchitecture } from './arrange';
-import { addElement, deleteArchElement, insideZone, type AddOptions } from './commands';
+import { addElement, deleteArchElement, insideZone, type AddOptions, freeAt } from './commands';
 import { COMPONENT_NODE, JUNCTION_NODE, PERSON_NODE, ZONE_NODE } from './constants';
 import { measureComponent } from './measure';
 import { t } from './messages';
@@ -42,9 +42,9 @@ export function newElementEffect(
 export function newZoneEffect(ctx: EditorContext): EditorEffect {
   const node = selectedNode(ctx);
   const inside = isZone(node) && node ? node.id : null;
-  const at = inside
-    ? insideZone(ctx.doc, inside)
-    : placementPoint(ctx, { width: ZONE_STYLE.emptyWidth, height: ZONE_STYLE.emptyHeight });
+  const size = { width: ZONE_STYLE.emptyWidth, height: ZONE_STYLE.emptyHeight };
+  const wanted = inside ? insideZone(ctx.doc, inside) : placementPoint(ctx, size);
+  const at = freeAt(ctx.doc, wanted, size, inside);
   const { command, nodeId } = addElement(ctx.doc, ZONE_NODE, { at, exact: true, zone: inside });
   return fresh(command, nodeId);
 }

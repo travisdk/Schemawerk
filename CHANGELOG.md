@@ -2,6 +2,8 @@
 
 ## Next version
 
+- New elements, zones, boundaries and swimlanes are no longer placed on top of existing elements: they go to the
+  nearest free spot to the middle of the visible canvas, and the view follows if that spot is off screen.
 - Flowchart, architecture overview and C4 have a side panel like the freeform diagram: a palette to drag or add elements
   from, and the properties of the selection (common properties when several elements are selected). The panel can be
   collapsed (Alt+B), F6 moves the keyboard to it, and typing in one field is a single undo step. In C4 the palette

@@ -99,7 +99,11 @@ export const setIconEffect = (
 
 /** En fri linje med to frie ender midt i udsnittet (eller ved punktet); enderne kan trækkes til figurer. */
 export function addLineEffect(ctx: EditorContext, centre?: Point): EditorEffect | null {
-  const middle = centre ?? placementPoint(ctx, { width: 0, height: 0 });
+  // Uden punkt: en ledig plads til linjen midt i udsnittet.
+  const box = { width: 160, height: 16 };
+  const free = () => findFreeSpot(occupied(ctx), placementPoint(ctx, box), box);
+  const middle =
+    centre ?? (({ x, y }) => ({ x: x + box.width / 2, y: y + box.height / 2 }))(free());
   const result = addLine(
     ctx.doc,
     { at: { x: middle.x - 80, y: middle.y } },

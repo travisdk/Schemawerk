@@ -20,6 +20,7 @@ import {
   findFreeSpot,
   moveNodeTo,
   type Outline,
+  occupiedRects,
 } from '@schemawerk/diagram-common';
 import {
   ARROW,
@@ -34,11 +35,12 @@ import {
   isElementType,
   type BoundaryKind,
   type Shape,
+  BOUNDARY_SIZE,
 } from './constants';
 import { layoutC4 } from './layout';
 import { measureBox } from './measure';
 import { t } from './messages';
-import { iconOf, isBoundary, isElement, isExternal, ownerOf } from './model';
+import { iconOf, isBoundary, isElement, isExternal, ownerOf, zoneOf } from './model';
 import { composeLabel, splitRelation, splitText, textOf } from './text';
 
 export { composeLabel };
@@ -79,14 +81,28 @@ export function ownerFor(type: string, scope: string | null | undefined, doc: Di
   return null;
 }
 
-function placed(
+/**
+ * Den ledige plads nærmest `at` på det viste niveau; grænsen `zone` (og dem om den) er det tilladt at
+ * ligge i. Personer og systemer vises også på konteksten, så dér skal pladsen også være ledig.
+ */
+export function freeAt(
   doc: DiagramDocument,
-  options: AddOptions,
+  options: AddOptions & { readonly type?: string },
   size: { width: number; height: number },
-) {
-  if (options.exact) return options.at;
-  const shown = layoutC4(doc, { scope: options.scope ?? null }).nodes;
-  const occupied = [...shown.values()].filter((n) => !('boundaryKind' in n.data) && !n.virtual);
+): Point {
+  const scope = options.scope ?? null;
+  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+  const within = new Set<string>();
+  for (let id = options.zone; id && !within.has(id);) {
+    within.add(id);
+    const node = byId.get(id);
+    id = node ? (zoneOf(node) ?? undefined) : undefined;
+  }
+  const shared = options.type === PERSON || options.type === SYSTEM;
+  const levels = scope && shared ? [scope, null] : [scope];
+  const occupied = levels.flatMap((level) =>
+    occupiedRects(layoutC4(doc, { scope: level }).nodes, within),
+  );
   return findFreeSpot(occupied, options.at, size);
 }
 
@@ -111,8 +127,9 @@ export function addElement(doc: DiagramDocument, type: string, options: AddOptio
   const owner = ownerFor(type, options.scope, doc);
   const data = dataOf(options, type, owner);
   const probe: DiagramNode = { id: '?', type, text, data };
-  const size = type === BOUNDARY ? { width: 240, height: 160 } : measureBox(probe);
-  const position = type === BOUNDARY ? options.at : placed(doc, options, size);
+  const size = type === BOUNDARY ? BOUNDARY_SIZE : measureBox(probe);
+  const position =
+    type === BOUNDARY || options.exact ? options.at : freeAt(doc, { ...options, type }, size);
   return addFreeNode({
     ...(options.id ? { id: options.id } : { id: createId('n') }),
     type,

@@ -107,6 +107,10 @@ Navnets faste plads står i `label-name.ts` (midt på linjen/længste stykke, ov
 Teksterne tegnes oven på elementerne: på lærredet i `diagram-common/src/react/RelationLabels.tsx` (eget lag), i eksport med
 `relationTextLayer` efter alle elementer. En flade er kun en «ramme» om en linje, når den rummer hele linjen.
 
+Nye elementer uden et valgt punkt må aldrig lande oven på eksisterende: brug `findFreeSpot` (nærmeste ledige
+plads) med `occupiedRects` eller `spotInLanes` i `diagram-common` (`free-spot.ts`, `lane-spot.ts`). Det gælder
+også beholdere (zoner, grænser, baner), og kun de beholdere, det nye skal ligge i, regnes ikke som optaget.
+
 Valgt størrelse (`data.width`/`data.height`, for systemgrænser `padLeft` m.fl.) håndteres samlet i
 `diagram-common/src/resize.ts`: hver type giver kun en `Resizable` pr. node (`resize.ts` i pakken) og bruger
 `resizeMethods` og `autoSizeAction`. Målefunktionerne lægger den valgte størrelse på med `grown` og `wrapWidth`

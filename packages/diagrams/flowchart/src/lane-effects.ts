@@ -55,7 +55,9 @@ export function newLaneEffect(ctx: EditorContext, axis: LaneAxis): EditorEffect 
     placementPoint(ctx, { width: LANE_STYLE.emptyWidth, height: LANE_STYLE.emptyHeight });
   const added = addLane(t('default.laneNumbered', { number: count + 1 }), at);
   const tidy = flowchartLanes.withTidy(doc, added.command) ?? added.command;
-  commands.push(tidy);
+  const after = tidy.apply(doc).doc;
+  const shown = [...layoutFlowchart(doc).nodes].filter(([, n]) => n.zIndex === undefined);
+  commands.push(tidy, ...flowchartLanes.clear(after, added.nodeId, new Map(shown)));
   return {
     command: composite(tidy.label, commands),
     select: added.nodeId,

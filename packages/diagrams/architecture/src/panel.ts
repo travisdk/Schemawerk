@@ -28,6 +28,7 @@ import {
   setElementIcon,
   setLinkText,
   zoneAt,
+  freeAt,
 } from './commands';
 import {
   COMPONENT_NODE,
@@ -47,8 +48,9 @@ function addAt(ctx: EditorContext, type: string, at?: Point): EditorEffect {
     type === ZONE_NODE
       ? { width: ZONE_STYLE.emptyWidth, height: ZONE_STYLE.emptyHeight }
       : measureComponent({ id: '?', type, text: t('default.component'), data: {} });
+  const wanted = paletteSpot(ctx, size, at);
   const added = addElement(ctx.doc, type, {
-    at: paletteSpot(ctx, size, at),
+    at: !at && type === ZONE_NODE ? freeAt(ctx.doc, wanted, size, null) : wanted,
     exact: Boolean(at) || type === ZONE_NODE,
     zone: at ? zoneAt(ctx.doc, at) : null,
   });

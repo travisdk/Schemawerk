@@ -18,7 +18,7 @@ import {
   containerAt,
   deleteElement,
   findFreeSpot,
-  pushOutside,
+  occupiedRects,
 } from '@schemawerk/diagram-common';
 import {
   ARROW,
@@ -32,7 +32,7 @@ import {
 } from './constants';
 import { measureComponent } from './measure';
 import { t } from './messages';
-import { iconOf, isZone, splitText, zoneOf } from './model';
+import { iconOf, isZone, splitText, zoneOf, ancestorsOf } from './model';
 import { elementRects, ZONE_STYLE, zoneRects } from './zones';
 
 export interface AddOptions {
@@ -56,14 +56,18 @@ const DEFAULTS: Readonly<Record<string, () => string>> = {
 
 function place(doc: DiagramDocument, node: DiagramNode, options: AddOptions): Point {
   if (options.exact) return options.at;
-  const size = measureComponent(node);
-  const rects = elementRects(doc);
-  const occupied = doc.nodes
-    .filter((n) => n.type !== ZONE_NODE)
-    .flatMap((n) => rects.get(n.id) ?? []);
-  const spot = findFreeSpot(occupied, options.at, size);
-  if (options.zone) return spot;
-  return pushOutside({ ...spot, ...size }, [...zoneRects(doc).values()]);
+  return freeAt(doc, options.at, measureComponent(node), options.zone ?? null);
+}
+
+/** Den ledige plads nærmest punktet; zonen `zone` (og dem om den) er det tilladt at ligge i. */
+export function freeAt(
+  doc: DiagramDocument,
+  preferred: Point,
+  size: { width: number; height: number },
+  zone: string | null,
+): Point {
+  const within = new Set(zone ? [zone, ...ancestorsOf(doc, zone)] : []);
+  return findFreeSpot(occupiedRects(elementRects(doc), within), preferred, size);
 }
 
 export function addElement(doc: DiagramDocument, type: string, options: AddOptions) {

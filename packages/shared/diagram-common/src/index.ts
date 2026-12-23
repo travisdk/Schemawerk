@@ -6,6 +6,8 @@ export * from './relations';
 export * from './toolbar-anchor';
 export * from './route-edges';
 export * from './freeform';
+export * from './free-spot';
+export * from './lane-spot';
 export * from './container-drop';
 export * from './arrange';
 export * from './svg';

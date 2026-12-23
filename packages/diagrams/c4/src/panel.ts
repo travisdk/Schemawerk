@@ -8,8 +8,8 @@ import {
   type Point,
   type SidePanelSpec,
 } from '@schemawerk/core';
-import { findFreeSpot, paletteSpot } from '@schemawerk/diagram-common';
-import { addElement } from './commands';
+import { paletteSpot } from '@schemawerk/diagram-common';
+import { addElement, freeAt } from './commands';
 import {
   BOUNDARY,
   BOUNDARY_KINDS,
@@ -18,6 +18,7 @@ import {
   PERSON,
   SYSTEM,
   type BoundaryKind,
+  BOUNDARY_SIZE,
 } from './constants';
 import { measureBox } from './measure';
 import { t, type MessageKey } from './messages';
@@ -26,8 +27,6 @@ import { c4FieldsOf } from './panel-fields';
 import { boundaryKindAt, levelKindOf, typesAt } from './rules';
 
 const kindOf = (ctx: EditorContext) => levelKindOf(ctx.doc, ctx.scope ?? null);
-
-const BOUNDARY_SIZE = { width: 240, height: 160 };
 
 /** Nyt element i grænsen under punktet; uden punkt på en ledig plads midt i udsnittet. */
 function addAt(
@@ -39,10 +38,9 @@ function addAt(
   const size =
     type === BOUNDARY ? BOUNDARY_SIZE : measureBox({ id: '?', type, text: '', data: {} });
   const wanted = paletteSpot(ctx, size, at);
-  const occupied = [...ctx.layout.nodes.values()].filter((n) => !n.virtual && !n.passThrough);
   const zone = at ? boundaryAtPoint(ctx, at) : null;
   const added = addElement(ctx.doc, type, {
-    at: at || type === BOUNDARY ? wanted : findFreeSpot(occupied, wanted, size),
+    at: at ? wanted : freeAt(ctx.doc, { at: wanted, scope: ctx.scope ?? null, type }, size),
     exact: true,
     scope: ctx.scope ?? null,
     ...(zone ? { zone } : {}),
