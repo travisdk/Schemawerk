@@ -16,9 +16,8 @@ import {
   type DiagramNode,
   type JsonObject,
   type Point,
-  type Rect,
 } from '@schemawerk/core';
-import { rectsOverlap, snap } from './geometry';
+import { snap } from './geometry';
 import { t } from './messages';
 
 /** Fri placering gemmes i node.data.x / node.data.y (øverste venstre hjørne). */
@@ -168,23 +167,6 @@ export function deleteElement(doc: DiagramDocument, id: string): Command | null 
     ...(doc.styles[id] ? [setStyle(id, undefined)] : []),
     removeNode(id),
   ]);
-}
-
-/**
- * Finder en ledig plads til et nyt element nær det ønskede punkt, så det
- * ikke lægges oven i et eksisterende.
- */
-export function findFreeSpot(
-  occupied: readonly Rect[],
-  preferred: Point,
-  size: { width: number; height: number },
-): Point {
-  for (let i = 0; i < 60; i++) {
-    const candidate = { x: snap(preferred.x + i * 24), y: snap(preferred.y + i * 24) };
-    const rect = { ...candidate, ...size };
-    if (!occupied.some((r) => rectsOverlap(r, rect, 12))) return candidate;
-  }
-  return { x: snap(preferred.x), y: snap(preferred.y) };
 }
 
 /** Flytter en node til et andet indeks i dokumentets rækkefølge (fx deltagernes orden). */

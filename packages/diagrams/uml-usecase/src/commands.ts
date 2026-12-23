@@ -21,6 +21,7 @@ import {
   moveNodeTo,
   pushOutside,
   snap,
+  occupiedRects,
 } from '@schemawerk/diagram-common';
 import {
   ACTOR_NODE,
@@ -48,15 +49,12 @@ function place(
   doc: DiagramDocument,
   type: string,
   text: string,
-  at: Point,
-  exact?: boolean,
+  { at, exact, system }: AddOptions & { readonly system?: string | null },
 ): Point {
   const size = measureUseCaseNode({ id: '?', type, text, data: {} });
   if (exact) return at;
-  const occupied = [...layoutUseCaseDiagram(doc).nodes.values()].filter(
-    (n) => doc.nodes.find((d) => d.id === n.id)?.type !== SYSTEM_NODE,
-  );
-  return findFreeSpot(occupied, at, size);
+  const within = new Set(system ? [system] : []);
+  return findFreeSpot(occupiedRects(layoutUseCaseDiagram(doc).nodes, within), at, size);
 }
 
 export function addActor(doc: DiagramDocument, options: AddOptions) {
@@ -65,7 +63,7 @@ export function addActor(doc: DiagramDocument, options: AddOptions) {
     ...(options.id ? { id: options.id } : {}),
     type: ACTOR_NODE,
     text,
-    position: place(doc, ACTOR_NODE, text, options.at, options.exact),
+    position: place(doc, ACTOR_NODE, text, options),
   });
 }
 
@@ -78,7 +76,7 @@ export function addUseCase(
     ...(options.id ? { id: options.id } : {}),
     type: USECASE_NODE,
     text,
-    position: place(doc, USECASE_NODE, text, options.at, options.exact),
+    position: place(doc, USECASE_NODE, text, options),
     ...(options.system ? { data: { system: options.system } } : {}),
   });
 }

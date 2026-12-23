@@ -7,11 +7,11 @@ import {
   addFreeNode,
   connectNodes,
   deleteElement,
-  findFreeSpot,
   moveNodeTo,
   moveNodes,
   nodePosition,
 } from './freeform';
+import { findFreeSpot } from './free-spot';
 import { clipToRect, rectsOverlap, snap } from './geometry';
 import { endShape, routeOrthogonal, routeRelation } from './relations';
 import { DOCUMENT_STYLE, routingOf } from './route-edges';

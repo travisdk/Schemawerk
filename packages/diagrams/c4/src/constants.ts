@@ -55,3 +55,6 @@ export const CONNECTION_KINDS: readonly ConnectionKind[] = [
 ];
 
 export const isElementType = (type: string) => (ELEMENT_TYPES as readonly string[]).includes(type);
+
+/** Størrelsen på en ny, tom grænse. */
+export const BOUNDARY_SIZE = { width: 240, height: 160 };

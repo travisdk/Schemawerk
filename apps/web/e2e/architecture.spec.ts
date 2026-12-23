@@ -50,8 +50,6 @@ test('opret, vælg ikon på dansk, zone, forbindelse, fortryd, gem, åbn og eksp
   page,
 }) => {
   await start(page);
-  // Sidepanelet foldes sammen: trækkene nedenfor forudsætter, at den nye zone lander på fri plads.
-  await page.getByRole('button', { name: 'Hide panel' }).click();
   await node(page, 'Component').dblclick();
   await nameField(page).fill('Webshop');
   await page

@@ -675,7 +675,7 @@
     "key": "max-lines-per-function packages/editor/src/useViewport.ts useViewport #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/useViewport.ts",
-    "size": 81
+    "size": 79
   },
   {
     "key": "complexity packages/shared/diagram-common/src/mermaid.ts readMermaid #1",

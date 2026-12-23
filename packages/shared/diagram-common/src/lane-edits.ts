@@ -9,8 +9,9 @@ import {
   type Rect,
 } from '@schemawerk/core';
 import { pushOutside } from './container-drop';
+import { findFreeSpot } from './free-spot';
 import { deleteElement, exactPoint, moveNodeTo, nodePosition } from './freeform';
-import { snap } from './geometry';
+import { rectsOverlap, snap } from './geometry';
 import {
   flip,
   flipPoint,
@@ -187,4 +188,28 @@ export function resizeLaneOf(
   if (right !== extra.right)
     commands.push(setNodeData(id, 'padRight', right || undefined, spec.labels.laneWidth));
   return commands.length > 0 ? composite(spec.labels.laneWidth, commands) : null;
+}
+
+/**
+ * Flytter de figurer uden bane, som en ny bane ellers ville dække: de er ikke medlemmer og må ikke
+ * se sådan ud. `shown` er figurerne (uden banerne), `doc` dokumentet med den nye bane.
+ */
+export function clearLane(
+  spec: LaneSpec,
+  doc: DiagramDocument,
+  laneId: string,
+  shown: ReadonlyMap<string, Rect>,
+): Command[] {
+  const boxes = laneBoxes(spec, doc);
+  const box = boxes.get(laneId);
+  if (!box) return [];
+  const rects = new Map(shown);
+  return doc.nodes.flatMap((node) => {
+    const rect = rects.get(node.id);
+    if (!rect || laneOf(node) || !rectsOverlap(rect, box)) return [];
+    rects.delete(node.id);
+    const at = findFreeSpot([...rects.values(), ...boxes.values()], rect, rect);
+    rects.set(node.id, { ...rect, ...at });
+    return moveNodeTo(doc, node.id, at) ?? [];
+  });
 }

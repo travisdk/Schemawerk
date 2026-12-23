@@ -11,11 +11,11 @@ import {
 } from '@schemawerk/core';
 import {
   colorField,
-  findFreeSpot,
   iconField,
   panelText,
   paletteSpot,
   textField,
+  spotInLanes,
 } from '@schemawerk/diagram-common';
 import { shapeLabel, shapeParts, type ShapeId } from '@schemawerk/shapes';
 import { FLOWCHART_SHAPES } from './actions';
@@ -43,9 +43,10 @@ function addFigure(ctx: EditorContext, shape: ShapeId, at?: Point): EditorEffect
   const size = measureShape({ id: '?', type: '', text, data: { shape } });
   const wanted = paletteSpot(ctx, size, at);
   const occupied = [...ctx.layout.nodes.values()].filter((n) => n.zIndex === undefined);
-  const spot = at ? wanted : findFreeSpot(occupied, wanted, size);
-  const centre = { x: spot.x + size.width / 2, y: spot.y + size.height / 2 };
-  const added = addShape(shape, text, spot, { lane: flowchartLanes.at(ctx.doc, centre) });
+  const spot = at
+    ? { at: wanted, lane: flowchartLanes.at(ctx.doc, at) }
+    : spotInLanes(occupied, flowchartLanes.boxes(ctx.doc), wanted, size);
+  const added = addShape(shape, text, spot.at, { lane: spot.lane });
   const tidy = flowchartLanes.withTidy(ctx.doc, added.command) ?? added.command;
   return { command: tidy, select: added.nodeId };
 }

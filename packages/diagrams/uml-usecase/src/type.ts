@@ -18,6 +18,8 @@ import {
   placementPoint,
   autoSizeAction,
   resizeMethods,
+  findFreeSpot,
+  occupiedRects,
 } from '@schemawerk/diagram-common';
 import { arrangeUseCases } from './arrange';
 import {
@@ -99,10 +101,8 @@ export function newUseCaseEffect(ctx: EditorContext): EditorEffect {
 }
 
 export function newSystemEffect(ctx: EditorContext): EditorEffect {
-  const at = placementPoint(ctx, {
-    width: SYSTEM_STYLE.emptyWidth,
-    height: SYSTEM_STYLE.emptyHeight,
-  });
+  const size = { width: SYSTEM_STYLE.emptyWidth, height: SYSTEM_STYLE.emptyHeight };
+  const at = findFreeSpot(occupiedRects(ctx.layout.nodes), placementPoint(ctx, size), size);
   const { command, nodeId } = addSystem(ctx.doc, { at });
   return fresh(command, nodeId);
 }

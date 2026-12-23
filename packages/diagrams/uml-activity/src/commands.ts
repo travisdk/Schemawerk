@@ -7,7 +7,7 @@ import {
   type LayoutResult,
   type Point,
 } from '@schemawerk/core';
-import { addFreeNode, connectNodes, findFreeSpot } from '@schemawerk/diagram-common';
+import { addFreeNode, connectNodes, findFreeSpot, spotInLanes } from '@schemawerk/diagram-common';
 import {
   ACTION_NODE,
   CONTROL_FLOW,
@@ -38,14 +38,18 @@ export function addActivityNode(doc: DiagramDocument, type: string, options: Add
   const occupied = [...layoutActivityDiagram(doc).nodes.values()].filter(
     (n) => n.zIndex === undefined,
   );
-  const position =
-    options.exact || type === LANE_NODE ? options.at : findFreeSpot(occupied, options.at, size);
+  const spot =
+    options.exact || type === LANE_NODE
+      ? { at: options.at, lane: options.lane }
+      : options.lane
+        ? { at: findFreeSpot(occupied, options.at, size), lane: options.lane }
+        : spotInLanes(occupied, activityLanes.boxes(doc), options.at, size);
   return addFreeNode({
     ...(options.id ? { id: options.id } : {}),
     type,
     text,
-    position,
-    ...(options.lane && type !== LANE_NODE ? { data: { lane: options.lane } } : {}),
+    position: spot.at,
+    ...(spot.lane && type !== LANE_NODE ? { data: { lane: spot.lane } } : {}),
   });
 }
 
