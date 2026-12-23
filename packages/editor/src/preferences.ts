@@ -16,6 +16,8 @@ export interface Preferences {
   readonly minimap: MinimapMode;
   /** Linjeføring i nye og importerede diagrammer: automatisk, rette vinkler eller lige. */
   readonly lines: LinePreference;
+  /** Sidepanelet med palet og egenskaber (typer med `sidePanel`): foldet ud eller sammen. */
+  readonly sidePanel: boolean;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -23,6 +25,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   showHints: true,
   minimap: 'auto',
   lines: 'auto',
+  sidePanel: true,
 };
 
 /** Sprog der kan vælges, med navnet på sproget selv (så man kan finde sit eget). */
@@ -47,6 +50,7 @@ function read(): Preferences {
         typeof parsed.showHints === 'boolean' ? parsed.showHints : DEFAULT_PREFERENCES.showHints,
       minimap: MINIMAP_MODES.find((m) => m === parsed.minimap) ?? DEFAULT_PREFERENCES.minimap,
       lines: LINE_PREFERENCES.find((l) => l === parsed.lines) ?? DEFAULT_PREFERENCES.lines,
+      sidePanel: parsed.sidePanel !== false,
     };
   } catch {
     return DEFAULT_PREFERENCES;

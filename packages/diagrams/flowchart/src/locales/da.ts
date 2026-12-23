@@ -93,4 +93,8 @@ export const da: Translation<typeof en> = {
     'Teksten er ikke et Mermaid-flowchart (den skal begynde med «flowchart» eller «graph»).',
   'error.notPlantUml': 'Teksten er ikke et PlantUML-aktivitetsdiagram.',
   'error.empty': 'Der blev ikke fundet figurer i teksten.',
+  'panel.shape': 'Figurtype',
+  'panel.down': 'Fra top til bund',
+  'panel.right': 'Fra venstre mod højre',
+  'panel.lane': 'Svømmebane',
 };

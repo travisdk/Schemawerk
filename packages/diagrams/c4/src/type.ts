@@ -23,6 +23,7 @@ import { t } from './messages';
 import { moveElement, boundaryUnder } from './move';
 import { isBoundary, isElement, membersOf } from './model';
 import { c4Overview } from './overview';
+import { c4Panel } from './panel';
 import { defaultTypeAt, levelKindOf } from './rules';
 import { renderC4Svg } from './svg';
 import { c4TextFormats } from './text-formats';
@@ -94,6 +95,7 @@ export function createC4Type<TNodeComponent, TEdgeComponent = unknown>(
     ...(edgeComponents ? { edgeComponents } : {}),
     keyboard,
     actions: c4Actions,
+    sidePanel: c4Panel,
     hints: [t('hint.doubleClick'), t('hint.dragDot'), t('hint.boundary'), t('hint.rename')],
     editText(ctx, id, text) {
       if (ctx.doc.nodes.some((n) => n.id === id)) return editElementText(ctx.doc, id, text);

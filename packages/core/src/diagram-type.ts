@@ -10,7 +10,7 @@ import type { DragAssist, DragGuide, EdgeEnds, GroupAndLines, MultiSelection } f
 
 export * from './text-formats';
 export * from './optional-features';
-import type { DiagramLevels, EffectNotice, IconSlot } from './optional-features';
+import type { DiagramLevels, EffectNotice, IconSlot, WithSidePanel } from './optional-features';
 
 export interface Point {
   readonly x: number;
@@ -225,10 +225,8 @@ export interface DiagramAction {
  * TNodeComponent og TEdgeComponent er platformens komponenttyper (React i
  * editoren); kernen kender ikke til React.
  */
-export interface DiagramType<
-  TNodeComponent = unknown,
-  TEdgeComponent = unknown,
-> extends GroupAndLines {
+export interface DiagramType<TNodeComponent = unknown, TEdgeComponent = unknown>
+  extends GroupAndLines, WithSidePanel {
   readonly id: string;
   readonly displayName: string;
   /** Kort beskrivelse til menuen «Ny», fx "Klasser, interfaces og relationer". */

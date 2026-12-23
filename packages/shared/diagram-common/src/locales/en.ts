@@ -49,4 +49,12 @@ export const en = {
   'relation.delete': 'Delete relation',
   'relation.deleteTitle': 'Delete relation (Delete)',
   'relation.addLabel': 'Add {label}',
+  'panel.name': 'Name',
+  'panel.description': 'Description',
+  'panel.technology': 'Technology',
+  'panel.text': 'Text',
+  'panel.colour': 'Colour',
+  'panel.icon': 'Icon',
+  'panel.direction': 'Direction',
+  'panel.reverse': 'Reverse direction',
 };

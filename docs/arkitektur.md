@@ -47,6 +47,23 @@ Desuden gælder:
 `scripts/architecture.mjs` kontrollerer tabellen mod både `package.json` og kildefilernes imports. Det kører i
 `pnpm check` og som test i `pnpm verify`. Ændres tabellen, ændres `ALLOWED` i scriptet samtidig.
 
+## Sidepanelet
+
+Panelet til venstre for lærredet (palet og egenskaber) tegnes af editoren (`packages/editor/src/panel/`). En
+diagramtype beskriver det med `DiagramType.sidePanel` (`SidePanelSpec` i `packages/core/src/panel.ts`); uden den er der
+intet panel. Beskrivelsen er ren logik i typens `src/panel.ts` og testes uden React.
+
+- **Palet:** `palette` er en liste af `PaletteItem`: `label`, `preview` (figurdele, et tegn eller et ikon),
+  `add(ctx, at?)` (effekten der opretter elementet; `at` er slippunktet, uden det midt i udsnittet) og valgfrit
+  `disabledReason(ctx)`, der gør punktet gråt.
+- **Egenskaber:** `properties(ctx, ids)` giver felterne (`PanelField`: tekst, flerlinjet tekst, tal, skyder, valg,
+  afkrydsning, farve, ikon, til/fra-knapper, overskrift, tip og links). Hvert felt har en værdi og `write(doc, value)`,
+  der returnerer en kommando, så fortryd og gentag virker.
+- **Flere markerede:** beskriv felterne element for element og brug `commonProperties(...)`, der viser de fælles felter
+  (samme `id` og slags) og skriver på dem alle som ét trin.
+- Felter, flere typer har (navn, farve, ikon, forbindelsens retning), ligger i
+  `packages/shared/diagram-common/src/panel-fields.ts`.
+
 ## En ny diagramtype
 
 Den skal ligge i `packages/diagrams/<navn>` med pakkenavnet `@schemawerk/diagram-<navn>`. Derudover:

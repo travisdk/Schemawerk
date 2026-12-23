@@ -5,11 +5,12 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { after, before, describe, it } from 'node:test';
+import { after, afterEach, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   chooseDirectory,
   chooseFile,
+  closeDialogs,
   missingTools,
   Session,
   startDriver,
@@ -108,6 +109,18 @@ describe(
       driver = await startDriver(PORT, { HOME: home });
       await launch();
       await newClassDiagram();
+    });
+
+    // En fejlet test må ikke efterlade en native dialog eller appens egen dialog til den næste.
+    afterEach(async () => {
+      await closeDialogs(pid);
+      // Appens dialoger lytter efter Escape på vinduet.
+      await session.execute(
+        `if (document.querySelector('[role=dialog]'))
+           window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+         return true;`,
+      );
+      await dialogClosed();
     });
 
     after(async () => {

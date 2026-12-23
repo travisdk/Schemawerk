@@ -10,6 +10,7 @@ import { layoutFreeform } from './layout';
 import { lineHandles } from './lines';
 import { t } from './messages';
 import { freeformOverview } from './overview';
+import { freeformPanel } from './panel';
 import { renderFreeformSvg } from './svg';
 import {
   bulkMethods,
@@ -38,6 +39,7 @@ export function createFreeformType<TNodeComponent, TEdgeComponent = unknown>(
     ...(edgeComponents ? { edgeComponents } : {}),
     keyboard: [...freeformKeyboard({ remove: removeEffect, move: moveEffect }), ...freeformKeys],
     actions: freeformActions,
+    sidePanel: freeformPanel,
     hints: [t('hint.palette'), t('hint.connect'), t('hint.edit')],
     defaultSelection: () => null,
     moveNode: moveEffect,

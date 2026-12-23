@@ -13,7 +13,7 @@ import {
 import { openFromMenu, readDownload, savePdf, summary } from './pdf-helpers';
 
 const icons = (page: Page) => page.getByRole('dialog', { name: 'Choose icon' });
-const nameField = (page: Page) => page.getByRole('textbox', { name: 'Name' });
+const nameField = (page: Page) => page.getByRole('main').getByRole('textbox', { name: 'Name' });
 
 async function start(page: Page) {
   await fallbackFileApi(page);
@@ -50,9 +50,14 @@ test('opret, vælg ikon på dansk, zone, forbindelse, fortryd, gem, åbn og eksp
   page,
 }) => {
   await start(page);
+  // Sidepanelet foldes sammen: trækkene nedenfor forudsætter, at den nye zone lander på fri plads.
+  await page.getByRole('button', { name: 'Hide panel' }).click();
   await node(page, 'Component').dblclick();
   await nameField(page).fill('Webshop');
-  await page.getByRole('textbox', { name: 'Description (optional)' }).fill('Sælger varer');
+  await page
+    .getByRole('main')
+    .getByRole('textbox', { name: 'Description (optional)' })
+    .fill('Sælger varer');
   await nameField(page).press('Enter');
   await expect(node(page, 'Webshop')).toContainText('Sælger varer');
 

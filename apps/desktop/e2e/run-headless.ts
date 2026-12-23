@@ -3,6 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import type { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -16,11 +17,31 @@ if (!hasXvfb) {
   process.exit(0);
 }
 
-const display = ':97';
-const xvfb = spawn('Xvfb', [display, '-screen', '0', '1600x1000x24', '-nolisten', 'tcp'], {
-  stdio: 'ignore',
-});
-await new Promise((resolve) => setTimeout(resolve, 800));
+/**
+ * Xvfb vælger selv et ledigt skærmnummer og skriver det på fil-descriptor 3, når den er klar til
+ * forbindelser. Så starter testene aldrig uden skærm, heller ikke lige efter en anden kørsel.
+ */
+function startXvfb() {
+  const server = spawn(
+    'Xvfb',
+    ['-displayfd', '3', '-screen', '0', '1600x1000x24', '-nolisten', 'tcp'],
+    {
+      stdio: ['ignore', 'ignore', 'ignore', 'pipe'],
+    },
+  );
+  const ready = new Promise<string>((resolve, reject) => {
+    let text = '';
+    (server.stdio[3] as Readable).on('data', (chunk: Buffer) => {
+      text += chunk.toString();
+      if (text.includes('\n')) resolve(`:${text.trim()}`);
+    });
+    server.on('exit', (code) => reject(new Error(`Xvfb stoppede før start (kode ${code})`)));
+  });
+  return { server, ready };
+}
+
+const { server: xvfb, ready } = startXvfb();
+const display = await ready;
 // Appens egne mapper, så testene aldrig rører brugerens indstillinger, og så GTK's
 // "Print to File" havner her. CUPS peges ud i intet, så ingen rigtig printer kan vælges.
 const home = mkdtempSync(join(tmpdir(), 'schemawerk-desktop-'));

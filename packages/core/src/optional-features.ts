@@ -38,4 +38,10 @@ export interface DiagramLevels {
 /** En besked til brugeren som del af en handling (fx hvorfor intet blev slettet). */
 export interface EffectNotice {
   readonly notice?: string;
+  /**
+   * Ændringer i træk med samme nøgle (fx indtastning i ét felt i sidepanelet) fortrydes som ét trin.
+   */
+  readonly merge?: string;
 }
+
+export type { WithSidePanel } from './panel';

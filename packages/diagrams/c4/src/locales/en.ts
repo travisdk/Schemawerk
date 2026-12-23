@@ -115,4 +115,7 @@ export const en = {
   'level.onlyContainers': 'Containers are added inside a system',
   'validation.unknownBoundary': 'Boundary {id} does not exist',
   'validation.boundaryCycle': 'A boundary is inside itself',
+  'level.boundaryEnterprise': 'An enterprise boundary belongs on the system context level',
+  'level.boundarySystem': 'A system boundary belongs on the container level',
+  'level.boundaryContainer': 'A container boundary belongs on the component level',
 } as const;

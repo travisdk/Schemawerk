@@ -14,7 +14,8 @@ import { openExample, openFromMenu, readDownload, savePdf } from './pdf-helpers'
 
 const shapes = (page: Page) => page.locator('[data-node-type="flowchart.shape"]');
 const lanes = (page: Page) => page.locator('[data-node-type="flowchart.lane"]');
-const textbox = (page: Page) => page.getByRole('textbox', { name: 'Text', exact: true });
+const textbox = (page: Page) =>
+  page.getByRole('main').getByRole('textbox', { name: 'Text', exact: true });
 
 async function type(page: Page, text: string) {
   await expect(textbox(page)).toBeFocused();

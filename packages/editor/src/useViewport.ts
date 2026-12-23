@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Henrik Juhl. All rights reserved.
 import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useReactFlow, type Viewport } from '@xyflow/react';
+import { canvasPoints } from './canvas-points';
 import type { CanvasHandle } from './canvas-types';
 import { useEditor, useEditorStore } from './context';
 import { bottomOverlaysOf, fitInto } from './fit-area';
@@ -99,12 +100,7 @@ export function useViewport(dragging: RefObject<string | null>) {
             : null;
         return p ? flow.flowToScreenPosition(p) : null;
       },
-      center: () => {
-        const el = wrapper.current?.getBoundingClientRect();
-        if (!el) return null;
-        const client = { x: el.left + el.width / 2, y: el.top + el.height / 2 };
-        return { client, point: flow.screenToFlowPosition(client) };
-      },
+      ...canvasPoints(flow, wrapper),
       fit,
       zoomIn: () => void flow.zoomIn({ duration: 150 }),
       zoomOut: () => void flow.zoomOut({ duration: 150 }),

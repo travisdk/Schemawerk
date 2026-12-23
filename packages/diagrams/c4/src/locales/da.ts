@@ -117,4 +117,7 @@ export const da: Record<keyof typeof en, string> = {
   'level.onlyContainers': 'Containere tilføjes inde i et system',
   'validation.unknownBoundary': 'Grænsen {id} findes ikke',
   'validation.boundaryCycle': 'En grænse ligger inde i sig selv',
+  'level.boundaryEnterprise': 'En virksomhedsgrænse hører til systemkonteksten',
+  'level.boundarySystem': 'En systemgrænse hører til containerniveauet',
+  'level.boundaryContainer': 'En containergrænse hører til komponentniveauet',
 };

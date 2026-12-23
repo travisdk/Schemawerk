@@ -39,6 +39,8 @@ export interface KeyContext {
   readonly decor: boolean;
   /** Editoren kan udskrive (værten leverer en PDF-tjeneste). */
   readonly canPrint: boolean;
+  /** Diagramtypen har et sidepanel. */
+  readonly hasPanel: boolean;
 }
 
 export type FileAction = 'open' | 'save' | 'saveAs' | 'new';
@@ -63,6 +65,7 @@ export type KeyAction =
   | { readonly kind: 'decor'; readonly op: DecorOp }
   | { readonly kind: 'iconPicker' }
   | { readonly kind: 'minimap' }
+  | { readonly kind: 'sidePanel'; readonly focusOnly: boolean }
   | { readonly kind: 'print' };
 
 const NONE: KeyAction = { kind: 'none' };
@@ -92,6 +95,7 @@ export function resolveKey(press: KeyPress, ctx: KeyContext): KeyAction {
       () => printAction(press, ctx, mod, key),
       () => (mod && !press.alt ? modifierAction(key, press.shift, ctx.fileShortcuts) : null),
       () => minimapAction(press),
+      () => sidePanelAction(press, ctx),
       () => decorAction(press, ctx),
       () => contextMenuAction(press),
       () => multiAction(press, key, mod, ctx),
@@ -159,6 +163,13 @@ export function minimapAction(press: KeyPress): KeyAction | null {
   return press.alt && !press.ctrl && !press.meta && !press.shift && press.code === 'KeyM'
     ? { kind: 'minimap' }
     : null;
+}
+
+/** Alt+B folder sidepanelet sammen og ud; F6 giver det tastaturet. */
+function sidePanelAction(press: KeyPress, ctx: KeyContext): KeyAction | null {
+  if (!ctx.hasPanel || press.ctrl || press.meta || press.shift) return null;
+  if (press.alt && press.code === 'KeyB') return { kind: 'sidePanel', focusOnly: false };
+  return !press.alt && press.key === 'F6' ? { kind: 'sidePanel', focusOnly: true } : null;
 }
 
 /**

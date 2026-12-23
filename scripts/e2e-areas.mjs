@@ -15,6 +15,8 @@ export const SPEC_AREAS = {
   'flowchart-visual.spec.ts': ['flowchart'],
   'freeform.spec.ts': ['freeform', 'pdf'],
   'freeform-visual.spec.ts': ['freeform'],
+  'side-panel.spec.ts': ['architecture', 'c4', 'flowchart'],
+  'side-panel-visual.spec.ts': ['architecture'],
   'about.spec.ts': ['mindmap'],
   'class-type-help.spec.ts': ['class', 'code', 'mindmap'],
   'code-focus.spec.ts': ['code', 'class', 'mindmap'],

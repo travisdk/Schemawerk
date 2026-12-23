@@ -609,7 +609,7 @@
     "key": "max-lines-per-function packages/editor/src/document-slice.ts documentActions #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/document-slice.ts",
-    "size": 175
+    "size": 171
   },
   {
     "key": "max-lines-per-function packages/editor/src/EditorShell.tsx EditorShell #1",
@@ -675,7 +675,7 @@
     "key": "max-lines-per-function packages/editor/src/useViewport.ts useViewport #1",
     "rule": "max-lines-per-function",
     "path": "packages/editor/src/useViewport.ts",
-    "size": 86
+    "size": 81
   },
   {
     "key": "complexity packages/shared/diagram-common/src/mermaid.ts readMermaid #1",

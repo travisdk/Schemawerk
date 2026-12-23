@@ -2,6 +2,10 @@
 
 ## Next version
 
+- Flowchart, architecture overview and C4 have a side panel like the freeform diagram: a palette to drag or add elements
+  from, and the properties of the selection (common properties when several elements are selected). The panel can be
+  collapsed (Alt+B), F6 moves the keyboard to it, and typing in one field is a single undo step. In C4 the palette
+  follows the level, and an implied relation lists where it comes from.
 - The source code has been reorganised (`packages/` is now grouped by role) without changes in behaviour.
 - C4: implied relations. A relation between containers or components is shown on the levels above, between the visible
   parents, as a dashed arrow that the legend explains. Selecting it lists where it comes from and leads there; it cannot

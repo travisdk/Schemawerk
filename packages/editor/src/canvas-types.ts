@@ -20,6 +20,11 @@ export interface CanvasHandle {
   clientPointOf(id: string): { x: number; y: number } | null;
   /** Lærredets midte i klientkoordinater og diagramkoordinater. */
   center(): { client: { x: number; y: number }; point: Point } | null;
+  /**
+   * Diagrampunktet under et skærmpunkt; null uden for lærredet. Regnet ud fra det udsnit, der vises nu:
+   * storens udsnit følger først med lidt efter en bevægelse.
+   */
+  pointAt(client: Point): Point | null;
   fit(animate?: boolean): void;
   zoomIn(): void;
   zoomOut(): void;
