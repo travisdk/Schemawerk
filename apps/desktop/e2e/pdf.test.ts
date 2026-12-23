@@ -5,9 +5,17 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { after, before, describe, it } from 'node:test';
+import { after, afterEach, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { chooseFile, missingTools, Session, startDriver, waitFor, x11 } from './driver.ts';
+import {
+  chooseFile,
+  closeDialogs,
+  missingTools,
+  Session,
+  startDriver,
+  waitFor,
+  x11,
+} from './driver.ts';
 
 /**
  * PDF og udskrift i den rigtige desktop-app: dialogen, de indlejrede skrifter under appens CSP,
@@ -114,6 +122,8 @@ describe(
       await launch();
       await openWebshop();
     });
+
+    afterEach(() => closeDialogs(pid));
 
     after(async () => {
       await session?.close().catch(() => undefined);

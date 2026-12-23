@@ -13,11 +13,12 @@ import {
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { after, before, describe, it } from 'node:test';
+import { after, afterEach, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   chooseDirectory,
   chooseFile,
+  closeDialogs,
   missingTools,
   Session,
   startDriver,
@@ -72,6 +73,8 @@ describe('desktop-app', { skip: missing.length ? `mangler ${missing.join(', ')}`
     pid = Number(execFileSync('pgrep', ['-n', '-f', APP], { encoding: 'utf8' }).trim());
     main = await waitFor('hovedvindue', () => x11.windows(pid)[0]);
   });
+
+  afterEach(() => closeDialogs(pid));
 
   after(async () => {
     await session?.close().catch(() => undefined);

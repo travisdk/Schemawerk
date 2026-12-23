@@ -154,7 +154,20 @@ export function missingTools(application: string): string[] {
     missing.push('tauri-driver (cargo install tauri-driver)');
   if (!has('WebKitWebDriver')) missing.push('WebKitWebDriver (apt install webkit2gtk-driver)');
   if (!has('xdotool')) missing.push('xdotool');
+  if (!has('xprop')) missing.push('xprop (apt install x11-utils)');
   return missing;
+}
+
+/** Vinduets type efter EWMH; tom, hvis vinduet er lukket i mellemtiden. */
+function windowType(window: string): string {
+  try {
+    return execFileSync('xprop', ['-id', window, '_NET_WM_WINDOW_TYPE'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch {
+    return '';
+  }
 }
 
 /** Native vinduer (X11) betjenes med xdotool: de rigtige GTK-fildialoger og menugenveje. */
@@ -162,9 +175,16 @@ export const x11 = {
   run(...args: string[]): string {
     return execFileSync('xdotool', args, { encoding: 'utf8' }).trim();
   },
+  /**
+   * Appens synlige vinduer uden værktøjstip: GTK viser et tip som et selvstændigt vindue, når
+   * musemarkøren tilfældigvis står over et element, og det er hverken en dialog eller et nyt vindue.
+   */
   windows(pid: number): string[] {
     try {
-      return x11.run('search', '--onlyvisible', '--pid', String(pid)).split('\n').filter(Boolean);
+      return x11
+        .run('search', '--onlyvisible', '--pid', String(pid))
+        .split('\n')
+        .filter((window) => window && !windowType(window).includes('_TOOLTIP'));
     } catch {
       return [];
     }
@@ -230,4 +250,19 @@ export async function chooseDirectory(
   await sleep(600);
   if (x11.windows(pid).includes(dialog)) x11.key('Return');
   await waitFor('dialogen lukker', () => !x11.windows(pid).includes(dialog));
+}
+
+/**
+ * Lukker de native dialoger, der stadig er åbne, så en fejlet test ikke efterlader et vindue til den
+ * næste. Escape gentages, fordi en fildialog først lukker sit placeringsfelt.
+ */
+export async function closeDialogs(pid: number): Promise<void> {
+  await waitFor('native dialoger lukker', () => {
+    const open = x11.windows(pid).filter((w) => windowType(w).includes('_DIALOG'));
+    const top = open.at(-1);
+    if (!top) return true;
+    x11.activate(top);
+    x11.key('Escape');
+    return false;
+  });
 }
