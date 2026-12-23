@@ -22,6 +22,7 @@ import { nextSelection, validSelection } from './selection';
 import type { EditorActions, EditorState } from './store-types';
 import type { EditorDiagramType } from './types';
 import { followUpOf } from './editing-state';
+import { runCommand } from './run-command';
 
 export type StoreSet = (partial: Partial<EditorState & EditorActions>) => void;
 export type StoreGet = () => EditorState & EditorActions;
@@ -129,11 +130,7 @@ export function documentActions(
       if (effect.edit) selection = effect.edit.nodeId;
       if (effect.command) {
         try {
-          ({ doc, history } = execute(doc, history, effect.command, {
-            selectionBefore: state.selection,
-            selectionAfter: selection,
-            scope: state.scope,
-          }));
+          ({ doc, history } = runCommand(state, effect.command, selection, effect.merge));
         } catch (error) {
           get().notify('error', t('notice.actionFailed', { message: errorText(error) }));
           return false;

@@ -1,0 +1,272 @@
+/* Copyright (c) 2026 Henrik Juhl. All rights reserved. */
+/* Sidepanelet ved siden af lærredet (typer med `sidePanel`): palet og egenskaber. */
+.dmx-stage-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.dmx-panel {
+  position: relative;
+  width: 248px;
+  flex: none;
+  overflow-y: auto;
+  padding: 10px;
+  box-sizing: border-box;
+  background: var(--dmx-surface);
+  border-right: 1px solid var(--dmx-line);
+}
+
+.dmx-panel-closed {
+  width: 30px;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Knappen står i overskriftens højde, så indholdet ikke flytter sig. */
+.dmx-panel-toggle {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--dmx-line);
+  border-radius: 6px;
+  background: var(--dmx-surface);
+  color: var(--dmx-ink-2);
+  cursor: pointer;
+}
+
+.dmx-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dmx-panel h3 {
+  margin: 12px 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--dmx-muted);
+}
+
+.dmx-palette {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.dmx-pal-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--dmx-line);
+  border-radius: 8px;
+  background: var(--dmx-surface);
+  color: var(--dmx-ink);
+  cursor: grab;
+  touch-action: none;
+}
+
+.dmx-pal-item:hover {
+  background: var(--dmx-hover);
+}
+
+.dmx-pal-fill,
+.dmx-pal-line {
+  stroke: var(--dmx-ink-2);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.dmx-pal-fill {
+  fill: var(--dmx-surface-2);
+}
+
+.dmx-pal-line {
+  fill: none;
+}
+
+.dmx-pal-glyph {
+  font-size: 18px;
+}
+
+.dmx-ghost {
+  position: fixed;
+  z-index: 50;
+  transform: translate(-50%, -50%);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.dmx-panel-field {
+  margin: 8px 0;
+  padding: 0;
+  border: 0;
+}
+
+.dmx-panel-field legend {
+  padding: 0;
+  font-size: 12px;
+  color: var(--dmx-ink-2);
+}
+
+.dmx-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0;
+}
+
+.dmx-swatch-dot {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--dmx-line-strong);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.dmx-swatch-dot[aria-pressed='true'] {
+  outline: 2px solid var(--dmx-focus);
+  outline-offset: 1px;
+}
+
+.dmx-swatch-none {
+  background: linear-gradient(135deg, transparent 45%, var(--dmx-danger) 45% 55%, transparent 55%);
+}
+
+.dmx-hex {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dmx-hex input[type='text'] {
+  width: 84px;
+}
+
+.dmx-panel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.dmx-panel-row input[type='number'] {
+  width: 64px;
+}
+
+.dmx-panel-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.dmx-panel-buttons button {
+  min-width: 28px;
+  height: 28px;
+  border: 1px solid var(--dmx-line);
+  border-radius: 6px;
+  background: var(--dmx-surface);
+  color: var(--dmx-ink);
+  cursor: pointer;
+}
+
+.dmx-panel-buttons button[aria-pressed='true'] {
+  background: var(--dmx-accent-soft);
+  border-color: var(--dmx-accent);
+}
+
+.dmx-panel-hint {
+  margin: 10px 0;
+  font-size: 12px;
+  color: var(--dmx-muted);
+}
+
+.dmx-pal-item[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dmx-panel-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.dmx-panel-text input,
+.dmx-panel-text textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+}
+
+.dmx-panel-row select {
+  min-width: 0;
+  max-width: 150px;
+}
+
+.dmx-panel-icon {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dmx-panel-button {
+  padding: 2px 8px;
+  border: 1px solid var(--dmx-line);
+  border-radius: 6px;
+  background: var(--dmx-surface);
+  color: var(--dmx-ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dmx-panel-links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.dmx-panel-links li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 8px 0;
+}
+
+.dmx-palette-named {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.dmx-palette-named .dmx-pal-item {
+  flex-direction: column;
+  gap: 2px;
+  height: auto;
+  min-height: 56px;
+  padding: 4px;
+}
+
+.dmx-pal-name {
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}

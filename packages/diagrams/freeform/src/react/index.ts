@@ -4,18 +4,13 @@ import { ICON_NODE, LINE_EDGE, POINT_NODE, SHAPE_NODE } from '../constants';
 import { createFreeformType } from '../type';
 import { LineEdge } from './LineEdge';
 import { IconNode, PointNode, ShapeNode } from './nodes';
-import { FreeformPanel } from './Panel';
 import './canvas.css';
 import './lines.css';
-import './panel.css';
 
-export { IconNode, LineEdge, PointNode, ShapeNode, FreeformPanel };
+export { IconNode, LineEdge, PointNode, ShapeNode };
 
 /** Frit diagram klar til editoren. */
-export const freeformDiagramType: EditorDiagramType = {
-  ...createFreeformType(
-    { [SHAPE_NODE]: ShapeNode, [ICON_NODE]: IconNode, [POINT_NODE]: PointNode },
-    { [LINE_EDGE]: LineEdge },
-  ),
-  panel: FreeformPanel,
-};
+export const freeformDiagramType: EditorDiagramType = createFreeformType(
+  { [SHAPE_NODE]: ShapeNode, [ICON_NODE]: IconNode, [POINT_NODE]: PointNode },
+  { [LINE_EDGE]: LineEdge },
+);

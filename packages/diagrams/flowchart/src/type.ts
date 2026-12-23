@@ -15,6 +15,7 @@ import { layoutFlowchart } from './layout';
 import { t } from './messages';
 import { roleOf } from './model';
 import { flowchartOverview } from './overview';
+import { flowchartPanel } from './panel';
 import { flowchartTextFormats } from './formats/text-formats';
 import { renderFlowchartSvg } from './svg';
 import {
@@ -47,6 +48,7 @@ export function createFlowchartType<TNodeComponent, TEdgeComponent = unknown>(
       { key: 'i', alt: true, description: t('key.pickIcon'), run: pickIconEffect },
     ],
     actions: flowchartActions,
+    sidePanel: flowchartPanel,
     hints: [t('hint.connect'), t('hint.dragIntoLane'), t('hint.edit')],
     defaultSelection: (doc) =>
       doc.nodes.find((n) => roleOf(n) === 'start')?.id ?? doc.nodes[0]?.id ?? null,

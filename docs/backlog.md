@@ -10,6 +10,7 @@
   DSL er et tredje format med egen model (workspace, views og stilarter), og det skal oversættes begge veje.
 - **C4: systemlandskab, dynamisk diagram og deployment-diagram**.
 - **Flowchart: import og eksport af draw.io**.
+- **Sidepanel til UML-typerne, dataflowdiagram, ER og mind map**.
 - **Frit diagram: rotation**.
 - **Frit diagram: kopierede billeder følger ikke med, når der indsættes i et andet diagram**.
 - **Frit diagram: import af draw.io-filer** (grundfigurer, linjer, tekst).

@@ -26,6 +26,7 @@ tilføjes uden at ændre kernen eller editoren.
 | Indsæt indrykket liste          | `Ctrl+V` indsætter listen under det valgte emne                    |
 | Zoom, panorér, tilpas til skærm | Musehjul, træk i baggrunden, knapperne nederst                     |
 | Minikort til/fra                | `Alt+M` eller knappen med kortet nederst til højre                 |
+| Sidepanel til/fra og fokus      | `Alt+B` / `F6` (typer med sidepanel, se «Sidepanelet»)             |
 
 En foldet gren har en lille afrundet mærkat «+N» ved enden (N er antal direkte underemner, uden fyld, så den ikke ligner en prioritet). Tooltip og skærmlæser siger fx «3 underemner skjult (12 i alt)». Et klik på mærkaten folder grenen ud. Mærkaten er også med i SVG-, PNG- og PDF-eksport (testet i alle tre).
 
@@ -526,6 +527,23 @@ Intet valideres, og typen har ingen tekstformater; den eksporteres til SVG, PNG 
   samme bredde, højde eller størrelse. De eksisterende hjælpelinjer og magnetismen bruges.
 - **Kommandolinjen og MCP:** typen hedder `freeform`. `set-appearance` (`set_appearance`) og `group`/`ungroup`
   (`group_elements`) ændrer udseende og grupper; figurer og linjer oprettes som i de andre typer. Rotation er ikke med.
+
+## Sidepanelet
+
+Flowchart, Arkitekturoversigt, C4-model og Frit diagram har et panel til venstre for lærredet. De andre typer har det
+ikke endnu.
+
+- **Tilføj:** træk et element ud på lærredet, også ind i en zone, en grænse eller en svømmebane. Et klik, eller `Enter`
+  på punktet, tilføjer det midt i udsnittet. Det, der ikke må tilføjes på det viste C4-niveau, er gråt og forklarer
+  hvorfor. En ny svømmebane lægges altid efter de andre.
+- **Egenskaber:** felterne for det markerede element eller den markerede forbindelse (i Frit diagram «Udseende»). Er
+  flere markeret, vises de fælles felter, og en ændring gælder dem alle. Diagrammet opdateres, mens der skrives, og alt
+  skrevet i et felt fortrydes som ét trin. En afledt C4-relation kan ikke redigeres; panelet viser, hvilke relationer
+  den kommer fra, med et link til niveauet.
+- **Tastaturet:** `F6` går fra lærredet til paletten, `Tab` mellem felterne og `Escape` tilbage til lærredet.
+- **Fold sammen:** med knappen øverst i panelet eller `Alt+B`. Valget huskes.
+
+Panelet er en ekstra vej: menuerne, formularerne på lærredet og genvejene virker som før.
 
 ## Elementernes størrelse
 

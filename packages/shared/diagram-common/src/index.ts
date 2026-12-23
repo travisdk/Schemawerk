@@ -29,3 +29,4 @@ export { labelProblems } from './label-checks';
 export { layoutQuality, type LayoutQuality } from './layout-quality';
 export * from './lanes';
 export * from './lane-actions';
+export * from './panel-fields';

@@ -8,6 +8,20 @@ export * from './serialization';
 export { BY_ID } from './legacy-edges';
 export * from './text';
 export * from './diagram-type';
+export {
+  commonFields,
+  commonProperties,
+  reverseEdge,
+  type CustomColor,
+  type FieldOption,
+  type LinkItem,
+  type PaletteItem,
+  type PalettePreview,
+  type PanelField,
+  type SidePanelSpec,
+  type ToggleItem,
+  type WithSidePanel,
+} from './panel';
 export * from './drag-types';
 export * from './overview';
 export * from './registry';

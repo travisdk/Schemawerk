@@ -7,6 +7,7 @@ import { LevelPath } from './LevelPath';
 import { LineLimitNotice } from './LineLimitNotice';
 import { Notices } from './Notices';
 import { ViewControls } from './ViewControls';
+import { SidePanel } from './panel/SidePanel';
 
 /** Hovedområdet under værktøjslinjen: lærredet med zoom, tastaturtip og beskeder. */
 export function EditorStage({
@@ -18,7 +19,7 @@ export function EditorStage({
   onContextMenu: (target: ContextTarget) => void;
   refocus: () => void;
 }) {
-  const Panel = useEditor((s) => s.type.panel);
+  const hasPanel = useEditor((s) => Boolean(s.type.sidePanel));
   const name = useEditor((s) => s.type.displayName);
   const stage = (
     <main className="dmx-stage">
@@ -30,12 +31,10 @@ export function EditorStage({
       <LineLimitNotice />
     </main>
   );
-  if (!Panel) return stage;
+  if (!hasPanel) return stage;
   return (
     <div className="dmx-stage-row">
-      <aside className="dmx-panel" aria-label={name}>
-        <Panel />
-      </aside>
+      <SidePanel label={name} refocus={refocus} canvas={canvas} />
       {stage}
     </div>
   );

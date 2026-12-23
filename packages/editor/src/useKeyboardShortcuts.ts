@@ -15,6 +15,7 @@ import { copyElements, duplicateElements, pasteFragment } from './clipboard-acti
 import { insertImage } from './image-insert';
 import { runDecor } from './decor-actions';
 import { toggleMinimap } from './minimap-actions';
+import { runSidePanel } from './panel/panel-focus';
 
 export interface KeyboardShortcutOptions {
   readonly store: EditorStore;
@@ -76,6 +77,7 @@ function keyContext({ store, api, fileShortcuts }: KeyboardShortcutOptions): Key
     keyboard: state.type.keyboard,
     decor: state.type.decor === true,
     canPrint: Boolean(api.openPrint && state.type.renderSvg),
+    hasPanel: Boolean(state.type.sidePanel),
   };
 }
 
@@ -163,6 +165,9 @@ function executeCommand(action: KeyAction, opts: KeyboardShortcutOptions): boole
       return true;
     case 'minimap':
       toggleMinimap(opts.store);
+      return true;
+    case 'sidePanel':
+      runSidePanel(action.focusOnly);
       return true;
     case 'print':
       opts.api.openPrint?.('print');

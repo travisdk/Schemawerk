@@ -51,4 +51,12 @@ export const da: Translation<typeof en> = {
   'relation.delete': 'Slet relation',
   'relation.deleteTitle': 'Slet relation (Delete)',
   'relation.addLabel': 'Tilføj {label}',
+  'panel.name': 'Navn',
+  'panel.description': 'Beskrivelse',
+  'panel.technology': 'Teknologi',
+  'panel.text': 'Tekst',
+  'panel.colour': 'Farve',
+  'panel.icon': 'Ikon',
+  'panel.direction': 'Retning',
+  'panel.reverse': 'Vend retningen',
 };

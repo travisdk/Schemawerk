@@ -4,3 +4,4 @@ import { da } from './locales/da';
 import { en } from './locales/en';
 
 export const t = createTranslator({ en, da });
+export type MessageKey = keyof typeof en;

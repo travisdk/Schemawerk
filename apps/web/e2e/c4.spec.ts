@@ -11,7 +11,7 @@ import {
 } from './helpers';
 import { dialog, openFromMenu, readDownload, savePdf, summary } from './pdf-helpers';
 
-const nameField = (page: Page) => page.getByRole('textbox', { name: 'Name' });
+const nameField = (page: Page) => page.getByRole('main').getByRole('textbox', { name: 'Name' });
 const levels = (page: Page) => page.getByRole('navigation', { name: 'Levels' });
 
 async function start(page: Page) {

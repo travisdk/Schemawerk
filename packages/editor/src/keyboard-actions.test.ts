@@ -26,6 +26,7 @@ const base: KeyContext = {
   keyboard: [],
   decor: false,
   canPrint: false,
+  hasPanel: false,
 };
 
 function press(key: string, mods: Partial<Omit<KeyPress, 'key'>> = {}): KeyPress {
@@ -319,5 +320,23 @@ describe('udskrift (Ctrl/Cmd+P)', () => {
       kind: 'none',
     });
     expect(resolveKey(press({ shift: true }), { ...base, canPrint: true }).kind).not.toBe('print');
+  });
+});
+
+describe('resolveKey: sidepanelet', () => {
+  const withPanel = { ...base, hasPanel: true };
+  const altB = press('∫', { alt: true, code: 'KeyB' });
+
+  it('Alt+B folder sammen og ud, også hvor Option giver et andet tegn', () => {
+    expect(resolveKey(altB, withPanel)).toEqual({ kind: 'sidePanel', focusOnly: false });
+  });
+
+  it('F6 går til panelet', () => {
+    expect(resolveKey(press('F6'), withPanel)).toEqual({ kind: 'sidePanel', focusOnly: true });
+  });
+
+  it('gælder kun typer med et panel og ikke under redigering', () => {
+    expect(resolveKey(altB, base)).toEqual({ kind: 'none' });
+    expect(resolveKey(altB, { ...withPanel, editing: true })).toEqual({ kind: 'none' });
   });
 });

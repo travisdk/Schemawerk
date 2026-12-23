@@ -22,6 +22,7 @@ import { layoutArchitecture } from './layout';
 import { t } from './messages';
 import { descendantsOf, isZone } from './model';
 import { architectureOverview } from './overview';
+import { architecturePanel } from './panel';
 import { architectureResizable } from './resize';
 import { renderArchitectureSvg } from './svg';
 import { architectureTextFormats } from './text-formats';
@@ -65,6 +66,7 @@ export function createArchitectureType<TNodeComponent, TEdgeComponent = unknown>
       { key: 'i', alt: true, description: t('key.pickIcon'), run: pickIconEffect },
     ],
     actions: architectureActions,
+    sidePanel: architecturePanel,
     hints: [t('hint.doubleClick'), t('hint.dragDot'), t('hint.zone'), t('hint.rename')],
     editText(ctx, id, text) {
       if (ctx.doc.nodes.some((n) => n.id === id)) return editElementText(ctx.doc, id, text);

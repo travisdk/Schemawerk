@@ -90,4 +90,8 @@ export const en = {
     'The text is not a Mermaid flowchart (it must start with "flowchart" or "graph").',
   'error.notPlantUml': 'The text is not a PlantUML activity diagram.',
   'error.empty': 'No figures were found in the text.',
+  'panel.shape': 'Shape',
+  'panel.down': 'Top to bottom',
+  'panel.right': 'Left to right',
+  'panel.lane': 'Swimlane',
 } as const;
