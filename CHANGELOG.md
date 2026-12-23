@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version
+## 1.0.0-beta.5 (2026-12-23)
 
 - New elements, zones, boundaries and swimlanes are no longer placed on top of existing elements: they go to the
   nearest free spot to the middle of the visible canvas, and the view follows if that spot is off screen.
